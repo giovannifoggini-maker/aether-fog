@@ -1,0 +1,19 @@
+AETHER / FOGLABS 5.13.1 — TEST REPORT
+====================================
+
+PASS
+- CSP Cloudflare: inclusi host Xet e CDN Hugging Face correnti per US/EU.
+- Import WebLLM: esm.run, jsDelivr +esm e esm.sh come fallback versionati.
+- Runtime WASM: mappatura dei prebuilt model_lib verso il mirror jsDelivr GitHub.
+- npm run check:pages: asset web sincronizzati, Pages Functions presenti, flash USB browser/HTTPS abilitato.
+- `python -m unittest discover -s tests -v`: 99 test superati.
+- `npm run check:pages`: superato, 7 asset sincronizzati e Pages Functions presenti.
+- `npm run check:python`: superato.
+- `npm run check:js`: superato.
+
+NON ESEGUITO IN QUESTA SESSIONE
+- Download reale dei pesi Hugging Face (accesso DNS/Internet non disponibile nell'ambiente di preparazione).
+- Push su GitHub e deploy su Cloudflare Pages dell'utente.
+- Inferenza WebGPU reale su GPU Windows.
+
+Dopo il push, verificare che Cloudflare abbia pubblicato `public/_headers` e `public/index.html` della release 5.13.1, quindi ricaricare il sito con cache aggiornata.

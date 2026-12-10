@@ -1,4 +1,4 @@
-# AETHER / FogLabs 5.13.0 — GitHub + Cloudflare Pages
+# AETHER / FogLabs 5.13.1 — GitHub + Cloudflare Pages
 
 Questa release è organizzata per un repository GitHub collegato a Cloudflare Pages.
 La cartella `public/` contiene esclusivamente i file pubblici del sito; `functions/` resta alla radice del repository perché Pages la usa per generare le Pages Functions. I sorgenti Windows, i file BAT e il firmware PlatformIO rimangono nel repository ma non vengono pubblicati come asset statici.
@@ -15,7 +15,7 @@ Con Git da terminale, dalla cartella estratta:
 ```bash
 git init
 git add .
-git commit -m "AETHER 5.13.0 - Cloudflare Pages"
+git commit -m "AETHER 5.13.1 - Cloudflare Pages"
 git branch -M main
 git remote add origin https://github.com/UTENTE/REPOSITORY.git
 git push -u origin main
@@ -47,6 +47,7 @@ Le Pages Functions sono in `functions/` alla radice del progetto, non in `public
 
 - Interfaccia AETHER/JARVIS, impostazioni salvate nel browser e cronologia locale.
 - IA locale WebLLM/WebGPU nel browser. Il primo download richiede rete, browser compatibile e memoria GPU sufficiente.
+  La CSP include gli endpoint di storage Hugging Face attuali (`cas-server.xethub.hf.co`, `transfer.xethub.hf.co`, CDN AWS/GCP e LFS regionali su `hf.co`) e usa jsDelivr come percorso ESM/WASM alternativo.
 - Radio e ricerca web tramite Pages Functions.
 - Microfono e fotocamera del dispositivo che apre il sito, previa autorizzazione del browser.
 - Sintesi vocale usando le voci già offerte dal browser/dispositivo.

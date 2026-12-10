@@ -181,8 +181,8 @@ class IntegrationContractTests(unittest.TestCase):
         self.assertNotIn('edge-tts', launcher)
         self.assertFalse((self.root / 'requirements-voice.txt').exists())
 
-    def test_server_build_id_is_5130(self):
-        self.assertEqual(server.BUILD_ID, '5.13.0-GITHUB-CLOUDFLARE')
+    def test_server_build_id_is_5131(self):
+        self.assertEqual(server.BUILD_ID, '5.13.1-HF-CDN-FETCH-FIX')
 
     def test_push_to_talk_keeps_interim_text_and_sends_to_ai(self):
         self.assertIn("captureInterim=text", self.html)

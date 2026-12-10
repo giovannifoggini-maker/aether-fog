@@ -797,7 +797,7 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
   <header class="top">
     <div class="brand">
       <svg class="brandmark" viewBox="0 0 64 64" fill="none" aria-hidden="true"><path d="M32 4 58 19v26L32 60 6 45V19L32 4Z" stroke="#ffad32" stroke-width="1.2"/><path d="m32 13 17 10v18L32 51 15 41V23l17-10Z" stroke="#ffad32" opacity=".45"/><path d="m21 40 11-21 11 21M25 33h14" stroke="#ffe0a6" stroke-width="2" stroke-linecap="round"/><circle cx="32" cy="32" r="3" fill="#ffad32"/></svg>
-      <div><h1>AETHER <span style="color:#ffb13b">//</span> JARVIS HUD</h1><small>PERSONAL AI INTERFACE&nbsp; / &nbsp;BY FOGLABS · V 5.13.0</small></div>
+      <div><h1>AETHER <span style="color:#ffb13b">//</span> JARVIS HUD</h1><small>PERSONAL AI INTERFACE&nbsp; / &nbsp;BY FOGLABS · V 5.13.1</small></div>
     </div>
     <div class="topright"><span class="online"><i class="dot"></i> SYS.ONLINE</span><span class="clock" id="clock">00:00:00</span><button class="subbtn" id="linksBtn">COLLEGAMENTI</button><button class="subbtn" id="radioBtn">RADIO</button><button class="subbtn" id="contactsBtn">CONTATTI</button><button class="subbtn" id="mediaBtn">MUSICA</button><button class="subbtn" id="cameraBtn">CAMERA</button><button class="subbtn" id="translateBtn">TRADUZIONE</button><button class="subbtn" id="toolsBtn">STRUMENTI</button><button class="subbtn" id="esp32Btn">ESP32-S3</button><button class="subbtn" id="devBtn">DEV LAB</button><button class="subbtn" id="gmailBtn">BOZZE MAIL</button><button class="subbtn" id="settingsBtn">CONNESSIONE AI</button></div>
   </header>
@@ -1487,7 +1487,7 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
     return [...relevant,...recent];
   }
 
-  let localAIEngine=null,localAIEnginePromise=null,localAIModelId='';
+  let localAIEngine=null,localAIEnginePromise=null,localAIModelId='',localAILoadStage='inizializzazione';
   let providerStatusPromise=null;
   let remoteAIProfile={provider:'local_qwen',model:'',base_url:'',has_key:false,slots:{}};
   let providerProfileLoaded=false;
@@ -1513,6 +1513,7 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
   async function importPinnedWebLLM(){
     const sources=[
       `https://esm.run/@mlc-ai/web-llm@${WEBLLM_VERSION}`,
+      `https://cdn.jsdelivr.net/npm/@mlc-ai/web-llm@${WEBLLM_VERSION}/+esm`,
       `https://esm.sh/@mlc-ai/web-llm@${WEBLLM_VERSION}?bundle`
     ];
     const errors=[];
@@ -1547,7 +1548,7 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
     if(/out of memory|allocation|buffer|device lost/i.test(message))return 'Memoria GPU insufficiente o GPU interrotta. Chiudi schede che usano la GPU e seleziona Llama 3.2 1B.';
     if(/network|fetch|load|download|http|failed to import|dynamically imported module/i.test(message)){
       const detail=message.replace(/\s+/g,' ').slice(0,260);
-      return 'Download IA non riuscito. Dettaglio tecnico: '+detail+'. AETHER consente ora anche raw.githubusercontent.com, usato da WebLLM per il runtime WASM. Verifica che il browser o la rete non blocchino i domini esm.run, esm.sh, huggingface.co e raw.githubusercontent.com, poi riprova.';
+      return 'Download IA non riuscito. Fase: '+localAILoadStage+'. Dettaglio tecnico: '+detail+'. Questa build autorizza il CDN jsDelivr e gli endpoint attuali Hugging Face (cas-server, transfer, us.aws.cdn, us.gcp.cdn e cdn-lfs EU/US), oltre a raw.githubusercontent.com. Se l’errore continua, la rete/proxy/firewall può bloccare uno di questi host oppure il CDN ESM: controlla la Console del browser (F12 → Console/Network) per individuare la richiesta fallita.';
     }
     if(/not found in.*model|model.*not found|unknown model|model id/i.test(message))return 'Il modello non è presente nel catalogo WebLLM caricato. Riapri AETHER e riprova: il catalogo è fissato alla versione compatibile '+WEBLLM_VERSION+'.';
     return message.slice(0,420);
@@ -1560,6 +1561,7 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
     localAIEnginePromise=(async()=>{
       if(!window.isSecureContext)throw new Error('WebGPU richiede una pagina sicura. Avvia AETHER con AVVIA-JARVIS.bat (localhost) oppure usa HTTPS.');
       if(!navigator.gpu)throw new Error('WebGPU non è esposto dal browser.');
+      localAILoadStage='verifica WebGPU';
       setLocalAIProgress(0,'Controllo compatibilità Windows 10+, browser e scheda grafica…');
       const adapter=await requestCompatibleGPU();
       if(!adapter)throw new Error('WebGPU non trova una GPU compatibile. Aggiorna i driver grafici e prova Edge o Chrome aggiornati.');
@@ -1573,11 +1575,26 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
       $('connectionState').textContent='LOCAL AI: CARICAMENTO…';
       $('providerMetric').textContent='IA LOCALE · WEBGPU';
       $('modelMetric').textContent=localAIModelLabel(modelId);
+      localAILoadStage='download modulo WebLLM '+WEBLLM_VERSION;
       setLocalAIProgress(.02,'Download libreria IA WebLLM '+WEBLLM_VERSION+'…');
       const module=await importPinnedWebLLM();
       const catalog=module.prebuiltAppConfig?.model_list;
       if(Array.isArray(catalog)&&!catalog.some(item=>item.model_id===modelId))throw new Error('Model ID non presente nel catalogo WebLLM '+WEBLLM_VERSION+': '+modelId);
+      // WebLLM 0.2.86 uses Hugging Face for model weights and raw GitHub
+      // for prebuilt WASM libraries. Use the jsDelivr GitHub mirror for the
+      // latter; it is covered by the same Cloudflare CSP as the ESM fallback.
+      const baseAppConfig=module.prebuiltAppConfig;
+      if(!baseAppConfig||!Array.isArray(baseAppConfig.model_list))throw new Error('Il catalogo WebLLM non contiene una lista di modelli valida.');
+      const modelLibraryPrefix='https://raw.githubusercontent.com/mlc-ai/binary-mlc-llm-libs/main/';
+      const modelList=baseAppConfig.model_list.map(record=>{
+        const source=String(record.model_lib||'');
+        const modelLib=source.startsWith(modelLibraryPrefix)
+          ?'https://cdn.jsdelivr.net/gh/mlc-ai/binary-mlc-llm-libs@main/'+source.slice(modelLibraryPrefix.length)
+          :source;
+        return {...record,model_lib:modelLib};
+      });
       const engineConfig={
+        appConfig:{...baseAppConfig,model_list:modelList},
         initProgressCallback:report=>{
           const progress=Number(report?.progress)||0;
           const details=String(report?.text||'Download e preparazione del modello sul dispositivo…');
@@ -1588,9 +1605,10 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
       let engine;
       // Explicitly construct the engine and await reload(modelId). This is the
       // documented WebLLM initialization path and makes model readiness explicit.
+      localAILoadStage='download WASM e pesi del modello';
       if(typeof module.MLCEngine==='function'){
         engine=new module.MLCEngine(engineConfig);
-        setLocalAIProgress(.05,'Inizializzazione motore WebLLM e caricamento del modello…');
+        setLocalAIProgress(.05,'Download runtime WASM e pesi del modello…');
         await engine.reload(modelId);
       }else if(typeof module.CreateMLCEngine==='function'){
         // Compatibility fallback for CDN builds that only expose the factory.
@@ -1599,7 +1617,7 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
         throw new Error('La libreria WebLLM caricata non espone MLCEngine o CreateMLCEngine.');
       }
       if(!engine?.chat?.completions?.create)throw new Error('WebLLM ha inizializzato il modello ma non espone chat.completions.create. Ricarica la pagina e riprova.');
-      localAIEngine=engine;localAIModelId=modelId;
+      localAIEngine=engine;localAIModelId=modelId;localAILoadStage='completato';
       setLocalAIProgress(1,'Modello pronto. L’inferenza ora viene eseguita sul dispositivo.');
       $('aiEngineName').textContent='IA LOCALE · WEBGPU';
       $('providerMetric').textContent='IA LOCALE · WEBGPU';
@@ -3456,7 +3474,7 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
   $('chatForm').addEventListener('submit',e=>{e.preventDefault();const input=$('messageInput');const text=input.value.trim();if(!text)return;input.value='';if(enabled){pausedForReply=true;try{recognition?.stop();}catch(e){};}sendToAI(text,false);});
   $('messageInput').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('chatForm').requestSubmit();}});
   window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();installPrompt=event;toast('AETHER può essere installato dal menu del browser.');});
-  if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js?v=597',{updateViaCache:'none'}).then(reg=>reg.update()).catch(()=>{}));
+  if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js?v=5131',{updateViaCache:'none'}).then(reg=>reg.update()).catch(()=>{}));
 
   // ---------------- PROCEDURAL JARVIS REACTOR / CANVAS 2D ----------------
   // One renderer only: a dense glowing sphere wrapped in luminous orbital strings.

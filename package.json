@@ -1,6 +1,6 @@
 {
   "name": "aether-jarvis-foglabs",
-  "version": "5.13.0",
+  "version": "5.13.1",
   "private": true,
   "type": "module",
   "description": "AETHER by FogLabs — Cloudflare Pages + GitHub, WebGPU assistant and browser USB flasher for ESP32-S3/LILYGO T-Embed.",

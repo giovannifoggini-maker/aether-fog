@@ -26,6 +26,9 @@ for (const name of ['_middleware.js', 'api/ai/prompts.js', 'api/memory.js', 'api
 try {
   const headers = await readFile(path.join(publicDir, '_headers'), 'utf8');
   if (!/Permissions-Policy:.*serial=\(self\)/i.test(headers)) failures.push('public/_headers: serial=(self) non abilitato');
+  for (const host of ['cas-server.xethub.hf.co','cas-server.xethub-eu.hf.co','transfer.xethub.hf.co','transfer.xethub-eu.hf.co','us.aws.cdn.hf.co','us.gcp.cdn.hf.co','cdn-lfs-us-1.hf.co','cdn-lfs-eu-1.hf.co']) {
+    if (!headers.includes(host)) failures.push(`public/_headers: host Hugging Face mancante (${host})`);
+  }
 } catch { /* Missing headers already reported above. */ }
 
 const html = await readFile(path.join(root, 'index.html'), 'utf8').catch(() => '');

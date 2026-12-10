@@ -1,4 +1,4 @@
-# AETHER 5.13.0 — GitHub + Cloudflare Pages
+# AETHER 5.13.1 — GitHub + Cloudflare Pages
 
 - Separata la pubblicazione web in `public/`: soltanto index, PWA, icone, favicon e `_headers` vengono esposti come asset statici.
 - La cartella `functions/` resta alla root del repository, così Cloudflare Pages può creare le Pages Functions.

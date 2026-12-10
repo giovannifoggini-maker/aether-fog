@@ -1,4 +1,4 @@
-AETHER/JARVIS 5.13.0 — GITHUB + CLOUDFLARE PAGES / FOGLABS T-EMBED
+AETHER/JARVIS 5.13.1 — GITHUB + CLOUDFLARE PAGES / FOGLABS T-EMBED
 
 DEPLOY WEB
 - La cartella public/ contiene soltanto gli asset pubblici del sito.

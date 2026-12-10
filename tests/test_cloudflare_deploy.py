@@ -22,6 +22,17 @@ class CloudflareGitDeployTests(unittest.TestCase):
         headers = (PUBLIC / "_headers").read_text(encoding="utf-8")
         self.assertIn("serial=(self)", headers)
         self.assertIn("Content-Security-Policy", headers)
+        # Hugging Face model weights redirect to current Xet/CDN hosts on hf.co.
+        for host in (
+            "cas-server.xethub.hf.co", "cas-server.xethub-eu.hf.co",
+            "transfer.xethub.hf.co", "transfer.xethub-eu.hf.co",
+            "us.aws.cdn.hf.co", "us.gcp.cdn.hf.co",
+            "cdn-lfs-us-1.hf.co", "cdn-lfs-eu-1.hf.co",
+        ):
+            with self.subTest(host=host):
+                self.assertIn(host, headers)
+        self.assertIn("/index.html", headers)
+        self.assertIn("/sw.js", headers)
 
     def test_usb_flash_is_not_tied_to_python_local_server(self):
         html = (ROOT / "index.html").read_text(encoding="utf-8")
