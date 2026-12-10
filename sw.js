@@ -1,4 +1,4 @@
-// AETHER 5.12.0 — WebLLM reload recovery, voice, camera, radio and ESP32-S3 device manager.
+// AETHER 5.13.0 — WebLLM reload recovery, voice, camera, radio and ESP32-S3 device manager.
 self.addEventListener('install', event => self.skipWaiting());
 self.addEventListener('activate', event => { event.waitUntil(self.clients.claim()); });
 self.addEventListener('fetch', event => {

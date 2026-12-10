@@ -1,0 +1,26 @@
+{
+  "id": "/",
+  "name": "AETHER // JARVIS HUD 5.13.0",
+  "short_name": "AETHER",
+  "description": "AETHER by FogLabs — assistente AI con WebGPU, voci di sistema/browser, radio, camera, flash USB ESP32-S3/LILYGO T-Embed e pannello locale.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#030303",
+  "theme_color": "#030303",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "version": "5.13.0"
+}

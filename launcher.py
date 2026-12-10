@@ -12,7 +12,7 @@ import webbrowser
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-BUILD_ID = "5.12.0-FOGLABS-T-EMBED-OS"
+BUILD_ID = "5.13.0-GITHUB-CLOUDFLARE"
 PORT_FILE = ROOT / "aether.port"
 SERVER_LOG = ROOT / "aether-server.log"
 

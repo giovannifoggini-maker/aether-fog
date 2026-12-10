@@ -1,12 +1,13 @@
 {
   "name": "aether-jarvis-foglabs",
-  "version": "5.12.0",
+  "version": "5.13.0",
   "private": true,
   "type": "module",
-  "description": "AETHER by FogLabs — local AI assistant, system voice, WebGPU Llama, remote ESP32-S3 manager, firmware archive, USB flash and authenticated OTA.",
+  "description": "AETHER by FogLabs — Cloudflare Pages + GitHub, WebGPU assistant and browser USB flasher for ESP32-S3/LILYGO T-Embed.",
   "scripts": {
     "check:python": "python -m py_compile server.py launcher.py stop.py",
     "test": "python -m unittest discover -s tests -v",
-    "check:js": "node --check functions/api/ai/prompts.js && node --check functions/api/memory.js && node --check functions/api/research.js && node --check functions/api/radio/_shared.js && node --check functions/api/radio/search.js && node --check functions/api/radio/click.js && node --check functions/api/radio/stream.js"
+    "check:js": "node --check functions/api/ai/prompts.js && node --check functions/api/memory.js && node --check functions/api/research.js && node --check functions/api/radio/_shared.js && node --check functions/api/radio/search.js && node --check functions/api/radio/click.js && node --check functions/api/radio/stream.js",
+    "check:pages": "node scripts/check-pages-build.mjs"
   }
 }

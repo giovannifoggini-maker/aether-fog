@@ -797,7 +797,7 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
   <header class="top">
     <div class="brand">
       <svg class="brandmark" viewBox="0 0 64 64" fill="none" aria-hidden="true"><path d="M32 4 58 19v26L32 60 6 45V19L32 4Z" stroke="#ffad32" stroke-width="1.2"/><path d="m32 13 17 10v18L32 51 15 41V23l17-10Z" stroke="#ffad32" opacity=".45"/><path d="m21 40 11-21 11 21M25 33h14" stroke="#ffe0a6" stroke-width="2" stroke-linecap="round"/><circle cx="32" cy="32" r="3" fill="#ffad32"/></svg>
-      <div><h1>AETHER <span style="color:#ffb13b">//</span> JARVIS HUD</h1><small>PERSONAL AI INTERFACE&nbsp; / &nbsp;BY FOGLABS · V 5.12.0</small></div>
+      <div><h1>AETHER <span style="color:#ffb13b">//</span> JARVIS HUD</h1><small>PERSONAL AI INTERFACE&nbsp; / &nbsp;BY FOGLABS · V 5.13.0</small></div>
     </div>
     <div class="topright"><span class="online"><i class="dot"></i> SYS.ONLINE</span><span class="clock" id="clock">00:00:00</span><button class="subbtn" id="linksBtn">COLLEGAMENTI</button><button class="subbtn" id="radioBtn">RADIO</button><button class="subbtn" id="contactsBtn">CONTATTI</button><button class="subbtn" id="mediaBtn">MUSICA</button><button class="subbtn" id="cameraBtn">CAMERA</button><button class="subbtn" id="translateBtn">TRADUZIONE</button><button class="subbtn" id="toolsBtn">STRUMENTI</button><button class="subbtn" id="esp32Btn">ESP32-S3</button><button class="subbtn" id="devBtn">DEV LAB</button><button class="subbtn" id="gmailBtn">BOZZE MAIL</button><button class="subbtn" id="settingsBtn">CONNESSIONE AI</button></div>
   </header>
@@ -1129,7 +1129,7 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
   <div class="esp-dialog">
     <button class="close" id="esp32Close" aria-label="Chiudi">×</button>
     <h2 id="esp32Title">FOGLABS / ESP32-S3 CONTROL CENTER</h2>
-    <p>Associa le tue schede, salva i profili e controlla lo stato o invia aggiornamenti OTA. Il profilo dedicato LILYGO T-Embed prepara il flash per la versione base con display ST7789V; il flash USB richiede la scheda collegata al PC. FogLabs OS è una dashboard originale per display, encoder, LED e stato Wi-Fi: non è una copia del firmware Bruce e non include funzioni offensive o comandi GPIO arbitrari.</p>
+    <p>Da AETHER desktop puoi salvare profili, controllare lo stato e inviare OTA su LAN/VPN privata. Nella versione pubblicata su Cloudflare Pages è disponibile anche il FLASH USB diretto dal browser HTTPS (Chrome/Edge su Windows), con il T-Embed collegato fisicamente. I profili remoti e l'archivio privato restano nella versione desktop. FogLabs OS è una dashboard originale per display, encoder, LED e stato Wi-Fi.</p>
     <div class="esp-grid">
       <section class="esp-card">
         <h3>01 / ASSOCIAZIONE SCHEDA</h3>
@@ -1161,7 +1161,7 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
       </section>
       <section class="esp-card" style="grid-column:1/-1">
         <h3>04 / FLASH USB DIRETTO · ESP32-S3 / LILYGO T-EMBED</h3>
-        <p>Collega fisicamente la scheda al PC e usa Chrome o Edge aggiornati. Il profilo T-Embed imposta 16 MB, QIO e 80 MHz per il modello base (senza variante CC1101). Prepara quattro segmenti per il firmware FogLabs OS: bootloader, tabella partizioni, boot_app0 e applicazione. Seleziona i file generati dalla build e controlla i percorsi prima di scrivere. Per un firmware diverso usa il profilo generico e gli offset indicati dal suo produttore.</p>
+        <p>Funziona anche dal sito GitHub → Cloudflare Pages: apri AETHER in HTTPS con Chrome o Edge aggiornati su Windows e collega fisicamente il T-Embed via USB dati. Web Serial comunica direttamente con la scheda: il server Python desktop non è necessario per questo flash. Il profilo T-Embed imposta 16 MB, QIO e 80 MHz per il modello base (senza variante CC1101). Prepara quattro segmenti: bootloader, tabella partizioni, boot_app0 e applicazione. Seleziona i file generati dalla build e controlla gli offset prima di scrivere.</p>
         <div class="esp-actions"><button class="subbtn" id="espUsbPrepareTEmbed" type="button">PREPARA PROFILO T-EMBED</button><button class="subbtn" id="espUsbPrepareGeneric" type="button">PROFILO ESP32-S3 GENERICO</button></div>
         <div class="esp-status" id="espUsbProfileStatus">TARGET: ESP32-S3 GENERICO. Seleziona PREPARA PROFILO T-EMBED per impostare il flash della board base.</div>
         <div class="esp-field"><label>SEGMENTI BIN E OFFSET</label><div id="espUsbSegments"></div></div>
@@ -2362,7 +2362,11 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
     return esp32FirmwareCache;
   }
   async function esp32RefreshAll(){
-    try{if(!localDesktopHost()){esp32SetStatus('espDeviceStatus','NON DISPONIBILE NELLA VERSIONE CLOUD. Avvia la versione desktop locale Windows.','err');return;}
+    try{if(!localDesktopHost()){
+        esp32SetStatus('espDeviceStatus','CLOUD MODE · PROFILI REMOTI E OTA PRIVATA: usa AETHER desktop su LAN/VPN. FLASH USB DIRETTO: disponibile qui sotto tramite HTTPS, Chrome/Edge e scheda collegata.','');
+        esp32SetStatus('espOtaStatus','ARCHIVIO PRIVATO E OTA REMOTA NON SONO ESPOSTI DAL DEPLOY STATICO. Usa AETHER desktop e una LAN/VPN privata.','');
+        return;
+      }
       await Promise.all([esp32RefreshDevices(),esp32RefreshFirmwares()]);
       esp32SetStatus('espDeviceStatus','PROFILI CARICATI · '+esp32DeviceCache.length+' SCHEDE · '+esp32FirmwareCache.length+' FIRMWARE.','ok');
     }catch(error){esp32SetStatus('espDeviceStatus',error.message,'err');}
@@ -2454,8 +2458,9 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
   $('espUsbFlash').addEventListener('click',async()=>{
     let port=null,transport=null;
     try{
-      esp32RequireLocal();
-      if(!window.isSecureContext||!navigator.serial)throw new Error('Web Serial non disponibile. Usa Chrome o Edge aggiornati su localhost.');
+      // USB flashing is browser-native and works on the deployed HTTPS origin too;
+      // remote device profiles/OTA stay local desktop operations.
+      if(!window.isSecureContext||!navigator.serial)throw new Error('Web Serial non disponibile. Apri AETHER tramite HTTPS (Cloudflare Pages) oppure localhost, usando Chrome o Edge aggiornati su Windows.');
       const rows=[...$('espUsbSegments').querySelectorAll('.esp-segment')];const files=[];
       for(const row of rows){
         const file=row.querySelector('input[type="file"]')?.files?.[0];if(!file)continue;

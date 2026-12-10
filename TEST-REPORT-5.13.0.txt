@@ -1,0 +1,17 @@
+AETHER / FOGLABS 5.13.0 — TEST REPORT
+====================================
+
+PASS
+- npm run check:pages: asset web sincronizzati, Pages Functions presenti, flash USB browser/HTTPS abilitato.
+- npm test: 96 test superati.
+- npm run check:python: server.py, launcher.py e stop.py compilano senza errori di sintassi.
+- npm run check:js: tutte le Pages Functions controllate superano node --check.
+- Sanity check ZIP: cartella public limitata ai sette asset web previsti; nessun secrets.h, .dev.vars o .env incluso.
+
+NON ESEGUITO IN QUESTA SESSIONE
+- Push su un account GitHub reale.
+- Deploy sul progetto Cloudflare Pages dell'utente.
+- Build PlatformIO del firmware sul runner GitHub Actions.
+- Flash fisico o test display sul LILYGO T-Embed.
+
+Dopo il push, controllare il deploy Cloudflare e l'esecuzione del workflow GitHub Actions prima di usare i file firmware su una scheda.

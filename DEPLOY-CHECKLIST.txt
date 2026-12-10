@@ -1,13 +1,34 @@
-AETHER 5.10.2 — DEPLOY CHECKLIST
-===============================
+AETHER / FOGLABS 5.13.0 — GITHUB + CLOUDFLARE PAGES
+===================================================
 
-[ ] Caricare tutti i file della ZIP nella root del repository.
-[ ] Cloudflare Pages: Framework None, build command vuoto, output directory `/`.
-[ ] Pubblicare in HTTPS.
-[ ] Nessun binding AI o Secret API è necessario.
-[ ] (Facoltativo) Associare D1 `AETHER_DB` ed eseguire migrations/0001_memory.sql per la memoria persistente.
-[ ] Aprire il sito da Chrome/Edge aggiornati (113+) su una GPU compatibile WebGPU.
-[ ] Aprire CONNESSIONE AI, scaricare Llama 3.2 1B e completare TEST RISPOSTA IA.
-[ ] Provare microfono, traduzione vocale, fotocamera, comandi di apertura app.
+GITHUB
+[ ] Creare un repository vuoto.
+[ ] Caricare il contenuto dello ZIP nella root del repository (non la cartella contenitore).
+[ ] Verificare che public/, functions/, firmware/ e .github/ siano alla root.
+[ ] Eseguire il commit sul branch main.
 
-NOTA: il primo download del modello avviene dal browser e può richiedere tempo/spazio. La disponibilità dipende da rete, browser, GPU e memoria. Non dichiarare pronto il motore prima che il modello abbia completato il caricamento.
+CLOUDFLARE PAGES
+[ ] Workers & Pages -> Create -> Pages -> Connect to Git.
+[ ] Scegliere il repository GitHub.
+[ ] Framework preset: None.
+[ ] Root directory: /.
+[ ] Build command: vuoto.
+[ ] Build output directory: public.
+[ ] Save and Deploy; aprire il dominio pages.dev in HTTPS.
+
+TEST WEB
+[ ] Verificare IA locale WebGPU su browser/GPU compatibili.
+[ ] Verificare radio, ricerca, microfono e fotocamera con i permessi browser.
+[ ] Per flash USB T-Embed: PC Windows, Chrome/Edge desktop, HTTPS e cavo USB dati.
+[ ] Flash USB: selezionare profilo T-Embed, scegliere i segmenti BIN e verificare gli offset prima di confermare.
+
+LIMITI CLOUD
+- Il flash USB dal browser HTTPS è supportato se il browser implementa Web Serial.
+- Profili ESP32 remoti, archivio firmware privato, OTA su LAN/VPN, DPAPI, Windows SAPI e comandi di sistema restano nella versione desktop.
+- Senza D1/Cloudflare Access, la memoria conversazioni rimane nel browser locale.
+- Non pubblicare chiavi API, token o secrets.h nel repository.
+
+FIRMWARE DA GITHUB ACTIONS
+[ ] Aprire Actions -> Build FogLabs T-Embed firmware -> Run workflow.
+[ ] Scaricare l'artifact foglabs-t-embed-firmware al termine della build.
+[ ] Il firmware è per T-Embed base senza CC1101; non usare su varianti diverse.

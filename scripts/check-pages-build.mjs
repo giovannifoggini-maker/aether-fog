@@ -1,0 +1,41 @@
+import { readFile, stat } from 'node:fs/promises';
+import path from 'node:path';
+
+const root = process.cwd();
+const publicDir = path.join(root, 'public');
+const required = ['index.html', 'sw.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'favicon.ico', '_headers'];
+const failures = [];
+
+for (const name of required) {
+  try {
+    const [source, published] = await Promise.all([
+      readFile(path.join(root, name)),
+      readFile(path.join(publicDir, name))
+    ]);
+    if (!source.equals(published)) failures.push(`${name}: public/${name} non è sincronizzato con ${name}`);
+  } catch (error) {
+    failures.push(`${name}: file mancante (${error.message})`);
+  }
+}
+
+for (const name of ['_middleware.js', 'api/ai/prompts.js', 'api/memory.js', 'api/research.js', 'api/radio/search.js', 'api/radio/click.js', 'api/radio/stream.js']) {
+  try { await stat(path.join(root, 'functions', name)); }
+  catch { failures.push(`Pages Function mancante: functions/${name}`); }
+}
+
+try {
+  const headers = await readFile(path.join(publicDir, '_headers'), 'utf8');
+  if (!/Permissions-Policy:.*serial=\(self\)/i.test(headers)) failures.push('public/_headers: serial=(self) non abilitato');
+} catch { /* Missing headers already reported above. */ }
+
+const html = await readFile(path.join(root, 'index.html'), 'utf8').catch(() => '');
+const usbBlock = html.slice(html.indexOf("$('espUsbFlash').addEventListener"), html.indexOf("function ensureSignoreVocative"));
+if (!usbBlock.includes('navigator.serial.requestPort()')) failures.push('Flash USB: richiesta Web Serial non trovata');
+if (usbBlock.includes('esp32RequireLocal()')) failures.push('Flash USB: è ancora richiesto il server desktop locale');
+if (!usbBlock.includes('window.isSecureContext')) failures.push('Flash USB: manca il controllo del contesto HTTPS sicuro');
+
+if (failures.length) {
+  console.error('CHECK PAGES FALLITO:\n- ' + failures.join('\n- '));
+  process.exit(1);
+}
+console.log(`CHECK PAGES OK: ${required.length} asset sincronizzati, Pages Functions presenti, flash USB browser/HTTPS abilitato.`);

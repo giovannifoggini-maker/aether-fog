@@ -1,0 +1,41 @@
+name: Build FogLabs T-Embed firmware
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'firmware/FOGLABS_T_EMBED_OS/**'
+      - '.github/workflows/build-foglabs-t-embed.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install PlatformIO
+        run: python -m pip install --upgrade platformio
+
+      - name: Create local-only secrets header from the safe example
+        working-directory: firmware/FOGLABS_T_EMBED_OS
+        run: cp include/secrets.example.h include/secrets.h
+
+      - name: Build FogLabs OS for LILYGO T-Embed base
+        run: pio run -d firmware/FOGLABS_T_EMBED_OS -e foglabs_tembed
+
+      - name: Upload compiled firmware images
+        uses: actions/upload-artifact@v4
+        with:
+          name: foglabs-t-embed-firmware
+          path: firmware/FOGLABS_T_EMBED_OS/.pio/build/foglabs_tembed/*.bin
+          if-no-files-found: error
+          retention-days: 30

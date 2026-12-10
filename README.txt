@@ -1,4 +1,12 @@
-AETHER/JARVIS 5.12.0 — FOGLABS / ESP32-S3 REMOTE MANAGER
+AETHER/JARVIS 5.13.0 — GITHUB + CLOUDFLARE PAGES / FOGLABS T-EMBED
+
+DEPLOY WEB
+- La cartella public/ contiene soltanto gli asset pubblici del sito.
+- functions/ resta alla radice del repository per Cloudflare Pages Functions.
+- Per pubblicare consulta PUBBLICA-GITHUB-CLOUDFLARE.md: Framework None, comando build vuoto, output directory public.
+- Il flash USB del T-Embed base può essere avviato dal dominio HTTPS Cloudflare su Chrome/Edge desktop compatibili; il server Python locale non è necessario per il flash seriale.
+- Profili ESP32 remoti, archivio locale e OTA su LAN/VPN restano disponibili nel launcher Windows. La versione Cloudflare non espone l'agente OTA su Internet.
+- GitHub Actions include il workflow Build FogLabs T-Embed firmware per compilare e scaricare i file BIN come artifact.
 
 FOGLABS OS — LILYGO T-EMBED BASE
 - Aggiunta una build firmware originale FogLabs per il T-Embed base (non compatibile con la variante CC1101).
