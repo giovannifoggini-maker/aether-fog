@@ -1,0 +1,25 @@
+# Local runtime state and secrets
+.dev.vars
+.env
+.env.*
+!.env.example
+*.dpapi
+*.log
+*.pid
+*.port
+aether.pid
+aether.port
+
+aether-launcher.log
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Local development data
+workspace/
+node_modules/
+.DS_Store
+Thumbs.db

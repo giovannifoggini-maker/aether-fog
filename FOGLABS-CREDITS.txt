@@ -1,0 +1,6 @@
+FOGLABS
+AETHER // JARVIS HUD 5.12.0
+Created by FogLabs.
+Local browser inference powered by MLC WebLLM and open-weight Llama 3.2 models using WebGPU.
+
+FogLabs OS for LILYGO T-Embed is an original, safe device dashboard. It uses separately distributed upstream libraries: LILYGO LilyGo-display-library, LovyanGFX and FastLED, each under its own upstream license.

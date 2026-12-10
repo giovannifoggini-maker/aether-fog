@@ -1,0 +1,26 @@
+{
+  "id": "/",
+  "name": "AETHER // JARVIS HUD 5.12.0",
+  "short_name": "AETHER",
+  "description": "AETHER by FogLabs — Llama 3.2 locale con WebGPU, sintesi vocale di sistema Windows/browser senza componenti aggiuntivi, controllo vocale, traduzione, fotocamera e navigazione comandi.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#030303",
+  "theme_color": "#030303",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "version": "5.12.0"
+}

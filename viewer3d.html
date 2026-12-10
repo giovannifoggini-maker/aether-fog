@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AETHER · 3D Preview</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#06101b;color:#dffaff;font:12px/1.4 'Segoe UI',Arial,sans-serif}#stage{position:absolute;inset:0}canvas{display:block;width:100%;height:100%}#hud{position:absolute;inset:12px 12px auto;display:flex;justify-content:space-between;gap:10px;pointer-events:none;align-items:flex-start}#title{background:#03111ddd;border:1px solid #0c7990aa;border-radius:8px;padding:9px 12px;max-width:75%;box-shadow:0 0 25px #00cfe322}#name{font-weight:700;letter-spacing:.12em;color:#9cf5ff;overflow-wrap:anywhere}#status{margin-top:4px;color:#8baeba;font-size:11px}#help{background:#03111dcc;border:1px solid #0c799088;border-radius:8px;padding:8px 10px;color:#91b7c4;text-align:right;font-size:10px}#error{display:none;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(88%,560px);background:#170a12;border:1px solid #a44b65;border-radius:10px;padding:16px;color:#ffd7df;white-space:pre-wrap;box-shadow:0 12px 40px #0009}#badge{position:absolute;bottom:12px;left:12px;background:#03111dcc;border:1px solid #0c799088;border-radius:7px;padding:7px 10px;color:#80aeba;font-size:10px;pointer-events:none}
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<div id="hud"><div id="title"><div id="name">AETHER // MODEL VIEWER</div><div id="status">Caricamento modello…</div></div><div id="help">TRASCINA · ORBITA<br>ROTELLINA · ZOOM<br>TASTO DESTRO · PAN</div></div>
+<div id="badge">3D LOCAL PREVIEW · WEBGL</div><div id="error"></div>
+<script>setTimeout(()=>{const s=document.querySelector('#status');if(s&&s.textContent.includes('Caricamento modello')){s.textContent='Il viewer 3D non si è caricato. Verifica la connessione Internet e ricarica la preview.';}},12000);</script>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
+import { OrbitControls } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/controls/OrbitControls.js';
+import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/loaders/GLTFLoader.js';
+import { OBJLoader } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/loaders/OBJLoader.js';
+import { STLLoader } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/loaders/STLLoader.js';
+import { PLYLoader } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/loaders/PLYLoader.js';
+import { FBXLoader } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/loaders/FBXLoader.js';
+import { ColladaLoader } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/loaders/ColladaLoader.js';
+import { MTLLoader } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/loaders/MTLLoader.js';
+import { TDSLoader } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/loaders/TDSLoader.js';
+
+const qs=new URLSearchParams(location.search);
+const modelName=qs.get('name')||'';
+const ext=(modelName.split('.').pop()||'').toLowerCase();
+const modelUrl='/workspace/'+modelName.split('/').map(encodeURIComponent).join('/');
+document.querySelector('#name').textContent=modelName||'MODELLO 3D';
+const stage=document.querySelector('#stage'),statusEl=document.querySelector('#status'),errorEl=document.querySelector('#error');
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x06101b);
+const camera=new THREE.PerspectiveCamera(48,1,0.01,10000);camera.position.set(4,3,5);
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.1;stage.appendChild(renderer.domElement);
+const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.dampingFactor=.06;
+scene.add(new THREE.HemisphereLight(0xb8eeff,0x152033,2.1));
+const key=new THREE.DirectionalLight(0xffffff,2.6);key.position.set(4,7,5);scene.add(key);
+const rim=new THREE.DirectionalLight(0x00cfff,1.5);rim.position.set(-5,2,-4);scene.add(rim);
+const grid=new THREE.GridHelper(10,20,0x1a7187,0x153344);grid.position.y=-1;scene.add(grid);
+const axes=new THREE.AxesHelper(1.5);scene.add(axes);
+function resize(){const w=Math.max(1,stage.clientWidth),h=Math.max(1,stage.clientHeight);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
+new ResizeObserver(resize).observe(stage);resize();
+function setError(message){errorEl.style.display='block';errorEl.textContent=message;statusEl.textContent='PREVIEW NON DISPONIBILE';}
+function fitObject(object){
+  scene.add(object);const box=new THREE.Box3().setFromObject(object);if(box.isEmpty())throw new Error('Il modello non contiene geometrie visibili.');
+  const size=box.getSize(new THREE.Vector3()),center=box.getCenter(new THREE.Vector3());object.position.sub(center);
+  const max=Math.max(size.x,size.y,size.z,0.001);const distance=max/(2*Math.tan(THREE.MathUtils.degToRad(camera.fov*.5)))*1.7;
+  camera.position.set(distance*.9,distance*.65,distance);camera.near=Math.max(max/1000,.001);camera.far=Math.max(max*100,100);camera.updateProjectionMatrix();controls.target.set(0,0,0);controls.minDistance=max*.025;controls.maxDistance=max*100;controls.update();grid.position.y=-size.y*.55;
+  statusEl.textContent=`MODELLO CARICATO · ${size.x.toFixed(2)} × ${size.y.toFixed(2)} × ${size.z.toFixed(2)}`;
+}
+function loadModel(){
+  statusEl.textContent='DOWNLOAD ASSET LOCALE…';
+  if(ext==='glb'||ext==='gltf')new GLTFLoader().load(modelUrl,g=>fitObject(g.scene),undefined,e=>setError('Caricamento GLTF/GLB non riuscito. Verifica che il file .gltf abbia anche i file .bin e texture richiesti.\n'+(e?.message||'')));
+  else if(ext==='obj'){
+    fetch(modelUrl).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.text();}).then(text=>{
+      const mtlName=(text.match(/^\s*mtllib\s+(.+)$/mi)||[])[1]?.trim();
+      if(mtlName&& !mtlName.includes('..')&&!mtlName.includes('/')&&!mtlName.includes('\\')){
+        const base=modelName.includes('/')?modelName.slice(0,modelName.lastIndexOf('/')+1):'';
+        new MTLLoader().load('/workspace/'+(base+mtlName).split('/').map(encodeURIComponent).join('/'),materials=>{materials.preload();const loader=new OBJLoader();loader.setMaterials(materials);fitObject(loader.parse(text));},undefined,()=>fitObject(new OBJLoader().parse(text)));
+      }else fitObject(new OBJLoader().parse(text));
+    }).catch(e=>setError('Caricamento OBJ non riuscito.\n'+e.message));
+  }
+  else if(ext==='stl')new STLLoader().load(modelUrl,g=>{g.computeVertexNormals();fitObject(new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:0x66cce0,metalness:.48,roughness:.36})));},undefined,e=>setError('Caricamento STL non riuscito. '+(e?.message||'')));
+  else if(ext==='ply')new PLYLoader().load(modelUrl,g=>{g.computeVertexNormals();fitObject(new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:0x8edce9,vertexColors:!!g.getAttribute('color'),metalness:.18,roughness:.62})));},undefined,e=>setError('Caricamento PLY non riuscito. '+(e?.message||'')));
+  else if(ext==='fbx')new FBXLoader().load(modelUrl,fitObject,undefined,e=>setError('Caricamento FBX non riuscito. '+(e?.message||'')));
+  else if(ext==='dae')new ColladaLoader().load(modelUrl,d=>fitObject(d.scene),undefined,e=>setError('Caricamento DAE non riuscito. '+(e?.message||'')));
+  else if(ext==='3ds')new TDSLoader().load(modelUrl,fitObject,undefined,e=>setError('Caricamento 3DS non riuscito. '+(e?.message||'')));
+  else setError('Formato 3D non supportato. Formati previsti: GLB, GLTF, OBJ, STL, PLY, FBX e DAE.');
+}
+loadModel();
+function animate(){requestAnimationFrame(animate);controls.update();renderer.render(scene,camera);}animate();
+</script>
+</body>
+</html>

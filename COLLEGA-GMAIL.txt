@@ -1,0 +1,10 @@
+AETHER 5.4.0 — BOZZE EMAIL
+==========================
+
+AETHER non conserva password email e non invia messaggi automaticamente.
+1. Scrivi o detta “scrivi una email a …”.
+2. AETHER prepara una bozza editabile usando Llama 3.2 in locale sul dispositivo.
+3. Puoi copiarla o aprire Gmail/app di posta con destinatario, oggetto e testo precompilati.
+4. Controlla ogni campo e premi tu Salva o Invia nel servizio di posta.
+
+I contatti rimangono nel browser locale e non vengono allegati automaticamente al prompt. Evita di inserire password o dati riservati nei messaggi al modello.

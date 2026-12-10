@@ -1,0 +1,13 @@
+AETHER 5.10.2 — DEPLOY CHECKLIST
+===============================
+
+[ ] Caricare tutti i file della ZIP nella root del repository.
+[ ] Cloudflare Pages: Framework None, build command vuoto, output directory `/`.
+[ ] Pubblicare in HTTPS.
+[ ] Nessun binding AI o Secret API è necessario.
+[ ] (Facoltativo) Associare D1 `AETHER_DB` ed eseguire migrations/0001_memory.sql per la memoria persistente.
+[ ] Aprire il sito da Chrome/Edge aggiornati (113+) su una GPU compatibile WebGPU.
+[ ] Aprire CONNESSIONE AI, scaricare Llama 3.2 1B e completare TEST RISPOSTA IA.
+[ ] Provare microfono, traduzione vocale, fotocamera, comandi di apertura app.
+
+NOTA: il primo download del modello avviene dal browser e può richiedere tempo/spazio. La disponibilità dipende da rete, browser, GPU e memoria. Non dichiarare pronto il motore prima che il modello abbia completato il caricamento.

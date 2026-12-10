@@ -1,0 +1,20 @@
+AETHER/JARVIS 5.12.0 — TEST REPORT
+
+AUTOMATED CHECKS EXECUTED
+- Python syntax compilation: server.py, launcher.py, stop.py.
+- Full unittest suite: 90 tests passed; the pre-existing integration suite also exercises 62 subtests.
+- JavaScript syntax validation for both inline scripts in index.html (Node.js via integration tests).
+- HTML ID uniqueness and script element references validated.
+- AETHER local AI model reload, single-system-prompt ordering, voice selection, eight custom API slots, camera and radio contracts validated.
+- ESP32 manager routes, DPAPI token handling, firmware archive path safety, multipart OTA body and LAN/VPN address validation tested.
+- FogLabs T-Embed profile checks: 16 MB flash, QIO 80 MHz, OPI PSRAM, partition table, ST7789V display class, APA102 pins/LED count, rotary interaction, authenticated OTA + SHA-256, GPIO disabled, AETHER USB profile offsets and one-click Windows BAT launcher.
+- Partition layout checked to fit the 16 MB flash and expose two OTA application slots.
+- ZIP integrity checked after packaging.
+
+HARDWARE LIMITS — NOT CLAIMED AS TESTED
+- PlatformIO is not installed in this preparation environment. The T-Embed C++ firmware has not been compiled here and no prebuilt .bin is included.
+- No physical LILYGO T-Embed was attached. USB flash, screen output, rotary encoder, LED ring, Wi-Fi association and OTA were not tested on real hardware.
+- Windows 10/11 first build requires Internet to download PlatformIO, the Espressif toolchain and the upstream display/LED libraries.
+- The profile targets the standard LILYGO T-Embed base model, not T-Embed CC1101 or T-Embed SI4732. Check the exact board revision before flashing.
+- Browser flash via AETHER requires current Chrome/Edge, Web Serial, localhost/HTTPS, an attached ESP32-S3 and the correct four BIN files with their displayed offsets.
+- Remote OTA requires FogLabs OS already installed, configured Wi-Fi and a private LAN/VPN route. Do not expose OTA on the public Internet.

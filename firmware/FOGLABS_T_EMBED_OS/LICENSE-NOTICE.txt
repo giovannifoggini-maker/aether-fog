@@ -1,0 +1,4 @@
+FOGLABS OS is an original FogLabs firmware project.
+It is not the Bruce firmware and does not contain Bruce source code.
+It depends on the separately distributed LILYGO display library, LovyanGFX and FastLED, which are fetched by PlatformIO under their respective upstream licenses.
+Retain and consult the license files supplied by those dependencies when redistributing compiled firmware.
