@@ -43,7 +43,8 @@ class ProviderSlotTests(unittest.TestCase):
     def test_provider_picker_has_blank_independent_api_fields(self):
         html = (Path(__file__).resolve().parents[1] / "index.html").read_text(encoding="utf-8")
         self.assertIn('<option value="openai">OPENAI API · GPT', html)
-        self.assertIn('<option value="gemini">GOOGLE GEMINI API</option>', html)
+        self.assertIn('<option value="ollama_local">AGENTE IA LOCALE · OLLAMA · SENZA API KEY (WINDOWS)</option>', html)
+        self.assertNotIn('<option value="gemini">GOOGLE GEMINI API</option>', html)
         self.assertIn('<option value="anthropic">ANTHROPIC · CLAUDE API</option>', html)
         self.assertIn('<option value="groq">GROQ API</option>', html)
         self.assertIn('<option value="deepseek">DEEPSEEK API</option>', html)

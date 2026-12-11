@@ -36,8 +36,8 @@ FIRMWARE DA GITHUB ACTIONS
 5.16.3 Google Chat report delivery: configure GOOGLE_CHAT_WEBHOOK_URL as a Cloudflare Secret; keep FOGLABS_OWNER_CODE, FOGLABS_OWNER_CLAIM_SECRET and FOGLABS_SESSION_SECRET private. Deploy the updated root functions/ and public/ assets together. Test using a completed analysis followed by an explicit request to send its report.
 
 
-5.17.0 VOICE-FIRST
-[ ] Sostituire nel repository il contenuto con quello dello ZIP 5.17.0 (caricare i file direttamente nella root, non la cartella contenitore).
+5.17.1 OLLAMA AGENT RESTORE
+[ ] Sostituire nel repository il contenuto con quello dello ZIP 5.17.1 (caricare i file direttamente nella root, non la cartella contenitore).
 [ ] Conservare i Secrets Cloudflare esistenti: FOGLABS_SESSION_SECRET, FOGLABS_OWNER_CODE e FOGLABS_OWNER_CLAIM_SECRET.
 [ ] Verificare che GOOGLE_CHAT_WEBHOOK_URL sia salvato come Secret in Production; non inserirlo nel repository.
 [ ] Deployare insieme functions/ e public/.

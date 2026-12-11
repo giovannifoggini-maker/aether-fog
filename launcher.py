@@ -12,7 +12,7 @@ import webbrowser
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-BUILD_ID = "5.17.0-VOICE-FIRST"
+BUILD_ID = "5.17.1-OLLAMA-AGENT-RESTORE"
 PORT_FILE = ROOT / "aether.port"
 SERVER_LOG = ROOT / "aether-server.log"
 
@@ -170,7 +170,7 @@ def open_browser(url: str) -> None:
 def main() -> int:
     os.chdir(ROOT)
     say("=" * 60)
-    say(" AETHER // JARVIS HUD — LOCAL AI WEBGPU 5.14.0 / FOGLABS")
+    say(" AETHER // JARVIS HUD — LOCAL AI OLLAMA + WEBGPU 5.17.1 / FOGLABS")
     say("=" * 60)
     url = existing_instance()
     if url:
@@ -178,7 +178,7 @@ def main() -> int:
     else:
         _process, url = start_server()
     open_browser(url)
-    say("Motore IA selezionabile: Llama 3.2 locale oppure provider API configurati in CONNESSIONE AI. Le chiavi remote restano protette sul PC.")
+    say("Motore IA: Ollama locale con Qwen 3 oppure WebGPU locale; i provider API restano facoltativi. Le chiavi remote restano protette sul PC.")
     say("Uscita vocale: usa esclusivamente le voci già presenti in Windows o nel browser. Non installa pacchetti o voci vocali aggiuntive.")
     say("Lascia attiva la finestra del server finché usi AETHER. CTRL+C per interrompere il launcher.")
     return 0

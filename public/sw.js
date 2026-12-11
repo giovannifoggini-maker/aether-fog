@@ -1,4 +1,4 @@
-// AETHER 5.17.0 — voice-first controls and analysis reports via Google Chat.
+// AETHER 5.17.1 — voice-first controls and analysis reports via Google Chat.
 self.addEventListener('install', event => self.skipWaiting());
 self.addEventListener('activate', event => { event.waitUntil(self.clients.claim()); });
 self.addEventListener('fetch', event => {

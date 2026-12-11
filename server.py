@@ -54,8 +54,13 @@ AI_PROVIDER_CONFIG_FILE = APP_DATA_DIR / "ai-provider-config.json"
 AI_PROVIDER_CREDENTIAL_FILE = APP_DATA_DIR / "ai-provider-credentials.dpapi"  # legacy single-slot credential
 AI_PROVIDER_CREDENTIAL_DIR = APP_DATA_DIR / "ai-provider-credentials"
 CUSTOM_PROVIDER_IDS = {f"custom_{index}" for index in range(1, 9)}
-AI_PROVIDER_IDS = {"local_qwen", "openai", "gemini", "anthropic", "groq", "deepseek", "mistral", "custom", *CUSTOM_PROVIDER_IDS}
-BUILD_ID = "5.17.0-VOICE-FIRST"
+AI_PROVIDER_IDS = {"local_qwen", "ollama_local", "openai", "gemini", "anthropic", "groq", "deepseek", "mistral", "custom", *CUSTOM_PROVIDER_IDS}
+OLLAMA_BASE_URL = "http://127.0.0.1:11434"
+OLLAMA_MODELS_ALLOWED = {"qwen3:4b", "qwen3:1.7b"}
+OLLAMA_PULL_LOCK = threading.Lock()
+OLLAMA_PULL_STATE = {"pulling": False, "model": "", "message": "", "progress": 0.0, "error": ""}
+OLLAMA_SERVER_PROCESS = None
+BUILD_ID = "5.17.1-OLLAMA-AGENT-RESTORE"
 ESP32_DEVICE_FILE = APP_DATA_DIR / "esp32s3-devices.json"
 ESP32_DEVICE_SECRET_FILE = APP_DATA_DIR / "esp32s3-device-secrets.dpapi"
 ESP32_SECRET_ENTROPY = b"FogLabs-AETHER-ESP32S3-DeviceTokens-v1"
@@ -293,6 +298,146 @@ def _save_mail_credentials(email_address: str, password: str) -> None:
     temp.replace(MAIL_CREDENTIAL_FILE)
 
 
+# ------------------------- LOCAL OLLAMA AGENT -------------------------
+def _ollama_http(path: str, payload: dict | None = None, timeout: int = 20):
+    data = None if payload is None else json.dumps(payload, ensure_ascii=False).encode("utf-8")
+    headers = {"Accept": "application/json"}
+    if data is not None:
+        headers["Content-Type"] = "application/json"
+    request = Request(OLLAMA_BASE_URL + path, data=data, headers=headers, method="GET" if data is None else "POST")
+    try:
+        with urlopen(request, timeout=timeout) as response:
+            raw = response.read(8_000_000)
+        return json.loads(raw.decode("utf-8", errors="replace")) if raw else {}
+    except HTTPError as exc:
+        detail = exc.read(100_000).decode("utf-8", errors="replace")
+        raise RuntimeError(f"Ollama · HTTP {exc.code}: {detail[:180] or 'Richiesta rifiutata.'}") from None
+    except URLError as exc:
+        raise RuntimeError("Agente Ollama non raggiungibile su 127.0.0.1:11434. Avvia Ollama o esegui INSTALLA-AGENTE-IA.bat.") from exc
+    except (TimeoutError, OSError) as exc:
+        raise RuntimeError("Ollama non risponde: " + str(exc)[:160]) from None
+    except json.JSONDecodeError:
+        raise RuntimeError("Ollama ha restituito una risposta JSON non valida.") from None
+
+
+def _ollama_executable() -> str | None:
+    found = shutil.which("ollama")
+    if found:
+        return found
+    local = Path(os.environ.get("LOCALAPPDATA", str(Path.home())))
+    candidates = [
+        local / "Programs" / "Ollama" / "ollama.exe",
+        Path(os.environ.get("ProgramFiles", r"C:\Program Files")) / "Ollama" / "ollama.exe",
+    ]
+    for candidate in candidates:
+        if candidate.is_file():
+            return str(candidate)
+    return None
+
+
+def _ollama_ensure_service() -> None:
+    global OLLAMA_SERVER_PROCESS
+    try:
+        _ollama_http("/api/version", timeout=3)
+        return
+    except RuntimeError:
+        pass
+    executable = _ollama_executable()
+    if not executable:
+        raise RuntimeError("Agente Ollama non installato. Avvia INSTALLA-AGENTE-IA.bat e completa l'installazione ufficiale.")
+    if OLLAMA_SERVER_PROCESS is None or OLLAMA_SERVER_PROCESS.poll() is not None:
+        creationflags = getattr(subprocess, "CREATE_NO_WINDOW", 0) if os.name == "nt" else 0
+        try:
+            OLLAMA_SERVER_PROCESS = subprocess.Popen([executable, "serve"], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, creationflags=creationflags)
+        except OSError as exc:
+            raise RuntimeError("Non riesco ad avviare il servizio Ollama: " + str(exc)[:160]) from None
+    deadline = time.time() + 18
+    while time.time() < deadline:
+        try:
+            _ollama_http("/api/version", timeout=2)
+            return
+        except RuntimeError:
+            time.sleep(.45)
+    raise RuntimeError("Ollama è installato ma il servizio locale non si avvia. Apri Ollama dal menu Start e riprova.")
+
+
+def _ollama_status() -> dict:
+    try:
+        _ollama_ensure_service()
+        version_data = _ollama_http("/api/version", timeout=5)
+        tags = _ollama_http("/api/tags", timeout=8)
+        models = tags.get("models", []) if isinstance(tags, dict) else []
+        safe_models = [{"name": str(item.get("name", "")), "size": int(item.get("size", 0) or 0)} for item in models if isinstance(item, dict)]
+        with OLLAMA_PULL_LOCK:
+            pull = dict(OLLAMA_PULL_STATE)
+        return {"ok": True, "available": True, "version": str(version_data.get("version", "")), "models": safe_models, "pulling": bool(pull.get("pulling")), "pullModel": pull.get("model", ""), "pullMessage": pull.get("message", ""), "progress": float(pull.get("progress", 0) or 0), "pullError": pull.get("error", "")}
+    except RuntimeError as exc:
+        with OLLAMA_PULL_LOCK:
+            pull = dict(OLLAMA_PULL_STATE)
+        return {"ok": True, "available": False, "models": [], "pulling": bool(pull.get("pulling")), "pullModel": pull.get("model", ""), "pullMessage": str(exc), "progress": float(pull.get("progress", 0) or 0), "pullError": pull.get("error", ""), "error": str(exc)}
+
+
+def _ollama_model_is_installed(model: str) -> bool:
+    if model not in OLLAMA_MODELS_ALLOWED:
+        return False
+    state = _ollama_status()
+    return bool(state.get("available") and any(item.get("name") == model for item in state.get("models", [])))
+
+
+def _ollama_pull_worker(model: str) -> None:
+    try:
+        _ollama_ensure_service()
+        request = Request(OLLAMA_BASE_URL + "/api/pull", data=json.dumps({"model": model, "stream": True}).encode("utf-8"), headers={"Content-Type": "application/json", "Accept": "application/x-ndjson"}, method="POST")
+        with urlopen(request, timeout=3600) as response:
+            for raw_line in response:
+                line = raw_line.decode("utf-8", errors="replace").strip()
+                if not line:
+                    continue
+                event = json.loads(line)
+                if event.get("error"):
+                    raise RuntimeError(str(event["error"])[:240])
+                total = int(event.get("total", 0) or 0)
+                completed = int(event.get("completed", 0) or 0)
+                progress = (100.0 * completed / total) if total > 0 else None
+                message = str(event.get("status", "Download modello in corso…"))[:160]
+                with OLLAMA_PULL_LOCK:
+                    OLLAMA_PULL_STATE["message"] = message
+                    if progress is not None:
+                        OLLAMA_PULL_STATE["progress"] = max(0.0, min(100.0, progress))
+        with OLLAMA_PULL_LOCK:
+            OLLAMA_PULL_STATE.update({"pulling": False, "progress": 100.0, "message": "Modello scaricato e verificato.", "error": ""})
+    except Exception as exc:
+        with OLLAMA_PULL_LOCK:
+            OLLAMA_PULL_STATE.update({"pulling": False, "message": "Download non riuscito.", "error": str(exc)[:240]})
+
+
+def _ollama_start_pull(model: str) -> dict:
+    if model not in OLLAMA_MODELS_ALLOWED:
+        raise ValueError("Modello non consentito. Seleziona Qwen 3 4B o Qwen 3 1,7B.")
+    _ollama_ensure_service()
+    with OLLAMA_PULL_LOCK:
+        if OLLAMA_PULL_STATE.get("pulling"):
+            raise RuntimeError("È già in corso il download di " + str(OLLAMA_PULL_STATE.get("model", "un modello")) + ".")
+        OLLAMA_PULL_STATE.update({"pulling": True, "model": model, "message": "Preparazione download…", "progress": 0.0, "error": ""})
+    thread = threading.Thread(target=_ollama_pull_worker, args=(model,), name="AETHER-Ollama-Pull", daemon=True)
+    thread.start()
+    return {"ok": True, "pulling": True, "model": model, "message": "Download avviato in background."}
+
+
+def _ollama_chat(messages, model: str, max_tokens: int = 420, temperature: float = 0.35) -> str:
+    if model not in OLLAMA_MODELS_ALLOWED:
+        raise ValueError("Modello Ollama non consentito. Seleziona Qwen 3 4B o 1,7B.")
+    _ollama_ensure_service()
+    clean_messages = _clean_ai_messages(messages)
+    token_limit = max(64, min(1800, int(max_tokens or 420)))
+    safe_temperature = max(0.0, min(1.2, float(temperature if temperature is not None else .35)))
+    result = _ollama_http("/api/chat", {"model": model, "messages": clean_messages, "stream": False, "keep_alive": "30m", "options": {"num_predict": token_limit, "temperature": safe_temperature}}, timeout=180)
+    answer = (((result.get("message") or {}).get("content")) if isinstance(result, dict) else "")
+    if not isinstance(answer, str) or not answer.strip():
+        raise RuntimeError("Il modello Ollama non ha restituito una risposta testuale.")
+    return answer.strip()
+
+
 # ------------------------- AI PROVIDERS / DPAPI -------------------------
 def _load_ai_provider_store() -> dict:
     """Load provider metadata. API secrets are kept in separate DPAPI files."""
@@ -353,7 +498,7 @@ def _ai_provider_meta() -> dict:
 
 
 def _provider_credential_path(provider: str) -> Path:
-    if provider not in AI_PROVIDER_IDS or provider == "local_qwen":
+    if provider not in AI_PROVIDER_IDS or provider in {"local_qwen", "ollama_local"}:
         raise ValueError("Slot credenziale non valido.")
     return AI_PROVIDER_CREDENTIAL_DIR / (provider + ".dpapi")
 
@@ -371,7 +516,7 @@ def _legacy_ai_provider_secret() -> dict:
 
 def _ai_provider_secret(provider: str | None = None) -> dict:
     target = provider or str(_ai_provider_meta().get("provider", "local_qwen"))
-    if target == "local_qwen":
+    if target in {"local_qwen", "ollama_local"}:
         return {}
     path = _provider_credential_path(target)
     if path.is_file():
@@ -393,7 +538,7 @@ def _public_ai_provider_config() -> dict:
     for provider, meta in store["slots"].items():
         try:
             secret = _ai_provider_secret(provider)
-            has_key = bool(secret.get("api_key"))
+            has_key = _ollama_model_is_installed(str(meta.get("model", ""))) if provider == "ollama_local" else bool(secret.get("api_key"))
         except RuntimeError:
             has_key = False
         slots[provider] = {
@@ -408,7 +553,8 @@ def _public_ai_provider_config() -> dict:
     if active_provider != "local_qwen" and active_provider not in slots:
         try:
             secret = _ai_provider_secret(active_provider)
-            active_slot = {"model": active_meta.get("model", ""), "base_url": active_meta.get("base_url", ""), "has_key": bool(secret.get("api_key"))}
+            has_key = _ollama_model_is_installed(str(active_meta.get("model", ""))) if active_provider == "ollama_local" else bool(secret.get("api_key"))
+            active_slot = {"model": active_meta.get("model", ""), "base_url": active_meta.get("base_url", ""), "has_key": has_key}
         except RuntimeError:
             active_slot = {"model": active_meta.get("model", ""), "base_url": active_meta.get("base_url", ""), "has_key": False}
         slots[active_provider] = active_slot
@@ -446,6 +592,14 @@ def _save_ai_provider_profile(data: dict) -> dict:
         raise ValueError("Provider IA non riconosciuto.")
     if provider == "local_qwen":
         _write_ai_provider_meta({"provider": "local_qwen"})
+        return _public_ai_provider_config()
+    if provider == "ollama_local":
+        model = str(data.get("model", "qwen3:4b")).strip()
+        if model not in OLLAMA_MODELS_ALLOWED:
+            raise ValueError("Modello Ollama non consentito.")
+        if not _ollama_model_is_installed(model):
+            raise RuntimeError("Il modello " + model + " non è ancora installato. Apri il pannello Agente IA e premi SCARICA MODELLO.")
+        _write_ai_provider_meta({"provider": "ollama_local", "model": model})
         return _public_ai_provider_config()
 
     if os.name != "nt":
@@ -505,7 +659,9 @@ def _clear_ai_provider_profile(provider: str | None = None) -> dict:
     target = (provider or store["provider"] or "local_qwen").strip().lower()
     if target not in AI_PROVIDER_IDS:
         raise ValueError("Slot provider non riconosciuto.")
-    if target != "local_qwen":
+    if target == "ollama_local":
+        store["slots"].pop(target, None)
+    elif target != "local_qwen":
         try:
             _provider_credential_path(target).unlink(missing_ok=True)
         except OSError:
@@ -667,8 +823,10 @@ def _ai_provider_request(messages, max_tokens: int = 420, temperature: float = 0
     profile = _ai_provider_meta()
     provider = str(profile.get("provider", "local_qwen"))
     if provider == "local_qwen":
-        raise RuntimeError("È selezionata l’IA locale. Scegli e salva un provider remoto oppure scarica il modello WebGPU.")
+        raise RuntimeError("È selezionata l’IA WebGPU del browser. Scarica il modello WebGPU oppure installa l'agente Ollama Windows nel pannello CONNESSIONE AI.")
     model = str(profile.get("model", "")).strip()
+    if provider == "ollama_local":
+        return _ollama_chat(messages, model, max_tokens=max_tokens, temperature=temperature)
     api_key = str(_ai_provider_secret(provider).get("api_key", "")).strip()
     if not model or not api_key:
         raise RuntimeError("Provider non configurato: inserisci modello e chiave API, quindi premi SALVA PROVIDER.")
@@ -2046,6 +2204,9 @@ class Handler(BaseHTTPRequestHandler):
         if parsed.path == "/api/gmail/status":
             self._json({"ok": False, "error": "AETHER usa il compositore bozze del browser; SMTP e credenziali email non sono più abilitati."}, 410)
             return
+        if parsed.path == "/api/ai/local/status":
+            self._json(_ollama_status())
+            return
         if parsed.path == "/api/device/status":
             self._json(_device_status())
             return
@@ -2339,13 +2500,34 @@ class Handler(BaseHTTPRequestHandler):
             except OSError as exc:
                 self._json({"ok": False, "error": "Archivio firmware non riuscito: " + str(exc)[:160]}, 500)
             return
-        if parsed not in {"/api/dev/save", "/api/shutdown", "/api/gmail/connect", "/api/gmail/disconnect", "/api/gmail/send", "/api/memory", "/api/device/action", "/api/tts", "/api/esp32/device/save", "/api/esp32/device/delete", "/api/esp32/gpio", "/api/esp32/firmware/flash", "/api/ai/provider/save", "/api/ai/provider/clear", "/api/ai/provider/test", "/api/ai/provider/chat", "/api/ai/tts", "/api/ai/tts-voices"}:
+        if parsed not in {"/api/dev/save", "/api/shutdown", "/api/gmail/connect", "/api/gmail/disconnect", "/api/gmail/send", "/api/memory", "/api/device/action", "/api/tts", "/api/esp32/device/save", "/api/esp32/device/delete", "/api/esp32/gpio", "/api/esp32/firmware/flash", "/api/ai/provider/save", "/api/ai/provider/clear", "/api/ai/provider/test", "/api/ai/provider/chat", "/api/ai/local/pull", "/api/ai/local/select", "/api/ai/tts", "/api/ai/tts-voices"}:
             self._json({"error": "Endpoint non trovato."}, 404)
             return
         try:
             data = self._read_json()
         except (ValueError, json.JSONDecodeError, UnicodeDecodeError) as exc:
             self._json({"error": str(exc)}, 400)
+            return
+
+        if parsed == "/api/ai/local/pull":
+            try:
+                self._json(_ollama_start_pull(str(data.get("model", "qwen3:4b")).strip()))
+            except ValueError as exc:
+                self._json({"ok": False, "error": str(exc)}, 400)
+            except RuntimeError as exc:
+                self._json({"ok": False, "error": str(exc)}, 503)
+            return
+
+        if parsed == "/api/ai/local/select":
+            try:
+                model = str(data.get("model", "qwen3:4b")).strip()
+                if not _ollama_model_is_installed(model):
+                    raise RuntimeError("Il modello non è installato. Scaricalo prima dal pannello Agente IA.")
+                self._json(_save_ai_provider_profile({"provider": "ollama_local", "model": model}))
+            except ValueError as exc:
+                self._json({"ok": False, "error": str(exc)}, 400)
+            except RuntimeError as exc:
+                self._json({"ok": False, "error": str(exc)}, 503)
             return
 
         if parsed == "/api/ai/provider/save":

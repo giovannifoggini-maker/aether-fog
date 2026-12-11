@@ -4,14 +4,15 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 HTML = (ROOT / "index.html").read_text(encoding="utf-8")
 
-class VoiceFirst5170Tests(unittest.TestCase):
+class VoiceFirst5171Tests(unittest.TestCase):
     def test_one_second_silence_is_the_auto_send_threshold(self):
         self.assertIn("const VOICE_END_SILENCE_MS = 1000;", HTML)
         self.assertIn("},VOICE_END_SILENCE_MS);", HTML)
         self.assertNotIn("Pausa di 3 secondi rilevata", HTML)
 
-    def test_main_module_navigation_is_in_collapsible_manual_menu(self):
-        self.assertIn('id="manualNav"', HTML)
+    def test_main_module_navigation_controls_are_always_visible(self):
+        self.assertIn('<nav class="manual-nav-toolbar" id="manualNav"', HTML)
+        self.assertNotIn('<details class="manual-nav-toolbar" id="manualNav"', HTML)
         for item in ("linksBtn", "radioBtn", "contactsBtn", "mediaBtn", "cameraBtn", "translateBtn", "toolsBtn", "esp32Btn", "devBtn", "gmailBtn", "googleChatBtn"):
             self.assertIn(f'id="{item}"', HTML)
 

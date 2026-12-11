@@ -1,0 +1,22 @@
+AETHER / JARVIS 5.17.1 — REPORT VERIFICHE
+Data: 11 dicembre 2026
+
+ESITI
+- Python: compilazione server.py, launcher.py e stop.py OK.
+- JavaScript server-side: node --check su tutte le Pages Functions incluse nel controllo OK.
+- JavaScript inline di public/index.html: 3 script verificati con Node vm.Script, OK.
+- Cloudflare Pages: scripts/check-pages-build.mjs OK; 7 asset sincronizzati e Pages Functions AI/Gmail/Google Chat/profilo rilevate.
+- Suite Python: 151 test superati.
+
+CONTROLLI SPECIFICI 5.17.1
+- Comandi manuali dei moduli sempre visibili e listener presenti.
+- Installatore Windows Ollama presente e fallback path ollama.exe verificato staticamente.
+- UI per rilevamento agent, download modelli, avanzamento e attivazione presente.
+- Backend Ollama usa soltanto 127.0.0.1:11434 e i modelli Qwen 3 qwen3:4b / qwen3:1.7b allowlisted.
+- Chiamata /api/chat Ollama verificata con test simulato; nessun servizio Ollama reale è stato avviato in questo ambiente.
+- Opzione AI Ollama disponibile solo nella versione Windows locale; la pagina statica Cloudflare non può usare il server Ollama del PC.
+
+LIMITI NON SIMULABILI NELL'AMBIENTE DI TEST
+- Installazione reale di Ollama, download dei pesi Qwen, inferenza sul PC e qualità/velocità dipendono dal computer e dalla connessione dell'utente.
+- Invio reale di Google Chat richiede un webhook valido e il profilo proprietario configurato.
+- Verifica manuale dell'interfaccia nei browser Windows dell'utente non effettuata.

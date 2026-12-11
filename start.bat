@@ -1,7 +1,7 @@
 @echo off
 setlocal EnableExtensions
 cd /d "%~dp0"
-title AETHER // JARVIS HUD - AVVIO 5.15.1
+title AETHER // JARVIS HUD - AVVIO 5.17.1
 color 0E
 
 if exist "%~dp0.venv\Scripts\python.exe" (
@@ -40,7 +40,7 @@ set "RC=%ERRORLEVEL%"
 :REPORT
 echo.
 if "%RC%"=="0" (
-  echo AETHER 5.15.1: avvio completato.
+  echo AETHER 5.17.1: avvio completato.
 ) else (
   echo Avvio non completato. Controlla aether-launcher.log e aether-server.log.
   echo Codice errore: %RC%

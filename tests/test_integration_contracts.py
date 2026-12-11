@@ -182,8 +182,8 @@ class IntegrationContractTests(unittest.TestCase):
         self.assertNotIn('edge-tts', launcher)
         self.assertFalse((self.root / 'requirements-voice.txt').exists())
 
-    def test_server_build_id_is_5170(self):
-        self.assertEqual(server.BUILD_ID, '5.17.0-VOICE-FIRST')
+    def test_server_build_id_is_5171(self):
+        self.assertEqual(server.BUILD_ID, '5.17.1-OLLAMA-AGENT-RESTORE')
 
     def test_push_to_talk_keeps_interim_text_and_sends_to_ai(self):
         self.assertIn("captureInterim=text", self.html)
