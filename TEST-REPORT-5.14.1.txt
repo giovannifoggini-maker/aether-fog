@@ -1,0 +1,12 @@
+AETHER/JARVIS 5.14.1 — TEST REPORT
+
+Automated tests: 119/119 PASS.
+Python syntax: PASS (`py_compile server.py launcher.py stop.py`).
+JavaScript syntax: PASS (all Cloudflare Pages Functions).
+Cloudflare Pages structure and assets: PASS.
+Root/public HTML and service worker synchronization: PASS.
+ZIP integrity: PASS (unzip -t).
+
+Not performed in this build environment: live Gemini API calls, acoustic output assessment, physical Android/iPhone tests, physical ESP32/T-Embed flashing.
+
+Security note: API keys on Cloudflare Pages are stored in localStorage per device, not encrypted by AETHER, and are sent over HTTPS to the Cloudflare function and selected provider. Use only a personal device and clear keys before handing it over.

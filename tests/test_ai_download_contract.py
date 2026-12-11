@@ -7,8 +7,8 @@ README = (ROOT / "README.txt").read_text(encoding="utf-8")
 SERVER = (ROOT / "server.py").read_text(encoding="utf-8")
 
 class AIDownloadContractTests(unittest.TestCase):
-    def test_default_model_is_small_multilingual_q4f32(self):
-        self.assertIn("const LOCAL_AI_DEFAULT_MODEL='Llama-3.2-1B-Instruct-q4f32_1-MLC'", HTML)
+    def test_default_model_balances_local_quality_and_memory(self):
+        self.assertIn("const LOCAL_AI_DEFAULT_MODEL='Llama-3.2-3B-Instruct-q4f32_1-MLC'", HTML)
         self.assertIn("Llama-3.2-3B-Instruct-q4f32_1-MLC", HTML)
         self.assertNotIn("Qwen2.5-", HTML)
 

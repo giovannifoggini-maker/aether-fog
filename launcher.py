@@ -12,7 +12,7 @@ import webbrowser
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-BUILD_ID = "5.13.1-HF-CDN-FETCH-FIX"
+BUILD_ID = "5.14.1-MOBILE-AI-VOICE-FIX"
 PORT_FILE = ROOT / "aether.port"
 SERVER_LOG = ROOT / "aether-server.log"
 
@@ -170,11 +170,11 @@ def open_browser(url: str) -> None:
 def main() -> int:
     os.chdir(ROOT)
     say("=" * 60)
-    say(" AETHER // JARVIS HUD — LOCAL LLAMA WEBGPU 5.12.0 / FOGLABS")
+    say(" AETHER // JARVIS HUD — LOCAL AI WEBGPU 5.14.0 / FOGLABS")
     say("=" * 60)
     url = existing_instance()
     if url:
-        say("[OK] AETHER 5.12.0 è già attivo. Riutilizzo l'istanza.")
+        say("[OK] AETHER 5.14.0 è già attivo. Riutilizzo l'istanza.")
     else:
         _process, url = start_server()
     open_browser(url)

@@ -55,7 +55,7 @@ AI_PROVIDER_CREDENTIAL_FILE = APP_DATA_DIR / "ai-provider-credentials.dpapi"  # 
 AI_PROVIDER_CREDENTIAL_DIR = APP_DATA_DIR / "ai-provider-credentials"
 CUSTOM_PROVIDER_IDS = {f"custom_{index}" for index in range(1, 9)}
 AI_PROVIDER_IDS = {"local_qwen", "openai", "gemini", "anthropic", "groq", "deepseek", "mistral", "custom", *CUSTOM_PROVIDER_IDS}
-BUILD_ID = "5.13.1-HF-CDN-FETCH-FIX"
+BUILD_ID = "5.14.1-MOBILE-AI-VOICE-FIX"
 ESP32_DEVICE_FILE = APP_DATA_DIR / "esp32s3-devices.json"
 ESP32_DEVICE_SECRET_FILE = APP_DATA_DIR / "esp32s3-device-secrets.dpapi"
 ESP32_SECRET_ENTROPY = b"FogLabs-AETHER-ESP32S3-DeviceTokens-v1"
@@ -576,6 +576,91 @@ def _extract_nested_text(value) -> str:
         for item in value:
             chunks.append(_extract_nested_text(item))
     return "".join(chunks)
+
+
+def _gemini_tts_api_key() -> str:
+    secret = _ai_provider_secret("gemini")
+    key = str(secret.get("api_key", "")).strip()
+    if not key:
+        raise RuntimeError("Lo slot Google Gemini non ha una chiave salvata. Apri CONNESSIONE AI, seleziona Google Gemini, inserisci la chiave e premi SALVA PROVIDER.")
+    return key
+
+
+def _gemini_tts_voices() -> dict:
+    api_key = _gemini_tts_api_key()
+    query = urlencode({"language_code": "it-IT", "gender": "male", "pitch": "low", "context": "Conversational", "type": "prebuilt", "page_size": "100"})
+    request = Request("https://generativelanguage.googleapis.com/v1beta/voices?" + query, headers={"x-goog-api-key": api_key, "Accept": "application/json"}, method="GET")
+    try:
+        with urlopen(request, timeout=18) as response:
+            result = json.loads(response.read(2_000_000).decode("utf-8", errors="replace"))
+        voices = result.get("voices", []) if isinstance(result, dict) else []
+        if not voices:
+            fallback_query = urlencode({"language_code": "it-IT", "type": "prebuilt", "page_size": "100"})
+            fallback = Request("https://generativelanguage.googleapis.com/v1beta/voices?" + fallback_query, headers={"x-goog-api-key": api_key, "Accept": "application/json"}, method="GET")
+            with urlopen(fallback, timeout=18) as response:
+                result = json.loads(response.read(2_000_000).decode("utf-8", errors="replace"))
+            voices = result.get("voices", []) if isinstance(result, dict) else []
+    except HTTPError as exc:
+        try:
+            detail = json.loads(exc.read(400_000).decode("utf-8", errors="replace")).get("error", {}).get("message", "")
+        except Exception:
+            detail = ""
+        raise RuntimeError("Google Gemini Voice Library · HTTP " + str(exc.code) + ": " + str(detail or "Richiesta rifiutata.")[:240]) from None
+    except (URLError, TimeoutError, OSError) as exc:
+        raise RuntimeError("Catalogo voci Gemini non raggiungibile: " + str(getattr(exc, "reason", exc))[:180]) from None
+    clean = []
+    for voice in voices if isinstance(voices, list) else []:
+        if not isinstance(voice, dict):
+            continue
+        language = str(voice.get("language_code", "it-IT"))[:20]
+        identity = str(voice.get("id") or voice.get("name") or "")[:160]
+        if identity and language.lower().startswith("it"):
+            clean.append({"id": identity, "display_name": str(voice.get("display_name") or voice.get("name") or identity)[:120], "language_code": language, "gender": str(voice.get("gender", ""))[:20], "pitch": str(voice.get("pitch", ""))[:20], "description": str(voice.get("description", ""))[:180]})
+    return {"ok": True, "voices": clean, "model": "gemini-3.8-flash-lite-tts"}
+
+
+def _gemini_tts_audio(text: str, voice: str) -> bytes:
+    clean_text = str(text or "").strip()
+    voice_id = str(voice or "").strip()
+    if not clean_text or len(clean_text) > 3000:
+        raise ValueError("Il testo vocale deve contenere da 1 a 3000 caratteri.")
+    if not re.fullmatch(r"[A-Za-z0-9._:-]{1,160}", voice_id):
+        raise ValueError("Identificativo voce Gemini non valido.")
+    api_key = _gemini_tts_api_key()
+    payload = {
+        "model": "gemini-3.8-flash-lite-tts",
+        "input": [{"type": "user_input", "content": [{"type": "text", "text": clean_text, "annotations": [{"type": "speech_metadata", "style": "Italian. Natural mature masculine voice, warm low resonance, calm confident professional assistant, smooth conversational pacing, clear diction, and short pauses at punctuation. Read the supplied text verbatim without adding or omitting words." if voice_id in {"Achird","Algenib","Algieba","Alnilam","Charon","Enceladus","Fenrir","Iapetus","Orus","Puck","Rasalgethi","Sadachbia","Sadaltager","Schedar","Umbriel","Zubenelgenubi"} else "Italian. Natural, calm and precise conversational delivery, smooth pacing, clear diction, and short pauses at punctuation. Read the supplied text verbatim without adding or omitting words."}]}]}],
+        "response_format": {"type": "audio"},
+        "generation_config": {"speech_config": [{"voice": voice_id}]},
+    }
+    request = Request("https://generativelanguage.googleapis.com/v1beta/interactions", data=json.dumps(payload, ensure_ascii=False).encode("utf-8"), headers={"x-goog-api-key": api_key, "Content-Type": "application/json", "Accept": "application/json"}, method="POST")
+    try:
+        with urlopen(request, timeout=65) as response:
+            result = json.loads(response.read(24 * 1024 * 1024).decode("utf-8", errors="replace"))
+    except HTTPError as exc:
+        try:
+            body = json.loads(exc.read(400_000).decode("utf-8", errors="replace"))
+            detail = body.get("error", {}).get("message", "")
+        except Exception:
+            detail = ""
+        raise RuntimeError("Gemini TTS · HTTP " + str(exc.code) + ": " + str(detail or "Richiesta rifiutata.")[:260]) from None
+    except (URLError, TimeoutError, OSError) as exc:
+        raise RuntimeError("Gemini TTS non raggiungibile: " + str(getattr(exc, "reason", exc))[:180]) from None
+    audio_part = None
+    for step in result.get("steps", []) if isinstance(result, dict) else []:
+        if step.get("type") == "model_output":
+            for part in step.get("content", []):
+                if part.get("type") == "audio" and isinstance(part.get("data"), str):
+                    audio_part = part
+    if not audio_part:
+        raise RuntimeError("Gemini non ha restituito un blocco audio.")
+    try:
+        audio = base64.b64decode(audio_part["data"], validate=True)
+    except Exception:
+        raise RuntimeError("Il blocco audio Gemini non è codificato correttamente.") from None
+    if len(audio) < 44 or len(audio) > 18 * 1024 * 1024 or not audio.startswith(b"RIFF") or audio[8:12] != b"WAVE":
+        raise RuntimeError("Gemini ha restituito un WAV non valido o troppo grande.")
+    return audio
 
 
 def _ai_provider_request(messages, max_tokens: int = 420, temperature: float = 0.35) -> str:
@@ -1200,7 +1285,7 @@ def _esp32_http(device: dict, token: str, endpoint: str, method: str = "GET", bo
     host = _esp32_validate_host(device.get("host"))
     if not endpoint.startswith("/api/v1/") or ".." in endpoint or "\\" in endpoint:
         raise ValueError("Endpoint ESP32 non valido.")
-    headers = {"Authorization": "Bearer " + token, "Accept": "application/json", "User-Agent": "AETHER-FogLabs/5.12.0"}
+    headers = {"Authorization": "Bearer " + token, "Accept": "application/json", "User-Agent": "AETHER-FogLabs/5.14.0"}
     if body is not None:
         headers["Content-Type"] = "application/octet-stream"
     if extra_headers:
@@ -1361,7 +1446,7 @@ def _radio_browser_json(path: str, params: dict[str, str] | None = None) -> obje
     for mirror in RADIO_BROWSER_MIRRORS:
         request = Request(
             mirror + path + query,
-            headers={"Accept": "application/json", "User-Agent": "AETHER-FogLabs/5.12.0 (local radio player)"},
+            headers={"Accept": "application/json", "User-Agent": "AETHER-FogLabs/5.14.0 (local radio player)"},
             method="GET",
         )
         try:
@@ -1698,7 +1783,7 @@ def research_web(query: str, limit: int = 5) -> dict:
         # A lightweight Wikipedia API fallback is more reliable for background/encyclopedic facts.
         try:
             wiki_url = "https://it.wikipedia.org/w/api.php?" + urlencode({"action": "query", "list": "search", "srsearch": clean, "format": "json", "utf8": 1, "srlimit": safe_limit})
-            with urlopen(Request(wiki_url, headers={"User-Agent": "AETHER-FogLabs/5.12.0 (local assistant research)"}), timeout=6) as response:
+            with urlopen(Request(wiki_url, headers={"User-Agent": "AETHER-FogLabs/5.14.0 (local assistant research)"}), timeout=6) as response:
                 payload = json.loads(response.read(700_000).decode("utf-8", errors="replace"))
             for item in payload.get("query", {}).get("search", []):
                 title = str(item.get("title", "")).strip()
@@ -1871,7 +1956,7 @@ try {
 
 
 class Handler(BaseHTTPRequestHandler):
-    server_version = "AETHER local/5.13.1"
+    server_version = "AETHER local/5.14.0"
 
     def log_message(self, fmt: str, *args: object) -> None:
         # No request body or API key logging.
@@ -1996,6 +2081,12 @@ class Handler(BaseHTTPRequestHandler):
             return
         if parsed.path in {"/api/tts/status", "/api/tts/voices"}:
             self._json(windows_tts_voices())
+            return
+        if parsed.path == "/api/ai/tts-voices":
+            try:
+                self._json(_gemini_tts_voices())
+            except RuntimeError as exc:
+                self._json({"ok": False, "error": str(exc)}, 502)
             return
         if parsed.path == "/api/memory":
             self._json({"ok": True, **load_assistant_memory(), "storage": "LOCALAPPDATA"})
@@ -2212,6 +2303,15 @@ class Handler(BaseHTTPRequestHandler):
             except Exception as exc:
                 self._json({"ok": False, "error": "Ricerca web non riuscita: " + str(exc)[:180], "results": []}, 502)
             return
+        if parsed == "/api/ai/tts-voices":
+            try:
+                self._read_json()  # consume the POST body; the local server reads the protected DPAPI key
+                self._json(_gemini_tts_voices())
+            except ValueError as exc:
+                self._json({"ok": False, "error": str(exc)}, 400)
+            except RuntimeError as exc:
+                self._json({"ok": False, "error": str(exc)}, 502)
+            return
         if parsed == "/api/tts/stop":
             try:
                 self._read_json()  # consume the small JSON body before returning the connection
@@ -2239,7 +2339,7 @@ class Handler(BaseHTTPRequestHandler):
             except OSError as exc:
                 self._json({"ok": False, "error": "Archivio firmware non riuscito: " + str(exc)[:160]}, 500)
             return
-        if parsed not in {"/api/dev/save", "/api/shutdown", "/api/gmail/connect", "/api/gmail/disconnect", "/api/gmail/send", "/api/memory", "/api/device/action", "/api/tts", "/api/esp32/device/save", "/api/esp32/device/delete", "/api/esp32/gpio", "/api/esp32/firmware/flash", "/api/ai/provider/save", "/api/ai/provider/clear", "/api/ai/provider/test", "/api/ai/provider/chat"}:
+        if parsed not in {"/api/dev/save", "/api/shutdown", "/api/gmail/connect", "/api/gmail/disconnect", "/api/gmail/send", "/api/memory", "/api/device/action", "/api/tts", "/api/esp32/device/save", "/api/esp32/device/delete", "/api/esp32/gpio", "/api/esp32/firmware/flash", "/api/ai/provider/save", "/api/ai/provider/clear", "/api/ai/provider/test", "/api/ai/provider/chat", "/api/ai/tts", "/api/ai/tts-voices"}:
             self._json({"error": "Endpoint non trovato."}, 404)
             return
         try:
@@ -2266,7 +2366,7 @@ class Handler(BaseHTTPRequestHandler):
                 self._json({"ok": False, "error": "Rimozione provider non riuscita: " + str(exc)[:140]}, 500)
             return
 
-        if parsed in {"/api/ai/provider/test", "/api/ai/provider/chat"}:
+        if parsed in {"/api/ai/provider/test", "/api/ai/provider/chat", "/api/ai/tts", "/api/ai/tts-voices"}:
             try:
                 if parsed.endswith("/test"):
                     answer = _ai_provider_request([{"role": "user", "content": "Rispondi soltanto con la parola OK."}], max_tokens=32, temperature=0)
@@ -2280,6 +2380,26 @@ class Handler(BaseHTTPRequestHandler):
                 self._json({"ok": False, "error": str(exc)}, 502)
             except (TypeError, OverflowError) as exc:
                 self._json({"ok": False, "error": "Parametri provider non validi: " + str(exc)[:120]}, 400)
+            return
+
+        if parsed == "/api/ai/tts":
+            try:
+                audio = _gemini_tts_audio(str(data.get("text", "")), str(data.get("voice", "")))
+                self.send_response(200)
+                self.send_header("Content-Type", "audio/wav")
+                self.send_header("Content-Length", str(len(audio)))
+                self.send_header("Cache-Control", "no-store, max-age=0")
+                self.send_header("X-Content-Type-Options", "nosniff")
+                self.send_header("Content-Disposition", 'inline; filename="aether-voice.wav"')
+                self.end_headers()
+                try:
+                    self.wfile.write(audio)
+                except (BrokenPipeError, ConnectionResetError):
+                    pass
+            except ValueError as exc:
+                self._json({"ok": False, "error": str(exc)}, 400)
+            except RuntimeError as exc:
+                self._json({"ok": False, "error": str(exc)}, 502)
             return
 
         if parsed == "/api/tts":
@@ -2447,7 +2567,7 @@ def main() -> None:
 
     url = f"http://127.0.0.1:{port}/"
     print("=" * 60)
-    print(" AETHER // JARVIS HUD — LOCAL WEBGPU 5.12.0")
+    print(" AETHER // JARVIS HUD — LOCAL WEBGPU 5.14.0")
     print("=" * 60)
     print(f"Interfaccia: {url}")
     try:

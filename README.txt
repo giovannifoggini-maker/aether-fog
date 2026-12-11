@@ -1,4 +1,4 @@
-AETHER/JARVIS 5.13.1 — GITHUB + CLOUDFLARE PAGES / FOGLABS T-EMBED
+AETHER/JARVIS 5.14.1 — MOBILE AI + NATURAL VOICE / GITHUB + CLOUDFLARE / FOGLABS T-EMBED
 
 DEPLOY WEB
 - La cartella public/ contiene soltanto gli asset pubblici del sito.
@@ -283,3 +283,22 @@ AETHER 5.10.5 — WEBLLM MODEL LOAD / READY FIX
 - Se WebLLM segnala che il modello non risulta caricato, AETHER esegue un singolo reload del modello selezionato e riprova la richiesta una volta.
 - Il test connessione locale usa lo stesso percorso di inferenza e include un messaggio system iniziale.
 - Nessun modello o runtime alternativo viene installato; restano invariati i modelli Llama 3.2 1B/3B e la cache del browser.
+
+
+AETHER/JARVIS 5.14.1 — MOBILE AI / NATURAL VOICE FIX
+- Le credenziali API cloud e il provider attivo sul deployment Pages sono salvati in localStorage per dispositivo; migrazione automatica dalle vecchie chiavi sessionStorage v1. Non vengono sincronizzati tra PC e telefono. L'utente deve configurare una chiave nel browser di ogni dispositivo. Le chiavi browser non sono cifrate da AETHER: usa solo dispositivi personali e rimuovile con DIMENTICA CHIAVE.
+- Su dispositivi mobili WebGPU locale viene disabilitato esplicitamente; se è presente uno slot cloud salvato viene selezionato al posto del modello locale. Senza uno slot configurato l'app apre le istruzioni invece di tentare un download LLM locale sul telefono.
+- Chat Gemini Cloudflare usa streaming SSE; livello di ragionamento LOW in RAPIDA, MEDIUM in NORMALE e HIGH in FOCUS/MASSIMA. Modello consigliato: gemini-3.8-flash, configurato dall'utente.
+- Sintesi vocale Gemini Natural usa il modello gemini-3.8-flash-lite-tts. Il catalogo selezionabile include 30 voci predefinite, più eventuali voci estese italiane restituite dall'API. Il catalogo delle 30 voci predefinite è visibile anche senza chiave; le voci Gemini si attivano dopo aver salvato la chiave. Preselezione Orus, voce maschile ferma, quando Gemini è configurato. È necessaria una chiave Gemini salvata in uno slot Gemini (può restare inattivo mentre la chat usa un altro provider). Le richieste TTS possono consumare quota e avere costi.
+- Restano disponibili le voci realmente esposte da Edge/Windows/browser; non vengono inventate etichette Windows non presenti sul dispositivo.
+- Su iOS/Android, il microfono usa SpeechRecognition se disponibile oppure MediaRecorder + trascrizione cloud su OpenAI, Groq o Gemini. Per microfono/camera serve HTTPS e permesso esplicito. La riproduzione vocale viene sbloccata dal gesto dell'utente per i browser mobili.
+- La voce naturale Gemini è un servizio cloud; senza chiave Gemini vengono usate soltanto le voci presenti nel dispositivo.
+
+
+## VERSIONE 5.14.1 — CORREZIONI VOCE E MOBILE
+- Catalogo Gemini di 30 voci predefinite sempre visibile. Senza chiave le opzioni sono disabilitate e il menu spiega come attivarle, evitando errori al primo avvio.
+- Voci maschili ufficiali raggruppate per prime; Orus è la selezione iniziale JARVIS (timbro fermo). Charon, Algieba, Algenib, Iapetus, Rasalgethi e altre voci sono disponibili. Non vengono inventati nomi di voci Windows.
+- Gemini TTS usa `gemini-3.8-flash-lite-tts`, progettato per una minore latenza nei flussi conversazionali. Frasi vocali mobile suddivise in blocchi più contenuti.
+- Profilo vocale maschile applicato soltanto alle voci maschili; le voci femminili non ricevono istruzioni vocali in conflitto.
+- Sui telefoni il pannello distingue riconoscimento vocale browser e push-to-talk con registrazione/trascrizione cloud. L'attivazione continua con parola di risveglio non è garantita da tutti i browser mobili.
+- Per usare il TTS Gemini serve una chiave nel profilo Gemini del browser in uso. Le chiavi sul PC non vengono trasferite al telefono.

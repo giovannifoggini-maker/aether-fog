@@ -1,0 +1,8 @@
+AETHER/JARVIS 5.14.0 — TEST REPORT
+
+Python unit tests: 113/113 PASS
+Python bytecode compile: PASS
+Cloudflare Pages JS syntax checks: PASS
+Pages build check: PASS (7 static assets synchronized, Pages Functions at repository root, HTTPS Web Serial supported)
+
+Not performed in this environment: real Gemini/OpenAI provider requests, Gemini TTS audio playback on a physical phone, iPhone/Android permission tests, or ESP32 physical flashing. These require the user's API credentials, network and device.

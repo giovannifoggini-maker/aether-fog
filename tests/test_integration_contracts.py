@@ -98,7 +98,8 @@ class IntegrationContractTests(unittest.TestCase):
         self.assertNotIn('/api/ai/chat', source)
         self.assertNotIn('/api/ai/status', source)
         self.assertNotIn('/api/ai/translate', source)
-        self.assertFalse((self.root / 'functions/api/ai/chat.js').exists())
+        self.assertTrue((self.root / 'functions/api/ai/chat.js').exists())
+        self.assertTrue((self.root / 'functions/api/ai/transcribe.js').exists())
         self.assertFalse((self.root / 'functions/api/ai/status.js').exists())
         self.assertFalse((self.root / 'functions/api/ai/translate.js').exists())
 
@@ -181,8 +182,8 @@ class IntegrationContractTests(unittest.TestCase):
         self.assertNotIn('edge-tts', launcher)
         self.assertFalse((self.root / 'requirements-voice.txt').exists())
 
-    def test_server_build_id_is_5131(self):
-        self.assertEqual(server.BUILD_ID, '5.13.1-HF-CDN-FETCH-FIX')
+    def test_server_build_id_is_5141(self):
+        self.assertEqual(server.BUILD_ID, '5.14.1-MOBILE-AI-VOICE-FIX')
 
     def test_push_to_talk_keeps_interim_text_and_sends_to_ai(self):
         self.assertIn("captureInterim=text", self.html)
@@ -195,10 +196,14 @@ class IntegrationContractTests(unittest.TestCase):
         self.assertIn('if(pausedForReply&&!manualStopPending)return;', self.html)
         self.assertIn("if(!recognitionActive&&!recognitionStarting)startRecognition()", self.html)
 
-    def test_voice_ui_uses_only_installed_system_and_browser_voices(self):
+    def test_voice_ui_uses_real_system_browser_and_gemini_catalog_voices(self):
         self.assertIn('id="voiceName"', self.html)
-        self.assertIn('id="voiceTest"', self.html)
-        self.assertIn('Non vengono installati pacchetti o voci vocali aggiuntive.', self.html)
+        self.assertIn('browser::', self.html)
+        self.assertIn('sapi::', self.html)
+        self.assertIn('gemini-tts::', self.html)
+        self.assertIn('GEMINI_PREBUILT_VOICES', self.html)
+        self.assertIn('loadGeminiTtsVoices', self.html)
+        self.assertIn('speechSynthesis', self.html)
 
     def test_natural_browser_voices_are_prioritized_without_voice_installation(self):
         self.assertIn('isNaturalBrowserVoice', self.html)
@@ -225,12 +230,12 @@ class IntegrationContractTests(unittest.TestCase):
         self.assertNotIn('recognition?.stop()', block)
         self.assertNotIn("speak('Sono in ascolto.'", block)
 
-    def test_short_factual_questions_trigger_web_research(self):
-        self.assertIn("const text=String(message||'').trim();if(text.length<5)return false;", self.html)
-        self.assertIn('questionLead=', self.html)
-        self.assertIn("cos['’](?:e|è)", self.html)
-        self.assertIn('(?=\\s|$|[?!.,])/iu', self.html)
-        self.assertIn('non colmare le lacune inventando', self.html)
+    def test_ordinary_questions_skip_slow_web_research_roundtrip(self):
+        section = self.html[self.html.index('function shouldResearchMessage(message)'):self.html.index('async function fetchResearch(message)')]
+        self.assertNotIn('text.length>=24', section)
+        self.assertNotIn('questionLead=', section)
+        self.assertIn('prezzo attuale', section)
+        self.assertIn('fonti attendibili', section)
 
     def test_local_research_endpoint_and_sources_are_wired(self):
         self.assertIn("fetchResearch(message)", self.html)
@@ -359,11 +364,19 @@ class IntegrationContractTests(unittest.TestCase):
         memory = (self.root / 'functions/api/memory.js').read_text(encoding='utf-8')
         self.assertIn('memoria condivisa configura Cloudflare Access', memory)
 
-    def test_ai_function_directory_contains_only_prompt_logic(self):
+    def test_ai_function_directory_exposes_secure_chat_and_transcription_routes(self):
         names = sorted(path.name for path in (self.root / 'functions/api/ai').iterdir())
-        self.assertEqual(names, ['prompts.js'])
-        api_files = sorted(path.name for path in (self.root / 'functions/api').iterdir())
-        self.assertEqual(api_files, ['_shared.js', 'ai', 'memory.js', 'radio', 'research.js'])
+        self.assertEqual(names, ['chat.js', 'prompts.js', 'transcribe.js', 'tts-voices.js', 'tts.js'])
+        chat = (self.root / 'functions/api/ai/chat.js').read_text(encoding='utf-8')
+        transcribe = (self.root / 'functions/api/ai/transcribe.js').read_text(encoding='utf-8')
+        tts = (self.root / 'functions/api/ai/tts.js').read_text(encoding='utf-8')
+        tts_voices = (self.root / 'functions/api/ai/tts-voices.js').read_text(encoding='utf-8')
+        self.assertIn('sameOrigin(request)', tts)
+        self.assertIn('sameOrigin(request)', tts_voices)
+        self.assertIn('streamRequested', chat)
+        self.assertIn('text/event-stream', chat)
+        self.assertIn('api.openai.com/v1/audio/transcriptions', transcribe)
+        self.assertIn('api.groq.com/openai/v1/audio/transcriptions', transcribe)
 
 
 
@@ -375,8 +388,9 @@ class IntegrationContractTests(unittest.TestCase):
         self.assertIn('virgola del vocativo', prompt)
         self.assertIn('spazio dopo virgole, punti e due punti', prompt)
         self.assertIn('paragrafi separati da una riga vuota', prompt)
-        self.assertIn('virgola del vocativo', cloud_prompt)
-        self.assertIn('uno dopo virgole e punti', cloud_prompt)
+        self.assertIn('vocativo «Signore,»', cloud_prompt)
+        self.assertIn('nessuno spazio prima', cloud_prompt)
+        self.assertIn('una riga vuota', cloud_prompt)
         self.assertIn('function ensureSignoreVocative(text)', source)
         self.assertIn("return 'Signore, '+first+clean.slice(1)", source)
 

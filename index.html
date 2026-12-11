@@ -381,7 +381,7 @@ body:after{opacity:.12;background-image:linear-gradient(rgba(194,150,105,.105) 1
  .topright .subbtn{min-width:0;width:100%;padding:9px 4px;font-size:8px;letter-spacing:.025em}
  .center{padding:13px 10px}.core-wrap{width:166px;height:166px}
  .focus-row{grid-template-columns:1fr;padding:9px;gap:8px}
- .voice-source-field,.focus-hint,.voice-test{grid-column:1}
+ .voice-source-field,.focus-hint,.voice-test,.voice-refresh{grid-column:1}
  .controls{width:100%}.controls .primary{flex:1 1 100%;width:100%;min-width:0}
  .controls .subbtn{flex:1 1 42%;min-width:0}
  .chatbar{gap:6px}.chatbar input{font-size:16px;padding:12px 10px}.send{padding:0 12px}
@@ -657,8 +657,20 @@ body:before,body:after{display:none!important;content:none!important}
 .settings{background:rgba(0,0,0,.91)!important;backdrop-filter:blur(8px)}.dialog{border:1px solid rgba(222,164,88,.26)!important;border-radius:0!important;background:#050505!important;box-shadow:0 24px 80px #000!important}.dialog h2{color:#f0d7b0}.dialog p,.dialog label{color:#a78c64}.dialog input,.dialog textarea,.dialog select{border-radius:0!important;background:#020202!important;border-color:rgba(222,164,88,.23)!important;color:#eee0c8!important}
 @media(max-width:1120px){.top{grid-template-columns:1fr;gap:10px}.topright{justify-content:flex-start}.grid{grid-template-columns:minmax(150px,190px) minmax(0,1fr) minmax(150px,190px);gap:12px}.core-wrap{width:clamp(330px,37vw,440px)!important}}
 @media(max-width:850px){.shell{padding:12px 14px 10px}.grid{grid-template-columns:1fr;gap:10px}.center{grid-column:1;grid-row:1;padding:0 2px}.core-wrap{width:min(76vw,430px)!important}.side{display:grid;grid-template-columns:1fr 1fr;gap:0 15px;padding:7px 10px}.side .paneltitle,.side .smallnote{grid-column:1/-1}.side.left{grid-row:2}.side.right{grid-row:3}.topright{justify-content:flex-start}.topright .subbtn{padding:8px 8px}}
-@media(max-width:560px){.shell{padding:10px 10px 8px}.top{padding:2px 0 10px}.brand{min-width:0}.brandmark{width:32px;height:32px}.brand h1{font-size:14px}.brand small{font-size:7px}.topright{width:100%;overflow-x:auto}.topright .online,.topright .clock{display:none}.topright .subbtn{font-size:7px;padding:8px 7px}.grid{padding:12px 0 8px}.core-wrap{width:min(86vw,350px)!important}.orb-label{font-size:6px}.state-line{font-size:8px}.subtitle{font-size:12px;padding:9px 8px}.controls{gap:6px}.primary{flex:1 1 100%;min-width:0}.controls .subbtn{flex:1}.focus-row{grid-template-columns:1fr}.voice-source-field,.focus-hint,.voice-test{grid-column:1}.chatbar{margin-top:9px}.chatbar input{font-size:15px}.bottom{flex-wrap:wrap;justify-content:center;text-align:center}.side{font-size:8px}}
+@media(max-width:560px){.shell{padding:10px 10px 8px}.top{padding:2px 0 10px}.brand{min-width:0}.brandmark{width:32px;height:32px}.brand h1{font-size:14px}.brand small{font-size:7px}.topright{width:100%;overflow-x:auto}.topright .online,.topright .clock{display:none}.topright .subbtn{font-size:7px;padding:8px 7px}.grid{padding:12px 0 8px}.core-wrap{width:min(86vw,350px)!important}.orb-label{font-size:6px}.state-line{font-size:8px}.subtitle{font-size:12px;padding:9px 8px}.controls{gap:6px}.primary{flex:1 1 100%;min-width:0}.controls .subbtn{flex:1}.focus-row{grid-template-columns:1fr}.voice-source-field,.focus-hint,.voice-test,.voice-refresh{grid-column:1}.chatbar{margin-top:9px}.chatbar input{font-size:15px}.bottom{flex-wrap:wrap;justify-content:center;text-align:center}.side{font-size:8px}}
 
+
+@supports(height:100dvh){.shell{min-height:100dvh}}
+@media(max-width:720px){
+  html,body{width:100%;max-width:100%;overflow-x:hidden;overscroll-behavior-x:none}
+  .shell{width:100%;max-width:100%;padding-left:max(10px,env(safe-area-inset-left));padding-right:max(10px,env(safe-area-inset-right));padding-bottom:max(12px,env(safe-area-inset-bottom))}
+  .topright{max-width:100%;min-width:0;gap:6px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
+  .topright button,.controls button,.chatbar button{min-height:42px;touch-action:manipulation}
+  .chatbar{width:100%;min-width:0;grid-template-columns:minmax(0,1fr) auto}
+  .chatbar input{min-width:0;width:100%}
+  .advanced-panel,.modal-dialog,.settings-dialog{max-width:100%;min-width:0}
+  select,input,textarea{max-width:100%;font-size:16px}
+}
 </style>
 <style>
 /* 5.7: neural voice switch */
@@ -777,6 +789,29 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
 @media(max-width:560px){.provider-config-actions{display:grid;grid-template-columns:1fr}.provider-config-actions button{width:100%}.provider-grid{grid-template-columns:1fr}}
 .provider-config-card .gmail-help{color:#9e8665!important}
 #aiProviderStatus.ok{color:#e5b875!important;border-color:rgba(219,150,59,.34)!important}
+
+/* 5.14 mobile hardening: stable viewport, scrollable panels and touch targets. */
+@supports(height:100svh){.shell{min-height:100svh}}
+@supports(height:100dvh){.shell{min-height:100dvh}}
+@media(max-width:720px){
+  body{min-height:100svh;min-height:100dvh;overflow-y:auto;-webkit-text-size-adjust:100%}
+  .shell{min-height:100svh;min-height:100dvh;height:auto;padding-bottom:calc(18px + env(safe-area-inset-bottom))}
+  .dialog,.settings-dialog,.dev-modal,.modal-dialog{width:min(96vw,760px);max-height:calc(100dvh - 24px);overflow-y:auto;overscroll-behavior:contain}
+  .settings{align-items:flex-start!important;padding-top:max(12px,env(safe-area-inset-top));padding-bottom:max(12px,env(safe-area-inset-bottom));overflow-y:auto}
+  .provider-config-card,.local-ai-card,.dialog{min-width:0;overflow-wrap:anywhere}
+  .provider-grid{grid-template-columns:1fr!important}
+  .provider-config-card input,.provider-config-card select,.provider-config-card button,.focus-row select,.chatbar button{min-height:44px}
+  #pushBtn{min-height:54px;touch-action:none;-webkit-user-select:none;user-select:none}
+  .focus-row{margin-left:auto;margin-right:auto}
+}
+@media(max-width:420px){
+  .topright .subbtn{white-space:nowrap;flex:0 0 auto}
+  .topright{padding-bottom:3px}
+  .side{grid-template-columns:1fr!important}
+  .side .paneltitle,.side .smallnote{grid-column:1}
+  .controls .subbtn{font-size:8px;letter-spacing:.04em;padding:10px 8px}
+  .chatbar{position:relative;z-index:4}
+}
 </style>
 </head>
 <body class="booting">
@@ -797,7 +832,7 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
   <header class="top">
     <div class="brand">
       <svg class="brandmark" viewBox="0 0 64 64" fill="none" aria-hidden="true"><path d="M32 4 58 19v26L32 60 6 45V19L32 4Z" stroke="#ffad32" stroke-width="1.2"/><path d="m32 13 17 10v18L32 51 15 41V23l17-10Z" stroke="#ffad32" opacity=".45"/><path d="m21 40 11-21 11 21M25 33h14" stroke="#ffe0a6" stroke-width="2" stroke-linecap="round"/><circle cx="32" cy="32" r="3" fill="#ffad32"/></svg>
-      <div><h1>AETHER <span style="color:#ffb13b">//</span> JARVIS HUD</h1><small>PERSONAL AI INTERFACE&nbsp; / &nbsp;BY FOGLABS · V 5.13.1</small></div>
+      <div><h1>AETHER <span style="color:#ffb13b">//</span> JARVIS HUD</h1><small>PERSONAL AI INTERFACE&nbsp; / &nbsp;BY FOGLABS · V 5.14.1</small></div>
     </div>
     <div class="topright"><span class="online"><i class="dot"></i> SYS.ONLINE</span><span class="clock" id="clock">00:00:00</span><button class="subbtn" id="linksBtn">COLLEGAMENTI</button><button class="subbtn" id="radioBtn">RADIO</button><button class="subbtn" id="contactsBtn">CONTATTI</button><button class="subbtn" id="mediaBtn">MUSICA</button><button class="subbtn" id="cameraBtn">CAMERA</button><button class="subbtn" id="translateBtn">TRADUZIONE</button><button class="subbtn" id="toolsBtn">STRUMENTI</button><button class="subbtn" id="esp32Btn">ESP32-S3</button><button class="subbtn" id="devBtn">DEV LAB</button><button class="subbtn" id="gmailBtn">BOZZE MAIL</button><button class="subbtn" id="settingsBtn">CONNESSIONE AI</button></div>
   </header>
@@ -833,14 +868,14 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
       <div class="focus-row" aria-label="Impostazioni di concentrazione e voce">
         <div class="focus-field"><label for="focusLevel">LIVELLO DI CONCENTRAZIONE</label><select id="focusLevel"><option value="rapid">RAPIDA</option><option value="normal" selected>NORMALE</option><option value="focus">FOCUS</option><option value="maximum">MASSIMA</option></select></div>
         <div class="focus-field"><label for="voicePreset">PROFILO VOCALE</label><select id="voicePreset"><option value="cinema">CINEMATICO</option><option value="natural" selected>NATURALE</option><option value="dynamic">DINAMICO</option></select></div>
-        <div class="focus-field voice-source-field"><label for="voiceName">VOCE DI SISTEMA · WINDOWS / BROWSER</label><select id="voiceName"><option value="">SELEZIONE AUTOMATICA</option></select></div>
+        <div class="focus-field voice-source-field"><label for="voiceName">VOCE JARVIS · NATURALE / WINDOWS / BROWSER</label><select id="voiceName"><option value="">SELEZIONE AUTOMATICA</option></select><button class="subbtn voice-refresh" id="voiceRefresh" type="button">RILEVA VOCI DISPONIBILI</button></div>
         <div class="audio-output-control"><label for="outputVolume">VOLUME USCITA <strong id="outputVolumeValue">100%</strong></label><input id="outputVolume" type="range" min="0" max="100" value="100" step="1"></div>
         <button class="subbtn voice-test" id="voiceTest" type="button">PROVA USCITA AUDIO</button><button class="subbtn voice-test" id="micTest" type="button">TEST INGRESSO MICROFONO</button>
         <div class="focus-hint" id="focusHint">NORMALE · Risposte equilibrate. I livelli regolano le istruzioni e la lunghezza delle risposte del motore locale.</div>
       </div>
       <div class="hint">DI’ «JARVIS» → SEGNALE ACUSTICO E NUCLEO VERDE → PRONUNCIA IL COMANDO. DOPO 3 SECONDI DI SILENZIO AETHER MOSTRA LA TRASCRIZIONE E LA INVIA ALL’IA.</div>
-      <div class="focus-hint" style="max-width:640px;text-align:center">INGRESSO: riconoscimento vocale Chrome/Edge (può richiedere Internet). USCITA: scegli una voce italiana già presente in Windows o nel browser. Non vengono installati pacchetti o voci vocali aggiuntive. La voce selezionata viene usata anche per PROVA USCITA AUDIO. Premi SPEGNI ASCOLTO per interrompere tutto.</div>
-      <div class="focus-hint" style="max-width:640px;text-align:center">RICERCA: le domande informative consultano automaticamente fonti web; la query viene inviata al motore di ricerca e i collegamenti usati sono mostrati sotto la risposta.</div>
+      <div class="focus-hint" id="voiceCompatibilityHint" style="max-width:640px;text-align:center">VOCE NATURALE GEMINI: richiede una chiave Gemini salvata anche in questo browser. Il testo della risposta viene inviato a Google per generare l’audio; può consumare quota e il livello gratuito può prevedere uso dei dati per migliorare i servizi. Le voci locali non richiedono componenti aggiuntivi. INGRESSO: usa il riconoscimento del browser oppure il microfono con trascrizione cloud configurata.</div>
+      <div class="focus-hint" style="max-width:640px;text-align:center">RICERCA: per risposte rapide non parte una ricerca automatica. Usa “cerca”, “verifica”, “ultime notizie” o “prezzo attuale” quando desideri fonti aggiornate.</div>
       </details>
       <form class="chatbar" id="chatForm"><input id="messageInput" type="text" maxlength="8000" autocomplete="off" placeholder="Oppure scrivi un messaggio ad AETHER..."><button class="send" type="submit">INVIA ↗</button></form>
     </section>
@@ -864,13 +899,13 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
   <div class="dialog">
     <button class="close" id="closeSettings" aria-label="Chiudi">×</button>
     <h2 id="settingsTitle">AETHER / AI ENGINE SELECTOR</h2>
-    <p>Scegli il motore locale scaricabile sul PC oppure un provider API configurato da te. I provider cloud sono disattivi finché non inserisci una chiave e un ID modello; nessuna chiave o modello remoto viene precompilato.</p>
+    <p>Scelga un modello locale WebGPU oppure configuri un provider API. Su telefoni e browser senza WebGPU usi un provider API. Le chiavi cloud sono salvate nel browser di questo dispositivo e inviate via HTTPS solo quando serve una risposta; non vengono sincronizzate tra PC e telefono.</p>
     <div class="metric"><span>MOTORE ATTIVO</span><strong id="aiEngineName">IA LOCALE · WEBGPU</strong></div>
     <div class="metric"><span>MEMORIA CONVERSAZIONI</span><strong id="memoryStatus">CARICAMENTO…</strong></div>
     <div class="metric"><span>MODEL CACHE</span><strong id="modelCacheStatus">CACHE DEL BROWSER</strong></div>
     <div class="dialogactions"><button class="subbtn" id="clearMemoryBtn" type="button">CANCELLA MEMORIA CONVERSAZIONI</button></div>
     <section class="provider-config-card" aria-label="Provider IA selezionabili">
-      <h3 class="provider-card-title">01 / SLOT PROVIDER IA</h3><p class="gmail-help">Configura separatamente OpenAI, Gemini, Claude, Groq, DeepSeek e Mistral, oltre a 8 slot API personalizzati indipendenti. Ogni slot conserva nome, modello, endpoint e chiave distinti. I campi partono vuoti.</p>
+      <h3 class="provider-card-title">01 / SLOT PROVIDER IA</h3><div class="provider-status">SU TELEFONO: il PC e il telefono non condividono le API key. Configura il provider direttamente qui, in questo browser. Modello consigliato Gemini: gemini-3.8-flash.</div><p class="gmail-help">Configura OpenAI, Gemini, Claude, Groq, DeepSeek, Mistral e 8 slot personalizzati. Su Cloudflare le chiavi vengono salvate nel browser di questo dispositivo (non si sincronizzano tra PC e telefono); usa solo dispositivi personali e rimuovile da DIMENTICA CHIAVE. Su Windows locale sono protette da DPAPI. Per la trascrizione vocale da telefono sono supportati OpenAI, Groq e Gemini.</p>
       <label for="aiProvider">MOTORE IA</label>
       <select id="aiProvider" class="local-ai-select">
         <option value="local_qwen">IA LOCALE · WEBGPU · NESSUNA API</option>
@@ -916,15 +951,16 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
         </div>
         <div class="provider-status" id="aiProviderStatus">NESSUN PROVIDER CLOUD CONFIGURATO · INSERISCI CHIAVE E MODEL ID.</div>
       </div>
-      <div id="cloudProviderUnavailable" class="provider-status" hidden>Le chiavi personali sono abilitate solo nell'app desktop locale. Per un deployment pubblico usa segreti server-side Cloudflare: non inserire chiavi nel JavaScript pubblico.</div>
-      <p class="gmail-help">Le chiavi vengono inviate al server locale e protette con Windows DPAPI; non sono salvate nel browser né restituite all'interfaccia. Quando selezioni un provider cloud, i messaggi vengono inviati a quel provider. API e ChatGPT Plus sono servizi separati; possono applicarsi costi, quote e condizioni d'età del titolare dell'account.</p>
+      <div id="cloudProviderUnavailable" class="provider-status" hidden>Su questo dispositivo WebGPU non è disponibile. Seleziona un provider API e salva una chiave per usare AETHER dal telefono.</div>
+      <p class="gmail-help" id="providerPrivacyNote">Desktop Windows: le chiavi sono protette con DPAPI. Cloudflare/mobile: le chiavi sono salvate nella memoria locale del browser di questo dispositivo; non vengono inviate a FogLabs, sincronizzate con altri dispositivi o condivise con il PC. Il browser le rende accessibili agli script dello stesso sito: usa soltanto dispositivi personali e premi DIMENTICA CHIAVE prima di cedere il dispositivo. Le richieste ai provider passano via HTTPS. Le API possono avere limiti o costi.</p>
     </section>
     <section class="local-ai-card" aria-label="Configurazione motore IA locale">
       <h3 class="provider-card-title">02 / IA LOCALE · DOWNLOAD MODELLI</h3>
       <label for="localAiModel">MODELLO LOCALE</label>
       <select class="local-ai-select" id="localAiModel">
-        <option value="Llama-3.2-3B-Instruct-q4f32_1-MLC">Llama 3.2 · 3B · qualità superiore (circa 2,95 GB VRAM)</option>
-        <option value="Llama-3.2-1B-Instruct-q4f32_1-MLC" selected>Llama 3.2 · 1B · RAPIDO · profilo Windows 10+ (circa 1,13 GB VRAM)</option>
+        <option value="Phi-4-mini-instruct-q4f16_1-MLC">Phi-4 Mini · PIÙ CAPACITÀ · 3,44 GB VRAM · più impegnativo</option>
+        <option value="Llama-3.2-3B-Instruct-q4f32_1-MLC" selected>Llama 3.2 · 3B · PREDEFINITO BILANCIATO · circa 2,95 GB VRAM</option>
+        <option value="Llama-3.2-1B-Instruct-q4f32_1-MLC">Llama 3.2 · 1B · PIÙ RAPIDO, MENO CAPACE · circa 1,13 GB VRAM</option>
       </select>
       <div class="local-ai-actions">
         <button class="primary" id="localAiLoad" type="button">SCARICA / CARICA IA LOCALE</button>
@@ -936,7 +972,7 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
       <div class="key-status" id="keyStatus">STATO: WEBGPU NON ANCORA VERIFICATO</div>
       <div class="provider-status" id="providerStatus">IA LOCALE · NESSUNA CHIAVE API · LLAMA 3.2</div>
     </section>
-    <p class="gmail-help">Windows 10 (versione aggiornata) e Windows 11: usa Microsoft Edge o Google Chrome aggiornati (113 o successivi) e una scheda grafica con driver compatibili WebGPU. Il modello predefinito Llama 3.2 1B usa circa 1,13 GB di memoria GPU; 3B ne richiede circa 2,95 GB. Il primo download richiede Internet; la libreria WebLLM e i pesi del modello vengono scaricati e conservati nella cache del browser per gli avvii successivi. Non scaricare il modello 3B se la GPU ha memoria limitata.</p>
+    <p class="gmail-help">Compatibilità desktop: Windows 10 (versione aggiornata) e Windows 11, browser Chrome/Edge e driver compatibili WebGPU. IA locale: richiede un browser con WebGPU e memoria GPU sufficiente. 1B è il più rapido ma il meno capace; 3B è più capace ma più lento; Phi-4 Mini offre maggiore capacità e richiede circa 3,44 GB di VRAM. Per risposte più forti e rapide su telefono, configura un provider API remoto (ad esempio Groq o OpenAI) con la tua chiave. Il primo download locale richiede Internet.</p>
     <p class="gmail-help">Privacy: l'inferenza del modello avviene sul dispositivo. La funzione di riconoscimento vocale del browser può invece usare un servizio del browser; la sintesi vocale usa le voci disponibili nel sistema.</p>
   </div>
 </div>
@@ -1342,6 +1378,14 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
   let finalizeTimer = null;
   let silenceTimer = null;
   let micStream = null;
+  let mobileRecorder = null;
+  let mobileRecorderStream = null;
+  let mobileRecorderChunks = [];
+  let mobileCaptureStarting = false;
+  let mobileStopRequested = false;
+  let mobileDiscardRecording = false;
+  let voiceChoicesPromise = null;
+  let voiceRefreshTimer = null;
   let audioContext = null;
   let analyser = null;
   let audioData = null;
@@ -1386,7 +1430,7 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
   async function apiRequest(path,options={}){
     if(location.protocol==='file:')throw new Error('Hai aperto index.html direttamente. Avvia AVVIA-JARVIS.bat: il server locale serve per workspace, mail e impostazioni.');
     const controller=new AbortController();
-    const timeoutMs=path.startsWith('/api/dev/import-zip')?120000:(path==='/api/ai/provider/chat'?105000:30000);
+    const timeoutMs=path.startsWith('/api/dev/import-zip')?120000:(path.startsWith('/api/ai/')?105000:30000);
     const timeout=setTimeout(()=>controller.abort(),timeoutMs);
     let response;
     try{response=await fetch(path,{...options,cache:'no-store',credentials:'same-origin',signal:controller.signal});}
@@ -1491,14 +1535,34 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
   let providerStatusPromise=null;
   let remoteAIProfile={provider:'local_qwen',model:'',base_url:'',has_key:false,slots:{}};
   let providerProfileLoaded=false;
+  const CLOUD_AI_PROFILES_KEY='aether.cloud.ai.profiles.v2';
+  const CLOUD_AI_ACTIVE_KEY='aether.cloud.ai.active.v2';
+  function readCloudAIProfiles(){
+    try{let raw=localStorage.getItem(CLOUD_AI_PROFILES_KEY);if(!raw){const legacy=sessionStorage.getItem('aether.cloud.ai.profiles.v1');if(legacy){raw=legacy;localStorage.setItem(CLOUD_AI_PROFILES_KEY,legacy);sessionStorage.removeItem('aether.cloud.ai.profiles.v1');}}const parsed=JSON.parse(raw||'{}');return parsed&&typeof parsed==='object'&&!Array.isArray(parsed)?parsed:{};}catch{return {};}
+  }
+  function writeCloudAIProfiles(profiles){
+    try{localStorage.setItem(CLOUD_AI_PROFILES_KEY,JSON.stringify(profiles));return true;}catch{return false;}
+  }
+  function cloudProfileFor(provider){
+    const profiles=readCloudAIProfiles();return profiles[String(provider||'local_qwen')]||{};
+  }
+  function activateCloudProfile(provider){
+    const id=String(provider||'local_qwen');
+    try{localStorage.setItem(CLOUD_AI_ACTIVE_KEY,id);sessionStorage.setItem(CLOUD_AI_ACTIVE_KEY,id);}catch{}
+    const profiles=readCloudAIProfiles();const item=profiles[id]||{};
+    remoteAIProfile={provider:id,model:String(item.model||''),base_url:String(item.base_url||''),label:String(item.label||''),api_key:String(item.api_key||''),has_key:!!item.api_key,slots:profiles};
+    providerProfileLoaded=true;
+    return remoteAIProfile;
+  }
   const LOCAL_AI_STORAGE_KEY='aetherLocalModel_v582';
   // Pin WebLLM to the release whose prebuilt catalog contains these exact model IDs.
   // q4f32_1 avoids a dependency on the optional WebGPU shader-f16 feature.
   const WEBLLM_VERSION='0.2.86'; // Keep in sync with the prebuilt model catalogue.
-  const LOCAL_AI_DEFAULT_MODEL='Llama-3.2-1B-Instruct-q4f32_1-MLC';
+  const LOCAL_AI_DEFAULT_MODEL='Llama-3.2-3B-Instruct-q4f32_1-MLC';
   const LOCAL_AI_MODELS=new Set([
     'Llama-3.2-1B-Instruct-q4f32_1-MLC',
-    'Llama-3.2-3B-Instruct-q4f32_1-MLC'
+    'Llama-3.2-3B-Instruct-q4f32_1-MLC',
+    'Phi-4-mini-instruct-q4f16_1-MLC'
   ]);
   try{const savedModel=localStorage.getItem(LOCAL_AI_STORAGE_KEY);if(LOCAL_AI_MODELS.has(savedModel)&&$('localAiModel'))$('localAiModel').value=savedModel;}catch{}
   function selectedLocalAIModel(){
@@ -1508,7 +1572,7 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
     return LOCAL_AI_MODELS.has(model)?model:LOCAL_AI_DEFAULT_MODEL;
   }
   function localAIModelLabel(model=selectedLocalAIModel()){
-    return model.includes('3B')?'LLAMA 3.2 · 3B':'LLAMA 3.2 · 1B';
+    return model.includes('Phi-4')?'PHI-4 MINI':(model.includes('3B')?'LLAMA 3.2 · 3B':'LLAMA 3.2 · 1B');
   }
   async function importPinnedWebLLM(){
     const sources=[
@@ -1526,12 +1590,26 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
     }
     throw new Error('Non riesco a scaricare la libreria IA WebLLM '+WEBLLM_VERSION+'. Controlla Internet, proxy o firewall e riprova. '+errors.join(' | '));
   }
+  function isMobileDevice(){
+    const ua=String(navigator.userAgent||'');
+    if(navigator.userAgentData?.mobile===true||/Android|iPhone|iPod|iPad|Mobile/i.test(ua))return true;
+    return Number(navigator.maxTouchPoints||0)>1&&!!window.matchMedia?.('(max-width: 900px)').matches;
+  }
+  let gpuAdapterPromise=null;
   async function requestCompatibleGPU(){
-    if(!navigator.gpu)return null;
-    let adapter=null;
-    try{adapter=await navigator.gpu.requestAdapter({powerPreference:'high-performance'});}catch{}
-    if(!adapter){try{adapter=await navigator.gpu.requestAdapter();}catch{}}
-    return adapter;
+    if(isMobileDevice()||!navigator.gpu)return null;
+    if(gpuAdapterPromise)return gpuAdapterPromise;
+    gpuAdapterPromise=(async()=>{
+      let adapter=null;
+      try{adapter=await navigator.gpu.requestAdapter({powerPreference:'high-performance'});}catch{}
+      if(!adapter){try{adapter=await navigator.gpu.requestAdapter();}catch{}}
+      return adapter;
+    })();
+    try{return await gpuAdapterPromise;}catch{return null;}
+  }
+  async function canRunLocalAI(){
+    if(isMobileDevice()||!window.isSecureContext||!navigator.gpu)return false;
+    return !!(await requestCompatibleGPU());
   }
   function setLocalAIProgress(progress,text){
     const safe=Math.max(0,Math.min(1,Number(progress)||0));
@@ -1560,7 +1638,7 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
     if(localAIEnginePromise)return localAIEnginePromise;
     localAIEnginePromise=(async()=>{
       if(!window.isSecureContext)throw new Error('WebGPU richiede una pagina sicura. Avvia AETHER con AVVIA-JARVIS.bat (localhost) oppure usa HTTPS.');
-      if(!navigator.gpu)throw new Error('WebGPU non è esposto dal browser.');
+      if(isMobileDevice()||!navigator.gpu)throw new Error('L’IA locale WebGPU è riservata ai PC desktop compatibili. Su telefono configura un provider API nel browser del telefono.');
       localAILoadStage='verifica WebGPU';
       setLocalAIProgress(0,'Controllo compatibilità Windows 10+, browser e scheda grafica…');
       const adapter=await requestCompatibleGPU();
@@ -1677,7 +1755,19 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
   function isCustomApiSlot(provider){return provider==='custom'||/^custom_[1-8]$/.test(String(provider||''));}
   async function loadRemoteAIProfile(force=false){
     if(providerProfileLoaded&&!force)return remoteAIProfile;
-    if(!isLocalAetherNode()){remoteAIProfile={provider:'local_qwen',model:'',base_url:'',has_key:false,slots:{}};providerProfileLoaded=true;return remoteAIProfile;}
+    if(!isLocalAetherNode()){
+      let active='local_qwen';try{active=localStorage.getItem(CLOUD_AI_ACTIVE_KEY)||sessionStorage.getItem('aether.cloud.ai.active.v1')||'local_qwen';if(!localStorage.getItem(CLOUD_AI_ACTIVE_KEY)&&active!=='local_qwen')localStorage.setItem(CLOUD_AI_ACTIVE_KEY,active);}catch{}
+      // Mobile browsers often expose a partial WebGPU API but cannot host
+      // multi-GB LLM weights reliably. Prefer an API slot configured in THIS
+      // browser session. Desktop users can still explicitly run local WebLLM.
+      if(active==='local_qwen'&&!(await canRunLocalAI())){
+        const profiles=readCloudAIProfiles();
+        const preferred=['gemini','groq','openai','deepseek','mistral','anthropic','custom_1','custom_2','custom_3','custom_4','custom_5','custom_6','custom_7','custom_8','custom'];
+        const available=preferred.find(id=>profiles[id]?.api_key&&profiles[id]?.model);
+        if(available){active=available;try{localStorage.setItem(CLOUD_AI_ACTIVE_KEY,active);sessionStorage.setItem(CLOUD_AI_ACTIVE_KEY,active);}catch{}}
+      }
+      return activateCloudProfile(active);
+    }
     try{
       const config=await apiRequest('/api/ai/provider/config');
       remoteAIProfile={provider:config.provider||'local_qwen',model:config.model||'',base_url:config.base_url||'',has_key:!!config.has_key,slots:config.slots||{}};
@@ -1694,8 +1784,7 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
     const select=$('aiProvider');if(!select)return;
     const local=isLocalAetherNode();
     const fields=$('remoteProviderFields'),cloud=$('cloudProviderUnavailable');
-    if(!local){select.disabled=true;if(fields)fields.hidden=true;if(cloud)cloud.hidden=false;return;}
-    select.disabled=false;if(cloud)cloud.hidden=true;
+    select.disabled=false;
     for(const option of Array.from(select.options)){
       if(isCustomApiSlot(option.value)){
         const meta=remoteAIProfile.slots?.[option.value]||{};
@@ -1706,40 +1795,63 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
     if(document.activeElement!==select)select.value=remoteAIProfile.provider||'local_qwen';
     const selected=select.value||'local_qwen';
     const remote=selected!=='local_qwen';
+    const cloudProfile=!local?cloudProfileFor(selected):{};
     const slot=(remoteAIProfile.slots&&remoteAIProfile.slots[selected])||(
-      remoteAIProfile.provider===selected?{model:remoteAIProfile.model,base_url:remoteAIProfile.base_url,has_key:remoteAIProfile.has_key}:{}
+      remoteAIProfile.provider===selected?{model:remoteAIProfile.model,base_url:remoteAIProfile.base_url,label:remoteAIProfile.label,has_key:remoteAIProfile.has_key}:{}
     );
     if(fields)fields.hidden=!remote;
+    if(cloud)cloud.hidden=local||!remote;
     const customSlot=isCustomApiSlot(selected);
     if($('aiCustomBaseWrap'))$('aiCustomBaseWrap').hidden=!customSlot;
     if($('aiCustomNameWrap'))$('aiCustomNameWrap').hidden=!customSlot;
-    if($('aiModelId')&&document.activeElement!==$('aiModelId'))$('aiModelId').value=slot.model||'';
+    if($('aiModelId')&&document.activeElement!==$('aiModelId'))$('aiModelId').value=slot.model||(selected==='gemini'?'gemini-3.8-flash':'');
     if($('aiCustomBaseUrl')&&document.activeElement!==$('aiCustomBaseUrl'))$('aiCustomBaseUrl').value=slot.base_url||'';
     if($('aiCustomName')&&document.activeElement!==$('aiCustomName'))$('aiCustomName').value=slot.label||'';
     if($('aiApiKey')&&document.activeElement!==$('aiApiKey'))$('aiApiKey').value='';
-    const hasKey=!!slot.has_key;
+    const hasKey=local?!!slot.has_key:!!cloudProfile.api_key;
+    if($('aiApiKey'))$('aiApiKey').placeholder=(!local&&hasKey)?'CHIAVE PRESENTE SU QUESTO DISPOSITIVO':'Incolla la chiave del provider scelto';
+    if($('aiProviderSave'))$('aiProviderSave').textContent=local?'SALVA PROVIDER':'SALVA SU QUESTO DISPOSITIVO';
+    if($('aiProviderClear'))$('aiProviderClear').textContent=local?'RIMUOVI CHIAVE':'DIMENTICA CHIAVE';
     if($('aiProviderStatus')){
       $('aiProviderStatus').classList.toggle('ok',hasKey);
-      if(hasKey)$('aiProviderStatus').textContent='SLOT '+selected.toUpperCase()+' CONFIGURATO · CHIAVE PROTETTA · MODELLO '+(slot.model||'NON INDICATO');
+      if(hasKey)$('aiProviderStatus').textContent=!local?'SLOT '+selected.toUpperCase()+' ATTIVO · CHIAVE LOCALE BROWSER · MODELLO '+(slot.model||'NON INDICATO'):'SLOT '+selected.toUpperCase()+' CONFIGURATO · CHIAVE PROTETTA · MODELLO '+(slot.model||'NON INDICATO');
       else $('aiProviderStatus').textContent='SLOT '+selected.toUpperCase()+' VUOTO · INSERISCI API KEY E MODEL ID, POI SALVA.';
     }
   }
   async function saveSelectedProvider(){
-    if(!isLocalAetherNode()){toast('Le chiavi personali sono disponibili soltanto nell’app desktop locale.');return false;}
     const provider=$('aiProvider').value;
     const customSlot=isCustomApiSlot(provider);
-    const payload={provider,model:provider==='local_qwen'?'':$('aiModelId').value.trim(),api_key:$('aiApiKey').value,base_url:customSlot?$('aiCustomBaseUrl').value.trim():'',label:customSlot?$('aiCustomName').value.trim():''};
-    $('aiProviderSave').disabled=true;$('aiProviderStatus').textContent='SALVATAGGIO PROTETTO IN CORSO…';
+    const model=provider==='local_qwen'?'':($('aiModelId').value.trim()||(provider==='gemini'?'gemini-3.8-flash':''));
+    if(provider==='gemini'&&$('aiModelId')&&!$('aiModelId').value.trim())$('aiModelId').value=model;
+    const apiKey=$('aiApiKey').value.trim();
+    const baseUrl=customSlot?$('aiCustomBaseUrl').value.trim():'';
+    const label=customSlot?$('aiCustomName').value.trim():'';
+    if(provider!=='local_qwen'&&(!model||(!apiKey&&!(isLocalAetherNode()?remoteAIProfile.has_key:!!cloudProfileFor(provider).api_key)))){
+      $('aiProviderStatus').textContent='Inserisci un Model ID e una API key per questo slot, poi salva.';toast('Mancano Model ID o API key.');return false;
+    }
+    $('aiProviderSave').disabled=true;$('aiProviderStatus').textContent='SALVATAGGIO PROVIDER IN CORSO…';
     try{
-      const config=await apiRequest('/api/ai/provider/save',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
-      remoteAIProfile={provider:config.provider||'local_qwen',model:config.model||'',base_url:config.base_url||'',has_key:!!config.has_key,slots:config.slots||{}};providerProfileLoaded=true;
+      if(!isLocalAetherNode()){
+        const profiles=readCloudAIProfiles();
+        const previous=profiles[provider]||{};
+        profiles[provider]={provider,model,api_key:apiKey||previous.api_key||'',base_url:baseUrl,label};
+        if(!writeCloudAIProfiles(profiles))throw new Error('Il browser non consente di salvare la chiave in memoria locale.');
+        localStorage.setItem(CLOUD_AI_ACTIVE_KEY,provider);sessionStorage.setItem(CLOUD_AI_ACTIVE_KEY,provider);
+        remoteAIProfile={provider,model,api_key:profiles[provider].api_key,base_url:baseUrl,label,has_key:!!profiles[provider].api_key,slots:profiles};
+        providerProfileLoaded=true;
+      }else{
+        const payload={provider,model,api_key:apiKey,base_url:baseUrl,label};
+        const config=await apiRequest('/api/ai/provider/save',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+        remoteAIProfile={provider:config.provider||'local_qwen',model:config.model||'',base_url:config.base_url||'',has_key:!!config.has_key,slots:config.slots||{}};providerProfileLoaded=true;
+      }
       $('aiApiKey').value='';
       updateProviderConfigUI();
+      if(provider==='gemini'){cachedGeminiTtsVoices=[];geminiVoiceCatalogLoadedAt=0;void loadNativeVoiceChoices(true).catch(error=>console.warn('AETHER Gemini voice refresh:',error));}
       $('aiEngineName').textContent=providerDisplayName();$('providerMetric').textContent=providerDisplayName();
       $('modelMetric').textContent=remoteAIProfile.provider==='local_qwen'?localAIModelLabel():(remoteAIProfile.model||'MODEL NON INDICATO');
-      if(remoteAIProfile.provider==='local_qwen'){$('providerStatus').textContent='MOTORE IA LOCALE · LLAMA 3.2 WEBGPU';$('keyStatus').textContent='STATO: MODELLO LOCALE SELEZIONATO';}
-      else{$('providerStatus').textContent='PROVIDER REMOTO · '+providerDisplayName()+'\nMODELLO: '+remoteAIProfile.model+'\nCHIAVE: PROTETTA IN WINDOWS DPAPI';$('keyStatus').textContent='STATO: PROVIDER SALVATO · ESEGUI TEST CONNESSIONE';}
-      toast(remoteAIProfile.provider==='local_qwen'?'IA locale selezionata.':'Provider salvato in modo protetto.');
+      if(remoteAIProfile.provider==='local_qwen'){$('providerStatus').textContent='MOTORE IA LOCALE · WEBGPU';$('keyStatus').textContent='STATO: MODELLO LOCALE SELEZIONATO';}
+      else{$('providerStatus').textContent='PROVIDER REMOTO · '+providerDisplayName()+'\nMODELLO: '+remoteAIProfile.model+'\nCHIAVE: '+(isLocalAetherNode()?'PROTETTA IN WINDOWS DPAPI':'MEMORIA LOCALE DEL BROWSER · HTTPS');$('keyStatus').textContent='STATO: PROVIDER SALVATO · ESEGUI TEST CONNESSIONE';}
+      toast(remoteAIProfile.provider==='local_qwen'?'IA locale selezionata.':(isLocalAetherNode()?'Provider salvato in modo protetto.':'Provider salvato nel browser di questo dispositivo.'));
       return true;
     }catch(error){$('aiProviderStatus').textContent=error.message||'Salvataggio non riuscito.';toast(error.message||'Provider non salvato.');return false;}
     finally{$('aiProviderSave').disabled=false;}
@@ -1752,7 +1864,10 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
     if(!remoteAIProfile.has_key){toast('Questo slot non ha ancora una chiave salvata.');return false;}
     const button=$('aiProviderTest');button.disabled=true;$('aiProviderStatus').textContent='TEST DEL PROVIDER IN CORSO…';
     try{
-      const result=await apiRequest('/api/ai/provider/test',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});
+      const testMessages=[{role:'system',content:'Sei AETHER. Rispondi esattamente e soltanto: OK.'},{role:'user',content:'Test connessione.'}];
+      const result=isLocalAetherNode()
+        ?await apiRequest('/api/ai/provider/test',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'})
+        :await apiRequest('/api/ai/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({provider:remoteAIProfile.provider,model:remoteAIProfile.model,api_key:remoteAIProfile.api_key,base_url:remoteAIProfile.base_url,messages:testMessages,max_tokens:16,temperature:0})});
       $('aiProviderStatus').classList.add('ok');$('aiProviderStatus').textContent='CONNESSIONE VERIFICATA · '+String(result.content||'OK').slice(0,120);
       $('keyStatus').textContent='STATO: PROVIDER REMOTO VERIFICATO';$('keyStatus').classList.add('ok');$('connectionState').textContent='AI: '+providerDisplayName()+' · READY';
       toast('Provider IA collegato e testato.');return true;
@@ -1760,13 +1875,18 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
     finally{button.disabled=false;}
   }
   async function clearSelectedProvider(){
-    if(!isLocalAetherNode()){toast('Disponibile soltanto nell’app desktop locale.');return;}
     const selected=$('aiProvider')?.value||remoteAIProfile.provider;
     if(selected==='local_qwen'){toast('L’IA locale non usa chiavi da rimuovere.');return;}
     try{
-      const config=await apiRequest('/api/ai/provider/clear',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({provider:selected})});
-      remoteAIProfile={provider:config.provider||'local_qwen',model:config.model||'',base_url:config.base_url||'',has_key:!!config.has_key,slots:config.slots||{}};providerProfileLoaded=true;
-      if(remoteAIProfile.provider==='local_qwen')$('aiProvider').value='local_qwen';
+      if(!isLocalAetherNode()){
+        const profiles=readCloudAIProfiles();delete profiles[selected];
+        if(!writeCloudAIProfiles(profiles))throw new Error('Non riesco ad aggiornare la memoria locale del browser.');
+        activateCloudProfile('local_qwen');$('aiProvider').value='local_qwen';
+      }else{
+        const config=await apiRequest('/api/ai/provider/clear',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({provider:selected})});
+        remoteAIProfile={provider:config.provider||'local_qwen',model:config.model||'',base_url:config.base_url||'',has_key:!!config.has_key,slots:config.slots||{}};providerProfileLoaded=true;
+        if(remoteAIProfile.provider==='local_qwen')$('aiProvider').value='local_qwen';
+      }
       $('aiApiKey').value='';updateProviderConfigUI();$('aiEngineName').textContent=providerDisplayName();$('providerMetric').textContent=providerDisplayName();
       $('providerStatus').textContent='SLOT '+selected.toUpperCase()+' RIMOSSO · GLI ALTRI SLOT RESTANO CONFIGURATI';$('keyStatus').textContent='STATO: CREDENZIALE '+selected.toUpperCase()+' RIMOSSA';
       toast('Credenziale '+selected.toUpperCase()+' rimossa. Gli altri slot sono rimasti intatti.');
@@ -1797,21 +1917,69 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
     normalized.push(...conversation);
     return normalized;
   }
+  async function cloudProviderCompletion(payload,onToken){
+    const controller=new AbortController();const timeout=setTimeout(()=>controller.abort(),90000);
+    let response;
+    try{
+      response=await fetch('/api/ai/chat',{method:'POST',headers:{'Content-Type':'application/json','Accept':'text/event-stream, application/json'},credentials:'same-origin',cache:'no-store',body:JSON.stringify({...payload,stream:true}),signal:controller.signal});
+    }catch(error){
+      if(error?.name==='AbortError')throw new Error('Il provider AI non ha completato la risposta entro 90 secondi.');
+      throw new Error('Connessione Cloudflare al provider AI non riuscita: '+String(error?.message||error).slice(0,200));
+    }finally{clearTimeout(timeout);}
+    if(!response.ok){let detail='HTTP '+response.status;try{const data=await response.json();detail=data.error||detail;}catch{}throw new Error(detail);}
+    const contentType=(response.headers.get('content-type')||'').toLowerCase();
+    if(!contentType.includes('text/event-stream')){
+      const data=await response.json();const answer=String(data.content||'').trim();if(!answer)throw new Error(data.error||'Il provider remoto non ha restituito una risposta testuale.');if(typeof onToken==='function')onToken(answer);return answer;
+    }
+    if(!response.body?.getReader)throw new Error('Il browser non supporta la lettura progressiva della risposta AI.');
+    const reader=response.body.getReader(),decoder=new TextDecoder();let buffer='',answer='';
+    const consumeLine=line=>{
+      const trimmed=line.trim();if(!trimmed.startsWith('data:'))return;
+      const raw=trimmed.slice(5).trim();if(!raw||raw==='[DONE]')return;
+      let event;try{event=JSON.parse(raw);}catch{return;}
+      if(event.error)throw new Error(String(event.error.message||event.error));
+      const piece=event.choices?.[0]?.delta?.content??event.choices?.[0]?.text??'';
+      if(typeof piece==='string'&&piece){answer+=piece;if(typeof onToken==='function')onToken(piece);}
+    };
+    try{
+      while(true){
+        const {value,done}=await reader.read();if(done)break;
+        buffer+=decoder.decode(value,{stream:true});
+        const lines=buffer.split(/\r?\n/);buffer=lines.pop()||'';
+        for(const line of lines)consumeLine(line);
+      }
+      buffer+=decoder.decode();if(buffer.trim())consumeLine(buffer);
+    }catch(error){try{await reader.cancel();}catch{}throw error;}
+    if(!answer.trim())throw new Error('Il provider ha chiuso lo streaming senza restituire testo.');
+    return answer.trim();
+  }
   async function browserCompletion(messages,options={}){
     const level=options.focusLevel||'normal';
-    const budgets={rapid:340,normal:420,focus:800,maximum:1350};
+    const budgets={rapid:360,normal:960,focus:1250,maximum:1700};
     const maxTokens=Math.min(1800,Math.max(64,Number(options.maxTokens||budgets[level]||420)));
     const temperature=Number.isFinite(Number(options.temperature))?Number(options.temperature):(({rapid:0.34,normal:0.38,focus:0.32,maximum:0.24})[level]??0.34);
     const requestMessages=normalizeChatMessages(messages,currentTemporalSystemMessage());
     const provider=await loadRemoteAIProfile();
     if(provider.provider!=='local_qwen'){
       if(!provider.has_key)throw new Error('Il provider '+(providerLabels[provider.provider]||provider.provider)+' non è configurato. Apri CONNESSIONE AI e salva una chiave e un ID modello.');
-      const result=await apiRequest('/api/ai/provider/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:requestMessages,max_tokens:maxTokens,temperature})});
-      const answer=String(result.content||'').trim();
+      const thinkingByFocus={rapid:'LOW',normal:'MEDIUM',focus:'HIGH',maximum:'HIGH'};
+      const payload={messages:requestMessages,max_tokens:maxTokens,temperature,thinking_level:thinkingByFocus[level]||'MEDIUM'};
+      let answer='';
+      if(isLocalAetherNode()){
+        const result=await apiRequest('/api/ai/provider/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+        answer=String(result.content||'').trim();if(typeof options.onToken==='function'&&answer)options.onToken(answer);
+      }else{
+        answer=await cloudProviderCompletion({provider:provider.provider,model:provider.model,api_key:provider.api_key,base_url:provider.base_url,...payload},options.onToken);
+      }
       if(!answer)throw new Error('Il provider remoto non ha restituito una risposta testuale.');
       $('providerMetric').textContent=providerDisplayName();
-      if(typeof options.onToken==='function')options.onToken(answer);
       return answer;
+    }
+    if(!(await canRunLocalAI())){
+      $('settingsModal').classList.add('open');
+      $('cloudProviderUnavailable').hidden=false;
+      $('cloudProviderUnavailable').textContent='Questo telefono non può caricare in modo affidabile un modello locale WebGPU. Configura qui, su questo stesso dispositivo, uno slot Gemini / OpenAI / Groq con API key e Model ID. Le chiavi salvate sul PC non vengono trasferite al telefono.';
+      throw new Error('IA locale non supportata da questo browser o dispositivo (WebGPU assente). Nelle impostazioni seleziona OpenAI, Groq, Gemini, Claude, DeepSeek, Mistral o uno slot personalizzato e configura una API key.');
     }
     const engine=await loadLocalAI();
     let stream;
@@ -1855,7 +2023,7 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
       if(local){
         $('providerStatus').textContent='MOTORE IA LOCALE · LLAMA 3.2\nNESSUNA CHIAVE API · NESSUN ACCOUNT\nINFERENZA SUL DISPOSITIVO';
         if(localAIEngine){$('keyStatus').textContent='STATO: MODELLO PRONTO · '+localAIModelLabel(localAIModelId);$('keyStatus').classList.add('ok');$('providerStatus').classList.add('ok');$('connectionState').textContent='LOCAL AI: READY';}
-        else if(!navigator.gpu){$('keyStatus').textContent='STATO: WEBGPU NON DISPONIBILE IN QUESTO BROWSER';$('connectionState').textContent='LOCAL AI: WEBGPU MISSING';}
+        else if(!(await canRunLocalAI())){$('keyStatus').textContent=isMobileDevice()?'STATO: SU TELEFONO USA UN PROVIDER API':'STATO: WEBGPU NON DISPONIBILE O GPU NON COMPATIBILE';$('connectionState').textContent='LOCAL AI: CLOUD REQUIRED';}
         else{$('keyStatus').textContent='STATO: GPU RILEVATA · MODELLO NON ANCORA CARICATO';$('connectionState').textContent='LOCAL AI: MODEL NOT LOADED';}
       }else{
         $('providerStatus').textContent='PROVIDER REMOTO · '+providerDisplayName()+'\nMODELLO: '+(remoteAIProfile.model||'NON INDICATO')+'\nCHIAVE: '+(remoteAIProfile.has_key?'PROTETTA IN WINDOWS DPAPI':'NON CONFIGURATA');
@@ -1864,11 +2032,14 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
         else $('connectionState').textContent='AI: '+providerDisplayName()+' · DA CONFIGURARE';
       }
       updateProviderConfigUI();
-      $('deploymentMetric').textContent=isLocalAetherNode()?'LOCAL NODE · PROVIDER SERVER-SIDE':'HTTPS · LOCAL WEBGPU';
+      const localGPU=await canRunLocalAI();
+      $('deploymentMetric').textContent=isLocalAetherNode()?'LOCAL NODE · PROVIDER SERVER-SIDE':'CLOUDFLARE · HTTPS · '+(localGPU?'WEBGPU DESKTOP DISPONIBILE':'API REMOTA NECESSARIA');
+      $('localAiLoad').disabled=!localGPU;$('localAiTest').disabled=!localGPU;
+      if(!localGPU&&$('cloudProviderUnavailable')){$('cloudProviderUnavailable').hidden=remoteAIProfile.provider!=='local_qwen';}
       if($('devBtn'))$('devBtn').hidden=!(location.hostname==='127.0.0.1'||location.hostname==='localhost');
       if($('gmailBtn'))$('gmailBtn').hidden=false;
       if($('contactsBtn'))$('contactsBtn').hidden=false;
-      return {webgpu:!!navigator.gpu,loaded:!!localAIEngine,model,provider:remoteAIProfile.provider,hasKey:remoteAIProfile.has_key};
+      return {webgpu:localGPU,loaded:!!localAIEngine,model,provider:remoteAIProfile.provider,hasKey:remoteAIProfile.has_key};
     })();
     try{return await providerStatusPromise;}finally{providerStatusPromise=null;}
   }
@@ -2112,6 +2283,7 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
   function resumeWake(){
     if(!enabled)return;
     pausedForReply=false;captureMode=false;captureParts=[];
+    if(!recognitionSupported){$('recognitionState').textContent='PUSH-TO-TALK';setState('IDLE','Risposta completata. Tieni premuto TIENI PREMUTO PER PARLARE per una nuova richiesta.');return;}
     setState('IDLE','Risposta completata. Resto in ascolto della parola «Jarvis».');
     scheduleRecognitionRestart(850);
   }
@@ -2473,6 +2645,11 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
     if(!espToolModulePromise)espToolModulePromise=import('https://esm.sh/esptool-js@0.7.1?bundle').catch(error=>{espToolModulePromise=null;throw new Error('Libreria Espressif esptool-js non raggiungibile. Verifica Internet o CDN. '+error.message);});
     return espToolModulePromise;
   }
+  if(!window.isSecureContext||!navigator.serial){
+    const flashButton=$('espUsbFlash');if(flashButton)flashButton.disabled=true;
+    const note='FLASH USB NON DISPONIBILE SU QUESTO BROWSER/DISPOSITIVO. Usa Chrome o Edge desktop su Windows, HTTPS o localhost, con la scheda collegata via USB. Il resto del pannello rimane consultabile.';
+    if($('espUsbStatus'))esp32SetStatus('espUsbStatus',note,'');
+  }
   $('espUsbFlash').addEventListener('click',async()=>{
     let port=null,transport=null;
     try{
@@ -2729,13 +2906,12 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
   void refreshHardwareStatus();
 
   function shouldResearchMessage(message){
-    const text=String(message||'').trim();if(text.length<5)return false;
+    const text=String(message||'').trim();if(text.length<4)return false;
     if(/^(ciao|salve|buongiorno|buonasera|grazie|ok|va bene|perfetto|come stai|chi sono io|mi sento|sono stanco|sono felice)\b/i.test(text))return false;
     if(/^(apri|chiudi|avvia|ferma|stop|riproduci|metti|alza|abbassa|imposta|ricordami|traduci|crea|genera|scrivi|riscrivi|correggi|progetta|sviluppa|programma|calcola|converti|riassumi)\b/i.test(text))return false;
-    if(/\b(cerca|ricerca|approfondisci|verifica|controlla|fonti|fonti attendibili|ultime notizie|ultimi aggiornamenti|prezzo attuale|oggi|attualmente|adesso|ultimo modello|versione più recente|normativa vigente)\b/i.test(text))return true;
-    const questionLead=/^(?:chi\s+(?:e|è|era|sono)|che\s+cos['’](?:e|è)|cos['’](?:e|è)|cosa\s+(?:significa|vuol\s+dire)|quale|quali|quando|dove|perché|perche|come|quanto|quanta|quanti|quante|è vero che|e vero che|mi spieghi|spiegami|dimmi|parlami di|raccontami di|fammi sapere|dove si trova|quanto costa|quando esce)(?=\s|$|[?!.,])/iu;
-    if(text.includes('?')||questionLead.test(text))return true;
-    return text.length>=24;
+    // Do not add a slow search round-trip to ordinary questions. Search only
+    // when the user explicitly requests research or asks for changing data.
+    return /\b(cerca|ricerca|approfondisci|verifica|controlla online|fonti|fonti attendibili|ultime notizie|ultimi aggiornamenti|notizie di oggi|prezzo attuale|quotazione|meteo|oggi|attualmente|adesso|ultimo modello|versione più recente|normativa vigente|aggiornamento recente)\b/i.test(text);
   }
   async function fetchResearch(message){
     const response=await apiRequest('/api/research',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({query:String(message||'').slice(0,320),limit:5})});
@@ -2824,7 +3000,7 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
         const retryMessages=[{role:'system',content:retrySystem},...remembered,{role:'user',content:retryQuestion}];
         reply=await browserCompletion(retryMessages,{
           focusLevel:focusLevel==='rapid'?'normal':focusLevel,
-          maxTokens:focusLevel==='rapid'?180:focusLevel==='maximum'?650:focusLevel==='focus'?420:280,
+          maxTokens:focusLevel==='rapid'?420:focusLevel==='maximum'?1500:focusLevel==='focus'?1200:850,
           onToken:(piece)=>{retryStream+=piece;const target=$('subtitle');if(target){target.textContent=retryStream;target.scrollTop=target.scrollHeight;}}
         });
       }
@@ -3077,15 +3253,30 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
   $('devExport').addEventListener('click',exportDevProject);
   window.addEventListener('keydown',e=>{if(e.key==='Escape')$('devModal').classList.remove('open');});
 
-  function availableVoices(timeoutMs=1400){
+  function availableVoices(timeoutMs=1800){
     const synth=window.speechSynthesis;
-    const current=synth.getVoices();
-    if(current.length)return Promise.resolve(current);
+    if(!synth||typeof synth.getVoices!=='function')return Promise.resolve([]);
+    let first=[];try{first=synth.getVoices()||[];}catch{}
+    try{window.speechSynthesis.resume();}catch{}
+    if(first.length)return Promise.resolve(first);
     return new Promise(resolve=>{
-      let done=false;
-      const finish=()=>{if(done)return;done=true;clearTimeout(timer);synth.removeEventListener?.('voiceschanged',finish);resolve(synth.getVoices());};
-      const timer=setTimeout(finish,timeoutMs);
-      synth.addEventListener?.('voiceschanged',finish);
+      let done=false,timer=null;
+      const sample=()=>{
+        let voices=[];try{voices=synth.getVoices()||[];}catch{}
+        if(voices.length||Date.now()-started>=timeoutMs){finish(voices);return;}
+        timer=setTimeout(sample,140);
+      };
+      const finish=(voices)=>{
+        if(done)return;done=true;if(timer)clearTimeout(timer);
+        synth.removeEventListener?.('voiceschanged',onChanged);
+        if(synth.onvoiceschanged===onChanged)synth.onvoiceschanged=null;
+        resolve(voices||[]);
+      };
+      const onChanged=()=>sample();
+      const started=Date.now();
+      if(typeof synth.addEventListener==='function')synth.addEventListener('voiceschanged',onChanged);
+      else synth.onvoiceschanged=onChanged;
+      sample();
     });
   }
   function getVoiceSettings(){
@@ -3105,7 +3296,7 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
   }
   function isNaturalBrowserVoice(voice){
     const identity=(String(voice?.name||'')+' '+String(voice?.voiceURI||'')).toLowerCase();
-    return /natural|neural|online|aria|andrew|ava|jenny|guy online|elsa online|cosimo online|diego online/.test(identity);
+    return /natural|neural|online|microsoft (?:cosimo|diego)|andrew online|guy online/.test(identity);
   }
   function browserVoiceValue(voice){return 'browser::'+String(voice?.voiceURI||voice?.name||'');}
   function sapiVoiceValue(voice){return 'sapi::'+String(voice?.name||'');}
@@ -3121,7 +3312,7 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
     if(/microsoft|google/.test(name))score+=30;
     if(/^it-it$/i.test(voice?.lang||''))score+=25;
     if(voice?.localService&&!isNaturalBrowserVoice(voice))score+=5;
-    if(/isabella|elsa desktop|fiamma|fabiola|irene|palmira|female|woman|girl/.test(name))score-=35;
+    if(/isabella|elsa|fiamma|fabiola|irene|palmira|female|woman|girl|aria|ava|jenny/.test(name))score-=70;
     return score;
   }
   function chooseAetherVoice(voices,requestedOverride=null){
@@ -3177,6 +3368,119 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
   function isLocalAetherNode(){
     return location.protocol==='http:'&&(location.hostname==='127.0.0.1'||location.hostname==='localhost');
   }
+  const GEMINI_PREBUILT_VOICES=[
+    {id:'Orus',display_name:'ORUS · JARVIS · MASCHILE FERMO',language_code:'multi',gender:'male',description:'Voce maschile ferma e decisa',source:'prebuilt'},
+    {id:'Charon',display_name:'CHARON · MASCHILE INFORMATIVO',language_code:'multi',gender:'male',description:'Voce maschile informativa e composta',source:'prebuilt'},
+    {id:'Algieba',display_name:'ALGIEBA · MASCHILE MORBIDO',language_code:'multi',gender:'male',description:'Voce maschile fluida e morbida',source:'prebuilt'},
+    {id:'Algenib',display_name:'ALGENIB · MASCHILE RUVIDO',language_code:'multi',gender:'male',description:'Voce maschile dal timbro ruvido',source:'prebuilt'},
+    {id:'Alnilam',display_name:'ALNILAM · MASCHILE FERMO',language_code:'multi',gender:'male',description:'Voce maschile ferma',source:'prebuilt'},
+    {id:'Rasalgethi',display_name:'RASALGETHI · MASCHILE INFORMATIVO',language_code:'multi',gender:'male',description:'Voce maschile informativa',source:'prebuilt'},
+    {id:'Iapetus',display_name:'IAPETUS · MASCHILE CHIARO',language_code:'multi',gender:'male',description:'Voce maschile chiara',source:'prebuilt'},
+    {id:'Sadaltager',display_name:'SADALTAGER · MASCHILE ESPERTO',language_code:'multi',gender:'male',description:'Voce maschile competente e autorevole',source:'prebuilt'},
+    {id:'Enceladus',display_name:'ENCELADUS · MASCHILE MORBIDO',language_code:'multi',gender:'male',description:'Voce maschile morbida e ariosa',source:'prebuilt'},
+    {id:'Fenrir',display_name:'FENRIR · MASCHILE ENERGICO',language_code:'multi',gender:'male',description:'Voce maschile energica',source:'prebuilt'},
+    {id:'Puck',display_name:'PUCK · MASCHILE VIVACE',language_code:'multi',gender:'male',description:'Voce maschile vivace',source:'prebuilt'},
+    {id:'Achird',display_name:'ACHIRD · MASCHILE CORDIALE',language_code:'multi',gender:'male',description:'Voce maschile cordiale',source:'prebuilt'},
+    {id:'Umbriel',display_name:'UMBRIEL · MASCHILE NATURALE',language_code:'multi',gender:'male',description:'Voce maschile informale e morbida',source:'prebuilt'},
+    {id:'Schedar',display_name:'SCHEDAR · MASCHILE REGOLARE',language_code:'multi',gender:'male',description:'Voce maschile regolare e misurata',source:'prebuilt'},
+    {id:'Zubenelgenubi',display_name:'ZUBENELGENUBI · MASCHILE CASUAL',language_code:'multi',gender:'male',description:'Voce maschile informale',source:'prebuilt'},
+    {id:'Sadachbia',display_name:'SADACHBIA · MASCHILE VIVACE',language_code:'multi',gender:'male',description:'Voce maschile vivace',source:'prebuilt'},
+    {id:'Gacrux',display_name:'GACRUX · FEMMINILE MATURA',language_code:'multi',gender:'female',description:'Voce femminile matura',source:'prebuilt'},
+    {id:'Achernar',display_name:'ACHERNAR · FEMMINILE MORBIDA',language_code:'multi',gender:'female',description:'Voce femminile morbida',source:'prebuilt'},
+    {id:'Aoede',display_name:'AOEDE · FEMMINILE LEGGERA',language_code:'multi',gender:'female',description:'Voce femminile leggera',source:'prebuilt'},
+    {id:'Autonoe',display_name:'AUTONOE · FEMMINILE BRILLANTE',language_code:'multi',gender:'female',description:'Voce femminile brillante',source:'prebuilt'},
+    {id:'Callirrhoe',display_name:'CALLIRRHOE · FEMMINILE NATURALE',language_code:'multi',gender:'female',description:'Voce femminile informale e naturale',source:'prebuilt'},
+    {id:'Despina',display_name:'DESPINA · FEMMINILE FLUIDA',language_code:'multi',gender:'female',description:'Voce femminile fluida',source:'prebuilt'},
+    {id:'Erinome',display_name:'ERINOME · FEMMINILE CHIARA',language_code:'multi',gender:'female',description:'Voce femminile chiara',source:'prebuilt'},
+    {id:'Kore',display_name:'KORE · FEMMINILE DECISA',language_code:'multi',gender:'female',description:'Voce femminile decisa',source:'prebuilt'},
+    {id:'Laomedeia',display_name:'LAOMEDEIA · FEMMINILE VIVACE',language_code:'multi',gender:'female',description:'Voce femminile vivace',source:'prebuilt'},
+    {id:'Leda',display_name:'LEDA · FEMMINILE GIOVANE',language_code:'multi',gender:'female',description:'Voce femminile giovane',source:'prebuilt'},
+    {id:'Pulcherrima',display_name:'PULCHERRIMA · FEMMINILE DIRETTA',language_code:'multi',gender:'female',description:'Voce femminile diretta',source:'prebuilt'},
+    {id:'Sulafat',display_name:'SULAFAT · FEMMINILE CALDA',language_code:'multi',gender:'female',description:'Voce femminile calda',source:'prebuilt'},
+    {id:'Vindemiatrix',display_name:'VINDEMIATRIX · FEMMINILE GENTILE',language_code:'multi',gender:'female',description:'Voce femminile gentile',source:'prebuilt'},
+    {id:'Zephyr',display_name:'ZEPHYR · FEMMINILE BRILLANTE',language_code:'multi',gender:'female',description:'Voce femminile brillante',source:'prebuilt'}
+  ];
+  let cachedGeminiTtsVoices=[];
+  const VOICE_SELECTION_MIGRATION_KEY='aether.voice.selection.v5141';
+  let geminiVoiceCatalogLoadedAt=0;
+  let voiceAudioContext=null;
+  let activeGeminiVoiceSource=null;
+  function geminiVoiceKey(){
+    if(isLocalAetherNode())return '';
+    return String(cloudProfileFor('gemini').api_key||'').trim();
+  }
+  function hasGeminiTtsCredential(){
+    if(isLocalAetherNode())return !!(remoteAIProfile.slots?.gemini?.has_key||(remoteAIProfile.provider==='gemini'&&remoteAIProfile.has_key));
+    return !!geminiVoiceKey();
+  }
+  function unlockVoiceAudio(){
+    try{
+      const AudioContextClass=window.AudioContext||window.webkitAudioContext;
+      if(!AudioContextClass)return null;
+      if(!voiceAudioContext)voiceAudioContext=new AudioContextClass();
+      if(voiceAudioContext.state==='suspended')void voiceAudioContext.resume().catch(()=>{});
+      return voiceAudioContext;
+    }catch(error){console.warn('AETHER audio output:',error);return null;}
+  }
+  async function loadGeminiTtsVoices(force=false){
+    if(!hasGeminiTtsCredential())return [];
+    if(!force&&cachedGeminiTtsVoices.length&&Date.now()-geminiVoiceCatalogLoadedAt<10*60*1000)return cachedGeminiTtsVoices;
+    const apiKey=isLocalAetherNode()?'':geminiVoiceKey();
+    const response=await fetch('/api/ai/tts-voices',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',cache:'no-store',body:JSON.stringify({api_key:apiKey})});
+    let data={};try{data=await response.json();}catch{}
+    const extended=(response.ok&&data.ok===true&&Array.isArray(data.voices))?data.voices:[];
+    const seen=new Set();
+    cachedGeminiTtsVoices=[...extended,...GEMINI_PREBUILT_VOICES].filter(voice=>{
+      const id=String(voice.id||'').trim();if(!id||seen.has(id))return false;seen.add(id);return true;
+    });
+    if(!cachedGeminiTtsVoices.length)throw new Error(data.error||'Google non ha restituito voci utilizzabili.');
+    geminiVoiceCatalogLoadedAt=Date.now();
+    return cachedGeminiTtsVoices;
+  }
+  async function requestGeminiTts(text,voice,generation){
+    const apiKey=isLocalAetherNode()?'':geminiVoiceKey();
+    const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),75000);
+    let response;
+    try{
+      response=await fetch('/api/ai/tts',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',cache:'no-store',body:JSON.stringify({text,voice,api_key:apiKey}),signal:controller.signal});
+    }catch(error){if(error?.name==='AbortError')throw new Error('Generazione voce Gemini scaduta dopo 75 secondi.');throw new Error('Connessione voce Gemini non riuscita: '+String(error?.message||error).slice(0,180));}
+    finally{clearTimeout(timer);}
+    if(!response.ok){let detail='HTTP '+response.status;try{const data=await response.json();detail=data.error||detail;}catch{}throw new Error(detail);}
+    const blob=await response.blob();
+    if(blob.size<44||blob.size>18*1024*1024||blob.type&&!blob.type.toLowerCase().includes('wav'))throw new Error('Gemini ha restituito un audio non valido o troppo grande.');
+    if(generation!==voiceGeneration)return null;
+    return blob;
+  }
+  async function playGeminiVoiceBlob(blob,generation){
+    const ctx=unlockVoiceAudio();
+    if(!ctx)throw new Error('Questo dispositivo non supporta l’uscita audio necessaria per la voce Gemini.');
+    if(ctx.state==='suspended')await ctx.resume();
+    const buffer=await ctx.decodeAudioData(await blob.arrayBuffer());
+    if(generation!==voiceGeneration)return false;
+    const source=ctx.createBufferSource(),gain=ctx.createGain();
+    gain.gain.value=getVoiceSettings().volume;source.buffer=buffer;source.connect(gain);gain.connect(ctx.destination);
+    activeGeminiVoiceSource=source;
+    return await new Promise(resolve=>{
+      source.onended=()=>{if(activeGeminiVoiceSource===source)activeGeminiVoiceSource=null;resolve(generation===voiceGeneration);};
+      source.start(0);
+    });
+  }
+  async function speakGeminiTts(text,voice,generation,complete){
+    const chunks=splitSpeechChunks(text,isMobileDevice()?620:1100);
+    $('voiceEngine').textContent='GEMINI NATURAL · '+voice.toUpperCase();
+    $('outputState').textContent='VOICE OUT · GEMINI NATURAL';
+    $('outputAudioState').textContent='GENERATING';
+    setState('SPEAKING','Genero la voce naturale…');
+    for(let i=0;i<chunks.length;i++){
+      if(generation!==voiceGeneration)return false;
+      const blob=await requestGeminiTts(chunks[i],voice,generation);
+      if(!blob||generation!==voiceGeneration)return false;
+      $('outputAudioState').textContent='PLAYING · '+(i+1)+'/'+chunks.length;
+      const played=await playGeminiVoiceBlob(blob,generation);
+      if(!played)return false;
+    }
+    $('outputState').textContent='IDLE';$('outputAudioState').textContent='READY';complete();return true;
+  }
   async function requestNativeTts(text,language='it-IT'){
     const profile=getVoiceSettings();
     const rate=profile.rate<=.97?-1:profile.rate>=1.03?1:0;
@@ -3197,12 +3501,15 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
   async function speakBrowser(text,generation,complete){
     if(!('speechSynthesis'in window)){toast('Sintesi vocale non supportata. Usa Edge o Chrome aggiornato.');return false;}
     const synth=window.speechSynthesis;synth.cancel();synth.resume();
-    const voices=await availableVoices(900);
+    const voices=await availableVoices(1600);
     if(generation!==voiceGeneration)return false;
-    const chunks=splitSpeechChunks(text,900);if(!chunks.length)return true;
+    if(!text.trim())return true;
     const profile=getVoiceSettings(),selected=chooseAetherVoice(voices);
-    if(!selected){$('voiceEngine').textContent='NESSUNA VOCE ITALIANA BROWSER';return false;}
-    $('voiceEngine').textContent='BROWSER · '+selected.name.slice(0,24).toUpperCase();
+    // Some mobile implementations return an empty getVoices() list even though
+    // the operating system still has a default speech voice. Do not fail silently.
+    $('voiceEngine').textContent=selected?'BROWSER · '+selected.name.slice(0,24).toUpperCase():'BROWSER · VOCE PREDEFINITA DEL DISPOSITIVO';
+    const mobile=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+    const chunks=splitSpeechChunks(text,mobile?360:850);
     return await new Promise(resolve=>{
       let index=0,finished=false,watchdog=null;
       const finish=(message='')=>{
@@ -3214,7 +3521,7 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
         if(generation!==voiceGeneration){resolve(false);return;}
         if(index>=chunks.length){finish();return;}
         const utterance=new SpeechSynthesisUtterance(chunks[index++]);
-        utterance.lang=selected.lang||'it-IT';utterance.rate=Math.max(.92,Math.min(1.08,profile.rate));utterance.pitch=Math.max(.96,Math.min(1.04,profile.pitch));utterance.volume=getVoiceSettings().volume;
+        utterance.lang=selected?.lang||'it-IT';utterance.rate=Math.max(.92,Math.min(1.08,profile.rate));utterance.pitch=Math.max(.96,Math.min(1.04,profile.pitch));utterance.volume=getVoiceSettings().volume;
         if(selected)utterance.voice=selected;
         utterance.onstart=()=>{setState('SPEAKING',text);$('outputState').textContent='VOICE OUT · BROWSER';$('outputAudioState').textContent='PLAYING';};
         utterance.onend=()=>{clearTimeout(watchdog);if(generation===voiceGeneration)setTimeout(playNext,55);};
@@ -3235,6 +3542,12 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
     if(!clean){complete();return;}
     if('speechSynthesis'in window)window.speechSynthesis.cancel();
     const selectedVoice=String($('voiceName')?.value||'');
+    if(selectedVoice.startsWith('gemini-tts::')){
+      const voice=selectedVoice.slice('gemini-tts::'.length);
+      if(!hasGeminiTtsCredential()){$('outputState').textContent='VOICE NOT CONFIGURED';$('outputAudioState').textContent='KEY REQUIRED';toast('Per usare '+voice+' salva una API key nello slot Google Gemini in CONNESSIONE AI.');complete();return;}
+      try{await speakGeminiTts(clean,voice,generation,complete);return;}
+      catch(error){if(generation!==voiceGeneration)return;$('outputState').textContent='VOICE ERROR';$('outputAudioState').textContent='ERROR';toast('Voce Gemini non riuscita: '+String(error.message||error).slice(0,180));complete();return;}
+    }
     const forceBrowser=selectedVoice.startsWith('browser::');
     const forceSapi=selectedVoice.startsWith('sapi::')||(selectedVoice&&!selectedVoice.startsWith('browser::')&&isLocalAetherNode());
     // In automatic mode prefer a Natural/Neural/Online browser voice when Edge
@@ -3263,24 +3576,117 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
   function playWelcomeFromClick(){
     return speak('AETHER online. Sistemi attivi.',false);
   }
+  async function finishMobileRecording(blob){
+    const stream=mobileRecorderStream;mobileRecorderStream=null;mobileRecorder=null;mobileRecorderChunks=[];
+    if(stream)stream.getTracks().forEach(track=>track.stop());
+    $('micMetric').textContent='OFFLINE';
+    if(mobileDiscardRecording){mobileDiscardRecording=false;mobileCaptureStarting=false;mobileStopRequested=false;return;}
+    manualCapture=false;manualStopPending=false;mobileCaptureStarting=false;mobileStopRequested=false;
+    if(!blob||blob.size<1000){pausedForReply=false;resumeWake();toast('Registrazione troppo breve. Tieni premuto il pulsante mentre parli.');return;}
+    setState('THINKING','Trascrizione audio in corso…');$('recognitionState').textContent='TRANSCRIBING';
+    try{
+      const profile=await loadRemoteAIProfile();
+      if(!['openai','groq','gemini'].includes(profile.provider)||!profile.api_key)throw new Error('Per il microfono su questo browser configura OpenAI, Groq o Gemini nel pannello CONNESSIONE AI.');
+      const form=new FormData();form.append('provider',profile.provider);form.append('api_key',profile.api_key);
+      const mime=blob.type||'audio/webm';const ext=mime.includes('mp4')?'m4a':mime.includes('ogg')?'ogg':mime.includes('wav')?'wav':'webm';
+      form.append('audio',blob,'aether-recording.'+ext);
+      const result=await apiRequest('/api/ai/transcribe',{method:'POST',body:form});
+      const transcript=String(result.text||'').trim();
+      if(!transcript)throw new Error('La trascrizione non ha riconosciuto parole. Riprova.');
+      $('voiceTranscriptText').textContent=transcript;$('voiceTranscript').hidden=false;
+      $('subtitle').textContent='TRASCRIZIONE COMPLETATA · '+transcript;
+      setState('THINKING','Trascrizione completata. Invio al motore AI…');
+      await sendToAI(transcript,true);
+    }catch(error){setState('IDLE',error.message||'Trascrizione non riuscita.');toast(error.message||'Trascrizione non riuscita.');if(enabled)resumeWake();}
+  }
+  async function startMobileRecorderCapture(){
+    if(mobileCaptureStarting||mobileRecorder||!enabled)return;
+    mobileCaptureStarting=true;mobileStopRequested=false;mobileDiscardRecording=false;
+    try{
+      const profile=providerProfileLoaded?remoteAIProfile:await loadRemoteAIProfile();
+      if(!['openai','groq','gemini'].includes(profile.provider)||!profile.api_key){
+        $('settingsModal').classList.add('open');$('aiProvider').value=profile.provider||'local_qwen';updateProviderConfigUI();
+        throw new Error('Questo browser non offre SpeechRecognition. Seleziona OpenAI, Groq o Gemini, salva una chiave e un modello, quindi tieni premuto TIENI PREMUTO PER PARLARE.');
+      }
+      if(!window.isSecureContext)throw new Error('Il microfono richiede HTTPS. Apri il sito Cloudflare Pages con https://.');
+      if(!navigator.mediaDevices?.getUserMedia||typeof MediaRecorder==='undefined')throw new Error('Questo browser non supporta la registrazione audio richiesta. Usa la chat scritta oppure un browser mobile aggiornato.');
+      mobileRecorderStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true,channelCount:1}});
+      if(mobileStopRequested||!manualCapture){mobileRecorderStream.getTracks().forEach(track=>track.stop());mobileRecorderStream=null;mobileCaptureStarting=false;mobileStopRequested=false;manualCapture=false;manualStopPending=false;pausedForReply=false;setState('IDLE','Tocco rilasciato prima che il microfono fosse pronto. Tieni premuto il pulsante dopo aver autorizzato il microfono.');return;}
+      const types=['audio/webm;codecs=opus','audio/mp4','audio/webm','audio/ogg;codecs=opus'];
+      const mimeType=types.find(type=>MediaRecorder.isTypeSupported?.(type))||'';
+      mobileRecorderChunks=[];
+      mobileRecorder=new MediaRecorder(mobileRecorderStream,mimeType?{mimeType}:undefined);
+      mobileRecorder.ondataavailable=event=>{if(event.data&&event.data.size)mobileRecorderChunks.push(event.data);};
+      mobileRecorder.onerror=event=>{console.warn('AETHER mobile recorder:',event.error);toast('Errore durante la registrazione audio.');};
+      mobileRecorder.onstop=()=>{
+        const recorder=mobileRecorder;const type=recorder?.mimeType||mimeType||'audio/webm';
+        const blob=new Blob(mobileRecorderChunks,{type});
+        void finishMobileRecording(blob);
+      };
+      mobileRecorder.start(250);mobileCaptureStarting=false;$('micMetric').textContent='ONLINE';$('recognitionState').textContent='RECORDING';
+      setState('LISTENING','Registrazione attiva. Rilascia PREMI E PARLA per inviare la voce alla trascrizione.');
+      if(mobileStopRequested&&mobileRecorder.state==='recording')mobileRecorder.stop();
+    }catch(error){
+      mobileCaptureStarting=false;mobileStopRequested=false;manualCapture=false;manualStopPending=false;pausedForReply=false;
+      if(mobileRecorderStream){mobileRecorderStream.getTracks().forEach(track=>track.stop());mobileRecorderStream=null;}
+      toast(error.message||'Impossibile avviare il microfono.');setState('IDLE',error.message||'Microfono non disponibile.');
+    }
+  }
+  function stopMobileRecorderCapture(discard=false){
+    mobileDiscardRecording=!!discard;
+    if(mobileCaptureStarting){mobileStopRequested=true;return;}
+    if(mobileRecorder&&mobileRecorder.state==='recording'){
+      try{mobileRecorder.requestData();}catch{};try{mobileRecorder.stop();}catch(error){console.warn(error);}
+    }else if(discard&&mobileRecorderStream){mobileRecorderStream.getTracks().forEach(track=>track.stop());mobileRecorderStream=null;}
+  }
+
   async function activate(){
     if(enabled)return;
-    if(!recognitionSupported){toast('Per il riconoscimento vocale usa Chrome o Edge.');return;}
+    // Unlock browser audio synchronously during the user's tap (important on iOS).
+    unlockVoiceAudio();
+    try{
+      const synth=window.speechSynthesis;synth?.resume?.();
+      if(synth&&typeof SpeechSynthesisUtterance==='function'){const unlock=new SpeechSynthesisUtterance('.');unlock.lang='it-IT';unlock.volume=0;unlock.rate=1;synth.speak(unlock);synth.resume?.();}
+    }catch{}
     const welcome=playWelcomeFromClick();
     try{
+      const profile=await loadRemoteAIProfile();
+      if(!(await canRunLocalAI())&&profile.provider==='local_qwen'){
+        $('settingsModal').classList.add('open');$('cloudProviderUnavailable').hidden=false;
+        setState('IDLE','Questo browser non supporta l’IA locale. Configura un provider API prima di attivare la voce.');
+        toast('Prima configura un provider API in CONNESSIONE AI.');return;
+      }
+      if(!recognitionSupported){
+        if(!navigator.mediaDevices?.getUserMedia||typeof MediaRecorder==='undefined'){
+          toast('Questo browser non supporta il microfono in modalità registrazione. Puoi comunque usare la chat scritta.');return;
+        }
+        if(!['openai','groq','gemini'].includes(profile.provider)||!profile.api_key){
+          $('settingsModal').classList.add('open');$('aiProvider').value=profile.provider||'local_qwen';updateProviderConfigUI();
+          setState('IDLE','Questo browser richiede la modalità premi-e-parla con trascrizione OpenAI o Groq. Configura prima il provider.');
+          toast('Per usare il microfono su questo browser configura OpenAI o Groq in CONNESSIONE AI.');return;
+        }
+        enabled=true;pausedForReply=false;captureMode=false;captureParts=[];
+        $('pushBtn').textContent='TIENI PREMUTO PER PARLARE';$('recognitionState').textContent='PUSH-TO-TALK';
+        setState('IDLE','Modalità telefono pronta. Tieni premuto TIENI PREMUTO PER PARLARE e rilascia per inviare.');
+        void welcome.catch(error=>console.warn('AETHER welcome audio:',error));
+        toast('Modalità telefono attiva · premi e parla.');return;
+      }
+      $('pushBtn').textContent='PREMI E PARLA';
       await setupMic();enabled=true;pausedForReply=false;captureMode=false;captureParts=[];
       setState('IDLE','Microfono attivo. Di’ «Jarvis» per iniziare.');
-      if(isLocalAetherNode())$('voiceEngine').textContent='WINDOWS SAPI · '+($('voiceName')?.selectedOptions?.[0]?.textContent||'AUTOMATICA').split(' · ')[0];
+      if(String($('voiceName')?.value||'').startsWith('gemini-tts::'))$('voiceEngine').textContent='GEMINI NATURAL · '+($('voiceName')?.selectedOptions?.[0]?.textContent||'VOCE CLOUD').split(' · ')[0];
+      else if(isLocalAetherNode())$('voiceEngine').textContent='WINDOWS SAPI · '+($('voiceName')?.selectedOptions?.[0]?.textContent||'AUTOMATICA').split(' · ')[0];
       else $('voiceEngine').textContent='BROWSER · VOCE SELEZIONATA';
-      if(remoteAIProfile.provider==='local_qwen')void loadLocalAI().catch(error=>{console.warn('AETHER prewarm:',error);});
+      if(profile.provider==='local_qwen'&&await canRunLocalAI())void loadLocalAI().catch(error=>{console.warn('AETHER prewarm:',error);});
       if(enabled)startRecognition();
       void welcome.catch(error=>console.warn('AETHER welcome audio:',error));
       toast('JARVIS ATTIVO — ascolto avviato; il motore AI si prepara in parallelo.');
     }catch(error){enabled=false;stopMic();window.speechSynthesis?.cancel();toast(error.message);setState('IDLE',error.message);}
   }
   function deactivate(){
-    enabled=false;pausedForReply=false;captureMode=false;captureParts=[];captureInterim='';wakeDeferredParts=[];manualCapture=false;manualStopPending=false;clearTimeout(manualSendTimer);manualSendTimer=null;clearTimeout(finalizeTimer);clearTimeout(silenceTimer);clearRecognitionRestart();clearRecognitionWatchdog();recognitionActive=false;recognitionStarting=false;voiceGeneration++;
-    try{recognition?.stop();}catch(e){};window.speechSynthesis?.cancel();stopNativeTts();stopMic();
+    enabled=false;pausedForReply=false;captureMode=false;captureParts=[];captureInterim='';wakeDeferredParts=[];manualCapture=false;manualStopPending=false;mobileStopRequested=false;clearTimeout(manualSendTimer);manualSendTimer=null;clearTimeout(finalizeTimer);clearTimeout(silenceTimer);clearRecognitionRestart();clearRecognitionWatchdog();recognitionActive=false;recognitionStarting=false;voiceGeneration++;
+    stopMobileRecorderCapture(true);try{recognition?.stop();}catch(e){};window.speechSynthesis?.cancel();stopNativeTts();stopMic();
+    $('pushBtn').textContent=recognitionSupported?'PREMI E PARLA':'TIENI PREMUTO PER PARLARE';
     $('voiceEngine').textContent='STANDBY';$('recognitionState').textContent='READY';$('captureState').textContent='DISARMED';$('outputState').textContent='IDLE';$('outputAudioState').textContent='READY';
     setState('IDLE','Sistema in standby. Premi ATTIVA JARVIS per riattivare l’ascolto.');
   }
@@ -3294,23 +3700,27 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
   }
   function startManualCapture(){
     if(!enabled||pausedForReply||manualCapture||currentState==='THINKING'||currentState==='SPEAKING')return;
-    clearTimeout(finalizeTimer);clearTimeout(silenceTimer);manualCapture=true;captureMode=true;captureParts=[];captureInterim='';
-    setState('LISTENING','Push-to-talk attivo. Rilascia il pulsante o SPACE per inviare.');
+    clearTimeout(finalizeTimer);clearTimeout(silenceTimer);manualCapture=true;manualStopPending=false;captureMode=true;captureParts=[];captureInterim='';
+    setState('LISTENING',recognitionSupported?'Push-to-talk attivo. Rilascia il pulsante o SPACE per inviare.':'Apro il microfono. Tieni premuto finché compare REGISTRAZIONE ATTIVA.');
+    if(!recognitionSupported){void startMobileRecorderCapture();return;}
     if(!recognitionActive&&!recognitionStarting)startRecognition();
   }
   function stopManualCapture(){
     if(!manualCapture||manualStopPending)return;
     manualStopPending=true;pausedForReply=true;
     $('subtitle').textContent='INVIO DELLA RICHIESTA…';
+    if(!recognitionSupported){mobileStopRequested=true;stopMobileRecorderCapture(false);return;}
     try{recognition?.stop();}catch(e){finalizeManualCapture();return;}
     manualSendTimer=setTimeout(finalizeManualCapture,1350);
   }
   const pushBtn=$('pushBtn');
-  pushBtn.addEventListener('pointerdown',e=>{e.preventDefault();startManualCapture();pushBtn.setPointerCapture?.(e.pointerId);});
+  pushBtn.style.touchAction='none';pushBtn.style.webkitUserSelect='none';pushBtn.addEventListener('contextmenu',e=>e.preventDefault());
+  pushBtn.addEventListener('pointerdown',e=>{e.preventDefault();unlockVoiceAudio();startManualCapture();try{pushBtn.setPointerCapture?.(e.pointerId);}catch{}});
+  pushBtn.addEventListener('click',e=>{if(isMobileDevice()&&!manualCapture&&!enabled){e.preventDefault();toast('Prima premi ATTIVA JARVIS, poi tieni premuto il pulsante microfono.');}});
   pushBtn.addEventListener('pointerup',stopManualCapture);pushBtn.addEventListener('pointercancel',stopManualCapture);pushBtn.addEventListener('lostpointercapture',stopManualCapture);
   window.addEventListener('keydown',e=>{if(e.code==='Space'&&!e.repeat&&!['INPUT','TEXTAREA','BUTTON'].includes(document.activeElement?.tagName)){e.preventDefault();startManualCapture();}});
   window.addEventListener('keyup',e=>{if(e.code==='Space')stopManualCapture();});
-  function fillVoiceOptions(browserVoices=[],sapiVoices=[]){
+  function fillVoiceOptions(browserVoices=[],sapiVoices=[],geminiVoices=cachedGeminiTtsVoices){
     const select=$('voiceName');if(!select)return;
     let current=select.value||'';try{current=current||localStorage.getItem('aetherVoiceName')||'';}catch{}
     const browserItalian=(browserVoices||[]).filter(v=>/^it(?:-|$)/i.test(v.lang||'')).sort((a,b)=>voiceQualityScore(b)-voiceQualityScore(a));
@@ -3330,41 +3740,100 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
       for(const voice of sapiItalian){const option=document.createElement('option');option.value=sapiVoiceValue(voice);option.textContent=String(voice.name)+' · '+String(voice.lang)+(voice.gender?' · '+String(voice.gender).toUpperCase():'')+' · SAPI';group.appendChild(option);}
       select.appendChild(group);
     }
+    if(Array.isArray(geminiVoices)&&geminiVoices.length){
+      const geminiReady=hasGeminiTtsCredential();
+      const group=document.createElement('optgroup');group.label=geminiReady?'GEMINI NATURAL · VOCI MASCHILI E FEMMINILI':'GEMINI NATURAL · CONFIGURA UNA API KEY GEMINI PER ATTIVARE';
+      for(const voice of geminiVoices){
+        const id=String(voice.id||voice.name||'').trim();if(!id)continue;
+        const option=document.createElement('option');option.value='gemini-tts::'+id;option.disabled=!geminiReady;
+        const gender=String(voice.gender||'').toLowerCase()==='male'?' · MASCHILE':String(voice.gender||'').toLowerCase()==='female'?' · FEMMINILE':'';
+        const pitch=String(voice.pitch||'').toLowerCase()==='low'?' · BASSA':'';
+        const descriptor=voice.description?' · '+String(voice.description).slice(0,60):'';
+        option.textContent='JARVIS NATURAL · '+String(voice.display_name||voice.name||id)+gender+pitch+descriptor+' · GEMINI';
+        group.appendChild(option);
+      }
+      if(group.children.length)select.appendChild(group);
+    }
     // Migrate values saved by older builds (plain voice names) to the matching source.
     if(current&&!Array.from(select.options).some(option=>option.value===current)){
       const browserMatch=browserItalian.find(v=>v.name===current||v.voiceURI===current);
       const sapiMatch=sapiItalian.find(v=>v.name===current);
       if(browserMatch)current=browserVoiceValue(browserMatch);else if(sapiMatch)current=sapiVoiceValue(sapiMatch);else current='';
     }
+    if(current.startsWith('gemini-tts::')&&!hasGeminiTtsCredential())current='';
+    let voiceMigrationDone=false;try{voiceMigrationDone=localStorage.getItem(VOICE_SELECTION_MIGRATION_KEY)==='1';}catch{}
+    if(hasGeminiTtsCredential()&&!voiceMigrationDone&&geminiVoices.some(voice=>String(voice.id||'')==='Orus')){
+      current='gemini-tts::Orus';
+      try{localStorage.setItem(VOICE_SELECTION_MIGRATION_KEY,'1');localStorage.setItem('aetherVoiceName',current);}catch{}
+    }
+    if(!current&&hasGeminiTtsCredential()&&geminiVoices.some(voice=>String(voice.id||'')==='Orus'))current='gemini-tts::Orus';
     select.value=current;
-    if(!browserItalian.length&&!sapiItalian.length){select.options[0].textContent='NESSUNA VOCE ITALIANA DISPONIBILE';}
+    if(!browserItalian.length&&!sapiItalian.length){select.options[0].textContent='AUTOMATICA · VOCE PREDEFINITA DEL DISPOSITIVO';}
     try{localStorage.setItem('aetherVoiceName',select.value);}catch{}
   }
   $('voiceName').addEventListener('change',()=>{
-    try{localStorage.setItem('aetherVoiceName',$('voiceName').value);}catch{}
+    try{localStorage.setItem('aetherVoiceName',$('voiceName').value);localStorage.setItem(VOICE_SELECTION_MIGRATION_KEY,'1');}catch{}
     const selected=$('voiceName').selectedOptions?.[0]?.textContent||'AUTOMATICA';
     $('voiceEngine').textContent=$('voiceName').value?'VOCE SELEZIONATA · '+selected.split(' · ')[0]:'AUTO · PRIORITÀ NATURALE';
-    toast($('voiceName').value?'Voce selezionata: AETHER userà esattamente questo motore e questa voce.':'Automatico: priorità alle voci italiane Natural/Neural di Edge, se presenti.');
+    toast($('voiceName').value.startsWith('gemini-tts::')?'Voce Gemini Natural selezionata. Il testo verrà inviato a Google per la sintesi vocale online.':($('voiceName').value?'Voce di sistema selezionata: verrà usata esattamente questa.':'Selezione automatica delle voci disponibili.'));
   });
   let cachedSapiVoices=[];
-  async function loadNativeVoiceChoices(){
-    const browserVoices='speechSynthesis'in window?await availableVoices(1500):[];
-    cachedSapiVoices=[];windowsSapiAvailable=false;
-    if(isLocalAetherNode()){
-      try{
-        const response=await fetch('/api/tts/voices',{cache:'no-store'});const data=await response.json();
-        if(data.available&&Array.isArray(data.voices))cachedSapiVoices=data.voices;
-        windowsSapiAvailable=cachedSapiVoices.some(v=>/^it(?:-|$)/i.test(String(v.lang||'')));
-      }catch(error){console.warn('AETHER SAPI voices:',error);}
-    }
-    fillVoiceOptions(browserVoices,cachedSapiVoices);
-    const naturalCount=browserVoices.filter(v=>/^it(?:-|$)/i.test(v.lang||'')&&isNaturalBrowserVoice(v)).length;
-    $('voiceEngine').textContent=naturalCount?'EDGE · '+naturalCount+' VOCI NATURAL':(windowsSapiAvailable?'WINDOWS · SAPI':'BROWSER · VOCI DISPONIBILI');
-    if(!naturalCount)$('focusHint').textContent='NESSUNA VOCE NATURAL ITALIANA RILEVATA IN EDGE. LE VOCI MOSTRATE SONO QUELLE GIÀ DISPONIBILI NEL DISPOSITIVO; NON VIENE INSTALLATO NULLA.';
+  async function loadNativeVoiceChoices(force=false){
+    if(voiceChoicesPromise&&!force)return voiceChoicesPromise;
+    voiceChoicesPromise=(async()=>{
+      if(!providerProfileLoaded)await loadRemoteAIProfile();
+      const browserVoices='speechSynthesis'in window?await availableVoices(force?4200:1800):[];
+      cachedSapiVoices=[];windowsSapiAvailable=false;
+      cachedGeminiTtsVoices=[...GEMINI_PREBUILT_VOICES];
+      if(hasGeminiTtsCredential()){
+        try{await loadGeminiTtsVoices(force);}catch(error){console.warn('AETHER Gemini voice catalog:',error);cachedGeminiTtsVoices=[...GEMINI_PREBUILT_VOICES];$('voiceCompatibilityHint').textContent='Catalogo esteso temporaneamente non disponibile. Restano visibili le 30 voci predefinite Gemini.';}
+      }
+      if(isLocalAetherNode()){
+        try{
+          const response=await fetch('/api/tts/voices',{cache:'no-store'});const data=await response.json();
+          if(data.available&&Array.isArray(data.voices))cachedSapiVoices=data.voices;
+          windowsSapiAvailable=cachedSapiVoices.some(v=>/^it(?:-|$)/i.test(String(v.lang||'')));
+        }catch(error){console.warn('AETHER SAPI voices:',error);}
+      }
+      fillVoiceOptions(browserVoices,cachedSapiVoices,cachedGeminiTtsVoices);
+      const italian=browserVoices.filter(v=>/^it(?:-|$)/i.test(v.lang||''));
+      const natural=italian.filter(isNaturalBrowserVoice);
+      const male=italian.filter(isLikelyMaleVoice);
+      $('voiceEngine').textContent=natural.length?'BROWSER · '+natural.length+' VOCI NATURAL':(windowsSapiAvailable?'WINDOWS · SAPI':(italian.length?'BROWSER · VOCI ITALIANE':'NESSUNA VOCE ITALIANA RILEVATA'));
+      if(hasGeminiTtsCredential()&&cachedGeminiTtsVoices.length){
+        $('voiceCompatibilityHint').textContent='Catalogo Gemini Natural pronto: '+cachedGeminiTtsVoices.length+' voci, con opzioni maschili come Orus, Charon, Algieba e Algenib. Seleziona una voce e premi PROVA VOCE.';
+      }else if(!hasGeminiTtsCredential()){
+        $('voiceCompatibilityHint').textContent='Le 30 voci Gemini Natural sono visibili nel selettore. Per attivarle, salva una API key nello slot Google Gemini in CONNESSIONE AI. Lo slot può restare separato dal provider usato per la chat.';
+      }else if(!natural.length){
+        const note=italian.length
+          ?'Le voci NATURAL/NEURAL italiane non sono esposte dal browser. Sono elencate solo le voci realmente disponibili; per una voce cloud realistica salva uno slot Gemini in CONNESSIONE AI.'
+          :'Il browser non ha ancora esposto voci italiane. Per usare le voci cloud realistiche salva uno slot Gemini in CONNESSIONE AI, poi premi RILEVA VOCI DISPONIBILI.';
+        $('voiceCompatibilityHint').textContent=note+' Lo slot Gemini per la voce può restare salvato anche se usi un altro provider per la chat.';
+      }else{
+        $('voiceCompatibilityHint').textContent='Rilevate '+natural.length+' voci italiane Natural/Neural'+(male.length?' · '+male.length+' con nome maschile riconoscibile':'')+'. Seleziona quella desiderata: AETHER non scarica voci aggiuntive.';
+      }
+      return {browserVoices,sapiVoices:cachedSapiVoices,geminiVoices:cachedGeminiTtsVoices};
+    })();
+    try{return await voiceChoicesPromise;}finally{voiceChoicesPromise=null;}
+  }
+  $('voiceRefresh')?.addEventListener('click',async()=>{
+    const button=$('voiceRefresh');if(button){button.disabled=true;button.textContent='RICERCA VOCI…';}
+    try{const result=await loadNativeVoiceChoices(true);const count=result.browserVoices.filter(v=>/^it(?:-|$)/i.test(v.lang||'')).length+result.sapiVoices.filter(v=>/^it(?:-|$)/i.test(String(v.lang||''))).length+(result.geminiVoices||[]).length;toast(count?'Rilevate '+count+' opzioni vocali tra browser, Windows e Gemini.':'Nessuna voce italiana disponibile: configura un provider Gemini per usare le voci naturali.');}
+    catch(error){toast('Rilevamento voci non riuscito: '+error.message);}
+    finally{if(button){button.disabled=false;button.textContent='RILEVA VOCI DISPONIBILI';}}
+  });
+  if(isMobileDevice()){
+    const mobileVoiceInputHint='MOBILE: l’uscita vocale Gemini Natural è disponibile con uno slot Gemini. L’ingresso vocale usa SpeechRecognition se il browser lo supporta; altrimenti usa TIENI PREMUTO PER PARLARE con trascrizione cloud. L’ascolto continuo con parola di attivazione non è garantito dai browser mobili.';
+    const compatibility=$('voiceCompatibilityHint');
+    if(compatibility)compatibility.dataset.mobileHint=mobileVoiceInputHint;
+    if(!recognitionSupported){const push=$('pushBtn');if(push)push.setAttribute('aria-label','Tieni premuto per parlare; rilascia per inviare la registrazione.');}
   }
   if('speechSynthesis'in window){
-    loadNativeVoiceChoices();
-    window.speechSynthesis.addEventListener?.('voiceschanged',()=>loadNativeVoiceChoices());
+    void loadNativeVoiceChoices();
+    const refreshVoiceEvent=()=>{clearTimeout(voiceRefreshTimer);voiceRefreshTimer=setTimeout(()=>void loadNativeVoiceChoices(true),180);};
+    if(typeof window.speechSynthesis.addEventListener==='function')window.speechSynthesis.addEventListener('voiceschanged',refreshVoiceEvent);else window.speechSynthesis.onvoiceschanged=refreshVoiceEvent;
+    window.addEventListener('focus',()=>void loadNativeVoiceChoices());
+    document.addEventListener('visibilitychange',()=>{if(!document.hidden)void loadNativeVoiceChoices();});
   }
 
 
@@ -3383,7 +3852,7 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
   try{outputVolume.value=localStorage.getItem('aetherOutputVolume')||'100';}catch{}
   function syncOutputVolume(){const value=Math.max(0,Math.min(100,Number(outputVolume.value)||0));$('outputVolumeValue').textContent=value+'%';try{localStorage.setItem('aetherOutputVolume',String(value));}catch{}}
   outputVolume.addEventListener('input',syncOutputVolume);syncOutputVolume();
-  $('voiceTest').addEventListener('click',()=>{speak('Uscita audio verificata. Sono AETHER. Il sistema vocale è pronto.',false);});
+  $('voiceTest').addEventListener('click',()=>{unlockVoiceAudio();speak('Uscita audio verificata. Sono AETHER. Il sistema vocale è pronto.',false);});
   $('micTest').addEventListener('click',async()=>{
     const wasEnabled=enabled;
     try{if(!micStream)await setupMic();$('recognitionState').textContent='MIC TEST';$('subtitle').textContent='Test microfono attivo: parla per tre secondi.';
@@ -3453,7 +3922,7 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
   renderLocalContacts();
   clearLegacySpotifyData();
   $('settingsBtn').addEventListener('click',async()=>{$('settingsModal').classList.add('open');await refreshProviderSettings().catch(()=>{});$('localAiModel').focus();});
-  $('aiProvider').addEventListener('change',()=>{updateProviderConfigUI();if($('aiProvider').value==='local_qwen')$('aiProviderStatus').textContent='IA locale selezionata. Nessuna chiave API richiesta.';});
+  $('aiProvider').addEventListener('change',()=>{if(!isLocalAetherNode())activateCloudProfile($('aiProvider').value);updateProviderConfigUI();if($('aiProvider').value==='local_qwen')$('aiProviderStatus').textContent='IA locale selezionata. Nessuna chiave API richiesta.';});
   $('aiProviderSave').addEventListener('click',saveSelectedProvider);
   $('aiProviderTest').addEventListener('click',testSelectedProvider);
   $('aiProviderClear').addEventListener('click',clearSelectedProvider);
@@ -3471,10 +3940,10 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
   $('localAiTest').addEventListener('click',()=>verifyConnection(true));
   $('localAiReload').addEventListener('click',()=>{try{localStorage.setItem(LOCAL_AI_STORAGE_KEY,$('localAiModel').value);}catch{};toast('Modello selezionato. Ricarico AETHER…');location.reload();});
   $('localAiModel').addEventListener('change',()=>{const model=$('localAiModel').value;try{localStorage.setItem(LOCAL_AI_STORAGE_KEY,model);}catch{};if(localAIEngine&&model!==localAIModelId){$('keyStatus').textContent='STATO: PREMI APPLICA / CAMBIA MODELLO PER RICARICARE';$('modelMetric').textContent=localAIModelLabel(model);}});
-  $('chatForm').addEventListener('submit',e=>{e.preventDefault();const input=$('messageInput');const text=input.value.trim();if(!text)return;input.value='';if(enabled){pausedForReply=true;try{recognition?.stop();}catch(e){};}sendToAI(text,false);});
+  $('chatForm').addEventListener('submit',e=>{e.preventDefault();unlockVoiceAudio();const input=$('messageInput');const text=input.value.trim();if(!text)return;input.value='';if(enabled){pausedForReply=true;try{recognition?.stop();}catch(e){};}sendToAI(text,false);});
   $('messageInput').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('chatForm').requestSubmit();}});
   window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();installPrompt=event;toast('AETHER può essere installato dal menu del browser.');});
-  if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js?v=5131',{updateViaCache:'none'}).then(reg=>reg.update()).catch(()=>{}));
+  if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js?v=5140',{updateViaCache:'none'}).then(reg=>reg.update()).catch(()=>{}));
 
   // ---------------- PROCEDURAL JARVIS REACTOR / CANVAS 2D ----------------
   // One renderer only: a dense glowing sphere wrapped in luminous orbital strings.
@@ -3906,12 +4375,12 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
 
   setInterval(()=>{$('clock').textContent=new Date().toLocaleTimeString('it-IT',{hour12:false});},500);
   recognitionSupported=!!(window.SpeechRecognition||window.webkitSpeechRecognition);
-  if(recognitionSupported)createRecognition();else{$('recognitionState').textContent='UNSUPPORTED';$('voiceEngine').textContent='BROWSER REQUIRED';}
+  if(recognitionSupported)createRecognition();else{$('recognitionState').textContent='PUSH-TO-TALK';$('voiceEngine').textContent='RECORDER / CLOUD STT';$('pushBtn').textContent='TIENI PREMUTO PER PARLARE';$('translateStart').disabled=true;$('translateStatus').textContent='SU QUESTO BROWSER LA TRADUZIONE LIVE NON È ANCORA DISPONIBILE. USA PREMI E PARLA NELLA CHAT E CHIEDI A JARVIS DI TRADURRE.';}
   memoryReadyPromise=loadPersistentMemory();
   (async()=>{
     await memoryReadyPromise;
     await refreshStatus();
-    $('subtitle').textContent=remoteAIProfile.provider==='local_qwen'?'AETHER pronto. Scarica Llama 3.2 nel pannello CONNESSIONE AI oppure configura un provider API.':'AETHER pronto. Provider selezionato: '+providerDisplayName()+'. Le richieste verranno inviate al provider configurato.';
+    $('subtitle').textContent=remoteAIProfile.provider==='local_qwen'?'AETHER pronto. Su telefoni senza WebGPU configura un provider API in CONNESSIONE AI; su PC puoi usare i modelli locali.':'AETHER pronto. Provider selezionato: '+providerDisplayName()+'. Le richieste verranno inviate al provider configurato.';
   })();
   // Keep only the local provider status synchronized; never reload a local model.
   setInterval(()=>{ if(!document.hidden) refreshStatus(); },30000);

@@ -1,4 +1,4 @@
-# AETHER / FogLabs 5.13.1 — GitHub + Cloudflare Pages
+# AETHER / FogLabs 5.14.1 — GitHub + Cloudflare Pages
 
 Questa release è organizzata per un repository GitHub collegato a Cloudflare Pages.
 La cartella `public/` contiene esclusivamente i file pubblici del sito; `functions/` resta alla radice del repository perché Pages la usa per generare le Pages Functions. I sorgenti Windows, i file BAT e il firmware PlatformIO rimangono nel repository ma non vengono pubblicati come asset statici.
@@ -50,7 +50,7 @@ Le Pages Functions sono in `functions/` alla radice del progetto, non in `public
   La CSP include gli endpoint di storage Hugging Face attuali (`cas-server.xethub.hf.co`, `transfer.xethub.hf.co`, CDN AWS/GCP e LFS regionali su `hf.co`) e usa jsDelivr come percorso ESM/WASM alternativo.
 - Radio e ricerca web tramite Pages Functions.
 - Microfono e fotocamera del dispositivo che apre il sito, previa autorizzazione del browser.
-- Sintesi vocale usando le voci già offerte dal browser/dispositivo.
+- Sintesi vocale con le voci già offerte dal browser/dispositivo; aggiunge Gemini Natural online quando è configurato uno slot Gemini nel browser del dispositivo.
 - **Flash USB diretto ESP32-S3 / LILYGO T-Embed base:** dalla pagina HTTPS di Cloudflare, su PC Windows con Chrome o Edge aggiornati, collegando la scheda via USB dati. Premi il tasto di flash e seleziona la porta quando il browser lo chiede. Il download di `esptool-js` avviene solo quando avvii il flash.
 
 Per il Web Serial servono un contesto sicuro HTTPS, un browser desktop che supporti l'API e un'azione esplicita dell'utente per selezionare la porta. Non è previsto il flash da smartphone o dai browser privi di Web Serial.
@@ -96,3 +96,18 @@ npm run check:js
 ```
 
 Il controllo `check:pages` verifica che i file web in `public/` siano sincronizzati con quelli sorgente e che le Pages Functions siano alla root. Dopo i test fai commit e push su `main`: Cloudflare pubblicherà la modifica.
+
+## 6. AI e voce su telefono — release 5.14.1
+
+- Apri il sito sul telefono e configura uno slot API in **CONNESSIONE AI**. Le chiavi non passano automaticamente dal PC al telefono: ogni browser/dispositivo ha il proprio archivio locale.
+- Su Cloudflare le API key sono salvate in `localStorage` del browser e inviate via HTTPS alle Pages Functions e al provider quando avvii una richiesta. `localStorage` non è cifrato da AETHER ed è accessibile agli script dello stesso sito: usa un dispositivo personale e rimuovi le chiavi con **DIMENTICA CHIAVE** prima di cederlo.
+- Su telefono WebGPU locale non viene usato, anche quando il browser espone un supporto parziale: scegli un provider cloud. Modello Gemini consigliato: `gemini-3.8-flash`. Le risposte Gemini vengono trasmesse in streaming; FOCUS e MASSIMA richiedono un livello di ragionamento più alto e possono aumentare la latenza.
+- Per le voci realistiche, salva una chiave Google Gemini nello slot Gemini (può restare memorizzata mentre la chat usa un altro provider), quindi apri **IMPOSTAZIONI VOCE E RISPOSTE** e premi **RILEVA VOCI DISPONIBILI**. Il catalogo include 30 voci Gemini predefinite e le eventuali voci estese italiane rese disponibili dall'API; Orus viene selezionata automaticamente quando disponibile. Le voci predefinite sono multilingua e possono leggere in italiano. Le chiamate Gemini TTS usano quota e possono avere costi.
+- Se non configuri Gemini TTS, il selettore mostra solo le voci realmente esposte dal browser/dispositivo; su telefono non esistono le voci Windows SAPI.
+- Per parlare su mobile, usa HTTPS e concedi il permesso microfono. Se il browser non espone SpeechRecognition, AETHER usa MediaRecorder e il servizio di trascrizione configurato (OpenAI, Groq o Gemini). La fotocamera resta soggetta a permesso browser.
+
+
+## Voce naturale e uso da telefono — 5.14.1
+Il menu mostra le 30 voci Gemini predefinite anche prima della configurazione, ma le disabilita finché non è salvata una chiave nello slot Google Gemini. La scelta JARVIS iniziale è Orus (voce maschile ferma); gli altri nomi e i descrittori seguono il catalogo ufficiale Google. Il modello TTS conversazionale selezionato è `gemini-3.8-flash-lite-tts` per ridurre la latenza.
+
+Per il telefono: aprire il sito HTTPS, configurare un provider chat sul telefono stesso (consigliato `gemini-3.8-flash`), salvare un API key anche nello slot Gemini per la voce naturale, quindi provare Orus dal selettore. Le chiavi browser restano nel localStorage del dispositivo e non sono cifrate da AETHER: usare solo dispositivi personali e rimuoverle con DIMENTICA CHIAVE prima di cederli. Il microfono usa SpeechRecognition se disponibile; altrimenti push-to-talk con MediaRecorder e trascrizione cloud. Il wake word continuo può non essere supportato da un browser mobile.
