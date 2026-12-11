@@ -2,7 +2,7 @@
 
 ## Profilo all'avvio
 
-Dopo l'animazione del reattore, prima di mostrare la dashboard JARVIS, compare la schermata **NOME UTENTE**. Il profilo viene salvato nel browser usato. Il nome utente corrispondente a `FOGLABS_OWNER_CODE` viene riconosciuto dal server come profilo proprietario solo se il segreto Cloudflare `FOGLABS_OWNER_CODE` è stato impostato con lo stesso valore. Gli altri nomi diventano profili membro.
+Dopo l'animazione del reattore, prima di mostrare la dashboard JARVIS, compare la schermata **NOME UTENTE**. Il profilo viene salvato nel browser usato. Il nome riservato `FOGLABS_OWNER_CODE` da solo non basta: il profilo proprietario richiede anche la chiave privata `FOGLABS_OWNER_CLAIM_SECRET`. Vedi `COLLEGA-GOOGLE-CHAT.md` per la configurazione aggiornata. Gli altri nomi diventano profili membro.
 
 Il ruolo mostrato nell'interfaccia non sostituisce l'autenticazione server: l'API rilascia un token HMAC firmato e il backend lo verifica prima di consentire l'invio Gmail. Il token ha validità di 30 giorni. Cambiare il ruolo in localStorage non abilita l'invio.
 
@@ -15,7 +15,8 @@ Il ruolo mostrato nell'interfaccia non sostituisce l'autenticazione server: l'AP
 5. Vai su **Distribuisci → Nuova distribuzione → App web**. Seleziona **Esegui come: Me** e **Chi ha accesso: Chiunque**. Distribuisci e copia l'URL che termina con `/exec`.
 6. In Cloudflare → Workers & Pages → progetto Pages → **Settings → Variables and Secrets**, aggiungi come *Secrets*:
    - `FOGLABS_OWNER_CODE`: il valore privato scelto per il nome utente proprietario; non inserirlo nei file del repository.
-   - `FOGLABS_SESSION_SECRET`: una stringa casuale di almeno 32 caratteri, diversa dal codice proprietario.
+   - `FOGLABS_SESSION_SECRET`: una stringa casuale di almeno 32 caratteri.
+   - `FOGLABS_OWNER_CLAIM_SECRET`: chiave privata casuale di almeno 32 caratteri, necessaria per attivare il profilo proprietario.
    - `GMAIL_WEBHOOK_SECRET`: lo stesso valore `AETHER_WEBHOOK_SECRET` generato da Apps Script.
    - `GMAIL_WEBHOOK_URL`: l'URL della Web App Apps Script che termina con `/exec`.
 7. Salva e fai un nuovo deploy Pages. Nel sito registrati usando come nome utente esattamente il valore privato che hai impostato in `FOGLABS_OWNER_CODE`; la barra superiore mostrerà **PROPRIETARIO**.

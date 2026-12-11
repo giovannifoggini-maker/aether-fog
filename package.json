@@ -1,13 +1,13 @@
 {
   "name": "aether-jarvis-foglabs",
-  "version": "5.16.1",
+  "version": "5.17.0",
   "private": true,
   "type": "module",
-  "description": "AETHER by FogLabs — first-run profile gate, owner-verified Gmail webhook send with explicit confirmation.",
+  "description": "AETHER by FogLabs — voice-first Jarvis interface, one-second silence send, voice confirmations for Google Chat analysis reports.",
   "scripts": {
     "check:python": "python -m py_compile server.py launcher.py stop.py",
     "test": "python -m unittest discover -s tests -v",
-    "check:js": "node --check functions/api/ai/prompts.js && node --check functions/api/ai/chat.js && node --check functions/api/ai/transcribe.js && node --check functions/api/ai/tts.js && node --check functions/api/ai/tts-voices.js && node --check functions/api/memory.js && node --check functions/api/research.js && node --check functions/api/radio/_shared.js && node --check functions/api/radio/search.js && node --check functions/api/radio/click.js && node --check functions/api/radio/stream.js && node --check functions/api/profile/register.js && node --check functions/api/gmail/status.js && node --check functions/api/gmail/send.js",
+    "check:js": "node --check functions/api/ai/prompts.js && node --check functions/api/ai/chat.js && node --check functions/api/ai/transcribe.js && node --check functions/api/ai/tts.js && node --check functions/api/ai/tts-voices.js && node --check functions/api/memory.js && node --check functions/api/research.js && node --check functions/api/radio/_shared.js && node --check functions/api/radio/search.js && node --check functions/api/radio/click.js && node --check functions/api/radio/stream.js && node --check functions/api/profile/register.js && node --check functions/api/gmail/status.js && node --check functions/api/gmail/send.js && node --check functions/api/google-chat/status.js && node --check functions/api/google-chat/send.js",
     "check:pages": "node scripts/check-pages-build.mjs"
   }
 }

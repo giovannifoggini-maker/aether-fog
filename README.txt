@@ -1,7 +1,11 @@
-AETHER/JARVIS 5.16.1 — VOCE DISPOSITIVO SENZA API / RICERCA WEB ESPLICITA / STABILITÀ MOBILE
+AETHER/JARVIS 5.17.0 — VOICE-FIRST / INVIO DOPO 1 SECONDO / CONFERME VOCALI GOOGLE CHAT
 
 
-VERSIONE CORRENTE 5.16.1 — VOCE SENZA CHIAVI, RICERCA SOLO SU COMANDO, RISPOSTE PIÙ STABILI
+VERSIONE CORRENTE 5.17.0 — FLUSSO VOCALE PRINCIPALE, INVIO DOPO 1 SECONDO, CONFERMA VOCALE REPORT CHAT
+- Menu dei moduli raccolto in un menu manuale secondario; apertura vocale dei pannelli principali.
+- Chat testuale spostata in un pannello di riserva; avvio/arresto, profilo e connessione AI restano controlli manuali essenziali.
+- Rilevamento pausa vocale impostato a 1000 ms. La latenza percepita dipende comunque dal browser/servizio SpeechRecognition.
+- Invio report Google Chat: conferma vocale «Jarvis, conferma» o annullamento «Jarvis, annulla»; la conferma manuale resta nel pannello.
 - L’uscita vocale funziona senza chiavi API, account o download: usa SpeechSynthesis e le voci già presenti in Windows, Android o iOS.
 - Priorità automatica alle voci italiane Natural/Neural già esposte dal dispositivo, poi alle voci maschili italiane riconoscibili e infine alla migliore voce italiana disponibile. La qualità dipende dal catalogo vocale già presente nel sistema.
 - Le voci Gemini restano facoltative: compaiono solo quando è stata configurata una credenziale; se non sono raggiungibili, AETHER torna alla voce locale.
@@ -9,7 +13,7 @@ VERSIONE CORRENTE 5.16.1 — VOCE SENZA CHIAVI, RICERCA SOLO SU COMANDO, RISPOST
 - Le risposte chat non usano streaming progressivo per impostazione predefinita; una sola risposta AI può essere generata alla volta. Cronologia e token hanno limiti moderati per ridurre i picchi di memoria, soprattutto su telefono.
 - La voce legge il testo senza chiavi; la generazione delle risposte AI richiede comunque un provider configurato oppure un modello locale compatibile. Su telefoni senza WebGPU compatibile non viene tentato il caricamento del modello locale.
 - L’ingresso vocale (microfono/trascrizione) è distinto dall’uscita vocale e può richiedere un browser con SpeechRecognition o un provider di trascrizione.
-- Vedi RELEASE-5.16.1-DEVICE-VOICE-EXPLICIT-RESEARCH-STABILITY.md e TEST-REPORT-5.16.1.txt.
+- Vedi RELEASE-5.17.0-VOICE-FIRST.md per il flusso vocale aggiornato; le note delle versioni precedenti restano archiviate.
 
 DEPLOY WEB
 - La cartella public/ contiene soltanto gli asset pubblici del sito.
@@ -64,7 +68,7 @@ LIMITI VERIFICATI
 - Nessun flash USB o OTA fisico è stato eseguito. Il codice server e i test software non sostituiscono la verifica sulla scheda reale.
 - Il profilo generico ESP32-S3 16 MB va confrontato con modello e revisione della tua scheda prima di flashare.
 
-INSTALLA.bat, start.bat e AVVIA-JARVIS.bat riportano ora la versione applicativa 5.16.1. FLASH-LILYGO-T-EMBED.bat resta dedicato al firmware FogLabs OS T-Embed 5.12.0.
+INSTALLA.bat, start.bat e AVVIA-JARVIS.bat avviano la versione applicativa 5.17.0. FLASH-LILYGO-T-EMBED.bat resta dedicato al firmware FogLabs OS T-Embed 5.12.0.
 
 ================================================
 
@@ -226,7 +230,7 @@ Importante: la disponibilità delle voci Natural/Online dipende dal dispositivo,
 - Il launcher e INSTALLA.bat non eseguono pip install per componenti vocali; il pacchetto Python Edge-TTS è stato rimosso. Resta disponibile la sintesi Natural/Online integrata in Microsoft Edge, se il browser la espone.
 - Il cambio voce resta nel pannello CAMBIA VOCE e PROVA USCITA AUDIO usa il motore selezionato.
 - Llama 3.2 1B è predefinito per ridurre la latenza; 3B resta disponibile. Il modello viene precaricato quando si attiva JARVIS.
-- Wake word: dopo ATTIVA JARVIS il microfono resta in ascolto della sola parola «Jarvis». Solo dopo il wake word AETHER passa immediatamente in acquisizione, senza attendere una frase di conferma; quando rileva 3 secondi di silenzio mostra la trascrizione completa e la invia automaticamente al modello. Il reattore diventa verde durante l’acquisizione e torna ambrato negli altri stati.
+- Wake word: dopo ATTIVA JARVIS il microfono resta in ascolto della sola parola «Jarvis». Solo dopo il wake word AETHER passa immediatamente in acquisizione, senza attendere una frase di conferma; quando rileva 1 secondo di silenzio (soglia configurata; la rete di riconoscimento può aggiungere latenza) mostra la trascrizione completa e la invia automaticamente al modello. Il reattore diventa verde durante l’acquisizione e torna ambrato negli altri stati.
 - Il nucleo ambrato continua a ruotare dopo lo startup: sfera di particelle piena e stringhe orbitali generate da zero in Canvas 2D; niente WebGL, Three.js o immagini statiche. Il colore passa al verde intenso solo durante LISTENING.
 - La sintesi vocale di sistema non richiede un download aggiuntivo. Il modello Llama 3.2 richiede il download iniziale separato.
 
@@ -240,7 +244,7 @@ RICERCA WEB E QUALITÀ DELLE RISPOSTE 5.10.2
 
 AETHER 5.10.3 — WAKE RAPIDO
 - La parola di attivazione «Jarvis» avvia subito la cattura e rende verde il nucleo. Un breve tono non verbale conferma l’attivazione; non viene riprodotta una frase che ritarderebbe la registrazione del comando.
-- Dopo 3 secondi senza parlato, AETHER mostra la trascrizione e la invia al motore AI. Per le domande fattuali brevi include anche formulazioni come «cos’è», «chi è», «cosa significa» e «quanto costa» nella ricerca automatica.
+- Dopo 1 secondo senza parlato, AETHER mostra la trascrizione e la invia al motore AI; il tempo reale percepito dipende anche dal browser. Per le domande fattuali brevi include anche formulazioni come «cos’è», «chi è», «cosa significa» e «quanto costa» nella ricerca automatica.
 
 REATTORE JARVIS 5.9.8 — SFERA PLASMA CON STRINGHE ORBITALI
 - Startup e schermata principale sono disegnati in Canvas 2D, senza PNG, GIF o foto statiche.
@@ -315,5 +319,5 @@ AETHER/JARVIS 5.14.1 — MOBILE AI / NATURAL VOICE FIX
 - Per usare il TTS Gemini serve una chiave nel profilo Gemini del browser in uso. Le chiavi sul PC non vengono trasferite al telefono.
 
 
-AETHER 5.16.1 — PROFILO + GMAIL WEBHOOK
+AETHER 5.16.2 — PROFILO + GMAIL WEBHOOK
 Dopo l’animazione iniziale viene chiesto il nome utente. Il nome proprietario viene verificato dal server tramite FOGLABS_OWNER_CODE e sessione HMAC. Per il collegamento Gmail usa COLLEGA-GMAIL-WEBHOOK.md e il codice Apps Script in integrations/google-apps-script/Code.gs. JARVIS non invia mai in automatico: ogni email richiede pulsante di invio e conferma con destinatario, oggetto e testo.

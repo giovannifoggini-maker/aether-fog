@@ -32,3 +32,15 @@ FIRMWARE DA GITHUB ACTIONS
 [ ] Aprire Actions -> Build FogLabs T-Embed firmware -> Run workflow.
 [ ] Scaricare l'artifact foglabs-t-embed-firmware al termine della build.
 [ ] Il firmware è per T-Embed base senza CC1101; non usare su varianti diverse.
+
+5.16.3 Google Chat report delivery: configure GOOGLE_CHAT_WEBHOOK_URL as a Cloudflare Secret; keep FOGLABS_OWNER_CODE, FOGLABS_OWNER_CLAIM_SECRET and FOGLABS_SESSION_SECRET private. Deploy the updated root functions/ and public/ assets together. Test using a completed analysis followed by an explicit request to send its report.
+
+
+5.17.0 VOICE-FIRST
+[ ] Sostituire nel repository il contenuto con quello dello ZIP 5.17.0 (caricare i file direttamente nella root, non la cartella contenitore).
+[ ] Conservare i Secrets Cloudflare esistenti: FOGLABS_SESSION_SECRET, FOGLABS_OWNER_CODE e FOGLABS_OWNER_CLAIM_SECRET.
+[ ] Verificare che GOOGLE_CHAT_WEBHOOK_URL sia salvato come Secret in Production; non inserirlo nel repository.
+[ ] Deployare insieme functions/ e public/.
+[ ] Concedere una volta il permesso microfono nel browser e provare: «Jarvis» + comando, poi controllare l'invio dopo 1 secondo di silenzio.
+[ ] Per i report: completare un'analisi, dire «Jarvis, invia i risultati dell'analisi su Google Chat», quindi dire «conferma» o «annulla».
+[ ] Verificare il messaggio nello spazio Google Chat associato al webhook. La consegna live richiede webhook valido e sessione proprietario attiva.

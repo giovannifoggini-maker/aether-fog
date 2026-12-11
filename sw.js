@@ -1,4 +1,4 @@
-// AETHER 5.16.1 — first-run profile, owner-verified Gmail webhook with explicit confirmation.
+// AETHER 5.17.0 — voice-first controls and analysis reports via Google Chat.
 self.addEventListener('install', event => self.skipWaiting());
 self.addEventListener('activate', event => { event.waitUntil(self.clients.claim()); });
 self.addEventListener('fetch', event => {

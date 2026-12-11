@@ -182,14 +182,15 @@ class IntegrationContractTests(unittest.TestCase):
         self.assertNotIn('edge-tts', launcher)
         self.assertFalse((self.root / 'requirements-voice.txt').exists())
 
-    def test_server_build_id_is_5161(self):
-        self.assertEqual(server.BUILD_ID, '5.16.1-GMAIL-ONBOARDING-WEBHOOK')
+    def test_server_build_id_is_5170(self):
+        self.assertEqual(server.BUILD_ID, '5.17.0-VOICE-FIRST')
 
     def test_push_to_talk_keeps_interim_text_and_sends_to_ai(self):
         self.assertIn("captureInterim=text", self.html)
         self.assertIn("[...captureParts,captureInterim].filter(Boolean).join(' ')", self.html)
         self.assertIn("TRASCRIZIONE COMPLETATA · INVIO ALL’INTELLIGENZA", self.html)
-        self.assertIn('},3000);', self.html)
+        self.assertIn('const VOICE_END_SILENCE_MS = 1000;', self.html)
+        self.assertIn('},VOICE_END_SILENCE_MS);', self.html)
         self.assertIn('voiceTranscriptText', self.html)
         self.assertIn('renderResearchSources(researchResults)', self.html)
         self.assertIn('if(!enabled)return;', self.html)
@@ -212,9 +213,10 @@ class IntegrationContractTests(unittest.TestCase):
         self.assertIn('voiceURI', self.html)
         self.assertIn('Microsoft Edge', (self.root / 'launcher.py').read_text(encoding='utf-8'))
 
-    def test_wake_word_three_second_silence_transcript_and_green_reactor(self):
+    def test_wake_word_one_second_silence_transcript_and_green_reactor(self):
         self.assertIn("const match=lower.match(/\\b(?:jarvis|jervis)\\b/)", self.html)
-        self.assertIn('},3000);', self.html)
+        self.assertIn('const VOICE_END_SILENCE_MS = 1000;', self.html)
+        self.assertIn('},VOICE_END_SILENCE_MS);', self.html)
         self.assertIn("currentState==='LISTENING'", self.html)
         self.assertIn("const rgb=listening?'0,255,92':'207,151,82'", self.html)
         self.assertIn('id="voiceTranscript"', self.html)
@@ -224,7 +226,7 @@ class IntegrationContractTests(unittest.TestCase):
         start = self.html.index('  function handleFinalSpeech(raw){')
         end = self.html.index('  function resetSilenceTimer(){', start)
         block = self.html[start:end]
-        self.assertIn("setState('LISTENING','Parola di attivazione rilevata. La ascolto.');", block)
+        self.assertIn("setState('LISTENING','Parola di attivazione rilevata. La ascolto. Invio dopo un secondo di pausa.');", block)
         self.assertIn('playWakeTone();', block)
         self.assertIn('fastWakeRestartPending=true;', block)
         self.assertNotIn('recognition?.stop()', block)
