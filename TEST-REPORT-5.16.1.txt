@@ -1,0 +1,10 @@
+AETHER/JARVIS 5.16.1 — VERIFICA AUTOMATICA
+
+- npm run check:pages: PASS
+- npm run check:js: PASS
+- npm run check:python: PASS
+- npm test: 131 test superati
+
+Verificati: markup profilo iniziale, riferimenti ID, sintassi script inline, route Cloudflare Gmail/profilo, autenticazione proprietario HMAC, conferma manuale invio, Apps Script e sincronizzazione asset public/.
+
+Non eseguiti: invio reale Gmail (richiede Apps Script e Secrets Cloudflare configurati dall'utente), deploy live su Cloudflare, test su telefono fisico.

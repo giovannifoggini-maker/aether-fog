@@ -24,3 +24,45 @@ export function cleanMemory(items, limit = 80) {
   }
   return result;
 }
+
+
+function base64UrlEncode(bytes) {
+  let binary = '';
+  for (const byte of bytes) binary += String.fromCharCode(byte);
+  return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
+}
+function base64UrlDecode(value) {
+  const padded = value.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - value.length % 4) % 4);
+  const binary = atob(padded);
+  return Uint8Array.from(binary, char => char.charCodeAt(0));
+}
+export function isSameOriginRequest(request) {
+  const origin = request.headers.get('Origin');
+  if (!origin) return true; // Bearer token still protects state-changing operations.
+  try { return new URL(origin).origin === new URL(request.url).origin; }
+  catch { return false; }
+}
+export async function issueOwnerSession(username, secret, now = Date.now()) {
+  if (typeof secret !== 'string' || secret.length < 32) throw new Error('FOGLABS_SESSION_SECRET deve contenere almeno 32 caratteri.');
+  const payload = { sub: String(username).slice(0, 48), role: 'owner', iat: Math.floor(now / 1000), exp: Math.floor(now / 1000) + 60 * 60 * 24 * 30 };
+  const encoded = base64UrlEncode(new TextEncoder().encode(JSON.stringify(payload)));
+  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  const signature = new Uint8Array(await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(encoded)));
+  return encoded + '.' + base64UrlEncode(signature);
+}
+export async function verifyOwnerSession(token, env, now = Date.now()) {
+  const secret = String(env.FOGLABS_SESSION_SECRET || '');
+  const ownerCode = String(env.FOGLABS_OWNER_CODE || '').trim();
+  if (!secret || secret.length < 32 || !ownerCode) return null;
+  const parts = String(token || '').split('.');
+  if (parts.length !== 2) return null;
+  try {
+    const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['verify']);
+    const valid = await crypto.subtle.verify('HMAC', key, base64UrlDecode(parts[1]), new TextEncoder().encode(parts[0]));
+    if (!valid) return null;
+    const payload = JSON.parse(new TextDecoder().decode(base64UrlDecode(parts[0])));
+    if (payload.role !== 'owner' || typeof payload.sub !== 'string' || payload.sub !== ownerCode || !Number.isFinite(payload.exp) || payload.exp <= Math.floor(now / 1000)) return null;
+    if (payload.iat && payload.iat > Math.floor(now / 1000) + 60) return null;
+    return payload;
+  } catch { return null; }
+}

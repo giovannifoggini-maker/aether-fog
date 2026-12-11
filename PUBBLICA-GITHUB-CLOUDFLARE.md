@@ -97,17 +97,22 @@ npm run check:js
 
 Il controllo `check:pages` verifica che i file web in `public/` siano sincronizzati con quelli sorgente e che le Pages Functions siano alla root. Dopo i test fai commit e push su `main`: Cloudflare pubblicherà la modifica.
 
-## 6. AI e voce su telefono — release 5.14.1
+## AI e voce su telefono — note aggiornate
 
-- Apri il sito sul telefono e configura uno slot API in **CONNESSIONE AI**. Le chiavi non passano automaticamente dal PC al telefono: ogni browser/dispositivo ha il proprio archivio locale.
-- Su Cloudflare le API key sono salvate in `localStorage` del browser e inviate via HTTPS alle Pages Functions e al provider quando avvii una richiesta. `localStorage` non è cifrato da AETHER ed è accessibile agli script dello stesso sito: usa un dispositivo personale e rimuovi le chiavi con **DIMENTICA CHIAVE** prima di cederlo.
-- Su telefono WebGPU locale non viene usato, anche quando il browser espone un supporto parziale: scegli un provider cloud. Modello Gemini consigliato: `gemini-3.8-flash`. Le risposte Gemini vengono trasmesse in streaming; FOCUS e MASSIMA richiedono un livello di ragionamento più alto e possono aumentare la latenza.
-- Per le voci realistiche, salva una chiave Google Gemini nello slot Gemini (può restare memorizzata mentre la chat usa un altro provider), quindi apri **IMPOSTAZIONI VOCE E RISPOSTE** e premi **RILEVA VOCI DISPONIBILI**. Il catalogo include 30 voci Gemini predefinite e le eventuali voci estese italiane rese disponibili dall'API; Orus viene selezionata automaticamente quando disponibile. Le voci predefinite sono multilingua e possono leggere in italiano. Le chiamate Gemini TTS usano quota e possono avere costi.
-- Se non configuri Gemini TTS, il selettore mostra solo le voci realmente esposte dal browser/dispositivo; su telefono non esistono le voci Windows SAPI.
-- Per parlare su mobile, usa HTTPS e concedi il permesso microfono. Se il browser non espone SpeechRecognition, AETHER usa MediaRecorder e il servizio di trascrizione configurato (OpenAI, Groq o Gemini). La fotocamera resta soggetta a permesso browser.
+- Per generare risposte AI su Cloudflare serve un provider con chiave API configurata sul singolo dispositivo, oppure un modello locale supportato nella versione desktop. Le chiavi non passano automaticamente dal PC al telefono.
+- La voce in uscita non richiede chiavi API: AETHER usa le voci già esposte da Windows, Android, iOS o dal browser. La disponibilità e la qualità delle voci dipendono dal sistema operativo e dal browser; AETHER non scarica voci aggiuntive.
+- Le voci cloud Gemini TTS sono opzionali e richiedono una chiave e quota dedicata. Se la chiave manca o la chiamata fallisce, AETHER torna alla voce del dispositivo.
+- Per parlare su mobile, usa HTTPS e concedi il permesso microfono. Se il browser non espone SpeechRecognition, AETHER usa MediaRecorder e il servizio di trascrizione configurato dal provider AI. La fotocamera resta soggetta al permesso del browser.
 
 
 ## Voce naturale e uso da telefono — 5.14.1
 Il menu mostra le 30 voci Gemini predefinite anche prima della configurazione, ma le disabilita finché non è salvata una chiave nello slot Google Gemini. La scelta JARVIS iniziale è Orus (voce maschile ferma); gli altri nomi e i descrittori seguono il catalogo ufficiale Google. Il modello TTS conversazionale selezionato è `gemini-3.8-flash-lite-tts` per ridurre la latenza.
 
 Per il telefono: aprire il sito HTTPS, configurare un provider chat sul telefono stesso (consigliato `gemini-3.8-flash`), salvare un API key anche nello slot Gemini per la voce naturale, quindi provare Orus dal selettore. Le chiavi browser restano nel localStorage del dispositivo e non sono cifrate da AETHER: usare solo dispositivi personali e rimuoverle con DIMENTICA CHIAVE prima di cederli. Il microfono usa SpeechRecognition se disponibile; altrimenti push-to-talk con MediaRecorder e trascrizione cloud. Il wake word continuo può non essere supportato da un browser mobile.
+
+
+## 8. Profili e Gmail webhook — release 5.16.1
+
+Dopo l’animazione compare il modulo nome utente prima della dashboard. Il ruolo proprietario è verificato da Pages Functions, non dal solo localStorage. Per attivarlo e abilitare l’invio Gmail configura i Secrets `FOGLABS_OWNER_CODE`, `FOGLABS_SESSION_SECRET`, `GMAIL_WEBHOOK_URL` e `GMAIL_WEBHOOK_SECRET` seguendo `COLLEGA-GMAIL-WEBHOOK.md`.
+
+Il codice proprietario non viene inserito nei file pubblici. La funzione Gmail accetta solo un token HMAC valido, un destinatario singolo e testo semplice; la pagina chiede una conferma esplicita prima di inviare. Le bozze e l’apertura Gmail restano disponibili senza webhook.

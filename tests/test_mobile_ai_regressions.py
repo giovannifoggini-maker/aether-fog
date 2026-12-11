@@ -10,11 +10,11 @@ class MobileAIRegressionTests(unittest.TestCase):
         html=(ROOT/"index.html").read_text(encoding="utf-8")
         ids=["Zephyr","Puck","Charon","Kore","Fenrir","Leda","Orus","Aoede","Callirrhoe","Autonoe","Enceladus","Iapetus","Umbriel","Algieba","Despina","Erinome","Algenib","Rasalgethi","Laomedeia","Achernar","Alnilam","Schedar","Gacrux","Pulcherrima","Achird","Zubenelgenubi","Vindemiatrix","Sadachbia","Sadaltager","Sulafat"]
         for voice in ids:self.assertIn("id:'"+voice+"'",html)
-        self.assertIn("GEMINI NATURAL · VOCI MASCHILI E FEMMINILI",html)
-        self.assertIn("current='gemini-tts::Orus'",html)
+        self.assertIn("GEMINI NATURAL · VOCI CLOUD",html)
         self.assertIn("gender:'male'",html)
-        self.assertIn("option.disabled=!geminiReady",html)
-        self.assertIn("cachedGeminiTtsVoices=[...GEMINI_PREBUILT_VOICES]",html)
+        self.assertIn("if(hasGeminiTtsCredential()&&Array.isArray(geminiVoices)",html)
+        self.assertIn("cachedGeminiTtsVoices=[]",html)
+        self.assertNotIn("option.disabled=!geminiReady",html)
     def test_gemini_tts_uses_low_latency_conversational_model(self):
         for path in [ROOT/"server.py",ROOT/"functions/api/ai/tts.js"]:
             self.assertIn("gemini-3.8-flash-lite-tts",path.read_text(encoding="utf-8"))

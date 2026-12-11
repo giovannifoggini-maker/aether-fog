@@ -1,0 +1,24 @@
+AETHER/JARVIS 5.15.1 — REPORT VERIFICHE
+Data: 11 dicembre 2026
+
+TEST AUTOMATICI
+- Python unittest discover: 126 test superati.
+- npm run check:python: superato.
+- npm run check:js: superato.
+- npm run check:pages: superato (7 asset sincronizzati, Pages Functions presenti, flash USB browser/HTTPS abilitato).
+- Sintassi JavaScript degli script inline HTML: superata (2 blocchi).
+- index.html e public/index.html: identici.
+- sw.js e public/sw.js: identici.
+- Test funzionale parser comando ricerca: “avvia ricerca: meteo Torino” e “Jarvis, avvia ricerca prezzo rame” attivano; domande ordinarie non attivano.
+
+MODIFICHE VERIFICATE NEL CODICE
+- Uscita vocale tramite SpeechSynthesis/Windows SAPI senza chiavi API, account o pacchetti TTS aggiuntivi.
+- Catalogo voci cloud facoltativo e fallback sulla voce locale se non configurato o non raggiungibile.
+- Ricerca web esplicita solo con “avvia ricerca”, oppure in modalità armata dal messaggio successivo.
+- Chat non-streaming per default, una sola richiesta AI attiva, cronologia e token limitati.
+- Modello locale predefinito riportato a Llama 3.2 3B bilanciato; 1B rimane selezionabile.
+
+LIMITI DELLA VERIFICA
+- Non è stato eseguito un test reale su telefono fisico, Windows/Edge con le voci installate dall'utente, GPU WebGPU, provider API con una chiave reale o rete Cloudflare pubblicata.
+- La qualità della voce senza API dipende dalle voci italiane già presenti nel dispositivo.
+- La voce legge una risposta, ma la generazione di risposte richiede un provider AI configurato o un modello locale compatibile. Su telefono senza WebGPU e senza provider, l'app non può generare risposte AI autonome.

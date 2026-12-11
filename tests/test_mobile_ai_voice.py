@@ -16,7 +16,8 @@ class MobileAIAndVoiceTests(unittest.TestCase):
         self.assertIn("premi DIMENTICA CHIAVE", html)
         self.assertIn("/api/ai/chat", html)
         self.assertIn("cloudProviderCompletion", html)
-        self.assertIn("stream:true", html)
+        self.assertIn("const useStreaming=options.stream===true&&!mobile", html)
+        self.assertIn("stream:useStreaming", html)
         self.assertIn("thinkingByFocus={rapid:'LOW',normal:'MEDIUM',focus:'HIGH',maximum:'HIGH'}", html)
         self.assertIn("non vengono sincronizzate tra PC e telefono", html)
 
@@ -62,9 +63,10 @@ class MobileAIAndVoiceTests(unittest.TestCase):
 
     def test_research_is_not_triggered_for_every_question(self):
         html = (ROOT / "index.html").read_text(encoding="utf-8")
-        section = html[html.index("function shouldResearchMessage(message)"):html.index("async function fetchResearch(message)")]
-        self.assertNotIn("text.length>=24", section)
-        self.assertIn("prezzo attuale", section)
+        section = html[html.index("function parseExplicitResearchCommand(message)"):html.index("async function fetchResearch(message)")]
+        self.assertIn("avvia\\s+ricerca", section)
+        self.assertIn("let researchModeArmed=false", html)
+        self.assertNotIn("shouldResearchMessage", html)
 
     def test_jarvis_system_prompt_uses_vocative_and_formatting_rules(self):
         prompt = (ROOT / "functions/api/ai/prompts.js").read_text(encoding="utf-8")

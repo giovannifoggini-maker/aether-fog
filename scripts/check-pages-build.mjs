@@ -18,7 +18,7 @@ for (const name of required) {
   }
 }
 
-for (const name of ['_middleware.js', 'api/ai/prompts.js', 'api/ai/chat.js', 'api/ai/transcribe.js', 'api/memory.js', 'api/research.js', 'api/radio/search.js', 'api/radio/click.js', 'api/radio/stream.js']) {
+for (const name of ['_middleware.js', 'api/ai/prompts.js', 'api/ai/chat.js', 'api/ai/transcribe.js', 'api/memory.js', 'api/research.js', 'api/radio/search.js', 'api/radio/click.js', 'api/radio/stream.js', 'api/profile/register.js', 'api/gmail/status.js', 'api/gmail/send.js']) {
   try { await stat(path.join(root, 'functions', name)); }
   catch { failures.push(`Pages Function mancante: functions/${name}`); }
 }
@@ -41,4 +41,4 @@ if (failures.length) {
   console.error('CHECK PAGES FALLITO:\n- ' + failures.join('\n- '));
   process.exit(1);
 }
-console.log(`CHECK PAGES OK: ${required.length} asset sincronizzati, Pages Functions presenti, flash USB browser/HTTPS abilitato.`);
+console.log(`CHECK PAGES OK: ${required.length} asset sincronizzati, Pages Functions AI/Gmail/profilo presenti, flash USB browser/HTTPS abilitato.`);

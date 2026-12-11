@@ -152,8 +152,8 @@ class IntegrationContractTests(unittest.TestCase):
         self.assertIn('function drawString(', self.html)
         self.assertIn('reactorInnerParticles=Array.from', self.html)
         self.assertIn('Eight soft orbital strings wrap the spherical body', self.html)
-        self.assertIn('mobile?390:(lowPower?480:760)', self.html)
-        self.assertIn('const steps=88', self.html)
+        self.assertIn('mobile?180:(lowPower?420:760)', self.html)
+        self.assertIn('const steps=mobileRenderMode?52:88', self.html)
         self.assertIn("ctx.globalCompositeOperation=\'source-over\'", self.html)
         self.assertIn('Canvas 2D', (self.root / 'README.txt').read_text(encoding='utf-8'))
         self.assertFalse((self.root / 'assets' / 'jarvis-reactor-reference.png').exists())
@@ -182,8 +182,8 @@ class IntegrationContractTests(unittest.TestCase):
         self.assertNotIn('edge-tts', launcher)
         self.assertFalse((self.root / 'requirements-voice.txt').exists())
 
-    def test_server_build_id_is_5141(self):
-        self.assertEqual(server.BUILD_ID, '5.14.1-MOBILE-AI-VOICE-FIX')
+    def test_server_build_id_is_5161(self):
+        self.assertEqual(server.BUILD_ID, '5.16.1-GMAIL-ONBOARDING-WEBHOOK')
 
     def test_push_to_talk_keeps_interim_text_and_sends_to_ai(self):
         self.assertIn("captureInterim=text", self.html)
@@ -231,11 +231,13 @@ class IntegrationContractTests(unittest.TestCase):
         self.assertNotIn("speak('Sono in ascolto.'", block)
 
     def test_ordinary_questions_skip_slow_web_research_roundtrip(self):
-        section = self.html[self.html.index('function shouldResearchMessage(message)'):self.html.index('async function fetchResearch(message)')]
-        self.assertNotIn('text.length>=24', section)
-        self.assertNotIn('questionLead=', section)
-        self.assertIn('prezzo attuale', section)
-        self.assertIn('fonti attendibili', section)
+        section = self.html[self.html.index('function parseExplicitResearchCommand(message)'):self.html.index('async function fetchResearch(message)')]
+        self.assertIn('avvia\\s+ricerca', section)
+        self.assertIn('let researchModeArmed=false', self.html)
+        self.assertNotIn('shouldResearchMessage', self.html)
+        send_section = self.html[self.html.index('async function sendToAI(message,fromVoice=false)'):self.html.index('const DEV_SPECIAL_TEXT')]
+        self.assertIn('const wantsResearch=!!explicitResearchQuery', send_section)
+        self.assertIn('if(wantsResearch){', send_section)
 
     def test_local_research_endpoint_and_sources_are_wired(self):
         self.assertIn("fetchResearch(message)", self.html)
@@ -334,7 +336,7 @@ class IntegrationContractTests(unittest.TestCase):
         self.assertNotIn('requirements-voice.txt', [p.name for p in self.root.iterdir()])
 
     def test_release_resets_old_slow_model_and_focus_preferences(self):
-        self.assertIn("const LOCAL_AI_STORAGE_KEY='aetherLocalModel_v582'", self.html)
+        self.assertIn("const LOCAL_AI_STORAGE_KEY='aetherLocalModel_v5151'", self.html)
         self.assertIn("localStorage.getItem('aetherFocusLevel_v582')||'normal'", self.html)
         self.assertNotIn("aetherLocalModel_v57'", self.html)
         self.assertNotIn("aetherFocusLevel_v57'", self.html)

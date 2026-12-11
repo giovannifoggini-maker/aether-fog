@@ -1,4 +1,15 @@
-AETHER/JARVIS 5.14.1 — MOBILE AI + NATURAL VOICE / GITHUB + CLOUDFLARE / FOGLABS T-EMBED
+AETHER/JARVIS 5.16.1 — VOCE DISPOSITIVO SENZA API / RICERCA WEB ESPLICITA / STABILITÀ MOBILE
+
+
+VERSIONE CORRENTE 5.16.1 — VOCE SENZA CHIAVI, RICERCA SOLO SU COMANDO, RISPOSTE PIÙ STABILI
+- L’uscita vocale funziona senza chiavi API, account o download: usa SpeechSynthesis e le voci già presenti in Windows, Android o iOS.
+- Priorità automatica alle voci italiane Natural/Neural già esposte dal dispositivo, poi alle voci maschili italiane riconoscibili e infine alla migliore voce italiana disponibile. La qualità dipende dal catalogo vocale già presente nel sistema.
+- Le voci Gemini restano facoltative: compaiono solo quando è stata configurata una credenziale; se non sono raggiungibili, AETHER torna alla voce locale.
+- Nessuna ricerca web parte in automatico. Per avviarla usare “avvia ricerca” seguito dall’argomento, oppure inviare “avvia ricerca” e poi l’argomento nel messaggio successivo. “annulla ricerca” disattiva la modalità.
+- Le risposte chat non usano streaming progressivo per impostazione predefinita; una sola risposta AI può essere generata alla volta. Cronologia e token hanno limiti moderati per ridurre i picchi di memoria, soprattutto su telefono.
+- La voce legge il testo senza chiavi; la generazione delle risposte AI richiede comunque un provider configurato oppure un modello locale compatibile. Su telefoni senza WebGPU compatibile non viene tentato il caricamento del modello locale.
+- L’ingresso vocale (microfono/trascrizione) è distinto dall’uscita vocale e può richiedere un browser con SpeechRecognition o un provider di trascrizione.
+- Vedi RELEASE-5.16.1-DEVICE-VOICE-EXPLICIT-RESEARCH-STABILITY.md e TEST-REPORT-5.16.1.txt.
 
 DEPLOY WEB
 - La cartella public/ contiene soltanto gli asset pubblici del sito.
@@ -53,7 +64,7 @@ LIMITI VERIFICATI
 - Nessun flash USB o OTA fisico è stato eseguito. Il codice server e i test software non sostituiscono la verifica sulla scheda reale.
 - Il profilo generico ESP32-S3 16 MB va confrontato con modello e revisione della tua scheda prima di flashare.
 
-INSTALLA.bat, start.bat, AVVIA-JARVIS.bat e FLASH-LILYGO-T-EMBED.bat sono aggiornati alla versione 5.12.0.
+INSTALLA.bat, start.bat e AVVIA-JARVIS.bat riportano ora la versione applicativa 5.16.1. FLASH-LILYGO-T-EMBED.bat resta dedicato al firmware FogLabs OS T-Embed 5.12.0.
 
 ================================================
 
@@ -302,3 +313,7 @@ AETHER/JARVIS 5.14.1 — MOBILE AI / NATURAL VOICE FIX
 - Profilo vocale maschile applicato soltanto alle voci maschili; le voci femminili non ricevono istruzioni vocali in conflitto.
 - Sui telefoni il pannello distingue riconoscimento vocale browser e push-to-talk con registrazione/trascrizione cloud. L'attivazione continua con parola di risveglio non è garantita da tutti i browser mobili.
 - Per usare il TTS Gemini serve una chiave nel profilo Gemini del browser in uso. Le chiavi sul PC non vengono trasferite al telefono.
+
+
+AETHER 5.16.1 — PROFILO + GMAIL WEBHOOK
+Dopo l’animazione iniziale viene chiesto il nome utente. Il nome proprietario viene verificato dal server tramite FOGLABS_OWNER_CODE e sessione HMAC. Per il collegamento Gmail usa COLLEGA-GMAIL-WEBHOOK.md e il codice Apps Script in integrations/google-apps-script/Code.gs. JARVIS non invia mai in automatico: ogni email richiede pulsante di invio e conferma con destinatario, oggetto e testo.

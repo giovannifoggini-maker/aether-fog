@@ -1,0 +1,6 @@
+AETHER/JARVIS 5.16.0 — TEST REPORT
+
+This release adds first-run profile onboarding, server-validated owner role and Gmail delivery through Google Apps Script webhook.
+
+Automated verification: npm run check:pages, npm run check:js, npm run check:python, npm test.
+Live email delivery cannot be tested until the owner configures the Apps Script Web App and Cloudflare Secrets on their own Google/Cloudflare accounts.
