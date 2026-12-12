@@ -378,3 +378,6 @@ DEPLOY 5.18.0
 
 GOOGLE CHAT INTERATTIVO:
 Per scrivere direttamente a JARVIS in un DM Google Chat e ricevere risposte, segui COLLEGA-GOOGLE-CHAT-BOT.md. Il webhook Google Chat già configurato serve soltanto per messaggi in uscita.
+
+
+Release 5.18.5: mentre JARVIS parla, pronuncia «Jarvis» per interromperlo e inserire subito una nuova richiesta (Chrome/Edge con SpeechRecognition).

@@ -13,3 +13,9 @@
 
 /sw.js
   Cache-Control: no-cache
+
+/viewer3d.html
+  Cache-Control: no-store
+
+/viewer3d-auth.js
+  Cache-Control: no-store

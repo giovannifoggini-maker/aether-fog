@@ -14,7 +14,7 @@ class Release5183Tests(unittest.TestCase):
         viewer = (ROOT / "public/viewer3d.html").read_text(encoding="utf-8")
         self.assertIn('type="importmap"', viewer)
         self.assertIn('"three/addons/"', viewer)
-        self.assertIn('/api/owner/status', viewer)
+        self.assertIn('/viewer3d-auth.js', viewer)
 
     def test_voice_prime_navigation_uses_same_tab_after_auth(self):
         html = (ROOT / "public/index.html").read_text(encoding="utf-8")

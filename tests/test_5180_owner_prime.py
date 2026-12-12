@@ -61,7 +61,7 @@ class OwnerPrimeTests(unittest.TestCase):
 
     def test_3d_viewer_checks_owner_session_before_loading_scene(self):
         viewer = self.read("viewer3d.html")
-        self.assertIn("/api/owner/status", viewer)
+        self.assertIn("/viewer3d-auth.js", viewer)
         self.assertIn("owner-viewer-ready", viewer)
         self.assertIn("await window.__viewerOwnerReady", viewer)
 

@@ -19,11 +19,11 @@ class Release5182Tests(unittest.TestCase):
         self.assertIn('"three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"', viewer)
         self.assertIn('type="importmap"', viewer)
         self.assertIn("window.__viewerOwnerReady", viewer)
-        self.assertIn("/api/owner/status", viewer)
+        self.assertIn("/viewer3d-auth.js", viewer)
 
     def test_prime_three_d_route(self):
         page = (ROOT / "public/index.html").read_text(encoding="utf-8")
-        self.assertIn("'three-d':{label:'APRI 3D VIEWER',href:'/viewer3d.html'}", page)
+        self.assertIn("'three-d':{label:'APRI 3D VIEWER',viewerTicket:true}", page)
         self.assertIn("location.assign(action.href)", page)
 
     def test_tembed_provisioning_and_workflow(self):

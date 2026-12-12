@@ -66,3 +66,46 @@ export async function verifyOwnerSession(token, env, now = Date.now()) {
     return payload;
   } catch { return null; }
 }
+
+
+// A 3D viewer ticket is a short-lived capability issued only after a normal
+// owner session has been verified. It avoids relying on cross-tab/localStorage
+// state inside the standalone viewer page.
+export async function issueOwnerViewerTicket(owner, secret, now = Date.now()) {
+  if (!owner || owner.role !== 'owner' || typeof owner.sub !== 'string' || !owner.sub) {
+    throw new Error('Sessione proprietario non valida per il visualizzatore 3D.');
+  }
+  if (typeof secret !== 'string' || secret.length < 32) {
+    throw new Error('FOGLABS_SESSION_SECRET non configurato correttamente.');
+  }
+  const issuedAt = Math.floor(now / 1000);
+  const payload = {
+    sub: owner.sub,
+    role: 'owner',
+    purpose: 'viewer3d',
+    iat: issuedAt,
+    exp: issuedAt + 120,
+    nonce: base64UrlEncode(crypto.getRandomValues(new Uint8Array(16)))
+  };
+  const encoded = base64UrlEncode(new TextEncoder().encode(JSON.stringify(payload)));
+  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  const signature = new Uint8Array(await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(encoded)));
+  return encoded + '.' + base64UrlEncode(signature);
+}
+
+export async function verifyOwnerViewerTicket(token, env, now = Date.now()) {
+  const secret = String(env.FOGLABS_SESSION_SECRET || '');
+  const ownerCode = String(env.FOGLABS_OWNER_CODE || '').trim();
+  if (secret.length < 32 || !ownerCode) return null;
+  const parts = String(token || '').split('.');
+  if (parts.length !== 2 || parts[0].length > 1800 || parts[1].length > 256) return null;
+  try {
+    const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['verify']);
+    const valid = await crypto.subtle.verify('HMAC', key, base64UrlDecode(parts[1]), new TextEncoder().encode(parts[0]));
+    if (!valid) return null;
+    const payload = JSON.parse(new TextDecoder().decode(base64UrlDecode(parts[0])));
+    const nowSeconds = Math.floor(now / 1000);
+    if (payload.role !== 'owner' || payload.purpose !== 'viewer3d' || payload.sub !== ownerCode || !Number.isFinite(payload.exp) || payload.exp <= nowSeconds || !Number.isFinite(payload.iat) || payload.iat > nowSeconds + 30 || payload.exp - payload.iat > 120 || typeof payload.nonce !== 'string') return null;
+    return payload;
+  } catch { return null; }
+}

@@ -25,3 +25,8 @@ IMPORTANT
 - The GitHub Actions workflow produces the combined .bin and USB flash .bat only after a successful compile. Flash only the artifact from a successful run.
 - This release is a connected device console, not yet a standalone voice assistant: PDM microphone, I2S speaker and wake-word audio are not implemented in the firmware.
 - The 3D viewer requires a modern browser with WebGL and Internet access for the Three.js CDN. For GLTF/OBJ files with dependencies, select/drop all related .bin, .mtl and texture files together.
+
+
+RELEASE 5.18.5: il visualizzatore 3D ora usa un ticket proprietario a breve durata generato dal Command Center; non dipende dalla lettura diretta del profilo in localStorage. Nessun nuovo Secret richiesto.
+
+RELEASE 5.18.5 — FIX VISUALIZZATORE 3D: apri il Command Center, seleziona APRI 3D VIEWER. Il Command Center chiede un ticket firmato al server e lo passa nel frammento URL; il viewer rimuove il ticket dalla barra indirizzi e lo verifica con una Pages Function prima di caricare Three.js. Nessun nuovo Secret: sono riutilizzati FOGLABS_OWNER_CODE e FOGLABS_SESSION_SECRET. L'apertura diretta senza ticket mostra una spiegazione utile.

@@ -10,24 +10,12 @@
 </style>
 </head>
 <body>
-<div id="ownerGate"><div><h1>FOGLABS · JARVIS PRIME</h1><p>VISUALIZZATORE 3D RISERVATO AL PROFILO PROPRIETARIO.</p><p>Apri il sito AETHER/JARVIS, accedi come Fog user 2024 05 e riapri il visualizzatore dal Command Center.</p></div></div>
+<div id="ownerGate"><div><h1>FOGLABS · JARVIS PRIME</h1><p>VISUALIZZATORE 3D RISERVATO AL PROFILO PROPRIETARIO.</p><p>Apri JARVIS PRIME e seleziona APRI 3D VIEWER. Il collegamento è temporaneo e viene verificato dal server.</p></div></div>
 <div id="stage"></div>
 <div id="hud"><div id="title"><div id="name">AETHER // MODEL VIEWER</div><div id="status">Caricamento modello…</div></div><div id="help">TRASCINA · ORBITA<br>ROTELLINA · ZOOM<br>TASTO DESTRO · PAN</div></div>
 <div id="badge">3D LOCAL PREVIEW · WEBGL</div><div id="error"></div><div id="dropHint">TRASCINA QUI UN MODELLO 3D<br>GLTF: AGGIUNGI ANCHE .BIN / TEXTURE<br>OBJ: AGGIUNGI .MTL / TEXTURE SE PRESENTI</div><div id="fileControls"><label for="modelFile">CARICA MODELLO 3D<input id="modelFile" type="file" multiple accept=".glb,.gltf,.bin,.obj,.mtl,.stl,.ply,.fbx,.dae,.3ds,.png,.jpg,.jpeg,.webp"></label></div>
 <script>setTimeout(()=>{const s=document.querySelector('#status');if(s&&s.textContent.includes('Caricamento modello')){s.textContent='Il viewer 3D non si è caricato. Verifica la connessione Internet e ricarica la preview.';}},12000);</script>
-<script>
-window.__viewerOwnerReady=(async()=>{
-  try{
-    const profile=JSON.parse(localStorage.getItem('foglabs.jarvis.profile.v1')||'null');
-    if(!profile||profile.role!=='owner'||!profile.sessionToken){const p=document.querySelector('#ownerGate p');if(p)p.textContent='Sessione proprietario non trovata. Torna alla pagina AETHER/JARVIS, accedi come Fog user 2024 05 e riapri il visualizzatore.';return false;}
-    const response=await fetch('/api/owner/status',{headers:{Accept:'application/json',Authorization:'Bearer '+profile.sessionToken},cache:'no-store'});
-    const data=await response.json().catch(()=>({}));
-    if(!response.ok||data.authorized!==true){const p=document.querySelector('#ownerGate p');if(p)p.textContent=data.error||'La sessione PRIME è scaduta. Torna ad AETHER/JARVIS, riaccedi e riapri il visualizzatore.';return false;}
-    document.body.classList.add('owner-viewer-ready');
-    return true;
-  }catch{return false;}
-})();
-</script>
+<script src="/viewer3d-auth.js?v=5.18.4"></script>
 <script type="importmap">
 {
   "imports": {

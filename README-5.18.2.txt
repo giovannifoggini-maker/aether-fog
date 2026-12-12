@@ -9,3 +9,6 @@ LILYGO: firmware in firmware/FOGLABS_T_EMBED_OS. Dopo il push del progetto, GitH
 Non viene incluso un .bin compilato in questo archivio: l'ambiente di preparazione non dispone della toolchain ESP32 né accesso al package index. Non flashare un file placeholder.
 
 Il firmware T-Embed è una console collegata con display, encoder, LED, provisioning Wi-Fi e API locali protette. Non implementa ancora audio PDM/I2S o voice AI standalone.
+
+
+RELEASE 5.18.4: il visualizzatore 3D ora usa un ticket proprietario a breve durata generato dal Command Center; non dipende dalla lettura diretta del profilo in localStorage. Nessun nuovo Secret richiesto.

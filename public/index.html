@@ -7,7 +7,7 @@
 <meta name="description" content="AETHER // JARVIS HUD — interfaccia vocale AI">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/favicon.ico">
-<title>AETHER // JARVIS · FogLabs · 5.18.2</title>
+<title>AETHER // JARVIS · FogLabs · 5.18.5</title>
 <style>
 :root{color-scheme:dark;--bg:#080603;--cyan:#ffad32;--cyan2:#d97718;--green:#00ff9d;--purple:#ff7a1a;--gold:#ffae39;--muted:#b08b5b;--line:rgba(255,164,35,.21);--glass:rgba(25,14,5,.78)}
 *{box-sizing:border-box}html,body{margin:0;width:100%;min-height:100%;background:var(--bg);color:#fff3df;font-family:Inter,ui-sans-serif,system-ui,Segoe UI,Arial,sans-serif;overflow-x:hidden}
@@ -1548,6 +1548,9 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
   let lastAnalysisReport = null;
   let installPrompt = null;
   let voiceGeneration = 0;
+  let currentSpeechText = '';
+  let wakeInterruptEchoPending = false;
+  let lastSpeechWakeInterruptAt = 0;
   let windowsSapiAvailable=false;
   let devHistory = [];
   let memoryReadyPromise = null;
@@ -2278,12 +2281,15 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
   function clearRecognitionWatchdog(){
     if(recognitionStartWatchdog){clearTimeout(recognitionStartWatchdog);recognitionStartWatchdog=null;}
   }
+  function canListenForSpeechInterrupt(){
+    return !!(enabled&&pausedForReply&&currentState==='SPEAKING'&&recognitionSupported);
+  }
   function scheduleRecognitionRestart(delay){
     clearRecognitionRestart();
-    if(!enabled||pausedForReply||!recognition)return;
-    const wait=Math.max(500,Math.min(6000,delay));
+    if(!enabled||(pausedForReply&&!canListenForSpeechInterrupt())||!recognition)return;
+    const wait=Math.max(250,Math.min(6000,delay));
     recognitionRestartTimer=setTimeout(()=>{recognitionRestartTimer=null;startRecognition();},wait);
-    $('recognitionState').textContent='WAIT '+Math.ceil(wait/1000)+'s';
+    $('recognitionState').textContent=canListenForSpeechInterrupt()?'WAKE MONITOR':'WAIT '+Math.ceil(wait/1000)+'s';
   }
   function createRecognition(){
     const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
@@ -2293,7 +2299,19 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
     recognition.onresult=event=>{
       for(let i=event.resultIndex;i<event.results.length;i++){
         const result=event.results[i];const text=(result[0]?.transcript||'').trim();if(!text)continue;
-        if(!result.isFinal){if(captureMode){captureInterim=text;$('subtitle').textContent='… '+[...captureParts,captureInterim].filter(Boolean).join(' ');resetSilenceTimer();}continue;}
+        if(!result.isFinal){
+          // While TTS is playing, interim recognition is used only for the wake word.
+          // This interrupts browser, Gemini and local Windows speech without treating
+          // the assistant's full spoken response as a new user command.
+          if(pausedForReply&&currentState==='SPEAKING'&&beginSpeechWakeInterrupt(text,true))continue;
+          if(captureMode){
+            captureInterim=text;
+            if(wakeInterruptEchoPending)captureInterim=removeWakeWordToken(text);
+            $('subtitle').textContent='… '+[...captureParts,captureInterim].filter(Boolean).join(' ');
+            resetSilenceTimer();
+          }
+          continue;
+        }
         if(captureMode)captureInterim='';
         handleFinalSpeech(text);
       }
@@ -2318,10 +2336,13 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
       if(manualStopPending){finalizeManualCapture();return;}
       if(fastWakeRestartPending){
         fastWakeRestartPending=false;
-        if(enabled&&!pausedForReply)scheduleRecognitionRestart(180);
+        if(enabled&&(!pausedForReply||canListenForSpeechInterrupt()))scheduleRecognitionRestart(180);
         return;
       }
-      if(enabled&&!pausedForReply){
+      if(canListenForSpeechInterrupt()){
+        $('recognitionState').textContent='WAKE MONITOR';
+        scheduleRecognitionRestart(260);
+      }else if(enabled&&!pausedForReply){
         const wait=recognitionBackoff;
         $('recognitionState').textContent='ACTIVE';
         scheduleRecognitionRestart(wait);
@@ -2331,7 +2352,7 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
     return true;
   }
   function startRecognition(){
-    if(!enabled||pausedForReply||!recognition||recognitionActive||recognitionStarting)return;
+    if(!enabled||(pausedForReply&&!canListenForSpeechInterrupt())||!recognition||recognitionActive||recognitionStarting)return;
     clearRecognitionRestart();clearRecognitionWatchdog();recognitionStarting=true;
     try{
       recognition.start();
@@ -2344,6 +2365,11 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
     }catch(error){clearRecognitionWatchdog();recognitionStarting=false;if(error&&error.name==='InvalidStateError'){scheduleRecognitionRestart(1200);}else{scheduleRecognitionRestart(recognitionBackoff);}}
   }
   function normalize(text){return text.toLocaleLowerCase('it-IT').replace(/[’']/g,"'").replace(/\s+/g,' ').trim();}
+  function startSpeechInterruptListener(){
+    if(!canListenForSpeechInterrupt()||!recognitionSupported)return;
+    if(!recognition&&!createRecognition())return;
+    if(!recognitionActive&&!recognitionStarting)startRecognition();
+  }
   function requestVoiceConfirmation(promptText, action){
     if(typeof action!=='function')return {ok:false,message:'Azione di conferma non valida.'};
     if(!enabled)return {ok:false,message:'Per la conferma vocale, attiva prima l’ascolto di JARVIS.'};
@@ -2418,9 +2444,45 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
       oscillator.connect(gain);gain.connect(context.destination);oscillator.start();oscillator.stop(context.currentTime+.14);
     }catch(error){console.debug('AETHER wake tone unavailable:',error);}
   }
+  function removeWakeWordToken(rawText){
+    return String(rawText||'').replace(/\b(?:ehi\s+)?(?:jarvis|jervis)\b/i,' ').replace(/^[\s,:;.!?\-]+/,'').replace(/\s+/g,' ').trim();
+  }
+  function beginSpeechWakeInterrupt(rawText,fromInterim=false){
+    if(!enabled||!pausedForReply||currentState!=='SPEAKING')return false;
+    const raw=String(rawText||'');
+    const match=raw.match(/\b(?:jarvis|jervis)\b/i);
+    if(!match)return false;
+    // Avoid interrupting when SpeechRecognition is merely echoing the word
+    // currently being spoken by JARVIS itself.
+    const heard=normalize(raw);
+    const spoken=normalize(currentSpeechText);
+    if(spoken&&heard&&heard.length>=5&&spoken.includes(heard))return false;
+    const now=Date.now();
+    if(now-lastSpeechWakeInterruptAt<900)return true;
+    lastSpeechWakeInterruptAt=now;
+    stopNativeTts();
+    pausedForReply=false;captureMode=true;captureParts=[];captureInterim='';manualCapture=false;manualStopPending=false;
+    clearTimeout(finalizeTimer);clearTimeout(silenceTimer);clearTimeout(manualSendTimer);manualSendTimer=null;
+    wakeInterruptEchoPending=!!fromInterim;
+    setState('LISTENING','Risposta interrotta. Ti ascolto: parla pure. Invio dopo un secondo di pausa.');
+    $('outputState').textContent='INTERRUPTED';$('outputAudioState').textContent='STOPPED';
+    playWakeTone();
+    if(!fromInterim){
+      const remainder=removeWakeWordToken(raw);
+      if(remainder)appendCapture(remainder);
+    }
+    return true;
+  }
   function handleFinalSpeech(raw){
     if(!enabled)return;
-    const text=raw.trim();if(wakePromptPending&&captureMode){if(text&&normalize(text)!=='sono in ascolto')wakeDeferredParts.push(text);return;}
+    let text=raw.trim();
+    if(wakePromptPending&&captureMode){if(text&&normalize(text)!=='sono in ascolto')wakeDeferredParts.push(text);return;}
+    if(pausedForReply&&currentState==='SPEAKING'&&beginSpeechWakeInterrupt(text,false))return;
+    if(wakeInterruptEchoPending){
+      wakeInterruptEchoPending=false;
+      text=removeWakeWordToken(text);
+      if(!text)return;
+    }
     if(pausedForReply&&!manualStopPending)return;
     const lower=normalize(text);
     if(!captureMode){
@@ -2490,7 +2552,7 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
   }
   function resumeWake(){
     if(!enabled)return;
-    pausedForReply=false;captureMode=false;captureParts=[];
+    pausedForReply=false;captureMode=false;captureParts=[];wakeInterruptEchoPending=false;currentSpeechText='';
     if(!recognitionSupported){$('recognitionState').textContent='PUSH-TO-TALK';setState('IDLE','Risposta completata. Tieni premuto TIENI PREMUTO PER PARLARE per una nuova richiesta.');return;}
     setState('IDLE','Risposta completata. Resto in ascolto della parola «Jarvis».');
     scheduleRecognitionRestart(850);
@@ -3770,6 +3832,7 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
     activeGeminiVoiceSource=source;
     return await new Promise(resolve=>{
       source.onended=()=>{if(activeGeminiVoiceSource===source)activeGeminiVoiceSource=null;resolve(generation===voiceGeneration);};
+      startSpeechInterruptListener();
       source.start(0);
     });
   }
@@ -3803,7 +3866,9 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
   }
   function stopNativeTts(){
     voiceGeneration++;
+    currentSpeechText='';
     if('speechSynthesis' in window)window.speechSynthesis.cancel();
+    if(activeGeminiVoiceSource){try{activeGeminiVoiceSource.stop(0);}catch{}activeGeminiVoiceSource=null;}
     if(isLocalAetherNode())fetch('/api/tts/stop',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'}).catch(()=>{});
   }
   async function speakBrowser(text,generation,complete){
@@ -3832,7 +3897,7 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
         const utterance=new SpeechSynthesisUtterance(chunks[index++]);
         utterance.lang=selected?.lang||'it-IT';utterance.rate=Math.max(.92,Math.min(1.08,profile.rate));utterance.pitch=Math.max(.96,Math.min(1.04,profile.pitch));utterance.volume=getVoiceSettings().volume;
         if(selected)utterance.voice=selected;
-        utterance.onstart=()=>{setState('SPEAKING',text);$('outputState').textContent='VOICE OUT · BROWSER';$('outputAudioState').textContent='PLAYING';};
+        utterance.onstart=()=>{setState('SPEAKING',text);$('outputState').textContent='VOICE OUT · BROWSER';$('outputAudioState').textContent='PLAYING';startSpeechInterruptListener();};
         utterance.onend=()=>{clearTimeout(watchdog);if(generation===voiceGeneration)setTimeout(playNext,55);};
         utterance.onerror=event=>{if(generation!==voiceGeneration){resolve(false);return;}finish('Uscita vocale browser non riuscita ('+(event.error||'errore audio')+').');};
         watchdog=setTimeout(()=>{if(generation!==voiceGeneration){resolve(false);return;}synth.cancel();finish('La sintesi del browser non ha completato la riproduzione.');},Math.max(14000,chunks[index-1].length*125));
@@ -3843,12 +3908,15 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
   }
   async function speakInternal(text,after=true,onComplete=null){
     const complete=()=>{
+      currentSpeechText='';
       if(typeof onComplete==='function'){try{onComplete();}catch(error){console.warn('AETHER voice completion:',error);}}
       else if(after&&enabled)resumeWake();
       else{$('outputState').textContent='IDLE';if(currentState==='SPEAKING')setState(enabled?'LISTENING':'IDLE',enabled?'Ascolto attivo.':'Uscita vocale completata.');}
+      if(currentState!=='SPEAKING')currentSpeechText='';
     };
     const generation=++voiceGeneration,clean=normalizeSpeechText(text);
-    if(!clean){complete();return;}
+    currentSpeechText=clean;
+    if(!clean){currentSpeechText='';complete();return;}
     if('speechSynthesis'in window)window.speechSynthesis.cancel();
     let selectedVoice=String($('voiceName')?.value||'');
     if(selectedVoice.startsWith('gemini-tts::')&&hasGeminiTtsCredential()){
@@ -3880,7 +3948,7 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
       }
     }
     if(!useBrowser&&isLocalAetherNode()&&windowsSapiAvailable){
-      try{$('voiceEngine').textContent='WINDOWS SAPI · '+($('voiceName')?.selectedOptions?.[0]?.textContent||'AUTOMATICA').split(' · ')[0];$('outputState').textContent='VOICE OUT · LOCAL';$('outputAudioState').textContent='PLAYING';setState('SPEAKING',clean);await requestNativeTts(clean,'it-IT');if(generation!==voiceGeneration)return;complete();return;}
+      try{$('voiceEngine').textContent='WINDOWS SAPI · '+($('voiceName')?.selectedOptions?.[0]?.textContent||'AUTOMATICA').split(' · ')[0];$('outputState').textContent='VOICE OUT · LOCAL';$('outputAudioState').textContent='PLAYING';setState('SPEAKING',clean);startSpeechInterruptListener();await requestNativeTts(clean,'it-IT');if(generation!==voiceGeneration)return;complete();return;}
       catch(error){
         if(generation!==voiceGeneration)return;
         console.warn('AETHER SAPI voice fallback:',error);
@@ -4013,7 +4081,7 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
     }catch(error){enabled=false;stopMic();window.speechSynthesis?.cancel();toast(error.message);setState('IDLE',error.message);}
   }
   function deactivate(){
-    enabled=false;pausedForReply=false;captureMode=false;captureParts=[];captureInterim='';wakeDeferredParts=[];manualCapture=false;manualStopPending=false;mobileStopRequested=false;clearTimeout(manualSendTimer);manualSendTimer=null;clearTimeout(finalizeTimer);clearTimeout(silenceTimer);clearRecognitionRestart();clearRecognitionWatchdog();recognitionActive=false;recognitionStarting=false;voiceGeneration++;
+    enabled=false;pausedForReply=false;captureMode=false;captureParts=[];captureInterim='';wakeDeferredParts=[];wakeInterruptEchoPending=false;currentSpeechText='';manualCapture=false;manualStopPending=false;mobileStopRequested=false;clearTimeout(manualSendTimer);manualSendTimer=null;clearTimeout(finalizeTimer);clearTimeout(silenceTimer);clearRecognitionRestart();clearRecognitionWatchdog();recognitionActive=false;recognitionStarting=false;voiceGeneration++;
     stopMobileRecorderCapture(true);try{recognition?.stop();}catch(e){};window.speechSynthesis?.cancel();stopNativeTts();stopMic();
     $('pushBtn').textContent=recognitionSupported?'PREMI E PARLA':'TIENI PREMUTO PER PARLARE';
     $('voiceEngine').textContent='STANDBY';$('recognitionState').textContent='READY';$('captureState').textContent='DISARMED';$('outputState').textContent='IDLE';$('outputAudioState').textContent='READY';
@@ -5002,7 +5070,7 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
     radar:{label:'ISTRUZIONI VOCALI',click:()=>{const line='Per avviare una ricerca, dica: Jarvis, avvia ricerca su, seguito dall’argomento.';if('speechSynthesis' in window){const utterance=new SpeechSynthesisUtterance(line);utterance.lang='it-IT';window.speechSynthesis.speak(utterance);}else window.dispatchEvent(new CustomEvent('aether:prime-voice-hint',{detail:{text:line}}));}},
     memory:{label:'MOSTRA MEMORIA',click:()=> $('memoryStatus')?.scrollIntoView({behavior:'smooth',block:'center'})},
     status:{label:'AGGIORNA DIAGNOSTICA',click:()=>void refreshConsole()},
-    'three-d':{label:'APRI 3D VIEWER',href:'/viewer3d.html'},
+    'three-d':{label:'APRI 3D VIEWER',viewerTicket:true},
     'mission-control':{label:'AGGIORNA COMMAND CENTER',click:()=>void refreshConsole()}
   };
   function renderManifest(items){
@@ -5076,6 +5144,20 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
     if(!module)return {ok:false,message:'Modulo proprietario non trovato.'};
     const action=actionButtons[module.action||module.id];
     if(!action)return {ok:false,message:module.title+' è nel catalogo PRIME ma non è ancora attivo.'};
+    if(action.viewerTicket){
+      try{
+        const issued=await authFetch('/api/owner/viewer-ticket',{method:'POST'});
+        if(!issued.ticket)throw new Error('Il server non ha rilasciato il ticket temporaneo per il viewer 3D.');
+        // Put the short-lived ticket in the fragment: it is not sent in the
+        // initial HTTP request or Referer header. The viewer removes it at boot.
+        location.assign('/viewer3d.html#ticket='+encodeURIComponent(issued.ticket));
+        logActivity('open-module',module.title);
+        return {ok:true,message:module.title+' in apertura.'};
+      }catch(error){
+        showError(error.message||'Non è stato possibile autorizzare il visualizzatore 3D.');
+        return {ok:false,message:error.message||'Autorizzazione 3D non riuscita.'};
+      }
+    }
     if(action.href){
       // Voice actions run after async owner-session checks, when browsers may have
       // expired the popup user gesture. Navigate same-tab reliably instead.

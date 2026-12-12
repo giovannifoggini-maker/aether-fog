@@ -1,0 +1,13 @@
+AETHER / JARVIS 5.18.5 — TEST REPORT
+
+- Python unittest suite: 201 test superati
+- npm run check:js: OK (script inline + modulo ES 3D e Pages Functions)
+- npm run check:python: OK (server.py, launcher.py, stop.py)
+- npm run check:pages: OK (asset sincronizzati e Pages Functions presenti)
+- Wake word durante TTS: test statici presenti per modalità interim e final
+- Interruzione Browser SpeechSynthesis: inclusa
+- Interruzione Gemini WebAudio source: inclusa
+- Interruzione Windows SAPI tramite endpoint /api/tts/stop: inclusa
+- Monitor wake durante TTS: incluso quando SpeechRecognition è supportato
+- Filtro anti-eco basilare: incluso
+- Prova microfono/altoparlanti fisici: da eseguire sul dispositivo/browser di destinazione
