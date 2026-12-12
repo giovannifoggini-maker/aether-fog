@@ -1,9 +1,9 @@
 {
   "name": "aether-jarvis-foglabs",
-  "version": "5.17.2",
+  "version": "5.17.4",
   "private": true,
   "type": "module",
-  "description": "AETHER by FogLabs — voice-first Jarvis with restored manual controls and local Ollama Qwen3 Windows agent.",
+  "description": "AETHER by FogLabs — voice-first Jarvis with AI Horde, direct Google Chat messages and analysis reports.",
   "scripts": {
     "check:python": "python -m py_compile server.py launcher.py stop.py",
     "test": "python -m unittest discover -s tests -v",

@@ -5,20 +5,23 @@ import unittest
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 
 class GoogleChatAnalysisReportTests(unittest.TestCase):
-    def test_api_accepts_structured_report_not_free_text(self):
+    def test_api_accepts_structured_reports_and_explicit_messages(self):
         source = (ROOT / "functions/api/google-chat/send.js").read_text(encoding="utf-8")
         self.assertIn("const report = data?.report", source)
-        self.assertIn("È richiesto un report di analisi strutturato", source)
+        self.assertIn("data?.message", source)
+        self.assertIn("kind = 'free_message'", source)
         self.assertIn("question", source)
         self.assertIn("answer", source)
         self.assertIn("cleanSources(report.sources)", source)
-        self.assertNotIn("data.text", source)
+        self.assertIn("AETHER / JARVIS\\nFogLabs", source)
 
     def test_frontend_has_explicit_report_delivery_command(self):
         source = (ROOT / "public/index.html").read_text(encoding="utf-8")
         self.assertIn("isGoogleChatAnalysisSendCommand", source)
         self.assertIn("window.aetherSendAnalysisReport(lastAnalysisReport,{voiceInitiated:fromVoice})", source)
         self.assertIn("invia i risultati dell’analisi", source)
+        self.assertIn("const askConfirmation=options.askConfirmation===true ? true : !voiceInitiated;", source)
+        self.assertIn("AETHER / JARVIS", source)
         self.assertIn("googleChatReportPreview", source)
         self.assertNotIn('id="googleChatText"', source)
 

@@ -18,8 +18,9 @@ class GoogleChatOwnerSecurityTests(unittest.TestCase):
             self.assertIn('GOOGLE_CHAT_WEBHOOK_URL',source)
         self.assertIn('GOOGLE_CHAT_WEBHOOK_URL',send)
         self.assertIn('const report = data?.report',send)
-        self.assertIn('report di analisi strutturato',send)
-        self.assertNotIn('data.text',send)
+        self.assertIn('const report = data?.report',send)
+        self.assertIn('data?.message',send)
+        self.assertIn("kind = 'free_message'",send)
 
     def test_ui_requires_explicit_confirmation(self):
         html=(ROOT/'index.html').read_text(encoding='utf-8')

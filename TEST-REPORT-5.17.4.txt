@@ -1,0 +1,12 @@
+AETHER / JARVIS 5.17.4 — GOOGLE CHAT DIRECT MESSAGES
+
+RESULTATI VERIFICA AUTOMATICA
+- Python unittest: 161 test superati.
+- JavaScript: sintassi API e 3 script inline validi.
+- Python: server.py, launcher.py e stop.py compilati.
+- Cloudflare Pages: struttura e 7 asset sincronizzati verificati.
+- Parser comandi diretti: 5 esempi validi, 1 controllo anti-falso-positivo.
+- ZIP: integrità verificata dopo la creazione.
+
+NON ESEGUITO
+- Non è stato eseguito un invio reale su Google Chat: richiede il webhook e la sessione proprietario del deployment dell'utente.

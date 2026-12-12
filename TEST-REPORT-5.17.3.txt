@@ -1,0 +1,17 @@
+AETHER / JARVIS 5.17.3 — GOOGLE CHAT VOICE DIRECT
+
+Risultato suite: 158 test superati.
+
+Verifiche eseguite:
+- unittest discover -s tests -v: OK (158 test)
+- npm run check:js: OK
+- npm run check:python: OK
+- npm run check:pages: OK
+
+Verifiche di comportamento incluse:
+- richiesta vocale esplicita di invio report senza seconda conferma;
+- pulsante manuale mantiene conferma visiva;
+- firma AETHER / JARVIS — FogLabs aggiunta dal backend;
+- invio resta protetto da sessione proprietario e webhook Cloudflare.
+
+Non eseguito: invio reale su Google Chat, perché richiede il webhook e la sessione proprietario dell'utente.

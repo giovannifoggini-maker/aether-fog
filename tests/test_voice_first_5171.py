@@ -20,11 +20,10 @@ class VoiceFirst5171Tests(unittest.TestCase):
         self.assertIn('id="manualTextEntry"', HTML)
         self.assertIn("INPUT TESTUALE DI RISERVA", HTML)
 
-    def test_voice_google_chat_send_requires_spoken_confirmation(self):
-        self.assertIn("window.aetherRequestVoiceConfirmation", HTML)
-        self.assertIn("Jarvis, conferma", HTML)
-        self.assertIn("Jarvis, annulla", HTML)
-        self.assertIn("options.voiceInitiated===true", HTML)
+    def test_explicit_voice_google_chat_send_runs_without_second_confirmation(self):
+        self.assertIn("window.aetherRequestVoiceConfirmation", HTML)  # remains available for other protected actions
+        self.assertIn("const askConfirmation=options.askConfirmation===true ? true : !voiceInitiated;", HTML)
+        self.assertIn("window.aetherSendAnalysisReport(lastAnalysisReport,{voiceInitiated:fromVoice})", HTML)
 
     def test_manual_safety_controls_remain_available(self):
         self.assertIn('id="activateBtn"', HTML)

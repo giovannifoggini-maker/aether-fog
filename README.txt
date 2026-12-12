@@ -1,13 +1,13 @@
-AETHER/JARVIS 5.17.2 — AI HORDE CLOUD API + RIPRISTINO COMANDI MANUALI
+AETHER/JARVIS 5.17.4 — AI HORDE CLOUD API + RIPRISTINO COMANDI MANUALI
 
-AETHER/JARVIS 5.17.2 — AI HORDE CLOUD API / VOICE-FIRST / INVIO DOPO 1 SECONDO / GOOGLE CHAT
+AETHER/JARVIS 5.17.4 — AI HORDE CLOUD API / VOICE-FIRST / INVIO DOPO 1 SECONDO / GOOGLE CHAT
 
 
-VERSIONE CORRENTE 5.17.2 — FLUSSO VOCALE PRINCIPALE, INVIO DOPO 1 SECONDO, CONFERMA VOCALE REPORT CHAT
+VERSIONE CORRENTE 5.17.4 — FLUSSO VOCALE PRINCIPALE, INVIO DOPO 1 SECONDO, INVIO DIRETTO DEI REPORT GOOGLE CHAT SU COMANDO VOCALE
 - Barra dei moduli con comandi manuali di riserva sempre visibili; resta disponibile anche l’apertura vocale dei pannelli principali.
 - Chat testuale spostata in un pannello di riserva; avvio/arresto, profilo e connessione AI restano controlli manuali essenziali.
 - Rilevamento pausa vocale impostato a 1000 ms. La latenza percepita dipende comunque dal browser/servizio SpeechRecognition.
-- Invio report Google Chat: conferma vocale «Jarvis, conferma» o annullamento «Jarvis, annulla»; la conferma manuale resta nel pannello.
+- Invio report Google Chat: il comando vocale esplicito pubblica direttamente l’ultimo report, senza secondo click; il pulsante manuale resta disponibile con conferma visiva.
 - L’uscita vocale funziona senza chiavi API, account o download: usa SpeechSynthesis e le voci già presenti in Windows, Android o iOS.
 - Priorità automatica alle voci italiane Natural/Neural già esposte dal dispositivo, poi alle voci maschili italiane riconoscibili e infine alla migliore voce italiana disponibile. La qualità dipende dal catalogo vocale già presente nel sistema.
 - Provider cloud gratuito AI Horde aggiunto: inserire la chiave nel pannello CONNESSIONE AI. Endpoint OpenAI-compatible; modello predefinito Qwen/Qwen3.8-Flash-Next. La disponibilità dipende dai worker volontari e dalla coda. Ollama resta un percorso locale facoltativo su Windows.
@@ -333,10 +333,16 @@ AGENTE IA LOCALE WINDOWS — 5.17.1 (MODULO OPZIONALE)
 - I comandi manuali dei moduli restano visibili e cliccabili nella barra sotto l’intestazione.
 
 
-AI HORDE CLOUD API — 5.17.2
+AI HORDE CLOUD API — 5.17.4
 - Provider dedicato AI Horde compatibile OpenAI.
 - Registrazione e API key: https://aihorde.net/register
 - Endpoint: https://oai.aihorde.net/v1
 - Modelli chat attivi: https://oai.aihorde.net/v1/models
-- Guida: RELEASE-5.17.2-AIHORDE-CLOUD-API.md
+- Guida: RELEASE-5.17.4-GOOGLE-CHAT-VOICE-DIRECT.md
 - La disponibilità dipende da worker volontari e code; nessuna garanzia di latenza.
+
+
+GOOGLE CHAT — 5.17.4
+- Invia anche messaggi liberi con un comando esplicito, per esempio: «Jarvis, invia ciao a Google Chat».
+- Mantiene separato l’invio dell’ultimo report di analisi.
+- I messaggi vengono firmati «AETHER / JARVIS — FogLabs».

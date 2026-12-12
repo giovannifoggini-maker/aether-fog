@@ -12,7 +12,7 @@ import webbrowser
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-BUILD_ID = "5.17.2-AIHORDE-CLOUD-API"
+BUILD_ID = "5.17.4-AIHORDE-GOOGLE-CHAT-MESSAGES"
 PORT_FILE = ROOT / "aether.port"
 SERVER_LOG = ROOT / "aether-server.log"
 
@@ -170,7 +170,7 @@ def open_browser(url: str) -> None:
 def main() -> int:
     os.chdir(ROOT)
     say("=" * 60)
-    say(" AETHER // JARVIS HUD — AI HORDE CLOUD + OLLAMA + WEBGPU 5.17.2 / FOGLABS")
+    say(" AETHER // JARVIS HUD — AI HORDE CLOUD + OLLAMA + WEBGPU 5.17.3 / FOGLABS")
     say("=" * 60)
     url = existing_instance()
     if url:
