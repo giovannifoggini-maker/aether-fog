@@ -67,7 +67,7 @@ class OwnerPrimeTests(unittest.TestCase):
 
     def test_manifest_marks_incomplete_modules_honestly(self):
         manifest = self.read("functions/api/owner/manifest.js")
-        self.assertIn("status: 'planned'", manifest)
+        self.assertIn("status: 'limited'", manifest)
         self.assertIn("status: 'foundation'", manifest)
         self.assertIn("status: 'limited'", manifest)
 

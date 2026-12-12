@@ -1,0 +1,25 @@
+AETHER / JARVIS PRIME 5.20.0 — TEST REPORT
+
+AUTOMATED TESTS
+- Python unittest: 215 passed, 0 failed.
+- Node.js tests: 8 passed, 0 failed.
+- Total automated test cases: 223 passed, 0 failed.
+
+STATIC / BUILD CHECKS
+- npm run check:js: PASS (Cloudflare Functions, inline scripts, root/public PRIME workspace JS, viewer ES module, import map JSON).
+- npm run check:python: PASS.
+- npm run check:pages: PASS (10 synchronized static assets, Pages Functions and viewer ticket present).
+- CSV parser runtime smoke test: PASS for quoted delimiter, escaped field structure, CRLF and newline inside quoted cell.
+
+IMPLEMENTED
+- FOG CAD LAB: parametric primitive editor, transforms, duplicate/delete/select, D1 project save/load, STL/GLB/JSON export, screenshot and voice controls.
+- FOG DATA LAB: local CSV/TSV parser and analysis, descriptive statistics, SVG chart, CSV export and optional D1 save.
+- FOG CIRCUITS LAB: low-voltage resistor divider and RC charging simulation with voice parameter commands and CSV export.
+- Voice routing and owner-only server gating included.
+
+LIMITS / NOT TESTED HERE
+- No interactive browser session with real WebGL, Three.js CDN, GLB/STL downloads, live microphone or production D1 was available.
+- D1 cloud persistence requires AETHER_DB and the two existing migrations.
+- CAD is a primitive-based parametric modeller, not a full CAD/CAE suite.
+- Data Lab CSV import is a local user-selected file; D1 save capped to 95 KB.
+- Circuits Lab is educational low-voltage only, not a general SPICE simulator.

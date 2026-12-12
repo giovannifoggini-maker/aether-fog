@@ -21,12 +21,12 @@
   };
   const ALLOWED_AUTOMATIONS = {
     open_prime: 'Apri JARVIS PRIME', open_memory: 'Apri FOG MEMORY', open_radar: 'Apri FOG RADAR',
-    open_design: 'Apri FOG DESIGN', open_dev: 'Apri DEV LAB', open_3d: 'Apri FOG 3D ENGINE',
+    open_design: 'Apri FOG DESIGN', open_cad: 'Apri FOG CAD LAB', open_data: 'Apri FOG DATA LAB', open_circuits: 'Apri FOG CIRCUITS LAB', open_dev: 'Apri DEV LAB', open_3d: 'Apri FOG 3D ENGINE',
     open_ai: 'Apri AI CORE', open_comms: 'Apri COMMUNICATIONS', open_devices: 'Apri CONTROL ROOM',
     check_status: 'Controlla stato sistema'
   };
   const MODULE_ACTIONS = {
-    open_prime: 'mission-control', open_memory: 'memory', open_radar: 'radar', open_design: 'design',
+    open_prime: 'mission-control', open_memory: 'memory', open_radar: 'radar', open_design: 'design', open_cad: 'cad-lab', open_data: 'data-lab', open_circuits: 'circuits',
     open_dev: 'development', open_3d: 'three-d', open_ai: 'ai-core', open_comms: 'comms',
     open_devices: 'control-room', check_status: 'watch'
   };
@@ -102,6 +102,8 @@
       .prime-workspace-item b{display:block;color:#f0d7b0;font:11px ui-monospace,monospace;margin-bottom:5px}.prime-workspace-item p{margin:0;color:#c0b8aa;font:11px/1.5 Segoe UI,Arial,sans-serif;white-space:pre-wrap;overflow-wrap:anywhere}
       .prime-workspace-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.prime-workspace-notice{margin:10px 0;padding:10px;border-left:2px solid #80c99b;color:#bfe4cb;background:rgba(70,160,100,.07);font:11px/1.5 ui-monospace,monospace}.prime-workspace-notice.error{border-color:#e38a78;color:#ffc2b5;background:rgba(160,55,40,.08)}
       .prime-workspace-preview{width:100%;min-height:230px;background:#0b0d12;border:1px solid rgba(255,177,59,.18);border-radius:5px;display:grid;place-items:center;overflow:hidden}.prime-workspace-preview svg{width:100%;height:auto;max-height:450px}
+      .prime-cad-layout{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(260px,.9fr);gap:12px}.prime-cad-stage{height:clamp(320px,55vh,620px);min-height:320px;position:relative;overflow:hidden;border:1px solid rgba(255,177,59,.22);border-radius:6px;background:#090d13}.prime-cad-stage canvas{display:block;width:100%;height:100%}.prime-cad-tools{max-height:620px;overflow:auto}.prime-cad-toolbar{display:flex;flex-wrap:wrap;gap:7px;margin:9px 0}.prime-cad-toolbar .subbtn{min-width:0}.prime-cad-partlist{display:grid;gap:5px;max-height:165px;overflow:auto}.prime-cad-part{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:7px;border:1px solid rgba(255,177,59,.13);border-radius:4px;color:#d9c6a9;font:10px ui-monospace,monospace}.prime-cad-part button{padding:5px 7px}.prime-data-table{width:100%;border-collapse:collapse;font:10px Segoe UI,Arial,sans-serif}.prime-data-table th,.prime-data-table td{padding:6px;border-bottom:1px solid rgba(255,255,255,.07);text-align:left;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.prime-data-table th{color:#e2bb82}.prime-data-scroll{overflow:auto;max-height:300px;border:1px solid rgba(255,177,59,.12)}.prime-data-chart{width:100%;height:auto;background:#080a0d;border:1px solid rgba(255,177,59,.12);border-radius:4px}
+      @media(max-width:850px){.prime-cad-layout{grid-template-columns:1fr}.prime-cad-tools{max-height:none}}
       .prime-workspace-chart{width:100%;height:auto;background:#080a0d;border:1px solid rgba(255,177,59,.12)}.prime-workspace-step{display:flex;align-items:flex-start;gap:8px;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.06);color:#cbbda7;font:11px/1.4 Segoe UI,Arial,sans-serif}.prime-workspace-step input{margin-top:2px}
       @media(max-width:600px){.prime-workspace-panel{padding:12px}.prime-workspace-head{flex-direction:column}}
     `;
@@ -109,10 +111,11 @@
   }
   function beginPanel(id) {
     if (!MODULES[id]) throw new Error('Modulo PRIME non riconosciuto.');
+    if (state.cad?.dispose) { try { state.cad.dispose(); } catch {} state.cad = null; }
     const panel = addPanel(); panel.replaceChildren(); panel.hidden = false; state.active = id;
     const head = el('header', { class: 'prime-workspace-head' });
     const title = el('div'); title.append(el('h3', {}, MODULES[id][0]), el('p', {}, MODULES[id][1]));
-    head.append(title, button('CHIUDI MODULO', () => { panel.hidden = true; state.active = ''; })); panel.append(head);
+    head.append(title, button('CHIUDI MODULO', () => { if (state.cad?.dispose) { try { state.cad.dispose(); } catch {} state.cad = null; } panel.hidden = true; state.active = ''; })); panel.append(head);
     const noticeBox = el('div', { id: 'primeWorkspaceNotice', class: 'prime-workspace-notice', hidden: true }); panel.append(noticeBox);
     const body = el('div', { id: 'primeWorkspaceBody' }); panel.append(body);
     panel.scrollIntoView({ behavior: 'smooth', block: 'start' }); return body;
@@ -371,6 +374,247 @@
     form.append(button('AGGIORNA ANTEPRIMA', render), button('ESPORTA SVG', () => downloadText('foglabs-design.svg', currentSvg, 'image/svg+xml')));
     form.append(button('SALVA NELLA KNOWLEDGE BASE', async () => { await save({ kind: 'knowledge', title: title.value.trim() || 'Design SVG', content: currentSvg, meta: { format: 'image/svg+xml' } }); notice('Tavola SVG salvata nella knowledge base.'); })); render();
   }
+  function downloadBlob(name, blob) {
+    const url = URL.createObjectURL(blob); const a = el('a', { href: url, download: name });
+    document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1500);
+  }
+  async function renderCadLab(body) {
+    const help = box(body, 'FOG CAD LAB · MODELLAZIONE PARAMETRICA');
+    help.append(el('p', {}, 'Crea solidi parametrici, selezionali, modifica dimensioni e trasformazioni, salva il progetto su D1 ed esporta STL o GLB. Unità di lavoro: millimetri. Non include ancora vincoli di schizzo, operazioni booleane o assiemi cinematici.'));
+    const layout = el('div', { class: 'prime-cad-layout' }); body.append(layout);
+    const stageBox = box(layout, 'SCENA 3D');
+    const stage = el('div', { class: 'prime-cad-stage' }); stageBox.append(stage);
+    const stageStatus = el('p', {}, 'Inizializzazione motore 3D…'); stageBox.append(stageStatus);
+    const tools = box(layout, 'STRUMENTI CAD'); tools.classList.add('prime-cad-tools');
+    const projectName = addField(tools, 'NOME PROGETTO', nodeInput('Es. Supporto sensore', 'Nuovo progetto CAD'));
+    const primitive = el('select', { class: 'prime-workspace-input' });
+    for (const [v, label] of [['box','Parallelepipedo'],['cylinder','Cilindro'],['sphere','Sfera'],['cone','Cono'],['torus','Toro']]) primitive.append(el('option', { value:v }, label));
+    addField(tools, 'NUOVO SOLIDO', primitive);
+    const dimA = addField(tools, 'DIMENSIONE A (MM)', nodeInput('30', '30', 'number'));
+    const dimB = addField(tools, 'DIMENSIONE B (MM)', nodeInput('30', '30', 'number'));
+    const dimC = addField(tools, 'DIMENSIONE C (MM)', nodeInput('30', '30', 'number'));
+    const color = addField(tools, 'MATERIALE / COLORE', nodeInput('#dca45f', '#dca45f', 'color'));
+    const addRow = el('div', { class: 'prime-cad-toolbar' }); tools.append(addRow);
+    const addButton = button('AGGIUNGI SOLIDO', () => addPrimitive(primitive.value)); addRow.append(addButton);
+    const partSelect = el('select', { class: 'prime-workspace-input' }); addField(tools, 'SOLIDO SELEZIONATO', partSelect);
+    const partName = addField(tools, 'NOME SOLIDO', nodeInput('Componente', 'Componente'));
+    const px = addField(tools, 'POSIZIONE X (MM)', nodeInput('0','0','number'));
+    const py = addField(tools, 'POSIZIONE Y (MM)', nodeInput('0','0','number'));
+    const pz = addField(tools, 'POSIZIONE Z (MM)', nodeInput('0','0','number'));
+    const rx = addField(tools, 'ROTAZIONE X (GRADI)', nodeInput('0','0','number'));
+    const ry = addField(tools, 'ROTAZIONE Y (GRADI)', nodeInput('0','0','number'));
+    const rz = addField(tools, 'ROTAZIONE Z (GRADI)', nodeInput('0','0','number'));
+    const scale = addField(tools, 'SCALA UNIFORME', nodeInput('1','1','number'));
+    const transformRow = el('div', { class: 'prime-cad-toolbar' }); tools.append(transformRow);
+    transformRow.append(button('APPLICA MODIFICHE', applySelected), button('DUPLICA', duplicateSelected), button('ELIMINA', deleteSelected));
+    const viewRow = el('div', { class: 'prime-cad-toolbar' }); tools.append(viewRow);
+    viewRow.append(button('CENTRA SCENA', frameScene), button('GRIGLIA ON/OFF', toggleGrid), button('WIRE ON/OFF', toggleWire), button('SCREENSHOT', screenshot));
+    const projectBox = box(body, 'PROGETTI CAD SALVATI');
+    const projectSelect = el('select', { class: 'prime-workspace-input' }); projectSelect.append(el('option', { value:'' }, 'Seleziona un progetto salvato…')); projectBox.append(projectSelect);
+    const projectRow = el('div', { class: 'prime-cad-toolbar' }); projectBox.append(projectRow);
+    const exportRow = el('div', { class: 'prime-cad-toolbar' }); projectBox.append(exportRow);
+    let THREE, OrbitControls, STLExporter, GLTFExporter, renderer, controls, scene, camera, modelRoot, grid, axes, observer;
+    let parts = [], selectedId = '', serial = 0, wire = false, disposed = false, savedId = '';
+    const makeId = () => 'cad-' + crypto.randomUUID();
+    const selected = () => parts.find(item => item.userData.cadId === selectedId) || null;
+    const geometryFor = (type, p) => {
+      const a = p.a, b = p.b, c = p.c;
+      if (type === 'box') return new THREE.BoxGeometry(a,b,c);
+      if (type === 'cylinder') return new THREE.CylinderGeometry(a/2,a/2,b,48);
+      if (type === 'sphere') return new THREE.SphereGeometry(a/2,48,32);
+      if (type === 'cone') return new THREE.ConeGeometry(a/2,b,48);
+      if (type === 'torus') return new THREE.TorusGeometry(a/2,Math.max(0.5,Math.min(b/2,a*.22)),16,64);
+      throw new Error('Solido non supportato.');
+    };
+    const parameters = () => {
+      const p = {a:Number(dimA.value),b:Number(dimB.value),c:Number(dimC.value)};
+      if (!Object.values(p).every(v=>Number.isFinite(v)&&v>=0.5&&v<=10000)) throw new Error('Dimensioni non valide: usa valori da 0,5 a 10.000 mm.');
+      return p;
+    };
+    const colorValid = () => /^#[0-9a-f]{6}$/i.test(color.value) ? color.value : '#dca45f';
+    function updateSelect() {
+      const current = selectedId; partSelect.replaceChildren();
+      for (const part of parts) partSelect.append(el('option',{value:part.userData.cadId},part.userData.cadName));
+      partSelect.value = current;
+      const listBox = $('primeCadPartList'); if (listBox) listBox.replaceChildren();
+    }
+    function syncFields(part) {
+      if (!part) return;
+      dimA.value=String(part.userData.cadParams.a); dimB.value=String(part.userData.cadParams.b); dimC.value=String(part.userData.cadParams.c);
+      color.value=part.userData.cadColor; partName.value=part.userData.cadName;
+      px.value=part.position.x.toFixed(2); py.value=part.position.y.toFixed(2); pz.value=part.position.z.toFixed(2);
+      rx.value=THREE.MathUtils.radToDeg(part.rotation.x).toFixed(1); ry.value=THREE.MathUtils.radToDeg(part.rotation.y).toFixed(1); rz.value=THREE.MathUtils.radToDeg(part.rotation.z).toFixed(1);
+      scale.value=String(Number(part.scale.x.toFixed(3)));
+      partSelect.value=part.userData.cadId;
+    }
+    function addPrimitive(type, params = null, saved = null) {
+      const p = params || parameters();
+      const mesh = new THREE.Mesh(geometryFor(type,p),new THREE.MeshStandardMaterial({color:saved?.color||colorValid(),metalness:.32,roughness:.38}));
+      mesh.name = saved?.name || (type.toUpperCase()+'-'+(++serial));
+      mesh.userData = {cadId:saved?.id||makeId(),cadName:mesh.name,cadType:type,cadParams:{...p},cadColor:saved?.color||colorValid()};
+      if (saved?.transform) {
+        mesh.position.set(...saved.transform.position); mesh.rotation.set(...saved.transform.rotation); mesh.scale.setScalar(saved.transform.scale||1);
+      } else mesh.position.set((parts.length%4-1.5)*55,0,Math.floor(parts.length/4)*55);
+      modelRoot.add(mesh); parts.push(mesh); selectedId=mesh.userData.cadId; updateSelect(); syncFields(mesh); stageStatus.textContent=parts.length+' solidi nella scena · unità mm';
+      return mesh;
+    }
+    function applySelected() {
+      const part=selected(); if(!part)throw new Error('Seleziona un solido.');
+      const p=parameters(), values=[px.value,py.value,pz.value,rx.value,ry.value,rz.value,scale.value].map(Number);
+      if(!values.every(Number.isFinite)||values.slice(0,3).some(v=>Math.abs(v)>100000)||values.slice(3,6).some(v=>Math.abs(v)>36000)||values[6]<=0||values[6]>1000)throw new Error('Trasformazione non valida.');
+      part.geometry.dispose(); part.geometry=geometryFor(part.userData.cadType,p);
+      part.material.color.set(colorValid()); part.userData.cadParams=p; part.userData.cadColor=colorValid();
+      part.userData.cadName=partName.value.trim().slice(0,64)||part.userData.cadName;part.name=part.userData.cadName;
+      part.position.set(values[0],values[1],values[2]);part.rotation.set(...values.slice(3,6).map(THREE.MathUtils.degToRad));part.scale.setScalar(values[6]);
+      updateSelect();syncFields(part);stageStatus.textContent='Componente aggiornato · '+part.name;renderer.render(scene,camera);
+    }
+    function deleteSelected() {
+      const part=selected();if(!part)throw new Error('Nessun solido selezionato.');modelRoot.remove(part);part.geometry.dispose();part.material.dispose();parts=parts.filter(p=>p!==part);selectedId=parts.at(-1)?.userData.cadId||'';updateSelect();syncFields(selected());stageStatus.textContent='Componente eliminato · '+parts.length+' solidi rimanenti';renderer.render(scene,camera);
+    }
+    function duplicateSelected() {
+      const part=selected();if(!part)throw new Error('Seleziona un solido da duplicare.');
+      const spec=serializePart(part);spec.id=makeId();spec.name=part.userData.cadName+' COPIA';spec.transform.position[0]+=part.userData.cadParams.a+10;addPrimitive(spec.type,spec.params,spec);stageStatus.textContent='Componente duplicato.';
+    }
+    function serializePart(part) { return {id:part.userData.cadId,name:part.userData.cadName,type:part.userData.cadType,params:{...part.userData.cadParams},color:part.userData.cadColor,transform:{position:part.position.toArray(),rotation:part.rotation.toArray().slice(0,3),scale:part.scale.x}}; }
+    function frameScene() {
+      if(!parts.length){camera.position.set(260,220,320);controls.target.set(0,0,0);controls.update();return;}
+      const bounds=new THREE.Box3().setFromObject(modelRoot);const size=bounds.getSize(new THREE.Vector3()),center=bounds.getCenter(new THREE.Vector3());const max=Math.max(size.x,size.y,size.z,30);const distance=max*1.9;
+      camera.position.copy(center).add(new THREE.Vector3(distance*.9,distance*.7,distance));camera.near=Math.max(.1,max/1000);camera.far=Math.max(10000,max*100);camera.updateProjectionMatrix();controls.target.copy(center);controls.update();
+    }
+    function toggleGrid(){grid.visible=!grid.visible;stageStatus.textContent='Griglia '+(grid.visible?'attiva':'nascosta');}
+    function toggleWire(){wire=!wire;for(const part of parts)part.material.wireframe=wire;stageStatus.textContent='Wireframe '+(wire?'attivo':'disattivato');}
+    function screenshot(){renderer.domElement.toBlob(blob=>{if(blob)downloadBlob('foglabs-cad-preview.png',blob);else notice('Screenshot non disponibile.',true);},'image/png');}
+    async function saveProject(){
+      if(!parts.length)throw new Error('Aggiungi almeno un solido prima di salvare.');
+      const data={format:'FOGLABS-CAD-PROJECT',version:1,units:'mm',objects:parts.map(serializePart)};
+      const content=JSON.stringify(data);if(content.length>95000)throw new Error('Progetto troppo grande per D1. Esporta il progetto GLB per conservare la scena.');
+      const item=await save({...(savedId?{id:savedId}:{}),kind:'knowledge',title:'CAD LAB · '+(projectName.value.trim()||'Progetto senza nome'),content,meta:{app:'Fog CAD Lab',format:'application/vnd.foglabs.cad+json',version:1,objectCount:parts.length}});
+      savedId=item.id;notice('Progetto CAD salvato in Fog Knowledge / D1.');await refreshProjects();return item;
+    }
+    async function refreshProjects(){
+      projectSelect.replaceChildren(el('option',{value:''},'Seleziona un progetto salvato…'));
+      const items=await list('knowledge');
+      for(const item of items.filter(x=>x.meta?.app==='Fog CAD Lab'&&x.meta?.format==='application/vnd.foglabs.cad+json'))projectSelect.append(el('option',{value:item.id},item.title));
+    }
+    async function loadProject(){
+      if(!projectSelect.value)throw new Error('Seleziona un progetto CAD salvato.');
+      const items=await list('knowledge');const item=items.find(x=>x.id===projectSelect.value);if(!item)throw new Error('Progetto non trovato.');
+      const data=JSON.parse(item.content);if(data.format!=='FOGLABS-CAD-PROJECT'||data.version!==1||!Array.isArray(data.objects)||data.objects.length>80)throw new Error('Formato progetto CAD non valido.');
+      for(const part of [...parts]){modelRoot.remove(part);part.geometry.dispose();part.material.dispose();}parts=[];selectedId='';
+      for(const spec of data.objects){if(!['box','cylinder','sphere','cone','torus'].includes(spec.type))continue;addPrimitive(spec.type,spec.params,spec);}
+      savedId=item.id;projectName.value=item.title.replace(/^CAD LAB · /,'');frameScene();notice('Progetto CAD caricato · '+parts.length+' solidi.');
+    }
+    function moveSelected(axis, delta) {
+      const part=selected();if(!part)throw new Error('Seleziona un solido.');
+      if(!['x','y','z'].includes(axis)||!Number.isFinite(delta)||Math.abs(delta)>10000)throw new Error('Spostamento non valido.');
+      part.position[axis]+=delta;syncFields(part);renderer.render(scene,camera);stageStatus.textContent='Spostato '+part.name+' · '+axis.toUpperCase()+' '+delta+' mm';
+    }
+    function setDimensions(a,b,c) {
+      const part=selected();if(!part)throw new Error('Seleziona un solido.');
+      dimA.value=String(a);dimB.value=String(b);dimC.value=String(c);applySelected();
+    }
+    function setMaterial(name) {
+      const part=selected();if(!part)throw new Error('Seleziona un solido.');
+      const palette={rosso:'#e05a4f',blu:'#4f91dc',azzurro:'#55c6d8',verde:'#67b77a',oro:'#dca45f',ambra:'#dca45f',bianco:'#eeeeee',nero:'#30343a',grigio:'#8b929b'};
+      const hex=palette[String(name||'').toLocaleLowerCase('it-IT')];if(!hex)throw new Error('Colore non riconosciuto.');
+      color.value=hex;part.material.color.set(hex);part.userData.cadColor=hex;renderer.render(scene,camera);stageStatus.textContent='Materiale '+name+' applicato a '+part.name;
+    }
+    function exportSTL(){if(!parts.length)throw new Error('La scena è vuota.');const data=new STLExporter().parse(modelRoot,{binary:true});downloadBlob((projectName.value.trim()||'foglabs-model').replace(/[^a-z0-9_-]+/gi,'-')+'.stl',new Blob([data],{type:'model/stl'}));notice('Esportazione STL completata.');}
+    async function exportGLB(){if(!parts.length)throw new Error('La scena è vuota.');const exporter=new GLTFExporter();const result=await new Promise((resolve,reject)=>exporter.parse(modelRoot,resolve,reject,{binary:true,onlyVisible:true}));const blob=new Blob([result],{type:'model/gltf-binary'});downloadBlob((projectName.value.trim()||'foglabs-model').replace(/[^a-z0-9_-]+/gi,'-')+'.glb',blob);notice('Esportazione GLB completata.');}
+    try {
+      [THREE,{OrbitControls},{STLExporter},{GLTFExporter}]=await Promise.all([
+        import('three'),import('three/addons/controls/OrbitControls.js'),import('three/addons/exporters/STLExporter.js'),import('three/addons/exporters/GLTFExporter.js')
+      ]);
+    } catch(error) { stageStatus.textContent='MOTORE 3D NON DISPONIBILE';notice('Non riesco a caricare Three.js dal CDN. Verifica la connessione e la Content Security Policy. '+String(error?.message||error).slice(0,180),true);return; }
+    try {
+      scene=new THREE.Scene();scene.background=new THREE.Color(0x090d13);camera=new THREE.PerspectiveCamera(48,1,.1,100000);camera.position.set(260,220,320);
+      renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.8));renderer.setSize(stage.clientWidth||640,stage.clientHeight||440,false);renderer.outputColorSpace=THREE.SRGBColorSpace;stage.append(renderer.domElement);
+      controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.dampingFactor=.075;
+      scene.add(new THREE.HemisphereLight(0xffe6c1,0x263344,2.1));const key=new THREE.DirectionalLight(0xffffff,2.4);key.position.set(250,400,300);scene.add(key);const fill=new THREE.DirectionalLight(0xd38c42,1.1);fill.position.set(-280,160,-260);scene.add(fill);
+      grid=new THREE.GridHelper(500,50,0x805b30,0x33302a);grid.position.y=-.2;scene.add(grid);axes=new THREE.AxesHelper(90);scene.add(axes);modelRoot=new THREE.Group();scene.add(modelRoot);
+      observer=new ResizeObserver(()=>{if(disposed)return;const w=Math.max(1,stage.clientWidth),h=Math.max(1,stage.clientHeight);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();});observer.observe(stage);
+      const animate=()=>{if(disposed)return;controls.update();renderer.render(scene,camera);state.cadFrame=requestAnimationFrame(animate);};state.cadFrame=requestAnimationFrame(animate);
+      addPrimitive('box',{a:30,b:30,c:30});frameScene();
+      partSelect.addEventListener('change',()=>{selectedId=partSelect.value;syncFields(selected());});
+      const updateOnPrimitive=()=>{if(primitive.value==='sphere'){dimB.disabled=true;dimC.disabled=true;}else{dimB.disabled=false;dimC.disabled=false;}};primitive.addEventListener('change',updateOnPrimitive);updateOnPrimitive();
+      projectRow.append(button('SALVA PROGETTO D1',saveProject),button('CARICA PROGETTO',loadProject));
+      exportRow.append(button('ESPORTA STL',exportSTL),button('ESPORTA GLB',exportGLB));
+      exportRow.append(button('ESPORTA JSON',()=>downloadText('foglabs-cad-project.json',JSON.stringify({format:'FOGLABS-CAD-PROJECT',version:1,units:'mm',objects:parts.map(serializePart)},null,2),'application/json')));
+      try{await refreshProjects();}catch(error){notice('D1 non disponibile: puoi comunque modellare ed esportare; per salvare online configura AETHER_DB. '+error.message,true);}
+      state.cad={addPrimitive,deleteSelected,duplicateSelected,saveProject,exportSTL,exportGLB,moveSelected,setDimensions,setMaterial,frameScene,dispose(){disposed=true;cancelAnimationFrame(state.cadFrame);observer?.disconnect();controls?.dispose();renderer?.dispose();for(const part of parts){part.geometry.dispose();part.material.dispose();}grid?.geometry?.dispose();if(Array.isArray(grid?.material))grid.material.forEach(m=>m.dispose());else grid?.material?.dispose();axes?.geometry?.dispose();renderer?.forceContextLoss?.();renderer?.domElement?.remove();}};
+      stageStatus.textContent='CAD READY · primitive parametriche · '+parts.length+' solido';
+    } catch(error) {stageStatus.textContent='ERRORE INIZIALIZZAZIONE CAD';notice('Inizializzazione CAD non riuscita: '+String(error?.message||error).slice(0,240),true);}
+  }
+  function parseDelimited(text, delimiter) {
+    const rows=[];let row=[],cell='',quoted=false;
+    for(let i=0;i<text.length;i++){
+      const ch=text[i];
+      if(quoted){if(ch==='"'&&text[i+1]==='"'){cell+='"';i++;}else if(ch==='"')quoted=false;else cell+=ch;}
+      else if(ch==='"'&&cell==='')quoted=true;
+      else if(ch===delimiter){row.push(cell);cell='';}
+      else if(ch==='\n'){row.push(cell.replace(/\r$/,''));if(row.some(v=>v.trim()))rows.push(row);row=[];cell='';}
+      else cell+=ch;
+    }
+    if(cell.length||row.length){row.push(cell.replace(/\r$/,''));if(row.some(v=>v.trim()))rows.push(row);}
+    return rows;
+  }
+  async function renderDataLab(body) {
+    const importBox=box(body,'IMPORTA DATI CSV');
+    importBox.append(el('p',{},'Carica un CSV locale, visualizza un campione, seleziona le colonne per il grafico e calcola statistiche descrittive. Il file viene elaborato nel browser; il salvataggio D1 è facoltativo.'));
+    const file=addField(importBox,'FILE CSV',el('input',{type:'file',accept:'.csv,.tsv,text/csv,text/tab-separated-values',class:'prime-workspace-input'}));
+    const status=el('p',{},'Nessun dataset caricato.');importBox.append(status);
+    const controls=box(body,'ANALISI');const xSelect=el('select',{class:'prime-workspace-input'}),ySelect=el('select',{class:'prime-workspace-input'});addField(controls,'ASSE X',xSelect);addField(controls,'VALORE NUMERICO Y',ySelect);
+    const stats=box(body,'STATISTICHE DESCRITTIVE');const chartBox=box(body,'GRAFICO');const previewBox=box(body,'ANTEPRIMA DATI');
+    let headers=[],rows=[],sourceName='dataset.csv',currentText='',savedId='';
+    function csvCell(value){const s=String(value??'');return /[",\r\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;}
+    function renderChart(){
+      stats.replaceChildren();chartBox.replaceChildren();previewBox.replaceChildren();
+      if(!rows.length)return;
+      const yi=headers.indexOf(ySelect.value),xi=headers.indexOf(xSelect.value);if(yi<0)throw new Error('Seleziona una colonna Y.');
+      const values=rows.map(r=>Number(String(r[yi]??'').replace(',','.'))).filter(Number.isFinite);
+      if(!values.length)throw new Error('La colonna Y non contiene valori numerici.');
+      const sorted=[...values].sort((a,b)=>a-b),mean=values.reduce((a,b)=>a+b,0)/values.length,median=sorted.length%2?sorted[(sorted.length-1)/2]:(sorted[sorted.length/2-1]+sorted[sorted.length/2])/2;
+      for(const [label,value] of [['Valori numerici',values.length],['Minimo',Math.min(...values).toPrecision(6)],['Massimo',Math.max(...values).toPrecision(6)],['Media',mean.toPrecision(6)],['Mediana',median.toPrecision(6)]])stats.append(el('p',{},label+': '+value));
+      const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 760 280');svg.setAttribute('class','prime-data-chart');
+      for(let i=0;i<5;i++){const y=24+i*54;const line=document.createElementNS(svg.namespaceURI,'line');line.setAttribute('x1','54');line.setAttribute('x2','738');line.setAttribute('y1',String(y));line.setAttribute('y2',String(y));line.setAttribute('stroke','#35302a');svg.append(line);}
+      const min=Math.min(...values),max=Math.max(...values),span=max-min||1,valid=rows.map((r,i)=>({r,i,v:Number(String(r[yi]??'').replace(',','.')),xv:xi>=0?Number(String(r[xi]??'').replace(',','.')):i})).filter(x=>Number.isFinite(x.v)).slice(0,800);
+      const numericX=valid.length>0&&valid.every(item=>Number.isFinite(item.xv)),xMin=numericX?Math.min(...valid.map(item=>item.xv)):0,xMax=numericX?Math.max(...valid.map(item=>item.xv)):Math.max(1,valid.length-1),xSpan=xMax-xMin||1;
+      const pts=valid.map((item,index)=>{const x=60+((numericX?item.xv-xMin:index)/ (numericX?xSpan:Math.max(1,valid.length-1)))*670;const y=245-((item.v-min)/span)*210;return {x,y};});
+      const poly=document.createElementNS(svg.namespaceURI,'polyline');poly.setAttribute('points',pts.map(p=>p.x.toFixed(1)+','+p.y.toFixed(1)).join(' '));poly.setAttribute('fill','none');poly.setAttribute('stroke','#e8af5d');poly.setAttribute('stroke-width','2.5');svg.append(poly);
+      pts.forEach(p=>{const dot=document.createElementNS(svg.namespaceURI,'circle');dot.setAttribute('cx',String(p.x));dot.setAttribute('cy',String(p.y));dot.setAttribute('r','2.5');dot.setAttribute('fill','#ffe0a6');svg.append(dot);});
+      chartBox.append(svg,el('p',{},'Asse X: '+xSelect.value+' · Serie Y: '+ySelect.value+' · '+valid.length+' punti visualizzati (massimo 800).'));
+      const table=el('div',{class:'prime-data-scroll'}),t=el('table',{class:'prime-data-table'}),thead=el('tr');headers.forEach(h=>thead.append(el('th',{},h)));const th=el('thead');th.append(thead);t.append(th);const tb=el('tbody');rows.slice(0,25).forEach(r=>{const tr=el('tr');headers.forEach((_,i)=>tr.append(el('td',{},String(r[i]??''))));tb.append(tr);});t.append(tb);table.append(t);previewBox.append(table,el('p',{},'Mostrate '+Math.min(rows.length,25)+' righe su '+rows.length+'.'));
+    }
+    function loadText(text,name){
+      if(text.length>5_000_000)throw new Error('CSV oltre 5 MB. Riduci il file.');
+      const first=text.split(/\r?\n/,1)[0]||'';const delimiter=[';',',','\t'].sort((a,b)=>first.split(b).length-first.split(a).length)[0];
+      const parsed=parseDelimited(text,delimiter);if(parsed.length<2)throw new Error('CSV vuoto o senza righe dati.');if(parsed.length>10001||parsed[0].length>40)throw new Error('Massimo 10.000 righe e 40 colonne.');
+      headers=parsed[0].map((h,i)=>String(h||('Colonna '+(i+1))).trim().slice(0,80));rows=parsed.slice(1).map(r=>headers.map((_,i)=>String(r[i]??'').slice(0,5000)));sourceName=name||'dataset.csv';currentText=text;savedId='';
+      xSelect.replaceChildren();ySelect.replaceChildren();headers.forEach((h,i)=>{xSelect.append(el('option',{value:h},h));const vals=rows.slice(0,200).map(r=>r[i]).filter(v=>String(v).trim()!=='');if(vals.length&&vals.every(v=>Number.isFinite(Number(String(v).replace(',','.')))))ySelect.append(el('option',{value:h},h));});
+      if(!ySelect.options.length)throw new Error('Nessuna colonna numerica individuata.');status.textContent=sourceName+' · '+rows.length+' righe · '+headers.length+' colonne';renderChart();
+    }
+    file.addEventListener('change',async()=>{const f=file.files?.[0];if(!f)return;try{loadText(await f.text(),f.name);notice('CSV caricato ed elaborato localmente.');}catch(error){notice(error.message,true);}});
+    xSelect.addEventListener('change',()=>{try{renderChart();}catch(error){notice(error.message,true);}});ySelect.addEventListener('change',()=>{try{renderChart();}catch(error){notice(error.message,true);}});
+    controls.append(button('AGGIORNA ANALISI',()=>renderChart()),button('ESPORTA CSV',()=>{if(!rows.length)throw new Error('Carica prima un CSV.');const out=[headers,...rows].map(r=>r.map(csvCell).join(',')).join('\r\n');downloadText('foglabs-data-clean.csv',out,'text/csv');}),button('SALVA DATASET SU D1',async()=>{if(!currentText)throw new Error('Carica prima un CSV.');if(currentText.length>95000)throw new Error('Dataset oltre 95 KB: usa Esporta CSV e riduci il file per salvarlo su D1.');const item=await save({...(savedId?{id:savedId}:{}),kind:'knowledge',title:'DATA LAB · '+sourceName,content:currentText,meta:{app:'Fog Data Lab',format:'text/csv',rows:rows.length,columns:headers.length}});savedId=item.id;notice('Dataset salvato su Fog Knowledge / D1.');}));
+  }
+  async function renderCircuits(body) {
+    const note=box(body,'FOG CIRCUITS LAB · BASSA TENSIONE');note.append(el('p',{},'Calcolatori didattici per circuiti a bassa tensione. Non sono strumenti di certificazione o progettazione di impianti di rete: non usare questi calcoli per collegamenti alla tensione di rete.'));
+    const divider=box(body,'PARTITORE RESISTIVO');
+    const vin=addField(divider,'TENSIONE INGRESSO (V · MAX 24)',nodeInput('5','5','number'));
+    const r1=addField(divider,'RESISTENZA R1 (Ω)',nodeInput('10000','10000','number'));
+    const r2=addField(divider,'RESISTENZA R2 (Ω)',nodeInput('10000','10000','number'));
+    const out=el('div',{class:'prime-workspace-list'});divider.append(out);
+    const runDivider=()=>{const v=Number(vin.value),a=Number(r1.value),b=Number(r2.value);if(!(v>0&&v<=24&&a>=1&&a<=1e7&&b>=1&&b<=1e7))throw new Error('Valori non validi: Vin 0–24 V, resistenze 1 Ω–10 MΩ.');const vo=v*b/(a+b),i=v/(a+b);out.replaceChildren(el('p',{},'Uscita teorica: '+vo.toFixed(4)+' V'),el('p',{},'Corrente del ramo: '+(i*1000).toFixed(4)+' mA'),el('p',{},'Potenza R1: '+(i*i*a*1000).toFixed(4)+' mW · Potenza R2: '+(i*i*b*1000).toFixed(4)+' mW'));};
+    divider.append(button('CALCOLA PARTITORE',runDivider));runDivider();
+    const rc=box(body,'RISPOSTA RC · CARICA CONDENSATORE');
+    const rv=addField(rc,'RESISTENZA (Ω)',nodeInput('10000','10000','number'));
+    const cv=addField(rc,'CAPACITÀ (µF)',nodeInput('100','100','number'));
+    const rvin=addField(rc,'TENSIONE (V · MAX 24)',nodeInput('5','5','number'));
+    const result=el('div',{class:'prime-workspace-list'});rc.append(result);
+    const runRC=()=>{const r=Number(rv.value),c=Number(cv.value),v=Number(rvin.value);if(!(r>=1&&r<=1e7&&c>=.01&&c<=1e7&&v>0&&v<=24))throw new Error('Parametri non validi. Verifica R, C e tensione massima 24 V.');const tau=r*c*1e-6,total=5*tau,samples=[];for(let i=0;i<=200;i++){const t=total*i/200,vo=v*(1-Math.exp(-t/tau));samples.push({t,vo});}const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 720 240');svg.setAttribute('class','prime-workspace-chart');const path=document.createElementNS(svg.namespaceURI,'polyline');path.setAttribute('fill','none');path.setAttribute('stroke','#e3ad60');path.setAttribute('stroke-width','2.5');path.setAttribute('points',samples.map(p=>(20+p.t/total*680).toFixed(1)+','+(215-p.vo/v*190).toFixed(1)).join(' '));svg.append(path);result.replaceChildren(el('p',{},'Costante di tempo τ: '+tau.toFixed(6)+' s · 5τ: '+total.toFixed(6)+' s · valore a 5τ: '+(samples.at(-1).vo).toFixed(4)+' V'),svg,button('ESPORTA CURVA CSV',()=>downloadText('foglabs-rc-response.csv','time_s,voltage_v\n'+samples.map(p=>p.t.toFixed(6)+','+p.vo.toFixed(6)).join('\n'),'text/csv')));};
+    rc.append(button('SIMULA CARICA RC',runRC));runRC();
+    state.circuits={runDivider(values){vin.value=String(values.v);r1.value=String(values.r1);r2.value=String(values.r2);runDivider();},runRC(values){rv.value=String(values.r);cv.value=String(values.c);rvin.value=String(values.v);runRC();}};
+  }
   async function renderNetwork(body) {
     const panel = box(body, 'DIAGNOSTICA CONNETTIVITÀ'); const results = el('div', { class: 'prime-workspace-list' }); panel.append(results);
     results.append(el('p', {}, 'Connessione browser: ' + (navigator.onLine ? 'ONLINE' : 'OFFLINE')));
@@ -423,6 +667,9 @@
       else if (id === 'backup') await renderBackup(body);
       else if (id === 'simulator') await renderSimulator(body);
       else if (id === 'design') await renderDesign(body);
+      else if (id === 'cad-lab') await renderCadLab(body);
+      else if (id === 'data-lab') await renderDataLab(body);
+      else if (id === 'circuits') await renderCircuits(body);
       else if (id === 'network') await renderNetwork(body);
       else if (id === 'watch') await renderWatch(body);
       else if (id === 'fog-os') await renderOS(body);
@@ -459,6 +706,59 @@
   }
   async function handleVoiceCommand(text) {
     const value = String(text || '').trim(); let match;
+    if (/^(?:jarvis[, :.!-]*\s*)?(?:apri|mostra|attiva|entra in)\s+(?:fog\s+)?cad\s*lab[.!?]*$/i.test(value)) {
+      await open('cad-lab'); return { handled: true, reply: 'FOG CAD LAB è pronto. Puoi creare solidi, modificarli, salvarli o esportarli.' };
+    }
+    if (/^(?:jarvis[, :.!-]*\s*)?(?:apri|mostra|attiva|entra in)\s+(?:fog\s+)?data\s*lab[.!?]*$/i.test(value)) {
+      await open('data-lab'); return { handled: true, reply: 'FOG DATA LAB è pronto. Seleziona un CSV da analizzare.' };
+    }
+    if (/^(?:jarvis[, :.!-]*\s*)?analizza csv[.!?]*$/i.test(value)) {
+      await open('data-lab'); return { handled: true, reply: 'FOG DATA LAB è pronto. Seleziona il file CSV da analizzare.' };
+    }
+    if (/^(?:jarvis[, :.!-]*\s*)?(?:apri|mostra|attiva|entra in)\s+(?:fog\s+)?circuits(?:\s+lab)?[.!?]*$/i.test(value)) {
+      await open('circuits'); return { handled: true, reply: 'FOG CIRCUITS LAB è pronto per i calcoli a bassa tensione.' };
+    }
+    if ((match = value.match(/^(?:jarvis[, :.!-]*\s*)?calcola partitore con (?:ingresso )?(\d+(?:[,.]\d+)?)\s*(?:volt|v),?\s*r1\s*(\d+(?:[,.]\d+)?)\s*(?:ohm|\u03a9),?\s*r2\s*(\d+(?:[,.]\d+)?)\s*(?:ohm|\u03a9)[.!?]*$/i))) {
+      await open('circuits');if(!state.circuits?.runDivider)return {handled:true,reply:'FOG CIRCUITS LAB non è pronto.'};const n=match.slice(1,4).map(v=>Number(v.replace(',','.')));state.circuits.runDivider({v:n[0],r1:n[1],r2:n[2]});return {handled:true,reply:'Partitore calcolato. Ho aggiornato tensione di uscita, corrente e potenze.'};
+    }
+    if ((match = value.match(/^(?:jarvis[, :.!-]*\s*)?simula circuito rc con resistenza (\d+(?:[,.]\d+)?)\s*(?:ohm|\u03a9),?\s*capacit[aà] (\d+(?:[,.]\d+)?)\s*(?:microfarad|\u03bcf|uf),?\s*tensione (\d+(?:[,.]\d+)?)\s*(?:volt|v)[.!?]*$/i))) {
+      await open('circuits');if(!state.circuits?.runRC)return {handled:true,reply:'FOG CIRCUITS LAB non è pronto.'};const n=match.slice(1,4).map(v=>Number(v.replace(',','.')));state.circuits.runRC({r:n[0],c:n[1],v:n[2]});return {handled:true,reply:'Simulazione RC eseguita. La curva di carica e la costante di tempo sono aggiornate.'};
+    }
+    if ((match = value.match(/^(?:jarvis[, :.!-]*\s*)?(?:crea|aggiungi)\s+(?:un\s+|una\s+)?(cubo|parallelepipedo|box|sfera|cilindro|cono|toro)(?:\s+(?:nel|in)\s+(?:fog\s+)?cad\s*lab)?[.!?]*$/i))) {
+      if (state.active !== 'cad-lab' || !state.cad) await open('cad-lab');
+      const types = {cubo:'box',parallelepipedo:'box',box:'box',sfera:'sphere',cilindro:'cylinder',cono:'cone',toro:'torus'};
+      if (!state.cad?.addPrimitive) return { handled:true, reply:'Il motore CAD non è pronto: verifica la connessione Three.js e riprova.' };
+      state.cad.addPrimitive(types[normalize(match[1])]); return { handled:true, reply:'Solido aggiunto in FOG CAD LAB.' };
+    }
+    if (/^(?:jarvis[, :.!-]*\s*)?duplica (?:il )?solido[.!?]*$/i.test(value)) {
+      if (state.active !== 'cad-lab' || !state.cad) await open('cad-lab'); if(!state.cad?.duplicateSelected)return {handled:true,reply:'Il motore CAD non è pronto.'};state.cad.duplicateSelected();return {handled:true,reply:'Solido duplicato.'};
+    }
+    if (/^(?:jarvis[, :.!-]*\s*)?elimina (?:l[’']?ultimo|ultimo|il selezionato) solido[.!?]*$/i.test(value)) {
+      if (state.active !== 'cad-lab' || !state.cad) await open('cad-lab'); if(!state.cad?.deleteSelected)return {handled:true,reply:'Il motore CAD non è pronto.'};state.cad.deleteSelected();return {handled:true,reply:'Solido eliminato.'};
+    }
+    if ((match = value.match(/^(?:jarvis[, :.!-]*\s*)?sposta (?:il )?solido (?:di )?(-?\d+(?:[,.]\d+)?)\s*(?:millimetri|mm)\s+(a destra|a sinistra|in alto|in basso|avanti|indietro)[.!?]*$/i))) {
+      if (state.active !== 'cad-lab' || !state.cad) await open('cad-lab'); if(!state.cad?.moveSelected)return {handled:true,reply:'Il motore CAD non è pronto.'};
+      const direction={'a destra':['x',1],'a sinistra':['x',-1],'in alto':['y',1],'in basso':['y',-1],'avanti':['z',-1],'indietro':['z',1]}[match[2].toLocaleLowerCase('it-IT')];state.cad.moveSelected(direction[0],Number(match[1].replace(',','.'))*direction[1]);return {handled:true,reply:'Spostamento applicato al solido selezionato.'};
+    }
+    if ((match = value.match(/^(?:jarvis[, :.!-]*\s*)?imposta dimensioni (?:del )?solido a (\d+(?:[,.]\d+)?)\s*(?:x|per)\s*(\d+(?:[,.]\d+)?)\s*(?:x|per)\s*(\d+(?:[,.]\d+)?)\s*(?:mm|millimetri)[.!?]*$/i))) {
+      if (state.active !== 'cad-lab' || !state.cad) await open('cad-lab'); if(!state.cad?.setDimensions)return {handled:true,reply:'Il motore CAD non è pronto.'};state.cad.setDimensions(...match.slice(1,4).map(v=>Number(v.replace(',','.'))));return {handled:true,reply:'Dimensioni aggiornate.'};
+    }
+    if ((match = value.match(/^(?:jarvis[, :.!-]*\s*)?cambia materiale(?: del solido)? in (rosso|blu|azzurro|verde|oro|ambra|bianco|nero|grigio)[.!?]*$/i))) {
+      if (state.active !== 'cad-lab' || !state.cad) await open('cad-lab'); if(!state.cad?.setMaterial)return {handled:true,reply:'Il motore CAD non è pronto.'};state.cad.setMaterial(match[1]);return {handled:true,reply:'Materiale aggiornato.'};
+    }
+    if (/^(?:jarvis[, :.!-]*\s*)?centra scena cad[.!?]*$/i.test(value)) {
+      if (state.active !== 'cad-lab' || !state.cad) await open('cad-lab'); if(!state.cad?.frameScene)return {handled:true,reply:'Il motore CAD non è pronto.'};state.cad.frameScene();return {handled:true,reply:'Scena CAD centrata.'};
+    }
+    if (/^(?:jarvis[, :.!-]*\s*)?salva progetto cad[.!?]*$/i.test(value)) {
+      if (state.active !== 'cad-lab' || !state.cad) await open('cad-lab');
+      if (!state.cad?.saveProject) return {handled:true,reply:'Il motore CAD non è pronto.'}; await state.cad.saveProject(); return {handled:true,reply:'Progetto CAD salvato nel tuo archivio privato.'};
+    }
+    if (/^(?:jarvis[, :.!-]*\s*)?esporta modello stl[.!?]*$/i.test(value)) {
+      if (state.active !== 'cad-lab' || !state.cad) await open('cad-lab'); if(!state.cad?.exportSTL)return {handled:true,reply:'Il motore CAD non è pronto.'};state.cad.exportSTL();return {handled:true,reply:'Esportazione STL avviata.'};
+    }
+    if (/^(?:jarvis[, :.!-]*\s*)?esporta modello glb[.!?]*$/i.test(value)) {
+      if (state.active !== 'cad-lab' || !state.cad) await open('cad-lab'); if(!state.cad?.exportGLB)return {handled:true,reply:'Il motore CAD non è pronto.'};await state.cad.exportGLB();return {handled:true,reply:'Modello GLB esportato.'};
+    }
     if ((match = value.match(/^(?:jarvis[, :.!-]*\s*)?(?:ricorda che|ricorda|memorizza che)\s+(.{4,})$/i))) {
       await save({ kind: 'memory', title: match[1].slice(0, 80), content: match[1], meta: { source: 'voice' } });
       return { handled: true, reply: 'Informazione salvata nella tua Fog Memory privata.' };
@@ -492,6 +792,8 @@
         'memory': 'open_memory', 'fog memory': 'open_memory',
         'radar': 'open_radar', 'fog radar': 'open_radar',
         'design': 'open_design', 'fog design': 'open_design',
+        'cad': 'open_cad', 'cad lab': 'open_cad', 'fog cad lab': 'open_cad',
+        'data lab': 'open_data', 'fog data lab': 'open_data', 'circuits': 'open_circuits', 'circuits lab': 'open_circuits', 'fog circuits lab': 'open_circuits',
         'dev': 'open_dev', 'dev lab': 'open_dev', 'development': 'open_dev',
         '3d': 'open_3d', '3d engine': 'open_3d', 'fog 3d engine': 'open_3d',
         'ai': 'open_ai', 'ai core': 'open_ai',
@@ -527,5 +829,5 @@
     if (/^(?:jarvis[, :.!-]*\s*)?(?:apri|mostra)\s+fog knowledge$/i.test(value)) { await open('knowledge'); return { handled: true, reply: 'Apro Fog Knowledge.' }; }
     return { handled: false };
   }
-  window.JarvisPrimeWorkspace = { open, handleVoiceCommand, runVoiceAutomation, list, save, ownerFetch, exportBackup };
+  window.JarvisPrimeWorkspace = { open, handleVoiceCommand, runVoiceAutomation, list, save, ownerFetch, exportBackup, parseDelimited };
 })();

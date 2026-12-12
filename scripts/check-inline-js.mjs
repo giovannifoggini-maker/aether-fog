@@ -8,6 +8,7 @@ let checked = 0;
 for (let index = 0; index < tags.length; index += 1) {
   const [, attributes = '', source = ''] = tags[index];
   if (/\bsrc\s*=/i.test(attributes) || !source.trim()) continue;
+  if (/\btype\s*=\s*[\"']importmap[\"']/i.test(attributes)) { JSON.parse(source); continue; }
   new Script(source, { filename: `public/index.html:inline-script-${index + 1}` });
   checked += 1;
 }

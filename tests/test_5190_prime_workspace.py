@@ -43,10 +43,14 @@ class PrimeWorkspace5190Tests(unittest.TestCase):
         for token in ['runVoiceAutomation', 'actionAliases', 'pendingRadarQuery', 'pendingMemoryQuery']:
             self.assertIn(token, WORKSPACE_UI)
 
-    def test_cad_lab_is_honestly_marked_planned(self):
+    def test_cad_lab_is_real_parametric_workspace_not_planned(self):
         self.assertIn("id: 'cad-lab'", MANIFEST)
-        self.assertIn("status: 'planned'", MANIFEST)
-        self.assertIn('FOG CAD LAB è pianificato ma non ancora implementato', HTML)
+        self.assertIn("workspace: 'cad-lab'", MANIFEST)
+        self.assertIn("status: 'limited'", MANIFEST)
+        self.assertIn('async function renderCadLab', WORKSPACE_UI)
+        self.assertIn('STLExporter', WORKSPACE_UI)
+        self.assertIn('GLTFExporter', WORKSPACE_UI)
+        self.assertNotIn('FOG CAD LAB è pianificato ma non ancora implementato', HTML)
 
     def test_d1_migration_has_workspace_index(self):
         self.assertIn('CREATE TABLE IF NOT EXISTS prime_owner_workspace', MIGRATION)
