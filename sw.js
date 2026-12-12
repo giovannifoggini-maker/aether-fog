@@ -1,4 +1,4 @@
-// AETHER 5.17.4 — AI Horde cloud provider, voice-first controls and Google Chat reports.
+// AETHER 5.17.5 — AI Horde cloud provider, voice-first controls and Google Chat reports.
 self.addEventListener('install', event => self.skipWaiting());
 self.addEventListener('activate', event => { event.waitUntil(self.clients.claim()); });
 self.addEventListener('fetch', event => {

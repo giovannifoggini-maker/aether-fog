@@ -1,9 +1,11 @@
-AETHER/JARVIS 5.17.4 — AI HORDE CLOUD API + RIPRISTINO COMANDI MANUALI
+AETHER/JARVIS 5.18.0 — OWNER PRIME PRIVATE COMMAND CENTER
+
+AETHER/JARVIS 5.17.5 — AI HORDE CLOUD API + RIPRISTINO COMANDI MANUALI
 
 AETHER/JARVIS 5.17.4 — AI HORDE CLOUD API / VOICE-FIRST / INVIO DOPO 1 SECONDO / GOOGLE CHAT
 
 
-VERSIONE CORRENTE 5.17.4 — FLUSSO VOCALE PRINCIPALE, INVIO DOPO 1 SECONDO, INVIO DIRETTO DEI REPORT GOOGLE CHAT SU COMANDO VOCALE
+VERSIONE CORRENTE 5.17.5 — FLUSSO VOCALE PRINCIPALE, INVIO DOPO 1 SECONDO, INVIO DIRETTO DEI REPORT GOOGLE CHAT SU COMANDO VOCALE
 - Barra dei moduli con comandi manuali di riserva sempre visibili; resta disponibile anche l’apertura vocale dei pannelli principali.
 - Chat testuale spostata in un pannello di riserva; avvio/arresto, profilo e connessione AI restano controlli manuali essenziali.
 - Rilevamento pausa vocale impostato a 1000 ms. La latenza percepita dipende comunque dal browser/servizio SpeechRecognition.
@@ -346,3 +348,29 @@ GOOGLE CHAT — 5.17.4
 - Invia anche messaggi liberi con un comando esplicito, per esempio: «Jarvis, invia ciao a Google Chat».
 - Mantiene separato l’invio dell’ultimo report di analisi.
 - I messaggi vengono firmati «AETHER / JARVIS — FogLabs».
+
+
+WEBGPU — ATTIVAZIONE MANUALE (5.17.5)
+- JARVIS non avvia o scarica WebGPU quando attivi il microfono o pronunci “avvia ricerca”.
+- Per iniziare il download apri CONNESSIONE AI e premi SCARICA / CARICA IA LOCALE.
+- TEST RISPOSTA IA non scarica modelli: verifica soltanto un modello già caricato.
+- Con WebGPU spento, seleziona AI HORDE o un altro provider cloud configurato per ottenere risposte AI senza download locale.
+- Dettagli: RELEASE-5.17.5-WEBGPU-MANUAL-ACTIVATION.md
+
+
+JARVIS PRIME — OWNER EDITION 5.18.0
+- Il sito resta pubblicato normalmente su Cloudflare Pages. Gli utenti standard continuano a usare JARVIS Standard.
+- Il pulsante JARVIS PRIME e il catalogo dei moduli proprietari vengono creati soltanto dopo una verifica positiva del token lato server. Il browser non considera autorevole il solo campo role in localStorage. I controlli manuali DEV LAB, ESP32-S3, Gmail e Google Chat sono nascosti ai profili standard e le relative azioni vocali richiedono la verifica proprietario.
+- Le Pages Functions /api/owner/status, /api/owner/manifest e /api/owner/health richiedono un bearer token HMAC valido, verificato con FOGLABS_SESSION_SECRET e confrontato con FOGLABS_OWNER_CODE. Il manifest dei moduli non viene restituito agli utenti standard.
+- Le operazioni Google Chat e Gmail continuano a richiedere la sessione proprietario già verificata. Il viewer3d.html verifica la sessione prima di mostrare il modello. I relativi endpoint non si basano sul badge dell'interfaccia.
+- Nessun nuovo Secret: sono riutilizzati FOGLABS_OWNER_CODE, FOGLABS_SESSION_SECRET, FOGLABS_OWNER_CLAIM_SECRET e i Secret Google Chat/Gmail già configurati.
+- La sessione proprietario dura 30 giorni. Se scade o viene rimossa, riaprire PROFILO e ri-verificare Fog user 2024 05 con la chiave privata di attivazione. La chiave non viene salvata dal browser.
+- Il pannello PRIME mostra chiaramente gli stati INTEGRATO, BASE/PARZIALE, FONDAMENTA e IN SVILUPPO. FOG VAULT, FOG BACKUP, FOG SIMULATOR e l'orchestrazione multi-agente non vengono presentati come già completati.
+- Il catalogo è servito dall'endpoint privato e le schede disponibili aprono gli strumenti già presenti: AI Core, DEV LAB, visualizzatore 3D, Fog Radar, Google Chat, ESP32-S3, videocamera e memoria.
+- La cronologia delle aperture del Command Center è locale al browser e non è una memoria cloud condivisa.
+- Nota di sicurezza: la protezione reale risiede nelle Pages Functions e nei controlli server-side. Il frontend pubblico non può essere considerato codice segreto; non inserire credenziali o dati proprietari nel markup statico.
+
+DEPLOY 5.18.0
+- Sostituire i file del repository con il contenuto dello ZIP mantenendo functions/ nella root e public/ come output directory.
+- Build command vuoto; root directory /; branch main; output directory public.
+- Non rigenerare i Secrets se sono già presenti. Eseguire npm test, npm run check:js e npm run check:pages prima del push.

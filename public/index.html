@@ -7,7 +7,7 @@
 <meta name="description" content="AETHER // JARVIS HUD — interfaccia vocale AI">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/favicon.ico">
-<title>AETHER // JARVIS · FogLabs · 5.17.4</title>
+<title>AETHER // JARVIS · FogLabs · 5.17.5</title>
 <style>
 :root{color-scheme:dark;--bg:#080603;--cyan:#ffad32;--cyan2:#d97718;--green:#00ff9d;--purple:#ff7a1a;--gold:#ffae39;--muted:#b08b5b;--line:rgba(255,164,35,.21);--glass:rgba(25,14,5,.78)}
 *{box-sizing:border-box}html,body{margin:0;width:100%;min-height:100%;background:var(--bg);color:#fff3df;font-family:Inter,ui-sans-serif,system-ui,Segoe UI,Arial,sans-serif;overflow-x:hidden}
@@ -870,7 +870,7 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
   <header class="top">
     <div class="brand">
       <svg class="brandmark" viewBox="0 0 64 64" fill="none" aria-hidden="true"><path d="M32 4 58 19v26L32 60 6 45V19L32 4Z" stroke="#ffad32" stroke-width="1.2"/><path d="m32 13 17 10v18L32 51 15 41V23l17-10Z" stroke="#ffad32" opacity=".45"/><path d="m21 40 11-21 11 21M25 33h14" stroke="#ffe0a6" stroke-width="2" stroke-linecap="round"/><circle cx="32" cy="32" r="3" fill="#ffad32"/></svg>
-      <div><h1>AETHER <span style="color:#ffb13b">//</span> JARVIS HUD</h1><small>PERSONAL AI INTERFACE&nbsp; / &nbsp;BY FOGLABS · V 5.17.4</small></div>
+      <div><h1>AETHER <span style="color:#ffb13b">//</span> JARVIS HUD</h1><small>PERSONAL AI INTERFACE&nbsp; / &nbsp;BY FOGLABS · V 5.18.0</small></div>
     </div>
     <div class="topright"><span class="online"><i class="dot"></i> SYS.ONLINE</span><span class="clock" id="clock">00:00:00</span><button class="subbtn" id="profileBadge" type="button" title="Profilo utente">PROFILO</button><button class="subbtn" id="settingsBtn" type="button">CONNESSIONE AI</button></div>
   </header>
@@ -883,10 +883,10 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
     <button class="subbtn" id="cameraBtn" type="button">CAMERA</button>
     <button class="subbtn" id="translateBtn" type="button">TRADUZIONE</button>
     <button class="subbtn" id="toolsBtn" type="button">STRUMENTI</button>
-    <button class="subbtn" id="esp32Btn" type="button">ESP32-S3</button>
-    <button class="subbtn" id="devBtn" type="button">DEV LAB</button>
-    <button class="subbtn" id="gmailBtn" type="button">BOZZE MAIL</button>
-    <button class="subbtn" id="googleChatBtn" type="button">REPORT SU CHAT</button>
+    <button class="subbtn" id="esp32Btn" data-prime-required="true" hidden type="button">ESP32-S3</button>
+    <button class="subbtn" id="devBtn" data-prime-required="true" hidden type="button">DEV LAB</button>
+    <button class="subbtn" id="gmailBtn" data-prime-required="true" hidden type="button">BOZZE MAIL</button>
+    <button class="subbtn" id="googleChatBtn" data-prime-required="true" hidden type="button">REPORT SU CHAT</button>
   </nav>
 
   <main class="grid">
@@ -927,7 +927,7 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
       </div>
       <div class="hint">DI’ «JARVIS» → SEGNALE ACUSTICO E NUCLEO VERDE → PRONUNCIA IL COMANDO. DOPO 1 SECONDO DI SILENZIO AETHER MOSTRA LA TRASCRIZIONE E LA INVIA ALL’IA.</div>
       <div class="focus-hint" id="voiceCompatibilityHint" style="max-width:640px;text-align:center">VOCE SENZA CHIAVI: usa subito le voci già presenti in Windows, Android o iOS tramite il motore vocale del dispositivo. Per un timbro migliore scegli una voce italiana Natural/Neural già disponibile nel sistema e premi RILEVA VOCI. Nessun download, account o componente TTS richiesto. Le voci vocali del sistema restano disponibili senza API. INGRESSO: usa il riconoscimento del browser; se non disponibile, la trascrizione del microfono può richiedere un provider.</div>
-      <div class="focus-hint" style="max-width:640px;text-align:center">RICERCA WEB: non viene avviata automaticamente. Pronuncia o scrivi “avvia ricerca” seguito dall’argomento per consultare il web. Puoi anche dire “avvia ricerca” e fornire l’argomento nel messaggio successivo.</div>
+      <div class="focus-hint" style="max-width:640px;text-align:center">RICERCA WEB: non viene avviata automaticamente. Pronuncia o scrivi “avvia ricerca” seguito dall’argomento per consultare il web. La ricerca web NON scarica né avvia WebGPU. Puoi anche dire “avvia ricerca” e fornire l’argomento nel messaggio successivo.</div>
       </details>
       <details class="manual-text-entry" id="manualTextEntry"><summary>INPUT TESTUALE DI RISERVA · NON NECESSARIO NELL’USO VOCALE</summary><form class="chatbar" id="chatForm"><input id="messageInput" type="text" maxlength="8000" autocomplete="off" placeholder="Scrivi qui solo se non puoi parlare..."><button class="send" type="submit">INVIA ↗</button></form></details>
     </section>
@@ -1047,7 +1047,7 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
         <button class="subbtn" id="localAiReload" type="button">APPLICA / CAMBIA MODELLO</button>
       </div>
       <div class="local-ai-progress" role="progressbar" aria-label="Caricamento modello" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="localAiProgressBar"></span></div>
-      <p class="local-ai-meta" id="localAiProgressText">Primo download: seleziona il modello e premi SCARICA / CARICA IA LOCALE. I file vengono memorizzati nella cache del browser.</p>
+      <p class="local-ai-meta" id="localAiProgressText">WebGPU resta spento durante conversazioni e ricerche. Primo download: seleziona il modello e premi manualmente SCARICA / CARICA IA LOCALE. I file vengono memorizzati nella cache del browser.</p>
       <div class="key-status" id="keyStatus">STATO: WEBGPU NON ANCORA VERIFICATO</div>
       <div class="provider-status" id="providerStatus">IA LOCALE · NESSUNA CHIAVE API · LLAMA 3.2</div>
     </section>
@@ -1419,7 +1419,7 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
       splash.remove();body.classList.remove('booting','boot-enter');
       buttons.forEach(button=>{button.classList.remove('boot-button');button.style.removeProperty('--boot-index');});
       document.querySelectorAll('.shell .side .metric').forEach(item=>item.style.removeProperty('--metric-index'));
-      window.dispatchEvent(new CustomEvent('aether:boot-complete'));
+      document.body.dataset.aetherBooted='true';window.dispatchEvent(new CustomEvent('aether:boot-complete'));
     },760);
   }
   const duration=reduced?300:2200;
@@ -1486,6 +1486,7 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
       const profile=await registerJarvisProfile(username,$('ownerClaimSecret')?.value||'');
       localStorage.setItem(PROFILE_STORAGE_KEY,JSON.stringify(profile));
       paintProfile(profile);closeProfileGate();
+      window.dispatchEvent(new Event('aether:profile-updated'));
       if(profile.role==='owner'){
         status.textContent='Profilo proprietario verificato.';
         await refreshGmailWebhookStatus();
@@ -1785,7 +1786,10 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
     if(/not found in.*model|model.*not found|unknown model|model id/i.test(message))return 'Il modello non è presente nel catalogo WebLLM caricato. Riapri AETHER e riprova: il catalogo è fissato alla versione compatibile '+WEBLLM_VERSION+'.';
     return message.slice(0,420);
   }
-  async function loadLocalAI(){
+  async function loadLocalAI({userInitiated=false}={}){
+    if(!localAIEngine&&!userInitiated){
+      throw new Error('IA locale WebGPU non avviata. Per scelta non scarico né inizializzo modelli mentre parli o fai ricerche. Apri CONNESSIONE AI e premi SCARICA / CARICA IA LOCALE quando vuoi avviarla.');
+    }
     const modelId=selectedLocalAIModel();
     if(localAIEngine&&localAIModelId===modelId)return localAIEngine;
     if(localAIEngine&&localAIModelId!==modelId)throw new Error('Hai selezionato un modello diverso. Premi APPLICA / CAMBIA MODELLO per riavviare AETHER.');
@@ -1884,18 +1888,10 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
       return await engine.chat.completions.create(request);
     }catch(error){
       const message=String(error?.message||error||'');
-      if(!/model not loaded before trying to complete|model is not loaded|no model loaded/i.test(message)||typeof engine?.reload!=='function')throw error;
-      const modelId=localAIModelId||selectedLocalAIModel();
-      setLocalAIProgress(.98,'Il motore non rileva il modello caricato: ripristino '+localAIModelLabel(modelId)+'…');
-      $('keyStatus').textContent='STATO: RIPRISTINO MODELLO LOCALE…';
-      await engine.reload(modelId);
-      localAIEngine=engine;localAIModelId=modelId;
-      const result=await engine.chat.completions.create(request);
-      setLocalAIProgress(1,'Modello ripristinato. Inferenza locale pronta.');
-      $('keyStatus').textContent='STATO: MODELLO RIPRISTINATO E PRONTO';
-      $('keyStatus').classList.add('ok');
-      $('connectionState').textContent='LOCAL AI: READY';
-      return result;
+      if(/model not loaded before trying to complete|model is not loaded|no model loaded/i.test(message)){
+        throw new Error('Il modello WebGPU non risulta caricato nella sessione. Non lo riavvio durante la conversazione: apri CONNESSIONE AI e premi SCARICA / CARICA IA LOCALE per riattivarlo.');
+      }
+      throw error;
     }
   }
   async function getPromptPack(focusLevel='normal',developer=false,mode='auto'){
@@ -2153,7 +2149,10 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
     if(!(await canRunLocalAI())){
       throw new Error('Su questo telefono non è disponibile il modello AI locale. La sintesi vocale del dispositivo resta utilizzabile senza chiavi; per generare risposte AI sul telefono configura un provider cloud, oppure usa AETHER desktop con il modello locale.');
     }
-    const engine=await loadLocalAI();
+    const engine=localAIEngine;
+    if(!engine){
+      throw new Error('IA locale WebGPU non attiva: nessun modello viene scaricato automaticamente durante la conversazione o la ricerca. Per usare l’IA locale, avviala manualmente da CONNESSIONE AI → SCARICA / CARICA IA LOCALE; in alternativa seleziona un provider cloud già configurato, ad esempio AI Horde.');
+    }
     try{
       if(useStreaming){
         const stream=await createLocalAICompletion(engine,{messages:requestMessages,max_tokens:maxTokens,temperature,stream:true});
@@ -2209,7 +2208,9 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
       updateProviderConfigUI();
       const localGPU=await canRunLocalAI();
       $('deploymentMetric').textContent=isLocalAetherNode()?'LOCAL NODE · PROVIDER SERVER-SIDE':'CLOUDFLARE · HTTPS · '+(localGPU?'WEBGPU DESKTOP DISPONIBILE':'API REMOTA NECESSARIA');
-      $('localAiLoad').disabled=!localGPU;$('localAiTest').disabled=!localGPU;if(!localGPU&&remoteAIProfile.provider==='local_qwen')$('localAiProgressText').textContent='WebGPU non disponibile su questo browser o dispositivo. Per usare l’IA senza API key, installa l’agente Ollama Windows nella sezione qui sopra.';
+      $('localAiLoad').disabled=!localGPU;$('localAiTest').disabled=!localGPU;
+      if(!localGPU&&remoteAIProfile.provider==='local_qwen')$('localAiProgressText').textContent='WebGPU non disponibile su questo browser o dispositivo. Per usare l’IA senza API key, installa l’agente Ollama Windows nella sezione qui sopra.';
+      else if(localGPU&&!localAIEngine&&remoteAIProfile.provider==='local_qwen')$('localAiProgressText').textContent='WebGPU disponibile ma SPENTO. Nessun download automatico: il modello parte soltanto quando premi SCARICA / CARICA IA LOCALE.';
       if(!localGPU&&$('cloudProviderUnavailable')){$('cloudProviderUnavailable').hidden=remoteAIProfile.provider!=='local_qwen';}
       if($('devBtn'))$('devBtn').hidden=!(location.hostname==='127.0.0.1'||location.hostname==='localhost');
       if($('gmailBtn'))$('gmailBtn').hidden=false;
@@ -2226,7 +2227,14 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
     try{
       const provider=await loadRemoteAIProfile();
       if(provider.provider!=='local_qwen')return await testSelectedProvider();
-      const engine=await loadLocalAI();
+      const engine=localAIEngine;
+      if(!engine){
+        const note='WebGPU è selezionato ma il modello non è caricato. Il test non avvia download: premi prima SCARICA / CARICA IA LOCALE quando vuoi usare il motore locale.';
+        $('keyStatus').textContent='STATO: MODELLO NON CARICATO · AVVIO MANUALE';
+        $('providerStatus').textContent=note;
+        if(showToast)toast(note);
+        return false;
+      }
       $('keyStatus').textContent='STATO: TEST INFERENZA LOCALE…';
       const result=await createLocalAICompletion(engine,{
         messages:[{role:'system',content:'Sei AETHER. Rispondi in modo breve e chiaro.'},{role:'user',content:'Rispondi soltanto con la parola OK.'}],
@@ -2897,7 +2905,20 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
   }
   async function routeAssistantCommand(rawText,voiceInitiated=false){
     const text=String(rawText||'').trim();let match;
+    const ownerOnlyIntent=/^(?:apri|mostra|vai\s+in|entra\s+in|attiva)\s+(?:il\s+)?(?:dev\s*labs?|developer\s*labs?|laboratorio\s+di\s+sviluppo|(?:pannello\s+)?esp32(?:[- ]s3)?|schede\s+esp32|report\s+google\s+chat|report\s+su\s+chat|bozze\s+mail|bozze\s+email|gmail\s+webhook|fog\s*radar)[.!?]*$/i.test(text)||/^(?:nel|in)\s+(?:dev\s*labs?|developer\s*labs?)\b/i.test(text);
+    if(ownerOnlyIntent&&!(await window.aetherEnsurePrimeAccess?.()))return actionReply(text,'Questa funzione è riservata al profilo proprietario verificato Fog user 2024 05.');
 
+    if(/^(?:apri|mostra|attiva|entra\s+in|vai\s+in)\s+(?:jarvis\s+prime|prime\s+command\s+center|command\s+center|centro\s+di\s+comando|mission\s+control)[.!?]*$/i.test(text)){
+      const result=typeof window.aetherOpenPrimeConsole==='function'?await window.aetherOpenPrimeConsole():{ok:false,message:'JARVIS PRIME non è disponibile in questa sessione.'};
+      return actionReply(text,result.ok?'JARVIS PRIME è pronto. Centro di comando proprietario aperto.':(result.message||'Accesso JARVIS PRIME non disponibile.'));
+    }
+    match=text.match(/^(?:apri|mostra|vai\s+in|entra\s+in)\s+(?:il\s+)?(?:fog\s+)?(memory|vault|radar|simulator|backup|watch|automation|audio|vision|traduzione|translation|design|network|3d\s+engine|development\s+studio|control\s+room|mission\s+control)[.!?]*$/i);
+    if(match){
+      const key=match[1].toLowerCase().replace(/\s+/g,' ');
+      const ids={'memory':'memory','vault':'vault','radar':'radar','simulator':'simulator','backup':'backup','watch':'watch','automation':'automation','audio':'audio','vision':'vision','traduzione':'translation','translation':'translation','design':'design','network':'network','3d engine':'three-d','development studio':'development','control room':'control-room','mission control':'mission-control'};
+      const result=typeof window.aetherOpenPrimeModule==='function'?await window.aetherOpenPrimeModule(ids[key]):{ok:false,message:'JARVIS PRIME non è disponibile in questa sessione.'};
+      return actionReply(text,result?.ok?('Apro '+key.toUpperCase()+' nel centro di comando proprietario.'):(result?.message||'Il modulo richiesto non è disponibile.'));
+    }
     if(/^(?:apri|mostra|vai\s+in|entra\s+in)\s+(?:il\s+)?(?:report\s+)?(?:google\s+chat|report\s+su\s+chat)[.!?]*$/i.test(text)){
       if(typeof window.aetherOpenGoogleChatReports==='function')window.aetherOpenGoogleChatReports();
       else $('googleChatModal')?.classList.add('open');
@@ -3210,6 +3231,7 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
     }
     try{if(await routeAssistantCommand(message,fromVoice))return;}catch(error){setState('IDLE',error.message||'Comando locale non riuscito.');toast(error.message||'Comando locale non riuscito.');return;}
     if(/\b(?:scrivi(?:mi)?|prepara(?:mi)?|crea(?:mi)?|compila|manda|invia)\s+(?:una\s+)?(?:mail|email)\b/i.test(message)){
+      if(!(await window.aetherEnsurePrimeAccess?.())){const notice='La funzione email è riservata al profilo proprietario verificato.';setState('SPEAKING',notice);speak(notice,enabled);return;}
       const foundAddress=message.match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i);
       if(foundAddress&&!$('gmailTo').value.trim())$('gmailTo').value=foundAddress[0];
       if(!foundAddress){
@@ -3283,10 +3305,13 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
       const spoken=reply.replace(/```[\s\S]*?```/g,'codice omesso dalla lettura vocale').trim();
       setState('SPEAKING',reply);speak(spoken,enabled);
     }catch(error){
-      const detail=String(error?.message||'Errore durante la risposta AI.').slice(0,360);
+      const detail=String(error?.message||'Errore durante la risposta AI.').slice(0,520);
+      if(researchResults.length)renderResearchSources(researchResults);
       setState('IDLE',detail);toast(detail);
       if(enabled){
-        const friendly=/webgpu|provider|chiave api|non configurat|modello ai/i.test(detail)
+        const friendly=/webgpu non attiva|webgpu non è attiva|modello non è caricato/i.test(detail)
+          ?'La ricerca web è terminata, ma il modello locale WebGPU è spento. Non l’ho avviato per non interrompere l’ascolto. Puoi usare il provider cloud già configurato oppure avviare WebGPU manualmente dal pannello Connessione AI.'
+          :/webgpu|provider|chiave api|non configurat|modello ai/i.test(detail)
           ?'Non riesco a generare la risposta: manca un motore AI disponibile su questo dispositivo. La voce del dispositivo continua a funzionare senza chiavi.'
           :'Si è verificato un problema durante la risposta. Riprova tra poco.';
         void speak(friendly,true);
@@ -3961,8 +3986,6 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
     const welcome=playWelcomeFromClick();
     try{
       const profile=await loadRemoteAIProfile();
-      const localModelAvailable=profile.provider==='local_qwen'&&await canRunLocalAI();
-      const cloudModelAvailable=profile.provider!=='local_qwen'&&!!profile.has_key;
       if(!recognitionSupported){
         if(!navigator.mediaDevices?.getUserMedia||typeof MediaRecorder==='undefined'){
           toast('Questo browser non supporta il microfono in modalità registrazione. Puoi comunque usare la chat scritta.');return;
@@ -3984,10 +4007,9 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
       if(String($('voiceName')?.value||'').startsWith('gemini-tts::'))$('voiceEngine').textContent='GEMINI NATURAL · '+($('voiceName')?.selectedOptions?.[0]?.textContent||'VOCE CLOUD').split(' · ')[0];
       else if(isLocalAetherNode())$('voiceEngine').textContent='WINDOWS SAPI · '+($('voiceName')?.selectedOptions?.[0]?.textContent||'AUTOMATICA').split(' · ')[0];
       else $('voiceEngine').textContent='BROWSER · VOCE SELEZIONATA';
-      if(localModelAvailable)void loadLocalAI().catch(error=>{console.warn('AETHER prewarm:',error);});
       if(enabled)startRecognition();
       void welcome.catch(error=>console.warn('AETHER welcome audio:',error));
-      toast('JARVIS ATTIVO — ascolto avviato; il motore AI si prepara in parallelo.');
+      toast('JARVIS ATTIVO — ascolto avviato. WebGPU resta spento finché non lo avvii esplicitamente.');
     }catch(error){enabled=false;stopMic();window.speechSynthesis?.cancel();toast(error.message);setState('IDLE',error.message);}
   }
   function deactivate(){
@@ -4325,14 +4347,14 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
     finally{button.disabled=false;void refreshOllamaStatus(false);}
   });
   if(isLocalAetherNode())window.addEventListener('load',()=>{void refreshOllamaStatus(false);},{once:true});
-  $('localAiLoad').addEventListener('click',async()=>{try{await loadLocalAI();}catch(error){toast(error.message);}});
+  $('localAiLoad').addEventListener('click',async()=>{try{await loadLocalAI({userInitiated:true});}catch(error){toast(error.message);}});
   $('localAiTest').addEventListener('click',()=>verifyConnection(true));
   $('localAiReload').addEventListener('click',()=>{try{localStorage.setItem(LOCAL_AI_STORAGE_KEY,$('localAiModel').value);}catch{};toast('Modello selezionato. Ricarico AETHER…');location.reload();});
   $('localAiModel').addEventListener('change',()=>{const model=$('localAiModel').value;try{localStorage.setItem(LOCAL_AI_STORAGE_KEY,model);}catch{};if(localAIEngine&&model!==localAIModelId){$('keyStatus').textContent='STATO: PREMI APPLICA / CAMBIA MODELLO PER RICARICARE';$('modelMetric').textContent=localAIModelLabel(model);}});
   $('chatForm').addEventListener('submit',e=>{e.preventDefault();unlockVoiceAudio();const input=$('messageInput');const text=input.value.trim();if(!text)return;input.value='';if(enabled){pausedForReply=true;try{recognition?.stop();}catch(e){};}sendToAI(text,false);});
   $('messageInput').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('chatForm').requestSubmit();}});
   window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();installPrompt=event;toast('AETHER può essere installato dal menu del browser.');});
-  if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js?v=5171',{updateViaCache:'none'}).then(reg=>reg.update()).catch(()=>{}));
+  if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js?v=5175',{updateViaCache:'none'}).then(reg=>reg.update()).catch(()=>{}));
 
   // ---------------- PROCEDURAL JARVIS REACTOR / CANVAS 2D ----------------
   // One renderer only: a dense glowing sphere wrapped in luminous orbital strings.
@@ -4890,6 +4912,187 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
   modal?.addEventListener('click',e=>{if(e.target===modal)close();});
   $('googleChatSend')?.addEventListener('click',()=>void sendReport(latestReport,{askConfirmation:true,voiceInitiated:false}));
   window.addEventListener('aether:boot-complete',()=>{void status();},{once:true});
+})();
+</script>
+
+
+<script>
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const PROFILE_KEY = 'foglabs.jarvis.profile.v1';
+  const ACTIVITY_KEY = 'foglabs.jarvis.prime.activity.v1';
+  let ownerVerified = false;
+  let manifest = [];
+  let statusData = null;
+  let verifyPromise = null;
+
+  function profile(){try{return JSON.parse(localStorage.getItem(PROFILE_KEY)||'null')}catch{return null}}
+  function saveProfile(value){try{localStorage.setItem(PROFILE_KEY,JSON.stringify(value))}catch{}}
+  function logActivity(action,label){
+    try{
+      const rows=JSON.parse(localStorage.getItem(ACTIVITY_KEY)||'[]');
+      rows.push({action:String(action).slice(0,64),label:String(label).slice(0,120),at:new Date().toISOString()});
+      localStorage.setItem(ACTIVITY_KEY,JSON.stringify(rows.slice(-40)));
+    }catch{}
+  }
+  function setOwnerBadge(isOwner){
+    const badge=$('profileBadge');
+    if(badge){const p=profile();if(isOwner&&p){badge.textContent=(p.username+' · OWNER').slice(0,42);badge.title='Profilo proprietario verificato dal server';}else if(p){badge.textContent=(p.username+' · UTENTE').slice(0,42);badge.title='Profilo standard';}}
+    document.querySelectorAll('[data-prime-required="true"]').forEach(button=>{button.hidden=!isOwner;});
+  }
+  function ensureStyles(){
+    if($('ownerPrimeStyles'))return;
+    const style=document.createElement('style');style.id='ownerPrimeStyles';
+    style.textContent=`
+      .prime-launch{border-color:rgba(255,177,59,.55)!important;color:#ffcf86!important;background:linear-gradient(135deg,rgba(117,64,10,.3),rgba(22,16,8,.95))!important;box-shadow:0 0 18px rgba(255,166,42,.13)}
+      .prime-modal{position:fixed;inset:0;z-index:1400;background:rgba(2,3,6,.94);backdrop-filter:blur(16px);display:none;overflow:auto;padding:clamp(12px,3vw,34px)}
+      .prime-modal.open{display:block}.prime-shell{max-width:1320px;margin:0 auto;border:1px solid rgba(255,177,59,.3);background:radial-gradient(ellipse at 50% -20%,rgba(159,93,26,.17),transparent 52%),#090b0f;box-shadow:0 0 55px rgba(0,0,0,.5);min-height:calc(100vh - 68px);padding:clamp(15px,2.4vw,30px)}
+      .prime-head{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;border-bottom:1px solid rgba(255,177,59,.2);padding-bottom:18px;margin-bottom:20px}
+      .prime-eyebrow{font:10px ui-monospace,monospace;letter-spacing:.24em;color:#d69b4c}.prime-title{font:clamp(22px,4vw,38px) 'Segoe UI',sans-serif;letter-spacing:.12em;color:#ffe0a6;margin:7px 0}.prime-subtitle{font:11px/1.6 ui-monospace,monospace;color:#9e8a70;max-width:760px}
+      .prime-status-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:18px 0 25px}.prime-status{border:1px solid rgba(255,177,59,.18);background:rgba(255,255,255,.025);padding:12px}.prime-status b{display:block;color:#ffcf86;font:10px ui-monospace,monospace;letter-spacing:.1em;margin-bottom:7px}.prime-status span{color:#b4a58c;font:11px/1.4 ui-monospace,monospace}
+      .prime-group{margin:24px 0}.prime-group h3{font:10px ui-monospace,monospace;letter-spacing:.22em;color:#d39a50;border-bottom:1px solid rgba(255,177,59,.16);padding-bottom:9px}.prime-modules{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,255px),1fr));gap:12px;margin-top:12px}
+      .prime-card{display:flex;flex-direction:column;gap:9px;min-height:184px;padding:15px;border:1px solid rgba(255,177,59,.16);background:linear-gradient(145deg,rgba(255,177,59,.055),rgba(255,255,255,.012));border-radius:8px}.prime-card h4{margin:0;color:#ffe1b0;font:13px ui-monospace,monospace;letter-spacing:.07em}.prime-card small{color:#bc9b70;font:9px ui-monospace,monospace;letter-spacing:.1em}.prime-card p{margin:0;color:#b8b0a3;font:11px/1.55 'Segoe UI',sans-serif;flex:1}.prime-tag{align-self:flex-start;border:1px solid rgba(255,177,59,.25);padding:4px 7px;color:#edbf7e;font:8px ui-monospace,monospace;letter-spacing:.1em}.prime-tag.ready{border-color:rgba(100,204,147,.35);color:#89d6a9}.prime-tag.planned{border-color:rgba(160,160,160,.25);color:#969696}.prime-card button,.prime-card a{align-self:flex-start;text-decoration:none}.prime-card button:disabled{opacity:.42;cursor:not-allowed}.prime-foot{margin-top:24px;padding-top:14px;border-top:1px solid rgba(255,177,59,.17);color:#887b68;font:9px/1.6 ui-monospace,monospace}.prime-close{flex:0 0 auto}.prime-error{padding:12px;border:1px solid rgba(229,105,90,.35);color:#ffb5a8;background:rgba(100,20,20,.14);font:11px ui-monospace,monospace}
+      @media(max-width:600px){.prime-shell{min-height:calc(100vh - 24px)}.prime-head{flex-direction:column}.prime-close{align-self:flex-end}.prime-card{min-height:160px}}
+    `;
+    document.head.appendChild(style);
+  }
+  function ensureShell(){
+    let launch=$('primeLaunch');
+    if(!launch){
+      const top=document.querySelector('.topright');
+      if(top){launch=document.createElement('button');launch.id='primeLaunch';launch.type='button';launch.className='subbtn prime-launch';launch.textContent='JARVIS PRIME';launch.hidden=true;launch.addEventListener('click',()=>void openConsole());const settings=$('settingsBtn');top.insertBefore(launch,settings||null);}
+    }
+    if(!$('ownerPrimeModal')){
+      const modal=document.createElement('div');modal.id='ownerPrimeModal';modal.className='prime-modal';modal.setAttribute('role','dialog');modal.setAttribute('aria-modal','true');modal.setAttribute('aria-label','JARVIS PRIME Owner Command Center');
+      modal.innerHTML=`<div class="prime-shell"><header class="prime-head"><div><div class="prime-eyebrow">FOGLABS PRIVATE SYSTEM · OWNER AUTHENTICATED</div><h2 class="prime-title">JARVIS PRIME</h2><div class="prime-subtitle">OWNER COMMAND CENTER · MODULI PRIVATI · ACCESSO VERIFICATO LATO SERVER</div></div><button id="primeClose" class="subbtn prime-close" type="button">CHIUDI</button></header><div id="primeError" class="prime-error" hidden></div><div id="primeStatusGrid" class="prime-status-grid"><div class="prime-status"><b>OWNER SESSION</b><span>Verifica in corso…</span></div></div><div id="primeModuleGroups"></div><footer class="prime-foot">PRIVATE OWNER CONSOLE · AETHER / JARVIS · FOGLABS<br>Le schede contrassegnate come BASE o IN SVILUPPO indicano funzioni parziali o pianificate. Non vengono mostrate come completate prima dell'integrazione reale.</footer></div>`;
+      document.body.appendChild(modal);
+      $('primeClose')?.addEventListener('click',closeConsole);
+      modal.addEventListener('click',event=>{if(event.target===modal)closeConsole();});
+    }
+  }
+  async function authFetch(path,options={}){
+    const p=profile();
+    if(!p||p.role!=='owner'||!p.sessionToken)throw new Error('Profilo proprietario non attivo.');
+    const response=await fetch(path,{...options,headers:{Accept:'application/json',...(options.headers||{}),Authorization:'Bearer '+p.sessionToken},cache:'no-store'});
+    const data=await response.json().catch(()=>({}));
+    if(response.status===401||response.status===403)throw Object.assign(new Error(data.error||'Sessione proprietario non valida.'),{authFailure:true});
+    if(!response.ok||data.ok===false)throw new Error(data.error||'Richiesta PRIME non riuscita.');
+    return data;
+  }
+  function statusCards(data){
+    const checks=data?.checks||[
+      {label:'OWNER AUTH',state:'ok',detail:'Token verificato'},
+      {label:'GOOGLE CHAT',state:statusData?.services?.googleChatConfigured?'configured':'missing',detail:statusData?.services?.googleChatConfigured?'Webhook configurato':'Webhook da configurare'},
+      {label:'MEMORIA D1',state:statusData?.services?.cloudMemoryBound?'configured':'optional',detail:statusData?.services?.cloudMemoryBound?'Binding presente':'Memoria locale/browser'},
+      {label:'SESSIONE',state:'ok',detail:'Sessione proprietario valida'}
+    ];
+    const grid=$('primeStatusGrid');if(!grid)return;
+    grid.replaceChildren();
+    checks.forEach(item=>{const box=document.createElement('div');box.className='prime-status';const title=document.createElement('b');title.textContent=String(item.label||item.id||'STATO').toUpperCase();const value=document.createElement('span');value.textContent=String(item.detail||item.state||'');box.append(title,value);grid.appendChild(box);});
+  }
+  const actionButtons={
+    ai:{label:'APRI AI CORE',click:()=> $('settingsBtn')?.click()},
+    dev:{label:'APRI DEV LAB',click:()=> $('devBtn')?.click()},
+    devices:{label:'APRI CONTROL ROOM',click:()=> $('esp32Btn')?.click()},
+    vision:{label:'APRI VIDEOCAMERA',click:()=> $('cameraBtn')?.click()},
+    audio:{label:'APRI MUSICA',click:()=> $('mediaBtn')?.click()},
+    translation:{label:'APRI TRADUZIONE',click:()=> $('translateBtn')?.click()},
+    comms:{label:'APRI COMMUNICATIONS',click:()=> $('googleChatBtn')?.click()},
+    radar:{label:'ISTRUZIONI VOCALI',click:()=>{const line='Per avviare una ricerca, dica: Jarvis, avvia ricerca su, seguito dall’argomento.';if('speechSynthesis' in window){const utterance=new SpeechSynthesisUtterance(line);utterance.lang='it-IT';window.speechSynthesis.speak(utterance);}else window.dispatchEvent(new CustomEvent('aether:prime-voice-hint',{detail:{text:line}}));}},
+    memory:{label:'MOSTRA MEMORIA',click:()=> $('memoryStatus')?.scrollIntoView({behavior:'smooth',block:'center'})},
+    status:{label:'AGGIORNA DIAGNOSTICA',click:()=>void refreshConsole()},
+    'three-d':{label:'APRI 3D VIEWER',href:'viewer3d.html'},
+    'mission-control':{label:'AGGIORNA COMMAND CENTER',click:()=>void refreshConsole()}
+  };
+  function renderManifest(items){
+    manifest=Array.isArray(items)?items:[];
+    const host=$('primeModuleGroups');if(!host)return;
+    host.replaceChildren();
+    const groups=new Map();
+    manifest.forEach(module=>{const name=String(module.group||'PRIME MODULES');if(!groups.has(name))groups.set(name,[]);groups.get(name).push(module);});
+    for(const [name,modules] of groups){
+      const section=document.createElement('section');section.className='prime-group';const heading=document.createElement('h3');heading.textContent=name;const grid=document.createElement('div');grid.className='prime-modules';
+      modules.forEach(module=>{
+        const card=document.createElement('article');card.className='prime-card';
+        const tag=document.createElement('span');tag.className='prime-tag '+(module.status==='ready'?'ready':module.status==='planned'?'planned':'');
+        tag.textContent=module.status==='ready'?'INTEGRATO':module.status==='limited'?'BASE / PARZIALE':module.status==='foundation'?'FONDAMENTA':'IN SVILUPPO';
+        const title=document.createElement('h4');title.textContent=module.title;
+        const subtitle=document.createElement('small');subtitle.textContent=module.subtitle||'';
+        const description=document.createElement('p');description.textContent=module.description||'';
+        card.append(tag,title,subtitle,description);
+        const action=actionButtons[module.action||module.id];
+        if(action?.href){const link=document.createElement('a');link.className='subbtn';link.href=action.href;link.target='_blank';link.rel='noopener noreferrer';link.textContent=action.label;card.appendChild(link);}
+        else if(action?.click){const button=document.createElement('button');button.type='button';button.className='subbtn';button.textContent=action.label;button.addEventListener('click',()=>{logActivity(module.id,module.title);if(module.id==='mission-control'){action.click();return;}closeConsole();requestAnimationFrame(()=>action.click());});card.appendChild(button);}
+        else {const button=document.createElement('button');button.type='button';button.className='subbtn';button.disabled=true;button.textContent='MODULO NON ANCORA ATTIVO';card.appendChild(button);}
+        grid.appendChild(card);
+      });
+      section.append(heading,grid);host.appendChild(section);
+    }
+  }
+  document.addEventListener('click',event=>{
+    const restricted=event.target?.closest?.('[data-prime-required="true"]');
+    if(restricted&&!ownerVerified){event.preventDefault();event.stopImmediatePropagation();}
+  },true);
+  async function refreshConsole(){
+    try{
+      const [health,status]=await Promise.all([authFetch('/api/owner/health'),authFetch('/api/owner/status')]);
+      statusData=status;statusCards(health);return true;
+    }catch(error){showError(error.message);return false;}
+  }
+  function showError(message){const box=$('primeError');if(box){box.hidden=false;box.textContent=String(message||'Errore di autorizzazione').slice(0,280);}}
+  async function verifyOwnerSession(){
+    const p=profile();
+    if(!p||p.role!=='owner'||!p.sessionToken){ownerVerified=false;hidePrime();setOwnerBadge(false);return false;}
+    try{
+      const status=await authFetch('/api/owner/status');
+      ownerVerified=true;statusData=status;ensureStyles();ensureShell();
+      const launch=$('primeLaunch');if(launch)launch.hidden=false;
+      setOwnerBadge(true);
+      const m=await authFetch('/api/owner/manifest');renderManifest(m.modules);
+      logActivity('owner-login','Sessione proprietario verificata');
+      await refreshConsole();
+      return true;
+    }catch(error){
+      ownerVerified=false;hidePrime();
+      if(error.authFailure){const updated={...p,role:'member',sessionToken:''};saveProfile(updated);setOwnerBadge(false);}
+      return false;
+    }
+  }
+  function hidePrime(){const launch=$('primeLaunch');if(launch)launch.remove();const modal=$('ownerPrimeModal');if(modal)modal.remove();ownerVerified=false;setOwnerBadge(false);}
+  async function openConsole(){
+    if(verifyPromise)await verifyPromise;
+    if(!ownerVerified){verifyPromise=verifyOwnerSession();await verifyPromise;verifyPromise=null;}
+    if(!ownerVerified)return {ok:false,message:'JARVIS PRIME è riservato al profilo proprietario verificato.'};
+    ensureShell();const modal=$('ownerPrimeModal');if(modal)modal.classList.add('open');
+    const box=$('primeError');if(box){box.hidden=true;box.textContent='';}
+    void refreshConsole();logActivity('open-command-center','Apertura JARVIS PRIME');
+    return {ok:true,message:'JARVIS PRIME aperto.'};
+  }
+  function closeConsole(){$('ownerPrimeModal')?.classList.remove('open');}
+  async function openPrimeModule(id){
+    const opened=await openConsole();if(!opened.ok)return opened;
+    const module=manifest.find(item=>item.id===id);
+    if(!module)return {ok:false,message:'Modulo proprietario non trovato.'};
+    const action=actionButtons[module.action||module.id];
+    if(!action)return {ok:false,message:module.title+' è nel catalogo PRIME ma non è ancora attivo.'};
+    if(action.href){const openedWindow=window.open(action.href,'_blank','noopener');if(!openedWindow)return {ok:false,message:'Il browser ha bloccato la nuova scheda. Usa il pulsante APRI 3D VIEWER nel Command Center.'};}
+    else if(module.id==='mission-control')action.click();
+    else{closeConsole();await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));action.click();}
+    logActivity('open-module',module.title);
+    return {ok:true,message:module.title+' aperto.'};
+  }
+  window.aetherOpenPrimeConsole=openConsole;
+  window.aetherOpenPrimeModule=openPrimeModule;
+  window.aetherPrimeIsOwner=()=>ownerVerified;
+  window.aetherEnsurePrimeAccess=async()=>{if(ownerVerified)return true;if(verifyPromise)await verifyPromise;if(!ownerVerified){verifyPromise=verifyOwnerSession();await verifyPromise;verifyPromise=null;}return ownerVerified;};
+  window.addEventListener('aether:boot-complete',()=>{verifyPromise=verifyOwnerSession();void verifyPromise.finally(()=>{verifyPromise=null;});},{once:true});
+  window.addEventListener('aether:profile-updated',()=>{verifyPromise=verifyOwnerSession();void verifyPromise.finally(()=>{verifyPromise=null;});});
+  window.addEventListener('storage',event=>{if(event.key===PROFILE_KEY){verifyPromise=verifyOwnerSession();void verifyPromise.finally(()=>{verifyPromise=null;});}});
+  window.addEventListener('aether:prime-voice-hint',event=>{const message=String(event.detail?.text||'');if(message&&typeof window.aetherSpeakSystem==='function')window.aetherSpeakSystem(message);});
+  window.addEventListener('keydown',event=>{if(event.key==='Escape')closeConsole();});
+  // Retry once if the app boot animation completed before this script became active.
+  if(document.readyState==='complete'&&document.body?.dataset?.aetherBooted==='true'){verifyPromise=verifyOwnerSession();void verifyPromise.finally(()=>{verifyPromise=null;});}
 })();
 </script>
 

@@ -5,15 +5,31 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>AETHER · 3D Preview</title>
 <style>
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#06101b;color:#dffaff;font:12px/1.4 'Segoe UI',Arial,sans-serif}#stage{position:absolute;inset:0}canvas{display:block;width:100%;height:100%}#hud{position:absolute;inset:12px 12px auto;display:flex;justify-content:space-between;gap:10px;pointer-events:none;align-items:flex-start}#title{background:#03111ddd;border:1px solid #0c7990aa;border-radius:8px;padding:9px 12px;max-width:75%;box-shadow:0 0 25px #00cfe322}#name{font-weight:700;letter-spacing:.12em;color:#9cf5ff;overflow-wrap:anywhere}#status{margin-top:4px;color:#8baeba;font-size:11px}#help{background:#03111dcc;border:1px solid #0c799088;border-radius:8px;padding:8px 10px;color:#91b7c4;text-align:right;font-size:10px}#error{display:none;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(88%,560px);background:#170a12;border:1px solid #a44b65;border-radius:10px;padding:16px;color:#ffd7df;white-space:pre-wrap;box-shadow:0 12px 40px #0009}#badge{position:absolute;bottom:12px;left:12px;background:#03111dcc;border:1px solid #0c799088;border-radius:7px;padding:7px 10px;color:#80aeba;font-size:10px;pointer-events:none}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#06101b;color:#dffaff;font:12px/1.4 'Segoe UI',Arial,sans-serif}#stage{position:absolute;inset:0}canvas{display:block;width:100%;height:100%}#hud{position:absolute;inset:12px 12px auto;display:flex;justify-content:space-between;gap:10px;pointer-events:none;align-items:flex-start}#title{background:#03111ddd;border:1px solid #0c7990aa;border-radius:8px;padding:9px 12px;max-width:75%;box-shadow:0 0 25px #00cfe322}#name{font-weight:700;letter-spacing:.12em;color:#9cf5ff;overflow-wrap:anywhere}#status{margin-top:4px;color:#8baeba;font-size:11px}#help{background:#03111dcc;border:1px solid #0c799088;border-radius:8px;padding:8px 10px;color:#91b7c4;text-align:right;font-size:10px}#error{display:none;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(88%,560px);background:#170a12;border:1px solid #a44b65;border-radius:10px;padding:16px;color:#ffd7df;white-space:pre-wrap;box-shadow:0 12px 40px #0009}#badge{position:absolute;bottom:12px;left:12px;background:#03111dcc;border:1px solid #0c799088;border-radius:7px;padding:7px 10px;color:#80aeba;font-size:10px;pointer-events:none}#fileControls{position:absolute;right:12px;bottom:12px;z-index:3;display:flex;gap:8px;align-items:center;pointer-events:auto}#fileControls label{display:inline-block;background:#14212a;border:1px solid #0c7990aa;border-radius:7px;padding:9px 12px;color:#bcebf2;font:10px ui-monospace,monospace;cursor:pointer}#modelFile{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}#dropHint{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);border:1px dashed #28758a;border-radius:9px;background:#03111dcc;padding:18px 22px;color:#8fb4c0;text-align:center;font:11px ui-monospace,monospace;pointer-events:none}body.drag-over #dropHint{border-color:#ffb13b;color:#ffd69c;background:#211606e8}
+#ownerGate{position:absolute;inset:0;display:grid;place-items:center;padding:24px;background:radial-gradient(ellipse at center,#1d1308,#030405);z-index:10;text-align:center;color:#f2d6a5}#ownerGate>div{max-width:520px;border:1px solid rgba(255,177,59,.35);padding:28px;background:rgba(10,9,7,.94)}#ownerGate h1{font:18px ui-monospace,monospace;letter-spacing:.16em;color:#ffca78}#ownerGate p{font:12px/1.6 ui-monospace,monospace;color:#ae9a7a}body:not(.owner-viewer-ready) #stage,body:not(.owner-viewer-ready) #hud,body:not(.owner-viewer-ready) #badge,body:not(.owner-viewer-ready) #error{visibility:hidden}
 </style>
 </head>
 <body>
+<div id="ownerGate"><div><h1>FOGLABS · JARVIS PRIME</h1><p>VISUALIZZATORE 3D RISERVATO AL PROFILO PROPRIETARIO.</p><p>Apri il sito AETHER/JARVIS, accedi come Fog user 2024 05 e riapri il visualizzatore dal Command Center.</p></div></div>
 <div id="stage"></div>
 <div id="hud"><div id="title"><div id="name">AETHER // MODEL VIEWER</div><div id="status">Caricamento modello…</div></div><div id="help">TRASCINA · ORBITA<br>ROTELLINA · ZOOM<br>TASTO DESTRO · PAN</div></div>
-<div id="badge">3D LOCAL PREVIEW · WEBGL</div><div id="error"></div>
+<div id="badge">3D LOCAL PREVIEW · WEBGL</div><div id="error"></div><div id="dropHint">TRASCINA QUI UN MODELLO 3D<br>OPPURE USA CARICA MODELLO</div><div id="fileControls"><label for="modelFile">CARICA MODELLO 3D<input id="modelFile" type="file" accept=".glb,.gltf,.obj,.stl,.ply,.fbx,.dae,.3ds"></label></div>
 <script>setTimeout(()=>{const s=document.querySelector('#status');if(s&&s.textContent.includes('Caricamento modello')){s.textContent='Il viewer 3D non si è caricato. Verifica la connessione Internet e ricarica la preview.';}},12000);</script>
+<script>
+window.__viewerOwnerReady=(async()=>{
+  try{
+    const profile=JSON.parse(localStorage.getItem('foglabs.jarvis.profile.v1')||'null');
+    if(!profile||profile.role!=='owner'||!profile.sessionToken)return false;
+    const response=await fetch('/api/owner/status',{headers:{Accept:'application/json',Authorization:'Bearer '+profile.sessionToken},cache:'no-store'});
+    const data=await response.json().catch(()=>({}));
+    if(!response.ok||data.authorized!==true)return false;
+    document.body.classList.add('owner-viewer-ready');
+    return true;
+  }catch{return false;}
+})();
+</script>
 <script type="module">
+if(!(await window.__viewerOwnerReady)){const gate=document.querySelector('#ownerGate');if(gate)gate.style.display='grid';throw new Error('JARVIS PRIME: accesso proprietario richiesto.');}
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
 import { OrbitControls } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/controls/OrbitControls.js';
 import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/loaders/GLTFLoader.js';
@@ -43,14 +59,43 @@ const axes=new THREE.AxesHelper(1.5);scene.add(axes);
 function resize(){const w=Math.max(1,stage.clientWidth),h=Math.max(1,stage.clientHeight);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
 new ResizeObserver(resize).observe(stage);resize();
 function setError(message){errorEl.style.display='block';errorEl.textContent=message;statusEl.textContent='PREVIEW NON DISPONIBILE';}
+let currentModel=null;
+function disposeModel(object){if(!object)return;object.traverse?.(node=>{if(node.geometry)node.geometry.dispose();if(node.material){for(const material of (Array.isArray(node.material)?node.material:[node.material])){for(const value of Object.values(material)){if(value?.isTexture)value.dispose();}material.dispose();}}});scene.remove(object);}
 function fitObject(object){
-  scene.add(object);const box=new THREE.Box3().setFromObject(object);if(box.isEmpty())throw new Error('Il modello non contiene geometrie visibili.');
+  if(currentModel)disposeModel(currentModel);currentModel=object;scene.add(object);document.querySelector('#dropHint').style.display='none';const box=new THREE.Box3().setFromObject(object);if(box.isEmpty())throw new Error('Il modello non contiene geometrie visibili.');
   const size=box.getSize(new THREE.Vector3()),center=box.getCenter(new THREE.Vector3());object.position.sub(center);
   const max=Math.max(size.x,size.y,size.z,0.001);const distance=max/(2*Math.tan(THREE.MathUtils.degToRad(camera.fov*.5)))*1.7;
   camera.position.set(distance*.9,distance*.65,distance);camera.near=Math.max(max/1000,.001);camera.far=Math.max(max*100,100);camera.updateProjectionMatrix();controls.target.set(0,0,0);controls.minDistance=max*.025;controls.maxDistance=max*100;controls.update();grid.position.y=-size.y*.55;
   statusEl.textContent=`MODELLO CARICATO · ${size.x.toFixed(2)} × ${size.y.toFixed(2)} × ${size.z.toFixed(2)}`;
 }
+async function loadLocalFile(file){
+  if(!file)return;
+  const name=String(file.name||'MODELLO 3D');const ext=(name.split('.').pop()||'').toLowerCase();
+  statusEl.textContent='IMPORTAZIONE LOCALE · '+name;
+  document.querySelector('#name').textContent=name;
+  try{
+    let object=null;const bytes=await file.arrayBuffer();
+    if(ext==='glb'||ext==='gltf'){
+      const url=URL.createObjectURL(file);
+      try{await new Promise((resolve,reject)=>new GLTFLoader().load(url,data=>{object=data.scene;resolve();},undefined,reject));}
+      finally{URL.revokeObjectURL(url);}
+    }else if(ext==='obj')object=new OBJLoader().parse(await file.text());
+    else if(ext==='stl'){const geometry=new STLLoader().parse(bytes);geometry.computeVertexNormals();object=new THREE.Mesh(geometry,new THREE.MeshStandardMaterial({color:0x66cce0,metalness:.48,roughness:.36}));}
+    else if(ext==='ply'){const geometry=new PLYLoader().parse(bytes);geometry.computeVertexNormals();object=new THREE.Mesh(geometry,new THREE.MeshStandardMaterial({color:0x8edce9,vertexColors:!!geometry.getAttribute('color'),metalness:.18,roughness:.62}));}
+    else if(ext==='fbx')object=new FBXLoader().parse(bytes,'');
+    else if(ext==='dae')object=new ColladaLoader().parse(await file.text(),'').scene;
+    else if(ext==='3ds')object=new TDSLoader().parse(bytes);
+    else throw new Error('Formato non supportato. Usa GLB, GLTF, OBJ, STL, PLY, FBX, DAE o 3DS.');
+    if(!object)throw new Error('Il file non contiene un modello caricabile.');
+    fitObject(object);
+  }catch(error){setError('Importazione del modello non riuscita. '+String(error?.message||error).slice(0,320));}
+}
+document.querySelector('#modelFile').addEventListener('change',event=>void loadLocalFile(event.target.files?.[0]));
+window.addEventListener('dragover',event=>{event.preventDefault();document.body.classList.add('drag-over');});
+window.addEventListener('dragleave',event=>{if(event.relatedTarget===null)document.body.classList.remove('drag-over');});
+window.addEventListener('drop',event=>{event.preventDefault();document.body.classList.remove('drag-over');const file=event.dataTransfer?.files?.[0];if(file)void loadLocalFile(file);});
 function loadModel(){
+  if(!modelName){statusEl.textContent='PRONTO · CARICA O TRASCINA UN MODELLO 3D';return;}
   statusEl.textContent='DOWNLOAD ASSET LOCALE…';
   if(ext==='glb'||ext==='gltf')new GLTFLoader().load(modelUrl,g=>fitObject(g.scene),undefined,e=>setError('Caricamento GLTF/GLB non riuscito. Verifica che il file .gltf abbia anche i file .bin e texture richiesti.\n'+(e?.message||'')));
   else if(ext==='obj'){

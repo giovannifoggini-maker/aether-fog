@@ -3,7 +3,7 @@ import path from 'node:path';
 
 const root = process.cwd();
 const publicDir = path.join(root, 'public');
-const required = ['index.html', 'sw.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'favicon.ico', '_headers'];
+const required = ['index.html', 'sw.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'favicon.ico', 'viewer3d.html', '_headers'];
 const failures = [];
 
 for (const name of required) {
@@ -18,7 +18,7 @@ for (const name of required) {
   }
 }
 
-for (const name of ['_middleware.js', 'api/ai/prompts.js', 'api/ai/chat.js', 'api/ai/transcribe.js', 'api/memory.js', 'api/research.js', 'api/radio/search.js', 'api/radio/click.js', 'api/radio/stream.js', 'api/profile/register.js', 'api/gmail/status.js', 'api/gmail/send.js', 'api/google-chat/status.js', 'api/google-chat/send.js']) {
+for (const name of ['_middleware.js', 'api/ai/prompts.js', 'api/ai/chat.js', 'api/ai/transcribe.js', 'api/memory.js', 'api/research.js', 'api/radio/search.js', 'api/radio/click.js', 'api/radio/stream.js', 'api/profile/register.js', 'api/gmail/status.js', 'api/gmail/send.js', 'api/google-chat/status.js', 'api/google-chat/send.js', 'api/owner/status.js', 'api/owner/manifest.js', 'api/owner/health.js']) {
   try { await stat(path.join(root, 'functions', name)); }
   catch { failures.push(`Pages Function mancante: functions/${name}`); }
 }
@@ -41,4 +41,4 @@ if (failures.length) {
   console.error('CHECK PAGES FALLITO:\n- ' + failures.join('\n- '));
   process.exit(1);
 }
-console.log(`CHECK PAGES OK: ${required.length} asset sincronizzati, Pages Functions AI/Gmail/Google Chat/profilo presenti, flash USB browser/HTTPS abilitato.`);
+console.log(`CHECK PAGES OK: ${required.length} asset sincronizzati, Pages Functions AI/Gmail/Google Chat/profilo/Owner Prime presenti, flash USB browser/HTTPS abilitato.`);

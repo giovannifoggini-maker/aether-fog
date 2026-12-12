@@ -12,7 +12,7 @@ import webbrowser
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-BUILD_ID = "5.17.4-AIHORDE-GOOGLE-CHAT-MESSAGES"
+BUILD_ID = "5.17.5-WEBGPU-MANUAL-ACTIVATION"
 PORT_FILE = ROOT / "aether.port"
 SERVER_LOG = ROOT / "aether-server.log"
 

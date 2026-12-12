@@ -1,0 +1,29 @@
+import { json, isSameOriginRequest, verifyOwnerSession } from '../_shared.js';
+
+const MODULES = [
+  { id: 'mission-control', group: 'COMMAND & INTELLIGENCE', title: 'PRIME MISSION CONTROL', subtitle: 'Centro di comando proprietario', description: 'Panoramica dei moduli, stato dei servizi e accesso rapido agli strumenti collegati.', status: 'ready', action: 'mission-control', voice: 'Jarvis, apri Command Center' },
+  { id: 'ai-core', group: 'COMMAND & INTELLIGENCE', title: 'AI CORE', subtitle: 'Provider e motori intelligenti', description: 'Gestione dei provider configurati, AI Horde, slot API e motore WebGPU manuale.', status: 'ready', action: 'ai', voice: 'Jarvis, apri connessione AI' },
+  { id: 'agent-orchestrator', group: 'COMMAND & INTELLIGENCE', title: 'AGENT ORCHESTRATOR', subtitle: 'Pianificazione multi-operazione', description: 'Base del coordinamento dei compiti. Le esecuzioni esterne restano limitate a strumenti esplicitamente autorizzati.', status: 'foundation', action: null, voice: 'Jarvis, prepara un piano di lavoro' },
+  { id: 'memory', group: 'COMMAND & INTELLIGENCE', title: 'FOG MEMORY', subtitle: 'Memoria e contesto', description: 'Memoria conversazionale esistente e recupero del contesto pertinente. La sincronizzazione server richiede D1 e Cloudflare Access.', status: 'limited', action: 'memory', voice: 'Jarvis, cosa ricordi del progetto' },
+  { id: 'development', group: 'FOGLABS WORKSHOP', title: 'FOGLABS DEVELOPMENT STUDIO', subtitle: 'Sviluppo software e firmware', description: 'Apre il DEV LAB integrato per lavorare sui progetti, analizzare file e preparare modifiche.', status: 'ready', action: 'dev', voice: 'Jarvis, apri Dev Lab' },
+  { id: 'three-d', group: 'FOGLABS WORKSHOP', title: 'FOG 3D ENGINE', subtitle: 'Visualizzazione e progettazione 3D', description: 'Apre il visualizzatore 3D incluso. La modellazione parametrica avanzata e le simulazioni saranno moduli successivi, non vengono presentate come già complete.', status: 'limited', action: 'three-d', voice: 'Jarvis, apri il laboratorio 3D' },
+  { id: 'radar', group: 'INTELLIGENCE', title: 'FOG RADAR', subtitle: 'Ricerca web su comando', description: 'Ricerca web esplicita, raccolta delle fonti e preparazione di report. Non avvia ricerche in autonomia.', status: 'ready', action: 'radar', voice: 'Jarvis, avvia ricerca su ...' },
+  { id: 'comms', group: 'INTELLIGENCE', title: 'FOGLABS COMMUNICATIONS', subtitle: 'Google Chat e Gmail', description: 'Invio dei report e dei messaggi a Google Chat, oltre alle funzioni Gmail configurate, riservate al proprietario.', status: 'ready', action: 'comms', voice: 'Jarvis, invia un messaggio a Google Chat' },
+  { id: 'control-room', group: 'SYSTEMS & DEVICES', title: 'CONTROL ROOM', subtitle: 'ESP32-S3 e dispositivi', description: 'Apre il pannello ESP32-S3 già presente. Le operazioni di flash e configurazione richiedono selezione e conferma esplicite.', status: 'ready', action: 'devices', voice: 'Jarvis, apri il controllo ESP32' },
+  { id: 'audio-vision', group: 'SYSTEMS & DEVICES', title: 'FOG AUDIO / VISION', subtitle: 'Audio, camera e traduzione', description: 'Accesso ai moduli audio, videocamera e traduzione già integrati, subordinati ai permessi del dispositivo.', status: 'ready', action: 'vision', voice: 'Jarvis, apri la videocamera' },
+  { id: 'automation', group: 'SYSTEMS & DEVICES', title: 'FOG AUTOMATION', subtitle: 'Automazioni personali', description: 'Catalogo e progettazione delle automazioni vocali. Esecuzione pianificata e multi-dispositivo da implementare.', status: 'foundation', action: null, voice: 'Jarvis, prepara un’automazione' },
+  { id: 'vault', group: 'OWNER SECURITY', title: 'FOG VAULT', subtitle: 'Archivio privato', description: 'Modulo previsto per segreti e documenti cifrati. Non memorizzare password o chiavi API in note o chat.', status: 'planned', action: null, voice: 'Jarvis, apri Fog Vault' },
+  { id: 'watch', group: 'OWNER SECURITY', title: 'FOG WATCH', subtitle: 'Monitoraggio servizi', description: 'Stato delle funzioni collegate in questa release. Monitoraggio continuo e notifiche sono da integrare.', status: 'foundation', action: 'status', voice: 'Jarvis, controlla lo stato del sistema' },
+  { id: 'backup', group: 'OWNER SECURITY', title: 'FOG BACKUP', subtitle: 'Backup e ripristino', description: 'Modulo previsto per esportazione e ripristino verificato dei dati. Non effettua ancora backup automatici.', status: 'planned', action: null, voice: 'Jarvis, prepara un backup' },
+  { id: 'simulator', group: 'FOGLABS WORKSHOP', title: 'FOG SIMULATOR', subtitle: 'Simulazioni tecniche', description: 'Modulo pianificato per simulazioni tecniche e visualizzazioni. Non esegue ancora simulazioni fisiche.', status: 'planned', action: null, voice: 'Jarvis, apri Fog Simulator' },
+  { id: 'design', group: 'FOGLABS WORKSHOP', title: 'FOG DESIGN', subtitle: 'Grafica e interfacce', description: 'Modulo pianificato per progettazione grafica, layout e prototipazione visuale.', status: 'planned', action: null, voice: 'Jarvis, apri Fog Design' },
+  { id: 'network', group: 'SYSTEMS & DEVICES', title: 'FOG NETWORK', subtitle: 'Diagnostica connettività', description: 'Modulo pianificato per diagnostica della rete locale e stato dei dispositivi autorizzati.', status: 'planned', action: null, voice: 'Jarvis, apri Fog Network' }
+];
+
+export async function onRequestGet({ request, env }) {
+  if (!isSameOriginRequest(request)) return json({ ok: false, error: 'Origine non consentita.' }, 403);
+  const token = String(request.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '').trim();
+  const owner = await verifyOwnerSession(token, env);
+  if (!owner) return json({ ok: false, authorized: false, error: 'Accesso PRIME negato: verifica prima il profilo proprietario.' }, 401);
+  return json({ ok: true, edition: 'JARVIS PRIME', owner: owner.sub, modules: MODULES });
+}

@@ -56,3 +56,9 @@ FIRMWARE DA GITHUB ACTIONS
 
 [ ] Verificare il comando vocale «Jarvis, invia ciao a Google Chat».
 [ ] Verificare la firma AETHER / JARVIS — FogLabs.
+
+5.17.5 WEBGPU MANUAL ACTIVATION
+[ ] Aggiornare GitHub con il contenuto dello ZIP 5.17.5.
+[ ] Verificare che il microfono si attivi senza avviare WebGPU.
+[ ] Verificare che “avvia ricerca” non scarichi modelli locali.
+[ ] WebGPU deve avviarsi solo dal pulsante SCARICA / CARICA IA LOCALE.

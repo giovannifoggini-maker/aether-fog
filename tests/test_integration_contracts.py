@@ -89,8 +89,16 @@ class IntegrationContractTests(unittest.TestCase):
         ids = set(parser.ids)
         blocks = re.findall(r'<script(?:\s[^>]*)?>([\s\S]*?)</script>', self.html, re.I)
         refs = set()
+        dynamic_markup = []
+        dynamic_assignments = set()
         for block in blocks:
             refs.update(re.findall(r"\$\(['\"]([^'\"]+)['\"]\)", block))
+            dynamic_markup.extend(re.findall(r"\bid\s*=\s*['\"]([^'\"]+)['\"]", block))
+            dynamic_assignments.update(re.findall(r"\.id\s*=\s*['\"]([^'\"]+)['\"]", block))
+        # Owner Prime controls are intentionally created only after the server
+        # verifies the signed owner session; their IDs therefore live in runtime markup.
+        ids.update(dynamic_markup)
+        ids.update(dynamic_assignments)
         self.assertEqual(sorted(refs - ids), [])
 
     def test_no_old_external_ai_routes_are_present(self):
@@ -116,7 +124,7 @@ class IntegrationContractTests(unittest.TestCase):
         self.assertIn('new module.MLCEngine(engineConfig)', self.html)
         self.assertIn('await engine.reload(modelId)', self.html)
         self.assertIn('createLocalAICompletion(engine,request)', self.html)
-        self.assertIn('Il motore non rileva il modello caricato', self.html)
+        self.assertIn('Non lo riavvio durante la conversazione', self.html)
         self.assertIn('engine.chat.completions.create', self.html)
         self.assertIn('for await(const chunk of stream)', self.html)
         self.assertIn("function providerDisplayName(){", self.html)
@@ -183,7 +191,7 @@ class IntegrationContractTests(unittest.TestCase):
         self.assertFalse((self.root / 'requirements-voice.txt').exists())
 
     def test_server_build_id_is_5173(self):
-        self.assertEqual(server.BUILD_ID, '5.17.4-AIHORDE-GOOGLE-CHAT-MESSAGES')
+        self.assertEqual(server.BUILD_ID, '5.17.5-WEBGPU-MANUAL-ACTIVATION')
 
     def test_push_to_talk_keeps_interim_text_and_sends_to_ai(self):
         self.assertIn("captureInterim=text", self.html)

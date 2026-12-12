@@ -1,0 +1,14 @@
+AETHER / JARVIS 5.17.5 — TEST REPORT
+
+Regression objective: WebGPU browser models must not download or initialize during microphone activation, ordinary conversation, or explicit web research.
+
+Results:
+- Python unittest suite: 168 tests passed.
+- JavaScript syntax: passed; 3 inline scripts checked.
+- Python compilation: passed (server.py, launcher.py, stop.py).
+- Cloudflare Pages structure check: passed; 7 synchronized assets and Pages Functions found.
+- WebGPU load call-site audit: loadLocalAI() is invoked only by the explicit SCARICA / CARICA IA LOCALE button with userInitiated:true.
+- WebGPU recovery audit: missing/lost local model no longer triggers automatic model reload during a conversation.
+- Research behavior: search results remain visible even if the local model is deliberately off.
+
+Not performed: real browser GPU download/inference and live Cloudflare deployment test on the user's PC/account.
