@@ -116,3 +116,9 @@ Per il telefono: aprire il sito HTTPS, configurare un provider chat sul telefono
 Dopo l’animazione compare il modulo nome utente prima della dashboard. Il ruolo proprietario è verificato da Pages Functions, non dal solo localStorage. Per attivarlo e abilitare l’invio Gmail configura i Secrets `FOGLABS_OWNER_CODE`, `FOGLABS_SESSION_SECRET`, `GMAIL_WEBHOOK_URL` e `GMAIL_WEBHOOK_SECRET` seguendo `COLLEGA-GMAIL-WEBHOOK.md`.
 
 Il codice proprietario non viene inserito nei file pubblici. La funzione Gmail accetta solo un token HMAC valido, un destinatario singolo e testo semplice; la pagina chiede una conferma esplicita prima di inviare. Le bozze e l’apertura Gmail restano disponibili senza webhook.
+
+
+
+## Google Chat
+
+Questa release mantiene esclusivamente il webhook in uscita `GOOGLE_CHAT_WEBHOOK_URL`: AETHER/JARVIS può pubblicare messaggi e report nello spazio collegato. Non è incluso un bot conversazionale e il sito non riceve né legge i messaggi scritti in Google Chat.

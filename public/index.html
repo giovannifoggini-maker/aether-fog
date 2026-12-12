@@ -7,7 +7,7 @@
 <meta name="description" content="AETHER // JARVIS HUD — interfaccia vocale AI">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/favicon.ico">
-<title>AETHER // JARVIS · FogLabs · 5.17.5</title>
+<title>AETHER // JARVIS · FogLabs · 5.18.2</title>
 <style>
 :root{color-scheme:dark;--bg:#080603;--cyan:#ffad32;--cyan2:#d97718;--green:#00ff9d;--purple:#ff7a1a;--gold:#ffae39;--muted:#b08b5b;--line:rgba(255,164,35,.21);--glass:rgba(25,14,5,.78)}
 *{box-sizing:border-box}html,body{margin:0;width:100%;min-height:100%;background:var(--bg);color:#fff3df;font-family:Inter,ui-sans-serif,system-ui,Segoe UI,Arial,sans-serif;overflow-x:hidden}
@@ -5002,7 +5002,7 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
     radar:{label:'ISTRUZIONI VOCALI',click:()=>{const line='Per avviare una ricerca, dica: Jarvis, avvia ricerca su, seguito dall’argomento.';if('speechSynthesis' in window){const utterance=new SpeechSynthesisUtterance(line);utterance.lang='it-IT';window.speechSynthesis.speak(utterance);}else window.dispatchEvent(new CustomEvent('aether:prime-voice-hint',{detail:{text:line}}));}},
     memory:{label:'MOSTRA MEMORIA',click:()=> $('memoryStatus')?.scrollIntoView({behavior:'smooth',block:'center'})},
     status:{label:'AGGIORNA DIAGNOSTICA',click:()=>void refreshConsole()},
-    'three-d':{label:'APRI 3D VIEWER',href:'viewer3d.html'},
+    'three-d':{label:'APRI 3D VIEWER',href:'/viewer3d.html'},
     'mission-control':{label:'AGGIORNA COMMAND CENTER',click:()=>void refreshConsole()}
   };
   function renderManifest(items){
@@ -5076,7 +5076,13 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
     if(!module)return {ok:false,message:'Modulo proprietario non trovato.'};
     const action=actionButtons[module.action||module.id];
     if(!action)return {ok:false,message:module.title+' è nel catalogo PRIME ma non è ancora attivo.'};
-    if(action.href){const openedWindow=window.open(action.href,'_blank','noopener');if(!openedWindow)return {ok:false,message:'Il browser ha bloccato la nuova scheda. Usa il pulsante APRI 3D VIEWER nel Command Center.'};}
+    if(action.href){
+      // Voice actions run after async owner-session checks, when browsers may have
+      // expired the popup user gesture. Navigate same-tab reliably instead.
+      location.assign(action.href);
+      logActivity('open-module',module.title);
+      return {ok:true,message:module.title+' in apertura.'};
+    }
     else if(module.id==='mission-control')action.click();
     else{closeConsole();await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));action.click();}
     logActivity('open-module',module.title);

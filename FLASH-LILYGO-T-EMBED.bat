@@ -1,9 +1,9 @@
 @echo off
 setlocal
 cd /d "%~dp0"
-title FOGLABS OS - FLASH LILYGO T-EMBED
+title JARVIS MINI - LILYGO T-EMBED BASE
 if not exist "firmware\FOGLABS_T_EMBED_OS\BUILD-AND-FLASH.bat" (
-  echo [ERRORE] Firmware FogLabs OS non trovato.
+  echo [ERRORE] Progetto firmware JARVIS MINI non trovato.
   pause
   exit /b 2
 )

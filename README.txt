@@ -1,11 +1,11 @@
 AETHER/JARVIS 5.18.0 — OWNER PRIME PRIVATE COMMAND CENTER
 
-AETHER/JARVIS 5.17.5 — AI HORDE CLOUD API + RIPRISTINO COMANDI MANUALI
+AETHER/JARVIS 5.18.3 — AI HORDE CLOUD API + RIPRISTINO COMANDI MANUALI
 
 AETHER/JARVIS 5.17.4 — AI HORDE CLOUD API / VOICE-FIRST / INVIO DOPO 1 SECONDO / GOOGLE CHAT
 
 
-VERSIONE CORRENTE 5.17.5 — FLUSSO VOCALE PRINCIPALE, INVIO DOPO 1 SECONDO, INVIO DIRETTO DEI REPORT GOOGLE CHAT SU COMANDO VOCALE
+VERSIONE CORRENTE 5.18.3 — FLUSSO VOCALE PRINCIPALE, INVIO DOPO 1 SECONDO, INVIO DIRETTO DEI REPORT GOOGLE CHAT SU COMANDO VOCALE
 - Barra dei moduli con comandi manuali di riserva sempre visibili; resta disponibile anche l’apertura vocale dei pannelli principali.
 - Chat testuale spostata in un pannello di riserva; avvio/arresto, profilo e connessione AI restano controlli manuali essenziali.
 - Rilevamento pausa vocale impostato a 1000 ms. La latenza percepita dipende comunque dal browser/servizio SpeechRecognition.
@@ -350,12 +350,12 @@ GOOGLE CHAT — 5.17.4
 - I messaggi vengono firmati «AETHER / JARVIS — FogLabs».
 
 
-WEBGPU — ATTIVAZIONE MANUALE (5.17.5)
+WEBGPU — ATTIVAZIONE MANUALE (5.18.3)
 - JARVIS non avvia o scarica WebGPU quando attivi il microfono o pronunci “avvia ricerca”.
 - Per iniziare il download apri CONNESSIONE AI e premi SCARICA / CARICA IA LOCALE.
 - TEST RISPOSTA IA non scarica modelli: verifica soltanto un modello già caricato.
 - Con WebGPU spento, seleziona AI HORDE o un altro provider cloud configurato per ottenere risposte AI senza download locale.
-- Dettagli: RELEASE-5.17.5-WEBGPU-MANUAL-ACTIVATION.md
+- Dettagli: RELEASE-5.18.3-WEBGPU-MANUAL-ACTIVATION.md
 
 
 JARVIS PRIME — OWNER EDITION 5.18.0
@@ -374,3 +374,7 @@ DEPLOY 5.18.0
 - Sostituire i file del repository con il contenuto dello ZIP mantenendo functions/ nella root e public/ come output directory.
 - Build command vuoto; root directory /; branch main; output directory public.
 - Non rigenerare i Secrets se sono già presenti. Eseguire npm test, npm run check:js e npm run check:pages prima del push.
+
+
+GOOGLE CHAT INTERATTIVO:
+Per scrivere direttamente a JARVIS in un DM Google Chat e ricevere risposte, segui COLLEGA-GOOGLE-CHAT-BOT.md. Il webhook Google Chat già configurato serve soltanto per messaggi in uscita.

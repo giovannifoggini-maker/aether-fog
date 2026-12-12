@@ -41,4 +41,4 @@ if (failures.length) {
   console.error('CHECK PAGES FALLITO:\n- ' + failures.join('\n- '));
   process.exit(1);
 }
-console.log(`CHECK PAGES OK: ${required.length} asset sincronizzati, Pages Functions AI/Gmail/Google Chat/profilo/Owner Prime presenti, flash USB browser/HTTPS abilitato.`);
+console.log(`CHECK PAGES OK: ${required.length} asset sincronizzati, Pages Functions AI/Gmail/Google Chat webhook/profilo/Owner Prime presenti, flash USB browser/HTTPS abilitato.`);

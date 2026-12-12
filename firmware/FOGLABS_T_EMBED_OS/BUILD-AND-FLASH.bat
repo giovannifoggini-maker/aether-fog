@@ -1,14 +1,14 @@
 @echo off
 setlocal EnableExtensions EnableDelayedExpansion
 cd /d "%~dp0"
-title FOGLABS OS - BUILD AND FLASH LILYGO T-EMBED
+title JARVIS MINI - BUILD AND FLASH LILYGO T-EMBED
 color 0E
 
 echo ============================================================
-echo   FOGLABS OS - LILYGO T-EMBED / ESP32-S3
+echo   JARVIS MINI - LILYGO T-EMBED BASE / ESP32-S3
 echo ============================================================
 echo.
-echo Firmware dashboard originale per T-Embed base.
+echo Firmware JARVIS MINI per T-Embed base (senza CC1101).
 echo Non e' destinato alla variante T-Embed CC1101.
 echo.
 
@@ -60,13 +60,13 @@ echo Compilo e carico FogLabs OS sulla porta %COM_PORT%...
 echo La prima compilazione scarica una volta le librerie e il toolchain Espressif.
 echo Non scollegare la scheda durante il caricamento.
 echo.
-call "%PY_EXE%" %PY_PREFIX% -m platformio run -e foglabs_tembed -t upload --upload-port %COM_PORT%
+call "%PY_EXE%" %PY_PREFIX% -m platformio run -e jarvis_mini_tembed -t upload --upload-port %COM_PORT%
 if errorlevel 1 goto FLASH_FAILED
 
 echo.
 echo ============================================================
-echo   FLASH COMPLETATO - FOGLABS OS
-echo   Il display dovrebbe mostrare FOGLABS / CONTROL CENTER.
+echo   FLASH COMPLETATO - JARVIS MINI
+echo   Il display dovrebbe mostrare JARVIS MINI / CONTROL CENTER.
 echo ============================================================
 pause
 exit /b 0

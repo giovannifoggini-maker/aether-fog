@@ -1,11 +1,13 @@
 #define LILYGO_LGFX_USE_T_EMBED
 #include <Arduino.h>
 #include <WiFi.h>
+#include <Preferences.h>
 #include <WebServer.h>
 #include <Update.h>
 #include <FastLED.h>
 #include <LilyGo_LovyanGFX.h>
 #include <mbedtls/sha256.h>
+#include <esp_system.h>
 #include <cctype>
 #include <cstdio>
 #include <cstring>
@@ -25,8 +27,8 @@
 // FogLabs OS is a lightweight, non-offensive dashboard for the original
 // LILYGO T-Embed (not the CC1101 variant). It exposes status + authenticated
 // OTA only. Arbitrary GPIO, radio operations and USB-HID automation are absent.
-static constexpr char FW_VERSION[] = "1.0.0";
-static constexpr uint32_t WIFI_TIMEOUT_MS = 18000;
+static constexpr char FW_VERSION[] = "1.1.0";
+static constexpr uint32_t WIFI_TIMEOUT_MS = 14000;
 static constexpr size_t MAX_OTA_BYTES = 3U * 1024U * 1024U;
 static constexpr uint8_t LED_DATA_PIN = 39;
 static constexpr uint8_t LED_CLOCK_PIN = 40;
@@ -38,6 +40,12 @@ static constexpr uint8_t ENCODER_BUTTON_PIN = 0;
 LilyGo_T_Embed display;
 CRGB ringLeds[LED_COUNT];
 WebServer server(80);
+Preferences prefs;
+String deviceAuthToken;
+String activeSsid;
+String setupApSsid;
+String setupApPassword;
+bool provisioningMode = false;
 const char* requestHeaders[] = {"Authorization", "X-Firmware-SHA256"};
 
 static constexpr int8_t QUAD_TABLE[16] = {
@@ -52,6 +60,10 @@ uint8_t selectedPage = 0;
 uint8_t ledBrightness = 48;
 bool ledDemo = true;
 bool buttonWasDown = false;
+bool buttonRawState = false;
+uint32_t buttonDebounceAt = 0;
+uint32_t buttonPressedAt = 0;
+bool longPressHandled = false;
 uint32_t lastDrawAt = 0;
 uint32_t lastLedAt = 0;
 uint8_t ledPhase = 0;
@@ -66,8 +78,7 @@ String otaError;
 mbedtls_sha256_context otaShaContext;
 
 bool tokenConfigured() {
-  const size_t len = strlen(FOGLABS_AUTH_TOKEN);
-  return len >= 32 && len <= 128 && strncmp(FOGLABS_AUTH_TOKEN, "SOSTITUISCI_", 12) != 0;
+  return deviceAuthToken.length() >= 32 && deviceAuthToken.length() <= 128 && !deviceAuthToken.startsWith("SOSTITUISCI_");
 }
 
 bool constantTimeEqual(const String& a, const String& b) {
@@ -79,7 +90,7 @@ bool constantTimeEqual(const String& a, const String& b) {
 
 bool authorized() {
   if (!tokenConfigured()) return false;
-  return constantTimeEqual(server.header("Authorization"), String("Bearer ") + FOGLABS_AUTH_TOKEN);
+  return constantTimeEqual(server.header("Authorization"), String("Bearer ") + deviceAuthToken);
 }
 
 void sendUnauthorized() {
@@ -116,11 +127,11 @@ void drawHeader(const char* title) {
   display.setTextColor(0xFBE0, 0x2104);
   display.setTextSize(2);
   display.setCursor(9, 6);
-  display.print("FOGLABS");
+  display.print("JARVIS MINI");
   display.setTextSize(1);
   display.setTextColor(TFT_WHITE, 0x2104);
   display.setCursor(222, 10);
-  display.print("T-EMBED OS");
+  display.print("FOGLABS");
   display.drawFastHLine(8, 31, 304, 0xA3A3);
   display.setTextColor(0xFBE0, TFT_BLACK);
   display.setTextSize(2);
@@ -129,37 +140,40 @@ void drawHeader(const char* title) {
 }
 
 void drawHome() {
-  drawHeader("CONTROL CENTER");
+  drawHeader("JARVIS MINI");
   display.setTextSize(1);
   display.setTextColor(TFT_WHITE, TFT_BLACK);
   display.setCursor(12, 72);
-  display.print("DEVICE  : LILYGO T-EMBED / ESP32-S3");
+  display.print("DEVICE  : T-EMBED BASE / ESP32-S3");
   display.setCursor(12, 88);
   display.print("DISPLAY : ST7789V  320 x 170");
   display.setCursor(12, 104);
   display.print("WIFI    : ");
-  display.print(WiFi.status() == WL_CONNECTED ? "CONNECTED" : (strlen(FOGLABS_WIFI_SSID) ? "CONNECTING / OFFLINE" : "NOT CONFIGURED"));
+  display.print(WiFi.status() == WL_CONNECTED ? "CONNECTED" : (provisioningMode ? "SETUP PORTAL ACTIVE" : "OFFLINE"));
   display.setCursor(12, 120);
   display.print("HEAP    : "); display.print(ESP.getFreeHeap() / 1024); display.print(" KB");
   display.setCursor(12, 144);
   display.setTextColor(0xFBE0, TFT_BLACK);
-  display.print("ROTATE: MENU   PRESS: OPEN / SELECT");
+  display.print("ROTATE: PAGES   PRESS: OPEN NETWORK");
 }
 
 void drawWifi() {
-  drawHeader("NETWORK STATUS");
+  drawHeader("NETWORK / SETUP");
   display.setTextSize(1);
   display.setTextColor(TFT_WHITE, TFT_BLACK);
-  display.setCursor(12, 77);
-  display.print("STATUS  : "); display.print(WiFi.status() == WL_CONNECTED ? "ONLINE" : "OFFLINE");
-  display.setCursor(12, 94);
-  display.print("SSID    : "); display.print(strlen(FOGLABS_WIFI_SSID) ? FOGLABS_WIFI_SSID : "NOT CONFIGURED");
-  display.setCursor(12, 111);
-  display.print("IP      : "); display.print(WiFi.status() == WL_CONNECTED ? WiFi.localIP().toString() : "—");
-  display.setCursor(12, 128);
-  display.print("RSSI    : "); display.print(WiFi.status() == WL_CONNECTED ? String(WiFi.RSSI()) + " dBm" : "—");
-  display.setCursor(12, 151);
-  display.setTextColor(0xFBE0, TFT_BLACK); display.print("NETWORK CONNECTS ONLY TO SAVED WI-FI");
+  if (provisioningMode) {
+    display.setCursor(12, 72); display.print("1. CONNECT TO WIFI AP:");
+    display.setCursor(12, 88); display.print(setupApSsid);
+    display.setCursor(12, 104); display.print("PASSWORD: "); display.print(setupApPassword);
+    display.setCursor(12, 122); display.print("2. OPEN: HTTP://192.168.4.1");
+    display.setCursor(12, 144); display.setTextColor(0xFBE0, TFT_BLACK); display.print("SAVE YOUR HOME WI-FI IN THE PAGE");
+  } else {
+    display.setCursor(12, 77); display.print("STATUS  : "); display.print(WiFi.status() == WL_CONNECTED ? "ONLINE" : "OFFLINE");
+    display.setCursor(12, 94); display.print("SSID    : "); display.print(activeSsid.length() ? activeSsid : "NOT CONFIGURED");
+    display.setCursor(12, 111); display.print("IP      : "); display.print(WiFi.status() == WL_CONNECTED ? WiFi.localIP().toString() : "—");
+    display.setCursor(12, 128); display.print("RSSI    : "); display.print(WiFi.status() == WL_CONNECTED ? String(WiFi.RSSI()) + " dBm" : "—");
+    display.setCursor(12, 151); display.setTextColor(0xFBE0, TFT_BLACK); display.print("PRESS: RETURN HOME / HOLD: WIFI RESET");
+  }
 }
 
 void drawLights() {
@@ -169,18 +183,18 @@ void drawLights() {
   display.setCursor(12, 82); display.print("APA102 RING : 7 PIXELS");
   display.setCursor(12, 101); display.print("DEMO        : "); display.print(ledDemo ? "ON" : "OFF");
   display.setCursor(12, 120); display.print("BRIGHTNESS  : "); display.print(ledBrightness);
-  display.setCursor(12, 151); display.setTextColor(0xFBE0, TFT_BLACK); display.print("PRESS TO TOGGLE · ROTATE TO ADJUST");
+  display.setCursor(12, 151); display.setTextColor(0xFBE0, TFT_BLACK); display.print("PRESS: TOGGLE · HOLD: HOME");
 }
 
 void drawAbout() {
   drawHeader("SYSTEM INFO");
   display.setTextSize(1);
   display.setTextColor(TFT_WHITE, TFT_BLACK);
-  display.setCursor(12, 77); display.print("FIRMWARE : FOGLABS OS "); display.print(FW_VERSION);
+  display.setCursor(12, 77); display.print("FIRMWARE : JARVIS MINI "); display.print(FW_VERSION);
   display.setCursor(12, 94); display.print("CHIP     : "); display.print(ESP.getChipModel());
   display.setCursor(12, 111); display.print("CPU      : "); display.print(ESP.getCpuFreqMHz()); display.print(" MHz");
   display.setCursor(12, 128); display.print("FLASH    : "); display.print(ESP.getFlashChipSize() / (1024U * 1024U)); display.print(" MB");
-  display.setCursor(12, 151); display.setTextColor(0xFBE0, TFT_BLACK); display.print("SAFE LOCAL DASHBOARD + SIGNED-IN OTA");
+  display.setCursor(12, 151); display.setTextColor(0xFBE0, TFT_BLACK); display.print("PRESS TO RETURN HOME");
 }
 
 void drawPage() {
@@ -219,12 +233,50 @@ void handleEncoder() {
     drawPage();
   }
 
-  const bool pressed = digitalRead(ENCODER_BUTTON_PIN) == LOW;
-  if (pressed && !buttonWasDown) {
-    if (selectedPage == 2) ledDemo = !ledDemo;
-    drawPage();
+  const uint32_t now = millis();
+  const bool rawPressed = digitalRead(ENCODER_BUTTON_PIN) == LOW;
+  if (rawPressed != buttonRawState) {
+    buttonRawState = rawPressed;
+    buttonDebounceAt = now;
   }
-  buttonWasDown = pressed;
+  if ((now - buttonDebounceAt) >= 35 && buttonRawState != buttonWasDown) {
+    buttonWasDown = buttonRawState;
+    if (buttonWasDown) {
+      buttonPressedAt = now;
+      longPressHandled = false;
+    } else {
+      if (!longPressHandled) {
+        if (selectedPage == 0) selectedPage = 1;
+        else if (selectedPage == 1 || selectedPage == 3) selectedPage = 0;
+        else if (selectedPage == 2) ledDemo = !ledDemo;
+        updateLeds();
+        drawPage();
+      }
+    }
+  }
+  if (buttonWasDown && !longPressHandled && (now - buttonPressedAt) >= 2200 && (selectedPage == 1 || selectedPage == 2)) {
+    longPressHandled = true;
+    if (selectedPage == 2) {
+      selectedPage = 0;
+      drawPage();
+    } else {
+      prefs.begin("jarvismini", false);
+      prefs.remove("ssid");
+      prefs.remove("pass");
+      prefs.remove("token");
+      prefs.end();
+      display.fillScreen(TFT_BLACK);
+      display.setTextColor(0xFBE0, TFT_BLACK);
+      display.setTextSize(2);
+      display.setCursor(12, 72);
+      display.print("WIFI RESET");
+      display.setTextSize(1);
+      display.setCursor(12, 102);
+      display.print("STARTING SETUP PORTAL...");
+      delay(500);
+      ESP.restart();
+    }
+  }
 }
 
 void handleStatus() {
@@ -234,7 +286,7 @@ void handleStatus() {
   body += "\"status\":\"online\",";
   body += "\"board\":\"LILYGO T-Embed\",";
   body += "\"chip\":\"" + jsonEscape(String(ESP.getChipModel())) + "\",";
-  body += "\"firmware\":\"FogLabs OS " + String(FW_VERSION) + "\",";
+  body += "\"firmware\":\"JARVIS MINI " + String(FW_VERSION) + "\",";
   body += "\"display\":\"ST7789V 320x170\",";
   body += "\"ip\":\"" + WiFi.localIP().toString() + "\",";
   body += "\"rssi\":" + String(WiFi.RSSI()) + ",";
@@ -325,13 +377,92 @@ void handleOtaFinish() {
   delay(1000); ESP.restart();
 }
 
+String randomHexToken(size_t bytes) {
+  static const char* hex = "0123456789abcdef";
+  String out; out.reserve(bytes * 2);
+  for (size_t i = 0; i < bytes; ++i) {
+    const uint8_t value = static_cast<uint8_t>(esp_random());
+    out += hex[value >> 4]; out += hex[value & 0x0F];
+  }
+  return out;
+}
+
+String htmlEscape(const String& input) {
+  String out; out.reserve(input.length() + 8);
+  for (size_t i = 0; i < input.length(); ++i) {
+    const char c = input[i];
+    if (c == '&') out += "&amp;";
+    else if (c == '<') out += "&lt;";
+    else if (c == '>') out += "&gt;";
+    else if (c == '\"') out += "&quot;";
+    else if (c == '\'') out += "&#39;";
+    else out += c;
+  }
+  return out;
+}
+
+void handleProvisionPage() {
+  if (!provisioningMode) { server.send(404, "text/plain", "Setup portal non attivo."); return; }
+  if (deviceAuthToken.length() != 64) deviceAuthToken = randomHexToken(32);
+  String page = R"HTML(<!doctype html><html lang="it"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>JARVIS MINI Setup</title><style>body{margin:0;background:#090b10;color:#f6d7a1;font:16px Segoe UI,Arial;padding:24px}main{max-width:520px;margin:auto;background:#15120d;border:1px solid #8e632c;border-radius:14px;padding:22px}h1{font-size:22px}p{color:#c4aa83;line-height:1.55}label{display:block;margin:16px 0 6px;font-size:12px;letter-spacing:.1em}input{width:100%;box-sizing:border-box;padding:12px;background:#070809;border:1px solid #73532d;border-radius:7px;color:#fff;font-size:16px}button{margin-top:16px;padding:13px 18px;background:#c98732;border:0;border-radius:7px;color:#160f06;font-weight:700;cursor:pointer}.token{font-family:monospace;font-size:12px;overflow-wrap:anywhere}.note{font-size:12px}</style><main><h1>AETHER / JARVIS MINI</h1><p>Configurazione iniziale del tuo LILYGO T-Embed base. Inserisci il Wi-Fi domestico. Il token dispositivo è generato localmente dalla scheda e verrà salvato nella NVS.</p><form id="wifiForm" method="POST" action="/save"><label>RETE WI-FI (SSID)</label><input name="ssid" maxlength="32" required autocomplete="off"><label>PASSWORD WI-FI</label><input name="password" type="password" maxlength="63" autocomplete="new-password"><label>TOKEN DISPOSITIVO (COPIALO NEL PANNELLO JARVIS)</label><input class="token" id="token" name="token" readonly></form><button type="button" onclick="(async()=>{const el=document.querySelector('#token');try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(el.value);alert('Token copiato')}else{el.focus();el.select();const ok=document.execCommand('copy');alert(ok?'Token copiato':'Seleziona e copia manualmente il token')}}catch{el.focus();el.select();alert('Seleziona e copia manualmente il token')}})()">COPIA TOKEN</button><button type="submit" form="wifiForm">SALVA E RIAVVIA</button><p class="note">Il token autorizza la gestione locale della scheda. Non pubblicarlo e non inviarlo in chat.</p></main></html>)HTML";
+  page.replace("<input class=\"token\" id=\"token\" name=\"token\" readonly>", "<input class=\"token\" id=\"token\" name=\"token\" readonly value=\"" + htmlEscape(deviceAuthToken) + "\">");
+  server.send(200, "text/html; charset=utf-8", page);
+}
+
+void handleProvisionSave() {
+  if (!provisioningMode) { server.send(404, "text/plain", "Setup portal non attivo."); return; }
+  String ssid = server.arg("ssid");
+  String password = server.arg("password");
+  String token = server.arg("token");
+  ssid.trim();
+  bool tokenHexValid = token.length() == 64;
+  for (size_t i = 0; i < token.length() && tokenHexValid; ++i) {
+    const char c = token[i];
+    tokenHexValid = (c >= '0' && c <= '9') || (c >= 'a' && c <= 'f') || (c >= 'A' && c <= 'F');
+  }
+  if (!ssid.length() || ssid.length() > 32 || password.length() > 63 || !tokenHexValid) {
+    server.send(400, "text/plain; charset=utf-8", "SSID, password o token non validi. Torna alla pagina di setup e riprova."); return;
+  }
+  prefs.begin("jarvismini", false);
+  prefs.putString("ssid", ssid);
+  prefs.putString("pass", password);
+  prefs.putString("token", token);
+  prefs.end();
+  server.send(200, "text/html; charset=utf-8", "<!doctype html><meta charset=utf-8><meta name=viewport content='width=device-width'><body style='background:#090b10;color:#f6d7a1;font:18px Segoe UI;padding:30px'><h2>JARVIS MINI CONFIGURATO</h2><p>Wi-Fi salvato. La scheda si riavvia e si collegherà alla rete indicata. Conserva il token che hai copiato per inserirlo nel pannello ESP32 di AETHER.</p></body>");
+  delay(1200); ESP.restart();
+}
+
+void startProvisioningPortal() {
+  provisioningMode = true;
+  WiFi.mode(WIFI_AP);
+  const uint32_t chip = static_cast<uint32_t>(ESP.getEfuseMac());
+  char suffix[5]; snprintf(suffix, sizeof(suffix), "%04X", static_cast<unsigned>(chip & 0xFFFF));
+  setupApSsid = String("JARVIS-MINI-") + suffix;
+  setupApPassword = randomHexToken(5);
+  setupApPassword.toUpperCase();
+  if (!WiFi.softAP(setupApSsid.c_str(), setupApPassword.c_str())) {
+    setupApSsid = "AP START FAILED";
+    setupApPassword = "RETRY POWER";
+  }
+  if (deviceAuthToken.length() != 64) deviceAuthToken = randomHexToken(32);
+  server.on("/", HTTP_GET, handleProvisionPage);
+  server.on("/save", HTTP_POST, handleProvisionSave);
+  server.onNotFound([]() { server.sendHeader("Location", "http://192.168.4.1/"); server.send(302, "text/plain", "Setup portal"); });
+  server.begin();
+}
+
 void startNetworkAgent() {
-  if (!strlen(FOGLABS_WIFI_SSID)) return;
+  prefs.begin("jarvismini", true);
+  activeSsid = prefs.getString("ssid", FOGLABS_WIFI_SSID);
+  String password = prefs.getString("pass", FOGLABS_WIFI_PASSWORD);
+  deviceAuthToken = prefs.getString("token", FOGLABS_AUTH_TOKEN);
+  prefs.end();
+  if (!activeSsid.length()) { startProvisioningPortal(); return; }
   WiFi.mode(WIFI_STA);
-  WiFi.begin(FOGLABS_WIFI_SSID, FOGLABS_WIFI_PASSWORD);
+  WiFi.begin(activeSsid.c_str(), password.c_str());
   const uint32_t started = millis();
   while (WiFi.status() != WL_CONNECTED && millis() - started < WIFI_TIMEOUT_MS) delay(200);
-  if (WiFi.status() != WL_CONNECTED || !tokenConfigured()) return;
+  if (WiFi.status() != WL_CONNECTED || !tokenConfigured()) { startProvisioningPortal(); return; }
   server.collectHeaders(requestHeaders, 2);
   server.on("/api/v1/status", HTTP_GET, handleStatus);
   server.on("/api/v1/gpio", HTTP_POST, handleGpioDisabled);
@@ -368,7 +499,7 @@ void setup() {
 
 void loop() {
   handleEncoder();
-  if (WiFi.status() == WL_CONNECTED) server.handleClient();
+  if (WiFi.status() == WL_CONNECTED || provisioningMode) server.handleClient();
   const uint32_t now = millis();
   if (now - lastLedAt > 100) { lastLedAt = now; ++ledPhase; updateLeds(); }
   if (now - lastDrawAt > 1800) { lastDrawAt = now; drawPage(); }

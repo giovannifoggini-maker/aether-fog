@@ -1,3 +1,8 @@
 # Local Cloudflare Pages development only. Never commit a real .dev.vars file.
 CF_ACCESS_TEAM_DOMAIN=
 CF_ACCESS_AUD=
+
+# Google Chat interactive app (separate from the incoming webhook)
+GOOGLE_CHAT_OWNER_USER_ID=users/1234567890
+AIHORDE_API_KEY=replace-with-your-private-ai-horde-key
+AIHORDE_MODEL_ID=Qwen/Qwen3.8-Flash-Next

@@ -1,10 +1,11 @@
-name: Build FogLabs T-Embed firmware
+name: Build JARVIS Mini T-Embed firmware
 
 on:
   workflow_dispatch:
   push:
     paths:
       - 'firmware/FOGLABS_T_EMBED_OS/**'
+      - 'scripts/package_tembed_firmware.py'
       - '.github/workflows/build-foglabs-t-embed.yml'
 
 permissions:
@@ -16,26 +17,23 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
-
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-
-      - name: Install PlatformIO
-        run: python -m pip install --upgrade platformio
-
-      - name: Create local-only secrets header from the safe example
+      - name: Install PlatformIO and esptool
+        run: python -m pip install --upgrade platformio esptool==4.8.1
+      - name: Create safe fallback secrets header
         working-directory: firmware/FOGLABS_T_EMBED_OS
         run: cp include/secrets.example.h include/secrets.h
-
-      - name: Build FogLabs OS for LILYGO T-Embed base
-        run: pio run -d firmware/FOGLABS_T_EMBED_OS -e foglabs_tembed
-
-      - name: Upload compiled firmware images
+      - name: Compile JARVIS Mini for T-Embed base
+        run: pio run -d firmware/FOGLABS_T_EMBED_OS -e jarvis_mini_tembed
+      - name: Package full flash image
+        run: python scripts/package_tembed_firmware.py
+      - name: Upload downloadable firmware package
         uses: actions/upload-artifact@v4
         with:
-          name: foglabs-t-embed-firmware
-          path: firmware/FOGLABS_T_EMBED_OS/.pio/build/foglabs_tembed/*.bin
+          name: jarvis-mini-t-embed-base
+          path: dist/jarvis-mini-t-embed-base/
           if-no-files-found: error
           retention-days: 30

@@ -1,60 +1,52 @@
-# FogLabs OS — LILYGO T-Embed (safe dashboard build)
+# JARVIS MINI — LILYGO T-Embed base (senza CC1101)
 
-Firmware originale FogLabs per il **LILYGO T-Embed base (senza CC1101)**. Non è un rebranding o un fork del firmware Bruce. Non incorpora funzioni offensive, operazioni radio, automazioni USB-HID o comandi GPIO arbitrari.
+Firmware per il **T-Embed base originale**, non per T-Embed CC1101/SI4732. Interfaccia FogLabs/JARVIS MINI con display 320×170, encoder, corona APA102 a 7 LED e provisioning Wi-Fi iniziale.
 
-## Schermata e controlli
+## Primo avvio senza compilare credenziali
 
-- Schermata ST7789V 1.9-inch, 320 × 170 via `LilyGo_T_Embed` / LovyanGFX.
-- Home FogLabs con stato scheda, display, Wi-Fi e heap.
-- Pagina rete: mostra solo la rete Wi-Fi configurata dall'utente, IP e RSSI; non esegue scansioni.
-- Pagina LED: demo della corona APA102 a 7 LED; rotazione encoder per regolare la luminosità e pressione per attivare/disattivare la demo.
-- Pagina informazioni: versione firmware, chip, CPU e flash.
-- Navigazione con encoder rotativo; nella pagina LED la rotazione regola la luminosità (24–160) e la pressione commuta la demo. Mapping del modello base configurato nel sorgente (GPIO 2/1 e pulsante GPIO 0).
-- Collegamento Wi-Fi disattivato se SSID e password restano vuoti: la dashboard locale continua a funzionare.
+1. Flashare il firmware compilato per T-Embed base.
+2. All'avvio, se non trova una rete salvata, crea un access point `JARVIS-MINI-XXXX`.
+3. Sul display, aprire la pagina NETWORK / SETUP per leggere nome rete e password dell'access point.
+4. Collegare telefono o PC a quell'access point e aprire `http://192.168.4.1`.
+5. Inserire SSID e password del Wi-Fi domestico. Il portale genera un token dispositivo di 256 bit: copiarlo e conservarlo per inserirlo nel pannello ESP32 di AETHER/JARVIS.
+6. Salvare. La scheda riavvia, si collega al Wi-Fi e abilita le API locali autenticate.
 
-## Integrazione con AETHER
+Le credenziali vengono memorizzate nella NVS della scheda, non nel firmware condivisibile. Se il Wi-Fi non è disponibile o non riesce a collegarsi, il portale di configurazione viene riattivato.
 
-Se viene configurato il Wi-Fi e un token casuale di almeno 32 caratteri, il firmware espone solo:
+## Controlli
 
-- `GET /api/v1/status` — stato della scheda e del display.
+- Encoder: naviga le pagine.
+- Pressione: seleziona/commuta la demo LED.
+- Pagina Home: stato dispositivo, Wi-Fi e heap.
+- Pagina Network / Setup: connessione o credenziali di provisioning.
+- Pagina Status Lights: luminosità e demo dei sette APA102.
+- Pagina System Info: versione, chip, CPU e flash.
+
+## API locali
+
+Con Wi-Fi configurato e token memorizzato, espone:
+
+- `GET /api/v1/status` — stato della scheda.
 - `POST /api/v1/restart` — riavvio esplicito, autenticato.
-- `POST /api/v1/ota` — aggiornamento OTA autenticato, con verifica SHA-256 e partizioni dual OTA.
+- `POST /api/v1/ota` — OTA autenticato, SHA-256 e partizioni dual OTA.
+- `POST /api/v1/gpio` — risposta 403: GPIO arbitrari non esposti.
 
-La rotta GPIO restituisce sempre `403`; la allowlist è vuota. Nessuna uscita arbitraria è disponibile. Per la gestione da fuori rete usare una VPN privata e non aprire porte pubbliche sul router.
+Non aprire porte pubbliche sul router. Per accesso remoto usare una VPN privata.
 
-## Build e flash USB su Windows 10/11
+## Build e immagini firmware
 
-1. Collega il T-Embed base con un cavo USB dati.
-2. Dalla cartella principale di AETHER avvia `FLASH-LILYGO-T-EMBED.bat` (in alternativa puoi aprire `BUILD-AND-FLASH.bat` in questa cartella). Al primo uso, conferma l’installazione di PlatformIO se richiesto. Puoi saltare la configurazione Wi-Fi: il display e il flash USB funzionano anche senza rete.
-3. Se richiesto, lascia installare PlatformIO nel Python dell'applicazione; è lo strumento di compilazione firmware, non un componente vocale.
-4. Inserisci la porta COM e attendi build e upload.
-5. Se la scheda non entra in modalità download, tieni premuto BOOT, premi e rilascia RESET, quindi rilascia BOOT e riprova.
+Il progetto PlatformIO è in `firmware/FOGLABS_T_EMBED_OS`. Il workflow GitHub Actions `.github/workflows/build-foglabs-t-embed.yml` compila e pubblica come artifact:
 
-La prima compilazione richiede Internet per scaricare toolchain e librerie. I file risultanti vengono creati in `.pio/build/foglabs_tembed/`. `include/secrets.h` è locale e non viene inserito nell’archivio: SSID/password/token sono facoltativi per il solo uso USB.
+- `JARVIS-MINI-T-EMBED-BASE-full-flash.bin` (immagine combinata da flashare a offset `0x0`);
+- `firmware.bin` e componenti separati;
+- `FLASH-PREBUILT-FIRMWARE.bat` e istruzioni.
 
-## Flash tramite pannello AETHER
+Dopo aver pubblicato la cartella su GitHub, aprire Actions → Build JARVIS Mini T-Embed → ultimo run riuscito → Artifact `jarvis-mini-t-embed-base` e scaricare lo ZIP. Estrarre e avviare `FLASH-PREBUILT-FIRMWARE.bat`.
 
-In ESP32-S3 Control Center premi `PREPARA PROFILO T-EMBED`. Il pannello imposta 16 MB, QIO e 80 MHz e prepara gli offset standard usati da questa build:
+Per la build locale usare `BUILD-AND-FLASH.bat`. La prima compilazione richiede Internet per scaricare toolchain e librerie.
 
-- bootloader: `0x0`
-- tabella partizioni: `0x8000`
-- `boot_app0.bin`: `0xe000`
-- applicazione: `0x10000`
+## Profilo hardware ufficiale
 
-Seleziona i file corrispondenti generati dalla build e verifica i percorsi prima di scrivere. Per OTA remoto, usa il firmware `firmware.bin` con il token configurato e tabella partizioni inclusa.
+LILYGO T-Embed base: ESP32-S3 240 MHz, flash 16 MB, PSRAM 8 MB, display ST7789V 320×170, 7 APA102, encoder, doppio microfono MEMS PDM, amplificatore MAX98357A e speaker. In questa versione i microfoni e lo speaker non sono ancora usati per streaming vocale/AI: il firmware realizza la console locale, Wi-Fi, LED, status e API di gestione. L'AI e la conversazione restano sul sistema AETHER/JARVIS o sul PC collegato.
 
-## Hardware target
-
-Il profilo usa ESP32-S3, flash 16 MB, QIO 80 MHz e PSRAM OPI. Il display è ST7789V 320 × 170. I sette LED APA102 sono configurati sui GPIO 39 (data) e 40 (clock), come nell'esempio LILYGO. La board CC1101 non è supportata da questo profilo: ha differenze hardware e non deve ricevere questo firmware.
-
-## Dipendenze software
-
-- Espressif Arduino core tramite PlatformIO.
-- LILYGO `LilyGo-display-library` e LovyanGFX per il display.
-- FastLED per APA102.
-
-Le dipendenze si risolvono durante la prima compilazione. Nessun binario compilato è incluso nel pacchetto perché la build deve essere generata per la revisione hardware reale.
-
-## Limiti di verifica
-
-Il codice sorgente e i contratti software vengono verificati nel pacchetto, ma questa sessione non dispone di PlatformIO o di una T-Embed fisica. Di conseguenza non dichiaro una build hardware compilata, né un flash o una prova display eseguiti. La verifica finale va fatta sul dispositivo reale.
+Specifiche verificate sulla documentazione ufficiale LILYGO: https://wiki.lilygo.cc/products/t-embed-series/t-embed/

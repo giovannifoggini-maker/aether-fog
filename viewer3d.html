@@ -13,20 +13,28 @@
 <div id="ownerGate"><div><h1>FOGLABS · JARVIS PRIME</h1><p>VISUALIZZATORE 3D RISERVATO AL PROFILO PROPRIETARIO.</p><p>Apri il sito AETHER/JARVIS, accedi come Fog user 2024 05 e riapri il visualizzatore dal Command Center.</p></div></div>
 <div id="stage"></div>
 <div id="hud"><div id="title"><div id="name">AETHER // MODEL VIEWER</div><div id="status">Caricamento modello…</div></div><div id="help">TRASCINA · ORBITA<br>ROTELLINA · ZOOM<br>TASTO DESTRO · PAN</div></div>
-<div id="badge">3D LOCAL PREVIEW · WEBGL</div><div id="error"></div><div id="dropHint">TRASCINA QUI UN MODELLO 3D<br>OPPURE USA CARICA MODELLO</div><div id="fileControls"><label for="modelFile">CARICA MODELLO 3D<input id="modelFile" type="file" accept=".glb,.gltf,.obj,.stl,.ply,.fbx,.dae,.3ds"></label></div>
+<div id="badge">3D LOCAL PREVIEW · WEBGL</div><div id="error"></div><div id="dropHint">TRASCINA QUI UN MODELLO 3D<br>GLTF: AGGIUNGI ANCHE .BIN / TEXTURE<br>OBJ: AGGIUNGI .MTL / TEXTURE SE PRESENTI</div><div id="fileControls"><label for="modelFile">CARICA MODELLO 3D<input id="modelFile" type="file" multiple accept=".glb,.gltf,.bin,.obj,.mtl,.stl,.ply,.fbx,.dae,.3ds,.png,.jpg,.jpeg,.webp"></label></div>
 <script>setTimeout(()=>{const s=document.querySelector('#status');if(s&&s.textContent.includes('Caricamento modello')){s.textContent='Il viewer 3D non si è caricato. Verifica la connessione Internet e ricarica la preview.';}},12000);</script>
 <script>
 window.__viewerOwnerReady=(async()=>{
   try{
     const profile=JSON.parse(localStorage.getItem('foglabs.jarvis.profile.v1')||'null');
-    if(!profile||profile.role!=='owner'||!profile.sessionToken)return false;
+    if(!profile||profile.role!=='owner'||!profile.sessionToken){const p=document.querySelector('#ownerGate p');if(p)p.textContent='Sessione proprietario non trovata. Torna alla pagina AETHER/JARVIS, accedi come Fog user 2024 05 e riapri il visualizzatore.';return false;}
     const response=await fetch('/api/owner/status',{headers:{Accept:'application/json',Authorization:'Bearer '+profile.sessionToken},cache:'no-store'});
     const data=await response.json().catch(()=>({}));
-    if(!response.ok||data.authorized!==true)return false;
+    if(!response.ok||data.authorized!==true){const p=document.querySelector('#ownerGate p');if(p)p.textContent=data.error||'La sessione PRIME è scaduta. Torna ad AETHER/JARVIS, riaccedi e riapri il visualizzatore.';return false;}
     document.body.classList.add('owner-viewer-ready');
     return true;
   }catch{return false;}
 })();
+</script>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+  }
+}
 </script>
 <script type="module">
 if(!(await window.__viewerOwnerReady)){const gate=document.querySelector('#ownerGate');if(gate)gate.style.display='grid';throw new Error('JARVIS PRIME: accesso proprietario richiesto.');}
@@ -49,7 +57,7 @@ document.querySelector('#name').textContent=modelName||'MODELLO 3D';
 const stage=document.querySelector('#stage'),statusEl=document.querySelector('#status'),errorEl=document.querySelector('#error');
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x06101b);
 const camera=new THREE.PerspectiveCamera(48,1,0.01,10000);camera.position.set(4,3,5);
-const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.1;stage.appendChild(renderer.domElement);
+let renderer;try{renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});}catch(error){const box=document.querySelector('#error');box.style.display='block';box.textContent='WebGL non disponibile in questo browser o dispositivo. Aggiorna il browser e abilita l’accelerazione hardware. '+String(error?.message||error).slice(0,200);document.querySelector('#status').textContent='WEBGL NON DISPONIBILE';throw error;}renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.1;stage.appendChild(renderer.domElement);
 const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.dampingFactor=.06;
 scene.add(new THREE.HemisphereLight(0xb8eeff,0x152033,2.1));
 const key=new THREE.DirectionalLight(0xffffff,2.6);key.position.set(4,7,5);scene.add(key);
@@ -68,32 +76,67 @@ function fitObject(object){
   camera.position.set(distance*.9,distance*.65,distance);camera.near=Math.max(max/1000,.001);camera.far=Math.max(max*100,100);camera.updateProjectionMatrix();controls.target.set(0,0,0);controls.minDistance=max*.025;controls.maxDistance=max*100;controls.update();grid.position.y=-size.y*.55;
   statusEl.textContent=`MODELLO CARICATO · ${size.x.toFixed(2)} × ${size.y.toFixed(2)} × ${size.z.toFixed(2)}`;
 }
-async function loadLocalFile(file){
-  if(!file)return;
+function createLocalAssetManager(files){
+  const byName=new Map();
+  for(const file of files){
+    const name=String(file.name||'').split(/[\\/]/).pop().toLowerCase();
+    if(name&&!byName.has(name))byName.set(name,file);
+  }
+  const objectUrls=[];
+  const manager=new THREE.LoadingManager();
+  const cleanup=()=>{while(objectUrls.length)URL.revokeObjectURL(objectUrls.pop());};
+  manager.setURLModifier(raw=>{
+    const value=String(raw||'');
+    if(/^(data:|blob:|https?:)/i.test(value))return value;
+    let decoded=value.split(/[?#]/,1)[0];
+    try{decoded=decodeURIComponent(decoded);}catch{}
+    const base=decoded.replace(/\\/g,'/').split('/').pop().toLowerCase();
+    const match=byName.get(base);
+    if(!match)return value;
+    const objectUrl=URL.createObjectURL(match);objectUrls.push(objectUrl);return objectUrl;
+  });
+  manager.onLoad=cleanup;
+  manager.onError=()=>{};
+  return {manager,cleanup};
+}
+async function loadLocalFile(fileList){
+  const files=Array.from(fileList||[]).filter(file=>file&&typeof file.name==='string');
+  if(!files.length)return;
+  const supported=['glb','gltf','obj','stl','ply','fbx','dae','3ds'];
+  const file=files.find(item=>supported.includes((item.name.split('.').pop()||'').toLowerCase()))||files[0];
   const name=String(file.name||'MODELLO 3D');const ext=(name.split('.').pop()||'').toLowerCase();
+  const localAssets=createLocalAssetManager(files);
   statusEl.textContent='IMPORTAZIONE LOCALE · '+name;
   document.querySelector('#name').textContent=name;
+  document.querySelector('#dropHint').textContent='IMPORTAZIONE DEL MODELLO E DEGLI ASSET…';
   try{
     let object=null;const bytes=await file.arrayBuffer();
     if(ext==='glb'||ext==='gltf'){
-      const url=URL.createObjectURL(file);
-      try{await new Promise((resolve,reject)=>new GLTFLoader().load(url,data=>{object=data.scene;resolve();},undefined,reject));}
-      finally{URL.revokeObjectURL(url);}
-    }else if(ext==='obj')object=new OBJLoader().parse(await file.text());
-    else if(ext==='stl'){const geometry=new STLLoader().parse(bytes);geometry.computeVertexNormals();object=new THREE.Mesh(geometry,new THREE.MeshStandardMaterial({color:0x66cce0,metalness:.48,roughness:.36}));}
-    else if(ext==='ply'){const geometry=new PLYLoader().parse(bytes);geometry.computeVertexNormals();object=new THREE.Mesh(geometry,new THREE.MeshStandardMaterial({color:0x8edce9,vertexColors:!!geometry.getAttribute('color'),metalness:.18,roughness:.62}));}
-    else if(ext==='fbx')object=new FBXLoader().parse(bytes,'');
-    else if(ext==='dae')object=new ColladaLoader().parse(await file.text(),'').scene;
-    else if(ext==='3ds')object=new TDSLoader().parse(bytes);
+      const source=ext==='gltf'?await file.text():bytes;
+      object=await new Promise((resolve,reject)=>new GLTFLoader(localAssets.manager).parse(source,'',gltf=>resolve(gltf.scene),reject));
+    }else if(ext==='obj'){
+      const mtlFile=files.find(item=>(item.name.split('.').pop()||'').toLowerCase()==='mtl');
+      const loader=new OBJLoader(localAssets.manager);
+      if(mtlFile){const materials=new MTLLoader(localAssets.manager).parse(await mtlFile.text(),'');materials.preload();loader.setMaterials(materials);}
+      object=loader.parse(await file.text());
+    }else if(ext==='stl'){
+      const geometry=new STLLoader(localAssets.manager).parse(bytes);geometry.computeVertexNormals();object=new THREE.Mesh(geometry,new THREE.MeshStandardMaterial({color:0x66cce0,metalness:.48,roughness:.36}));
+    }else if(ext==='ply'){
+      const geometry=new PLYLoader(localAssets.manager).parse(bytes);geometry.computeVertexNormals();object=new THREE.Mesh(geometry,new THREE.MeshStandardMaterial({color:0x8edce9,vertexColors:!!geometry.getAttribute('color'),metalness:.18,roughness:.62}));
+    }else if(ext==='fbx')object=new FBXLoader(localAssets.manager).parse(bytes,'');
+    else if(ext==='dae')object=new ColladaLoader(localAssets.manager).parse(await file.text(),'').scene;
+    else if(ext==='3ds')object=new TDSLoader(localAssets.manager).parse(bytes);
     else throw new Error('Formato non supportato. Usa GLB, GLTF, OBJ, STL, PLY, FBX, DAE o 3DS.');
     if(!object)throw new Error('Il file non contiene un modello caricabile.');
     fitObject(object);
-  }catch(error){setError('Importazione del modello non riuscita. '+String(error?.message||error).slice(0,320));}
+    // LoadingManager revokes temporary object URLs after dependent assets finish loading.
+  }catch(error){localAssets.cleanup();setError('Importazione del modello non riuscita. '+String(error?.message||error).slice(0,320));}
 }
-document.querySelector('#modelFile').addEventListener('change',event=>void loadLocalFile(event.target.files?.[0]));
+document.querySelector('#modelFile').addEventListener('change',event=>{void loadLocalFile(event.target.files);event.target.value='';});
 window.addEventListener('dragover',event=>{event.preventDefault();document.body.classList.add('drag-over');});
 window.addEventListener('dragleave',event=>{if(event.relatedTarget===null)document.body.classList.remove('drag-over');});
-window.addEventListener('drop',event=>{event.preventDefault();document.body.classList.remove('drag-over');const file=event.dataTransfer?.files?.[0];if(file)void loadLocalFile(file);});
+window.addEventListener('drop',event=>{event.preventDefault();document.body.classList.remove('drag-over');if(event.dataTransfer?.files?.length)void loadLocalFile(event.dataTransfer.files);});
+
 function loadModel(){
   if(!modelName){statusEl.textContent='PRONTO · CARICA O TRASCINA UN MODELLO 3D';return;}
   statusEl.textContent='DOWNLOAD ASSET LOCALE…';
