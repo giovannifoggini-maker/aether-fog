@@ -7,7 +7,7 @@
 <meta name="description" content="AETHER // JARVIS HUD — interfaccia vocale AI">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/favicon.ico">
-<title>AETHER // JARVIS · FogLabs · 5.17.1</title>
+<title>AETHER // JARVIS · FogLabs · 5.17.2</title>
 <style>
 :root{color-scheme:dark;--bg:#080603;--cyan:#ffad32;--cyan2:#d97718;--green:#00ff9d;--purple:#ff7a1a;--gold:#ffae39;--muted:#b08b5b;--line:rgba(255,164,35,.21);--glass:rgba(25,14,5,.78)}
 *{box-sizing:border-box}html,body{margin:0;width:100%;min-height:100%;background:var(--bg);color:#fff3df;font-family:Inter,ui-sans-serif,system-ui,Segoe UI,Arial,sans-serif;overflow-x:hidden}
@@ -870,7 +870,7 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
   <header class="top">
     <div class="brand">
       <svg class="brandmark" viewBox="0 0 64 64" fill="none" aria-hidden="true"><path d="M32 4 58 19v26L32 60 6 45V19L32 4Z" stroke="#ffad32" stroke-width="1.2"/><path d="m32 13 17 10v18L32 51 15 41V23l17-10Z" stroke="#ffad32" opacity=".45"/><path d="m21 40 11-21 11 21M25 33h14" stroke="#ffe0a6" stroke-width="2" stroke-linecap="round"/><circle cx="32" cy="32" r="3" fill="#ffad32"/></svg>
-      <div><h1>AETHER <span style="color:#ffb13b">//</span> JARVIS HUD</h1><small>PERSONAL AI INTERFACE&nbsp; / &nbsp;BY FOGLABS · V 5.17.1</small></div>
+      <div><h1>AETHER <span style="color:#ffb13b">//</span> JARVIS HUD</h1><small>PERSONAL AI INTERFACE&nbsp; / &nbsp;BY FOGLABS · V 5.17.2</small></div>
     </div>
     <div class="topright"><span class="online"><i class="dot"></i> SYS.ONLINE</span><span class="clock" id="clock">00:00:00</span><button class="subbtn" id="profileBadge" type="button" title="Profilo utente">PROFILO</button><button class="subbtn" id="settingsBtn" type="button">CONNESSIONE AI</button></div>
   </header>
@@ -957,7 +957,7 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
     <div class="metric"><span>MODEL CACHE</span><strong id="modelCacheStatus">CACHE DEL BROWSER</strong></div>
     <div class="dialogactions"><button class="subbtn" id="clearMemoryBtn" type="button">CANCELLA MEMORIA CONVERSAZIONI</button></div>
     <section class="provider-config-card" aria-label="Provider IA selezionabili">
-      <h3 class="provider-card-title">01 / SLOT PROVIDER IA</h3><div class="provider-status">SU TELEFONO: il PC e il telefono non condividono le API key. Configura il provider direttamente qui, in questo browser. Modello consigliato Gemini: gemini-3.8-flash.</div><p class="gmail-help">Configura provider API compatibili come OpenAI, Claude, Groq, DeepSeek, Mistral e 8 slot personalizzati. Su Cloudflare le chiavi vengono salvate nel browser di questo dispositivo (non si sincronizzano tra PC e telefono); usa solo dispositivi personali e rimuovile da DIMENTICA CHIAVE. Su Windows locale sono protette da DPAPI. Per la trascrizione vocale su telefono sono disponibili provider compatibili configurabili.</p>
+      <h3 class="provider-card-title">01 / SLOT PROVIDER IA</h3><div class="provider-status">SU TELEFONO: il PC e il telefono non condividono le API key. Configura il provider direttamente qui, in questo browser. Provider cloud gratuiti/compatibili: configura AI Horde dal selettore qui sotto; Gemini non è necessario.</div><p class="gmail-help">Configura provider API compatibili come AI Horde, OpenAI, Claude, Groq, DeepSeek, Mistral e 8 slot personalizzati. Su Cloudflare le chiavi vengono salvate nel browser di questo dispositivo (non si sincronizzano tra PC e telefono); usa solo dispositivi personali e rimuovile da DIMENTICA CHIAVE. Su Windows locale sono protette da DPAPI. Per la trascrizione vocale su telefono sono disponibili provider compatibili configurabili.</p>
       <label for="aiProvider">MOTORE IA</label>
       <select id="aiProvider" class="local-ai-select">
         <option value="local_qwen">IA LOCALE · WEBGPU · NESSUNA API</option>
@@ -967,6 +967,7 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
         <option value="groq">GROQ API</option>
         <option value="deepseek">DEEPSEEK API</option>
         <option value="mistral">MISTRAL API</option>
+        <option value="aihorde">AI HORDE · GRATUITA · API</option>
         <option value="custom">CUSTOM · OPENAI-COMPATIBLE (LEGACY)</option>
         <option value="custom_1">SLOT API PERSONALIZZATO 01</option>
         <option value="custom_2">SLOT API PERSONALIZZATO 02</option>
@@ -977,6 +978,13 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
         <option value="custom_7">SLOT API PERSONALIZZATO 07</option>
         <option value="custom_8">SLOT API PERSONALIZZATO 08</option>
       </select>
+      <div id="aihordeHelp" class="provider-status" hidden style="margin:10px 0">
+        AI HORDE: API gratuita gestita da worker volontari. Se lasci vuoto il Model ID, JARVIS usa Qwen/Qwen3.8-Flash-Next. I tempi e i modelli disponibili cambiano in base ai worker online; non è un servizio a latenza garantita.
+        <br><a href="https://aihorde.net/register" target="_blank" rel="noopener noreferrer">OTTIENI API KEY AI HORDE</a> ·
+        <a href="https://oai.aihorde.net/v1/models" target="_blank" rel="noopener noreferrer">VEDI MODELLI ATTIVI</a> ·
+        <a href="https://oai.aihorde.net/docs" target="_blank" rel="noopener noreferrer">DOCUMENTAZIONE API</a>
+        <br><small>La chiave viene salvata in questo browser (Cloudflare) oppure protetta da Windows DPAPI (app locale). Evita di inviare dati personali o riservati: le richieste vengono elaborate da worker volontari.</small>
+      </div>
       <div id="remoteProviderFields" hidden>
         <div class="provider-grid">
           <div>
@@ -985,7 +993,7 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
           </div>
           <div>
             <label for="aiModelId">MODEL ID · CAMPO VUOTO</label>
-            <input id="aiModelId" type="text" autocomplete="off" spellcheck="false" maxlength="160" placeholder="Inserisci l'ID del modello">
+            <input id="aiModelId" type="text" autocomplete="off" spellcheck="false" maxlength="160" placeholder="Model ID, es. Qwen/Qwen3.8-Flash-Next">
           </div>
           <div id="aiCustomNameWrap" hidden>
             <label for="aiCustomName">NOME SLOT · ES. OPENROUTER / TOGETHER / ALTRO</label>
@@ -1897,7 +1905,7 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
     const data=await apiRequest('/api/ai/prompts?'+query.toString());
     promptPackCache.set(key,data);return data;
   }
-  const providerLabels={local_qwen:'IA LOCALE · WEBGPU',ollama_local:'AGENTE IA LOCALE · OLLAMA',openai:'OPENAI API · GPT',anthropic:'ANTHROPIC · CLAUDE API',groq:'GROQ API',deepseek:'DEEPSEEK API',mistral:'MISTRAL API',custom:'CUSTOM OPENAI-COMPATIBLE',custom_1:'SLOT API 01',custom_2:'SLOT API 02',custom_3:'SLOT API 03',custom_4:'SLOT API 04',custom_5:'SLOT API 05',custom_6:'SLOT API 06',custom_7:'SLOT API 07',custom_8:'SLOT API 08'};
+  const providerLabels={local_qwen:'IA LOCALE · WEBGPU',ollama_local:'AGENTE IA LOCALE · OLLAMA',openai:'OPENAI API · GPT',anthropic:'ANTHROPIC · CLAUDE API',groq:'GROQ API',deepseek:'DEEPSEEK API',mistral:'MISTRAL API',aihorde:'AI HORDE · API GRATUITA',custom:'CUSTOM OPENAI-COMPATIBLE',custom_1:'SLOT API 01',custom_2:'SLOT API 02',custom_3:'SLOT API 03',custom_4:'SLOT API 04',custom_5:'SLOT API 05',custom_6:'SLOT API 06',custom_7:'SLOT API 07',custom_8:'SLOT API 08'};
   function isCustomApiSlot(provider){return provider==='custom'||/^custom_[1-8]$/.test(String(provider||''));}
   async function loadRemoteAIProfile(force=false){
     if(providerProfileLoaded&&!force)return remoteAIProfile;
@@ -1910,7 +1918,7 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
       if(active==='ollama_local')active='local_qwen';
       if(active==='local_qwen'&&!(await canRunLocalAI())){
         const profiles=readCloudAIProfiles();
-        const preferred=['groq','openai','deepseek','mistral','anthropic','custom_1','custom_2','custom_3','custom_4','custom_5','custom_6','custom_7','custom_8','custom'];
+        const preferred=['aihorde','groq','openai','deepseek','mistral','anthropic','custom_1','custom_2','custom_3','custom_4','custom_5','custom_6','custom_7','custom_8','custom'];
         const available=preferred.find(id=>profiles[id]?.api_key&&profiles[id]?.model);
         if(available){active=available;try{localStorage.setItem(CLOUD_AI_ACTIVE_KEY,active);sessionStorage.setItem(CLOUD_AI_ACTIVE_KEY,active);}catch{}}
       }
@@ -1944,6 +1952,7 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
     }
     if(document.activeElement!==select)select.value=remoteAIProfile.provider||'local_qwen';
     const selected=select.value||'local_qwen';
+    const hordeHelp=$('aihordeHelp');if(hordeHelp)hordeHelp.hidden=selected!=='aihorde';
     const localEngine=(selected==='local_qwen'||selected==='ollama_local');
     const remote=!localEngine;
     const cloudProfile=!local?cloudProfileFor(selected):{};
@@ -1973,7 +1982,7 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
   async function saveSelectedProvider(){
     const provider=$('aiProvider').value;
     const customSlot=isCustomApiSlot(provider);
-    const model=(provider==='local_qwen'?'':(provider==='ollama_local'?($('ollamaModel')?.value||'qwen3:4b'):$('aiModelId').value.trim()));
+    const model=(provider==='local_qwen'?'':(provider==='ollama_local'?($('ollamaModel')?.value||'qwen3:4b'):(provider==='aihorde'?($('aiModelId').value.trim()||'Qwen/Qwen3.8-Flash-Next'):$('aiModelId').value.trim())));
     const apiKey=$('aiApiKey').value.trim();
     const baseUrl=customSlot?$('aiCustomBaseUrl').value.trim():'';
     const label=customSlot?$('aiCustomName').value.trim():'';
@@ -2071,7 +2080,8 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
   }
   async function cloudProviderCompletion(payload,onToken){
     const controller=new AbortController();
-    const timeout=setTimeout(()=>controller.abort(),90000);
+    const timeoutMs=payload.provider==='aihorde'?300000:90000;
+    const timeout=setTimeout(()=>controller.abort(),timeoutMs);
     const wantsStream=payload.stream===true&&!isMobileDevice();
     let response;
     try{

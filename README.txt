@@ -1,16 +1,16 @@
-AETHER/JARVIS 5.17.1 — RIPRISTINO COMANDI MANUALI + AGENTE IA LOCALE OLLAMA
+AETHER/JARVIS 5.17.2 — AI HORDE CLOUD API + RIPRISTINO COMANDI MANUALI
 
-AETHER/JARVIS 5.17.1 — VOICE-FIRST / INVIO DOPO 1 SECONDO / CONFERME VOCALI GOOGLE CHAT
+AETHER/JARVIS 5.17.2 — AI HORDE CLOUD API / VOICE-FIRST / INVIO DOPO 1 SECONDO / GOOGLE CHAT
 
 
-VERSIONE CORRENTE 5.17.1 — FLUSSO VOCALE PRINCIPALE, INVIO DOPO 1 SECONDO, CONFERMA VOCALE REPORT CHAT
+VERSIONE CORRENTE 5.17.2 — FLUSSO VOCALE PRINCIPALE, INVIO DOPO 1 SECONDO, CONFERMA VOCALE REPORT CHAT
 - Barra dei moduli con comandi manuali di riserva sempre visibili; resta disponibile anche l’apertura vocale dei pannelli principali.
 - Chat testuale spostata in un pannello di riserva; avvio/arresto, profilo e connessione AI restano controlli manuali essenziali.
 - Rilevamento pausa vocale impostato a 1000 ms. La latenza percepita dipende comunque dal browser/servizio SpeechRecognition.
 - Invio report Google Chat: conferma vocale «Jarvis, conferma» o annullamento «Jarvis, annulla»; la conferma manuale resta nel pannello.
 - L’uscita vocale funziona senza chiavi API, account o download: usa SpeechSynthesis e le voci già presenti in Windows, Android o iOS.
 - Priorità automatica alle voci italiane Natural/Neural già esposte dal dispositivo, poi alle voci maschili italiane riconoscibili e infine alla migliore voce italiana disponibile. La qualità dipende dal catalogo vocale già presente nel sistema.
-- Per la generazione delle risposte non è necessario Gemini: su Windows è disponibile l’agente Ollama locale con modelli Qwen 3, senza API key.
+- Provider cloud gratuito AI Horde aggiunto: inserire la chiave nel pannello CONNESSIONE AI. Endpoint OpenAI-compatible; modello predefinito Qwen/Qwen3.8-Flash-Next. La disponibilità dipende dai worker volontari e dalla coda. Ollama resta un percorso locale facoltativo su Windows.
 - Nessuna ricerca web parte in automatico. Per avviarla usare “avvia ricerca” seguito dall’argomento, oppure inviare “avvia ricerca” e poi l’argomento nel messaggio successivo. “annulla ricerca” disattiva la modalità.
 - Le risposte chat non usano streaming progressivo per impostazione predefinita; una sola risposta AI può essere generata alla volta. Cronologia e token hanno limiti moderati per ridurre i picchi di memoria, soprattutto su telefono.
 - La voce legge il testo senza chiavi. Su Windows locale, il modello Qwen 3 viene installato tramite INSTALLA-AGENTE-IA.bat e scaricato dal pannello CONNESSIONE AI; non richiede API key. La pagina Cloudflare e i telefoni non possono usare l’agente Ollama locale del PC. WebGPU resta un percorso alternativo quando compatibile.
@@ -325,9 +325,18 @@ AETHER 5.16.2 — PROFILO + GMAIL WEBHOOK
 Dopo l’animazione iniziale viene chiesto il nome utente. Il nome proprietario viene verificato dal server tramite FOGLABS_OWNER_CODE e sessione HMAC. Per il collegamento Gmail usa COLLEGA-GMAIL-WEBHOOK.md e il codice Apps Script in integrations/google-apps-script/Code.gs. JARVIS non invia mai in automatico: ogni email richiede pulsante di invio e conferma con destinatario, oggetto e testo.
 
 
-AGENTE IA LOCALE WINDOWS — 5.17.1
+AGENTE IA LOCALE WINDOWS — 5.17.1 (MODULO OPZIONALE)
 - Esegui INSTALLA-AGENTE-IA.bat per installare Ollama dal canale ufficiale.
 - Apri AETHER in versione Windows, entra in CONNESSIONE AI, verifica l’agente e scarica Qwen 3 4B o Qwen 3 1,7B.
 - Premi USA COME MOTORE JARVIS per collegare il modello locale alla conversazione.
 - Non sono necessarie API key, account Gemini o servizi cloud. Il modello gira sul PC.
 - I comandi manuali dei moduli restano visibili e cliccabili nella barra sotto l’intestazione.
+
+
+AI HORDE CLOUD API — 5.17.2
+- Provider dedicato AI Horde compatibile OpenAI.
+- Registrazione e API key: https://aihorde.net/register
+- Endpoint: https://oai.aihorde.net/v1
+- Modelli chat attivi: https://oai.aihorde.net/v1/models
+- Guida: RELEASE-5.17.2-AIHORDE-CLOUD-API.md
+- La disponibilità dipende da worker volontari e code; nessuna garanzia di latenza.

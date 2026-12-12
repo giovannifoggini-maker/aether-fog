@@ -1,0 +1,12 @@
+AETHER / JARVIS 5.17.2 — AI HORDE CLOUD API
+
+Verifiche eseguite con esito positivo:
+- Suite di regressione completa: 155 test superati.
+- Test di integrazione mirati AI Horde: 4 test superati, incluso test mock del Bearer token, URL e parser della risposta.
+- Compilazione sintattica Python server.py e launcher.py: superata.
+- Sintassi JavaScript inline pagina: superata (3 script).
+- Controllo struttura Cloudflare Pages e sincronizzazione asset: superato.
+
+Non eseguito:
+- Invio autenticato all'API AI Horde con la chiave personale dell'utente; richiede una chiave creata dall'utente.
+- Deployment sul repository GitHub/Cloudflare dell'utente.

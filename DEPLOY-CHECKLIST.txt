@@ -44,3 +44,12 @@ FIRMWARE DA GITHUB ACTIONS
 [ ] Concedere una volta il permesso microfono nel browser e provare: «Jarvis» + comando, poi controllare l'invio dopo 1 secondo di silenzio.
 [ ] Per i report: completare un'analisi, dire «Jarvis, invia i risultati dell'analisi su Google Chat», quindi dire «conferma» o «annulla».
 [ ] Verificare il messaggio nello spazio Google Chat associato al webhook. La consegna live richiede webhook valido e sessione proprietario attiva.
+
+
+5.17.2 AI HORDE CLOUD API
+[ ] Aggiornare GitHub con il contenuto dello ZIP 5.17.2.
+[ ] Completare il deployment Cloudflare Pages.
+[ ] Registrare una API key su https://aihorde.net/register.
+[ ] In JARVIS selezionare CONNESSIONE AI > AI HORDE.
+[ ] Inserire API key e modello attivo, premere SALVA PROVIDER e TEST CONNESSIONE.
+[ ] Non aggiungere API key a GitHub o ai Cloudflare Secrets: la chiave viene inserita nel pannello JARVIS.

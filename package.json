@@ -1,6 +1,6 @@
 {
   "name": "aether-jarvis-foglabs",
-  "version": "5.17.1",
+  "version": "5.17.2",
   "private": true,
   "type": "module",
   "description": "AETHER by FogLabs — voice-first Jarvis with restored manual controls and local Ollama Qwen3 Windows agent.",

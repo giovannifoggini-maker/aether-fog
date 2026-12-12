@@ -5,6 +5,7 @@ const OPENAI_COMPATIBLE = {
   groq: 'https://api.groq.com/openai/v1',
   deepseek: 'https://api.deepseek.com/v1',
   mistral: 'https://api.mistral.ai/v1',
+  aihorde: 'https://oai.aihorde.net/v1',
 };
 const CUSTOM_IDS = new Set(['custom', ...Array.from({ length: 8 }, (_, index) => `custom_${index + 1}`)]);
 const MAX_BODY = 600_000;
@@ -50,7 +51,7 @@ async function readProviderError(response) {
     return String(data?.error?.message || data?.message || data?.error || `Provider HTTP ${response.status}`).slice(0, 500);
   } catch { return `Il provider ha restituito HTTP ${response.status}: ${raw.slice(0, 220)}`; }
 }
-async function fetchWithTimeout(url, init, timeoutMs = 70_000) {
+async function fetchWithTimeout(url, init, timeoutMs = 300_000) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort('timeout'), timeoutMs);
   try { return await fetch(url, { ...init, signal: controller.signal }); }
@@ -182,7 +183,7 @@ export async function onRequestPost({ request }) {
     const endpoint = CUSTOM_IDS.has(provider) ? `${base}/chat/completions` : `${base}/chat/completions`;
     response = await fetchWithTimeout(endpoint, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` },
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}`, ...(provider === 'aihorde' ? { 'X-Title': 'AETHER JARVIS' } : {}) },
       body: JSON.stringify({ model, messages, max_tokens: maxTokens, temperature, stream: streamRequested }),
     });
     if (!response.ok) return json({ error: await readProviderError(response) }, 502);

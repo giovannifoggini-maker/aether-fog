@@ -54,13 +54,13 @@ AI_PROVIDER_CONFIG_FILE = APP_DATA_DIR / "ai-provider-config.json"
 AI_PROVIDER_CREDENTIAL_FILE = APP_DATA_DIR / "ai-provider-credentials.dpapi"  # legacy single-slot credential
 AI_PROVIDER_CREDENTIAL_DIR = APP_DATA_DIR / "ai-provider-credentials"
 CUSTOM_PROVIDER_IDS = {f"custom_{index}" for index in range(1, 9)}
-AI_PROVIDER_IDS = {"local_qwen", "ollama_local", "openai", "gemini", "anthropic", "groq", "deepseek", "mistral", "custom", *CUSTOM_PROVIDER_IDS}
+AI_PROVIDER_IDS = {"local_qwen", "ollama_local", "openai", "gemini", "anthropic", "groq", "deepseek", "mistral", "aihorde", "custom", *CUSTOM_PROVIDER_IDS}
 OLLAMA_BASE_URL = "http://127.0.0.1:11434"
 OLLAMA_MODELS_ALLOWED = {"qwen3:4b", "qwen3:1.7b"}
 OLLAMA_PULL_LOCK = threading.Lock()
 OLLAMA_PULL_STATE = {"pulling": False, "model": "", "message": "", "progress": 0.0, "error": ""}
 OLLAMA_SERVER_PROCESS = None
-BUILD_ID = "5.17.1-OLLAMA-AGENT-RESTORE"
+BUILD_ID = "5.17.2-AIHORDE-CLOUD-API"
 ESP32_DEVICE_FILE = APP_DATA_DIR / "esp32s3-devices.json"
 ESP32_DEVICE_SECRET_FILE = APP_DATA_DIR / "esp32s3-device-secrets.dpapi"
 ESP32_SECRET_ENTROPY = b"FogLabs-AETHER-ESP32S3-DeviceTokens-v1"
@@ -835,7 +835,7 @@ def _ai_provider_request(messages, max_tokens: int = 420, temperature: float = 0
     safe_temperature = max(0.0, min(1.5, float(temperature if temperature is not None else .35)))
 
     is_custom = provider == "custom" or provider in CUSTOM_PROVIDER_IDS
-    if provider in {"openai", "groq", "deepseek", "mistral"} or is_custom:
+    if provider in {"openai", "groq", "deepseek", "mistral", "aihorde"} or is_custom:
         if provider == "openai":
             base = "https://api.openai.com/v1"
         elif provider == "groq":
@@ -844,6 +844,8 @@ def _ai_provider_request(messages, max_tokens: int = 420, temperature: float = 0
             base = "https://api.deepseek.com"
         elif provider == "mistral":
             base = "https://api.mistral.ai/v1"
+        elif provider == "aihorde":
+            base = "https://oai.aihorde.net/v1"
         else:
             base = str(profile.get("base_url", "")).rstrip("/")
         endpoint = base if base.endswith("/chat/completions") else base + "/chat/completions"
@@ -854,6 +856,8 @@ def _ai_provider_request(messages, max_tokens: int = 420, temperature: float = 0
             payload["max_tokens"] = token_limit
             payload["temperature"] = safe_temperature
         headers = {"Authorization": "Bearer " + api_key, "Content-Type": "application/json", "Accept": "application/json"}
+        if provider == "aihorde":
+            headers["X-Title"] = "AETHER JARVIS"
     elif provider == "anthropic":
         endpoint = "https://api.anthropic.com/v1/messages"
         system_text = "\n\n".join(item["content"] for item in clean_messages if item["role"] == "system")
@@ -875,7 +879,7 @@ def _ai_provider_request(messages, max_tokens: int = 420, temperature: float = 0
 
     request = Request(endpoint, data=json.dumps(payload, ensure_ascii=False).encode("utf-8"), headers=headers, method="POST")
     try:
-        with urlopen(request, timeout=90) as response:
+        with urlopen(request, timeout=300 if provider == "aihorde" else 90) as response:
             raw = response.read(4_000_000)
         result = json.loads(raw.decode("utf-8", errors="replace"))
     except HTTPError as exc:
@@ -894,7 +898,7 @@ def _ai_provider_request(messages, max_tokens: int = 420, temperature: float = 0
     except json.JSONDecodeError:
         raise RuntimeError(f"Il provider {provider.upper()} ha restituito JSON non valido.") from None
 
-    if provider in {"openai", "groq", "deepseek", "mistral"} or is_custom:
+    if provider in {"openai", "groq", "deepseek", "mistral", "aihorde"} or is_custom:
         content = (((result.get("choices") or [{}])[0].get("message") or {}).get("content"))
         if isinstance(content, list):
             content = "".join(str(part.get("text", "")) for part in content if isinstance(part, dict))

@@ -1,7 +1,7 @@
 @echo off
 setlocal EnableExtensions
 cd /d "%~dp0"
-title AETHER JARVIS 5.17.1 - Installazione
+title AETHER JARVIS 5.17.2 - Installazione
 color 0E
 set "APP_DIR=%CD%"
 set "VENV_PY=%APP_DIR%\.venv\Scripts\python.exe"
@@ -9,7 +9,7 @@ set "TARGET=%USERPROFILE%\Desktop\AETHER JARVIS HUD.lnk"
 set "PY_KIND="
 
 echo ============================================================
-echo   AETHER // JARVIS 5.17.1 - INSTALLAZIONE FOGLABS
+echo   AETHER // JARVIS 5.17.2 - INSTALLAZIONE FOGLABS
 echo ============================================================
 echo.
 echo [1/5] Cerco Python 3.10 o successivo...
