@@ -19,3 +19,6 @@
 
 /viewer3d-auth.js
   Cache-Control: no-store
+
+/prime-workspace.js
+  Cache-Control: no-store

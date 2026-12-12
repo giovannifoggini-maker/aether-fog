@@ -1,0 +1,23 @@
+AETHER / JARVIS PRIME 5.20.1 — REPORT VERIFICHE
+================================================
+
+CORREZIONE PRINCIPALE
+La 5.20.0 pubblicava tre workspace nel manifest server (cad-lab, data-lab, circuits), ma questi tre ID mancavano dal registro MODULES nel JavaScript pubblico. beginPanel() rifiutava quindi il modulo prima di costruire il pannello. I pulsanti APRI MODULO chiamavano l'API client, ma la promessa rifiutata non veniva presentata chiaramente all'utente.
+
+MODIFICHE 5.20.1
+- Registrati i moduli cad-lab, data-lab e circuits nel registro frontend.
+- Il metodo open() include ora verifica sessione e costruzione pannello nello stesso try/catch e restituisce sempre un risultato strutturato.
+- Gli handler dei pulsanti catturano errori sincroni e asincroni, mostrano un messaggio PRIME e impediscono doppi click durante l'esecuzione.
+- Copia root prime-workspace.js sincronizzata con public/prime-workspace.js, il file effettivamente servito dal sito.
+- check:js ora verifica entrambe le copie.
+- Aggiunti test di regressione per l'allineamento tra manifest e registro dei renderer.
+
+RISULTATI AUTOMATICI
+- Python unittest: 221 test superati.
+- Node test runner: 8 test superati.
+- Sintassi JavaScript: OK, inclusi script inline e modulo 3D.
+- Compilazione Python: OK.
+- Controllo Cloudflare Pages: OK, 10 asset sincronizzati e Pages Functions rilevate.
+
+LIMITI DELLA VERIFICA
+I test automatici e i controlli statici non sostituiscono il clic dal browser sul deployment reale. Non sono stati verificati con il tuo account: caricamento Three.js/WebGL, scelta e lettura effettiva di un CSV, download STL/GLB/CSV, né salvataggio e caricamento D1. Queste prove vanno effettuate dopo il deployment.

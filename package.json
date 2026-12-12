@@ -1,6 +1,6 @@
 {
   "name": "aether-jarvis-foglabs",
-  "version": "5.20.0",
+  "version": "5.20.1",
   "private": true,
   "type": "module",
   "description": "AETHER by FogLabs — JARVIS PRIME owner workspace with parametric CAD, 3D export, data lab, circuit tools, D1 memory and voice-first modules.",

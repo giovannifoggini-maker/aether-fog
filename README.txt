@@ -1,3 +1,16 @@
+AETHER / JARVIS PRIME 5.20.1 — WORKSPACE BUTTONS FIX
+====================================================
+
+La release 5.20.1 corregge l'apertura dei moduli CAD Lab, Data Lab e Circuits Lab: i rispettivi ID erano presenti nel catalogo server ma mancavano dal registro frontend dei renderer. I pulsanti ora aprono i workspace e gli errori sincroni/asincroni vengono mostrati nel pannello PRIME.
+
+Per aggiornare: sostituisci i file su GitHub, mantieni functions/ nella root e public/ come output directory, fai commit su main e ricarica il sito pubblicato con Ctrl+F5. Non sono richiesti nuovi Secrets, nuove migrazioni o modifiche al binding AETHER_DB.
+
+Verifiche release 5.20.1: 221 test Python e 8 test Node superati; controlli JS/Python/Pages OK. Le prove con browser, WebGL e D1 reali sul tuo account restano da effettuare.
+
+-------------------------------------------------
+DOCUMENTAZIONE PRECEDENTE
+-------------------------------------------------
+
 AETHER / JARVIS PRIME 5.19.1 — ALL MODULES BASELINE
 =================================================
 

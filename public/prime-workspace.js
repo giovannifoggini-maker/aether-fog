@@ -7,6 +7,9 @@
   const state = { active: '', items: [], panel: null, working: false, pendingRadarQuery: '', pendingMemoryQuery: '', pendingKnowledgeQuery: '', pendingDesignTitle: '', automationCache: [], automationCacheUntil: 0 };
   const MODULES = {
     'agent-orchestrator': ['AGENT ORCHESTRATOR', 'Pianifica attività in passi verificabili. Le azioni esterne richiedono un modulo autorizzato.'],
+    'cad-lab': ['FOG CAD LAB', 'Modellazione parametrica di solidi, trasformazioni, salvataggio D1 ed esportazione STL/GLB.'],
+    'data-lab': ['FOG DATA LAB', 'Importazione CSV/TSV, statistiche descrittive, grafici ed esportazione dei dati.'],
+    circuits: ['FOG CIRCUITS LAB', 'Calcoli didattici a bassa tensione: partitore resistivo e risposta transitoria RC.'],
     memory: ['FOG MEMORY', 'Memoria proprietaria persistente su D1. Non inserire password o chiavi: usa FOG VAULT.'],
     radar: ['FOG RADAR', 'Ricerca web esplicita, con risultati e collegamenti alle fonti.'],
     knowledge: ['FOG KNOWLEDGE', 'Archivio privato di note e documenti testuali con ricerca locale sul contenuto archiviato.'],
@@ -71,7 +74,19 @@
   }
   function button(label, fn, className = 'subbtn') {
     const b = el('button', { type: 'button', class: className }, label);
-    b.addEventListener('click', () => Promise.resolve(fn()).catch(error => notice(error.message, true)));
+    b.addEventListener('click', () => {
+      // Catch both synchronous exceptions and rejected promises. Previously,
+      // Promise.resolve(fn()) evaluated fn() before Promise.resolve and a
+      // synchronous error could escape without a visible PRIME notice.
+      void (async () => {
+        if (b.dataset.busy === 'true') return;
+        b.dataset.busy = 'true';
+        b.setAttribute('aria-busy', 'true');
+        try { await fn(); }
+        catch (error) { notice(error?.message || 'Operazione non riuscita.', true); }
+        finally { delete b.dataset.busy; b.removeAttribute('aria-busy'); }
+      })();
+    });
     return b;
   }
   function notice(message, error = false) {
@@ -655,10 +670,11 @@
     return window.aetherOpenPrimeModule?.(target);
   }
   async function open(id) {
-    const p = profile(); if (!p || p.role !== 'owner' || !p.sessionToken) throw new Error('JARVIS PRIME è riservato al proprietario.');
-    await ownerFetch('/api/owner/status');
-    const body = beginPanel(id); state.working = true;
+    const p = profile(); if (!p || p.role !== 'owner' || !p.sessionToken) return { ok: false, message: 'JARVIS PRIME è riservato al proprietario.' };
+    state.working = true;
     try {
+      await ownerFetch('/api/owner/status');
+      const body = beginPanel(id);
       if (id === 'agent-orchestrator') await renderOrchestrator(body);
       else if (id === 'memory' || id === 'knowledge') await renderMemory(body, id);
       else if (id === 'radar') await renderRadar(body);
@@ -676,8 +692,10 @@
       else throw new Error('Modulo workspace non implementato.');
       window.dispatchEvent(new CustomEvent('aether:prime-module-opened', { detail: { id } }));
       return { ok: true, message: MODULES[id][0] + ' aperto.' };
-    } catch (error) { notice(error.message, true); return { ok: false, message: error.message }; }
-    finally { state.working = false; }
+    } catch (error) {
+      notice(error?.message || 'Modulo non disponibile.', true);
+      return { ok: false, message: error?.message || 'Modulo non disponibile.' };
+    } finally { state.working = false; }
   }
   function normalize(value) { return String(value || '').toLocaleLowerCase('it-IT').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim(); }
   async function runVoiceAutomation(text) {
