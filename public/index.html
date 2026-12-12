@@ -2967,17 +2967,26 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
   }
   async function routeAssistantCommand(rawText,voiceInitiated=false){
     const text=String(rawText||'').trim();let match;
-    const ownerOnlyIntent=/^(?:apri|mostra|vai\s+in|entra\s+in|attiva)\s+(?:il\s+)?(?:dev\s*labs?|developer\s*labs?|laboratorio\s+di\s+sviluppo|(?:pannello\s+)?esp32(?:[- ]s3)?|schede\s+esp32|report\s+google\s+chat|report\s+su\s+chat|bozze\s+mail|bozze\s+email|gmail\s+webhook|fog\s*radar)[.!?]*$/i.test(text)||/^(?:nel|in)\s+(?:dev\s*labs?|developer\s*labs?)\b/i.test(text);
+    const ownerOnlyIntent=/^(?:apri|mostra|vai\s+in|entra\s+in|attiva)\s+(?:il\s+)?(?:dev\s*labs?|developer\s*labs?|laboratorio\s+di\s+sviluppo|(?:pannello\s+)?esp32(?:[- ]s3)?|schede\s+esp32|report\s+google\s+chat|report\s+su\s+chat|bozze\s+mail|bozze\s+email|gmail\s+webhook|fog\s*radar|fog\s*(?:memory|knowledge|vault|simulator|backup|watch|automation|design|network|audio|vision|os|3d\s+engine|cad\s*lab)|laboratorio\s+3d|ai\s*core|connessione\s+ai|communications|comms|agent\s+orchestrator|command\s+center|mission\s+control|3d\s+engine|control\s+room|development\s+studio)[.!?]*$/i.test(text)||/^(?:nel|in)\s+(?:dev\s*labs?|developer\s*labs?)\b/i.test(text)||/^(?:jarvis[, :.!-]*\s*)?(?:ricorda che|ricorda|memorizza che|salva in fog knowledge|cerca in fog knowledge|esegui automazione|crea automazione quando dico|pianifica|prepara un piano per|mostra lo stato del sistema|apri fog knowledge|mostra fog memory|cerca in fog memory|avvia ricerca|cerca sul web|esporta backup|scarica backup|avvia simulazione|esegui simulazione|crea tavola|apri tavola|crea progetto grafico)\b/i.test(text);
     if(ownerOnlyIntent&&!(await window.aetherEnsurePrimeAccess?.()))return actionReply(text,'Questa funzione è riservata al profilo proprietario verificato Fog user 2024 05.');
+    if(ownerOnlyIntent&&typeof window.JarvisPrimeWorkspace?.handleVoiceCommand==='function'){
+      const primeVoice=await window.JarvisPrimeWorkspace.handleVoiceCommand(text);
+      if(primeVoice?.handled)return actionReply(text,primeVoice.reply||'Operazione PRIME completata.');
+    }
+    if(/^(?:apri|mostra|attiva)\s+(?:fog\s+)?cad\s+lab[.!?]*$/i.test(text))return actionReply(text,'FOG CAD LAB è pianificato ma non ancora implementato. Il visualizzatore 3D e Fog Design sono disponibili; non li presento come CAD parametrico completo.');
+    if(voiceInitiated&&typeof window.JarvisPrimeWorkspace?.runVoiceAutomation==='function'){
+      const automation=await window.JarvisPrimeWorkspace.runVoiceAutomation(text);
+      if(automation)return actionReply(text,'Automazione '+automation.title+' eseguita: '+(automation.meta?.action||'azione autorizzata')+'.');
+    }
 
     if(/^(?:apri|mostra|attiva|entra\s+in|vai\s+in)\s+(?:jarvis\s+prime|prime\s+command\s+center|command\s+center|centro\s+di\s+comando|mission\s+control)[.!?]*$/i.test(text)){
       const result=typeof window.aetherOpenPrimeConsole==='function'?await window.aetherOpenPrimeConsole():{ok:false,message:'JARVIS PRIME non è disponibile in questa sessione.'};
       return actionReply(text,result.ok?'JARVIS PRIME è pronto. Centro di comando proprietario aperto.':(result.message||'Accesso JARVIS PRIME non disponibile.'));
     }
-    match=text.match(/^(?:apri|mostra|vai\s+in|entra\s+in)\s+(?:il\s+)?(?:fog\s+)?(memory|vault|radar|simulator|backup|watch|automation|audio|vision|traduzione|translation|design|network|3d\s+engine|development\s+studio|control\s+room|mission\s+control)[.!?]*$/i);
+    match=text.match(/^(?:apri|mostra|vai\s+in|entra\s+in)\s+(?:il\s+)?(?:fog\s+)?(memory|knowledge|vault|radar|simulator|backup|watch|automation|audio|vision|traduzione|translation|design|network|os|laboratorio\s+3d|ai\s*core|connessione\s+ai|comms|communications|3d\s+engine|development\s+studio|control\s+room|mission\s+control|agent\s+orchestrator)[.!?]*$/i);
     if(match){
       const key=match[1].toLowerCase().replace(/\s+/g,' ');
-      const ids={'memory':'memory','vault':'vault','radar':'radar','simulator':'simulator','backup':'backup','watch':'watch','automation':'automation','audio':'audio','vision':'vision','traduzione':'translation','translation':'translation','design':'design','network':'network','3d engine':'three-d','development studio':'development','control room':'control-room','mission control':'mission-control'};
+      const ids={'memory':'memory','knowledge':'knowledge','vault':'vault','radar':'radar','simulator':'simulator','backup':'backup','watch':'watch','automation':'automation','audio':'audio','vision':'vision','traduzione':'translation','translation':'translation','laboratorio 3d':'three-d','ai core':'ai-core','connessione ai':'ai-core','comms':'comms','communications':'comms','design':'design','network':'network','os':'fog-os','3d engine':'three-d','development studio':'development','control room':'control-room','mission control':'mission-control','agent orchestrator':'agent-orchestrator'};
       const result=typeof window.aetherOpenPrimeModule==='function'?await window.aetherOpenPrimeModule(ids[key]):{ok:false,message:'JARVIS PRIME non è disponibile in questa sessione.'};
       return actionReply(text,result?.ok?('Apro '+key.toUpperCase()+' nel centro di comando proprietario.'):(result?.message||'Il modulo richiesto non è disponibile.'));
     }
@@ -4422,7 +4431,7 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
   $('chatForm').addEventListener('submit',e=>{e.preventDefault();unlockVoiceAudio();const input=$('messageInput');const text=input.value.trim();if(!text)return;input.value='';if(enabled){pausedForReply=true;try{recognition?.stop();}catch(e){};}sendToAI(text,false);});
   $('messageInput').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('chatForm').requestSubmit();}});
   window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();installPrompt=event;toast('AETHER può essere installato dal menu del browser.');});
-  if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js?v=5175',{updateViaCache:'none'}).then(reg=>reg.update()).catch(()=>{}));
+  if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js?v=5190',{updateViaCache:'none'}).then(reg=>reg.update()).catch(()=>{}));
 
   // ---------------- PROCEDURAL JARVIS REACTOR / CANVAS 2D ----------------
   // One renderer only: a dense glowing sphere wrapped in luminous orbital strings.
@@ -4984,6 +4993,7 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
 </script>
 
 
+<script src="/prime-workspace.js"></script>
 <script>
 (() => {
   'use strict';
@@ -5090,7 +5100,8 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
         const description=document.createElement('p');description.textContent=module.description||'';
         card.append(tag,title,subtitle,description);
         const action=actionButtons[module.action||module.id];
-        if(action?.href){const link=document.createElement('a');link.className='subbtn';link.href=action.href;link.target='_blank';link.rel='noopener noreferrer';link.textContent=action.label;card.appendChild(link);}
+        if(module.workspace){const button=document.createElement('button');button.type='button';button.className='subbtn';button.textContent='APRI MODULO';button.addEventListener('click',async()=>{logActivity(module.id,module.title);const result=await window.JarvisPrimeWorkspace?.open(module.workspace);if(!result?.ok)showError(result?.message||'Modulo non disponibile.');});card.appendChild(button);}
+        else if(action?.href){const link=document.createElement('a');link.className='subbtn';link.href=action.href;link.target='_blank';link.rel='noopener noreferrer';link.textContent=action.label;card.appendChild(link);}
         else if(action?.click){const button=document.createElement('button');button.type='button';button.className='subbtn';button.textContent=action.label;button.addEventListener('click',()=>{logActivity(module.id,module.title);if(module.id==='mission-control'){action.click();return;}closeConsole();requestAnimationFrame(()=>action.click());});card.appendChild(button);}
         else {const button=document.createElement('button');button.type='button';button.className='subbtn';button.disabled=true;button.textContent='MODULO NON ANCORA ATTIVO';card.appendChild(button);}
         grid.appendChild(card);
@@ -5142,6 +5153,7 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
     const opened=await openConsole();if(!opened.ok)return opened;
     const module=manifest.find(item=>item.id===id);
     if(!module)return {ok:false,message:'Modulo proprietario non trovato.'};
+    if(module.workspace){const result=await window.JarvisPrimeWorkspace?.open(module.workspace);if(!result?.ok)return {ok:false,message:result?.message||'Modulo PRIME non disponibile.'};logActivity('open-module',module.title);return result;}
     const action=actionButtons[module.action||module.id];
     if(!action)return {ok:false,message:module.title+' è nel catalogo PRIME ma non è ancora attivo.'};
     if(action.viewerTicket){

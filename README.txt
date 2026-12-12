@@ -1,3 +1,39 @@
+AETHER / JARVIS PRIME 5.19.1 — ALL MODULES BASELINE
+=================================================
+
+Questa release aggiunge i workspace PRIME reali con verifica del proprietario lato server.
+
+- Per la persistenza cloud crea/associa Cloudflare D1 con binding AETHER_DB.
+- Esegui migrations/0001_memory.sql e poi migrations/0002_prime_workspace.sql.
+- Pubblica i file con functions/ nella root e public/ come output directory.
+- I comandi vocali PRIME sono documentati in RELEASE-5.19.1-ALL-PRIME-MODULES-VOICE.md.
+- Le funzioni parziali e non ancora implementate sono elencate nel rapporto TEST-REPORT-5.19.1.txt.
+- Gli altri utenti continuano a usare JARVIS Standard; PRIME richiede sessione proprietario verificata dal server.
+
+Test automatici: 217 superati (209 Python + 8 Node). Le prove dal vivo su Cloudflare, browser, microfono e provider AI restano da completare sul deployment effettivo.
+
+-------------------------------------------------
+DOCUMENTAZIONE STORICA
+-------------------------------------------------
+
+AETHER / JARVIS PRIME 5.19.0 — OWNER WORKSPACE
+
+RELEASE 5.19.0 — MODULI PRIME OPERATIVI
+- Tutti i moduli PRIME sono accessibili soltanto al proprietario verificato dal server tramite sessione HMAC. Il solo nome visualizzato non concede i privilegi.
+- Il sito resta quello pubblico AETHER/JARVIS; gli altri profili non ricevono il catalogo o le API workspace PRIME.
+- Nuova Pages Function /api/owner/workspace e migrazione migrations/0002_prime_workspace.sql. Richiede D1 binding AETHER_DB.
+- Moduli operativi: Agent Orchestrator (pianificazione e tracking, non esecuzione autonoma di comandi), Fog Memory, Fog Knowledge, Fog Radar, Fog Automation (allowlist di azioni), Fog Vault cifrato lato browser, Fog Backup manuale, Fog Simulator massa-molla, Fog Design SVG, Fog Network diagnostica browser/backend, Fog Watch e Fog OS dashboard.
+- Moduli collegati all'app esistente: AI Core, Development Studio, 3D Viewer, Communications/Google Chat webhook in uscita, Audio, Vision, Translation e Control Room.
+- Limiti: il viewer 3D non è un CAD parametrico; Design è un editor SVG leggero; Simulator include per ora un solo oscillatore; Radar restituisce risultati del motore di ricerca e non certifica le fonti; Memory/Knowledge/Automation/Vault/Backup cloud richiedono D1; Control Room e Development Studio dipendono dal dispositivo/server locale e dai permessi del browser. FOG CAD LAB avanzato è pianificato e non viene mostrato come attivo.
+- Il Vault cifra nel browser con AES-GCM/PBKDF2; la password non viene inviata né salvata dal server.
+
+INSTALLAZIONE PRIME 5.19.0
+1. Sostituisci i file su GitHub mantenendo functions/ nella root e public/ come output.
+2. Crea un database D1, esegui migrations/0001_memory.sql e migrations/0002_prime_workspace.sql in quest'ordine.
+3. Associa il binding AETHER_DB in Pages → Settings → Functions → D1 database bindings.
+4. Pubblica main e verifica FOG WATCH. Non rigenerare i Secrets owner già configurati.
+5. Esegui npm test, npm run check:js, npm run check:python e npm run check:pages. Le verifiche automatiche non sostituiscono il test sul deployment e sul database D1 reale.
+
 AETHER/JARVIS 5.18.0 — OWNER PRIME PRIVATE COMMAND CENTER
 
 AETHER/JARVIS 5.18.3 — AI HORDE CLOUD API + RIPRISTINO COMANDI MANUALI

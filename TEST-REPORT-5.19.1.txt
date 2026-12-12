@@ -1,0 +1,53 @@
+AETHER / JARVIS PRIME 5.19.1 — TEST REPORT
+
+AUTOMATED TESTS
+- Python unittest: 209 passed, 0 failed.
+- Node.js runtime tests: 8 passed, 0 failed.
+- Total automated test cases: 217 passed, 0 failed.
+
+STATIC / BUILD CHECKS
+- npm run check:js: PASS (Cloudflare Functions, inline scripts, PRIME workspace module, 3D viewer ES module).
+- npm run check:python: PASS (server.py, launcher.py, stop.py compile).
+- npm run check:pages: PASS (10 synchronized public assets, Pages Functions and viewer ticket present).
+- SQLite migration syntax: PASS for migrations/0001_memory.sql followed by migrations/0002_prime_workspace.sql.
+- Public assets synchronized: index.html and prime-workspace.js match root copies.
+
+RUNTIME TESTS
+- Same-origin policy rejects foreign origins.
+- Signed owner session required; random or different-user sessions rejected.
+- D1 binding absence returns explicit D1_NOT_CONFIGURED.
+- Owner can save/read private workspace items.
+- D1 records are owner-scoped.
+- Vault plaintext rejected by server; ciphertext prefix required.
+- Automation actions outside allow-list rejected.
+- Task provider/state metadata persists.
+
+IMPLEMENTED MODULES / BASELINES
+- Agent Orchestrator: AI-assisted plan generation through configured provider, persisted steps, manual progress tracking; does not execute external actions autonomously.
+- Fog Memory: private D1 notes and text search.
+- Fog Knowledge: private D1 archive, text search, import of supported text-based files up to 200 KB.
+- Fog Radar: explicit web research with source links.
+- Fog Automation: voice trigger phrases for allow-listed app/module actions only.
+- Fog Vault: browser-side AES-GCM encryption; server stores ciphertext only.
+- Fog Backup: manual JSON export/import of PRIME workspace records.
+- Fog Simulator: damped mass-spring numerical simulation with CSV export.
+- Fog Design: basic SVG artboard, preview, export and save to Knowledge.
+- Fog Network: browser/backend connectivity diagnostics; no LAN scanning.
+- Fog Watch: on-demand service and binding health check; no continuous monitoring.
+- Fog OS: owner service overview and links to modules.
+- Existing AI Core, 3D viewer, Development Studio, Audio, Vision, Translation, Communications and Control Room are opened via existing app modules.
+
+KNOWN LIMITATIONS
+- Requires Cloudflare D1 binding named AETHER_DB and migrations 0001_memory.sql + 0002_prime_workspace.sql for persistent workspace modules.
+- Advanced parametric CAD/assemblies are not implemented; FOG CAD LAB remains explicitly planned.
+- The 3D module is a model viewer/importer, not a full CAD modeller.
+- Fog Design is not a full layered vector graphics editor.
+- Fog Simulator currently contains one mass-spring-damper model only.
+- Fog Knowledge uses text search, not vector embeddings/semantic retrieval.
+- Orchestrator plans and tracks tasks; it does not autonomously operate the PC or execute arbitrary shell commands.
+- Fog Watch is on-demand, not a background scheduler.
+- Fog Backup is manual, not scheduled.
+- Fog Network does not scan local networks.
+- Fog Vision does not identify people.
+- Google Chat is outbound webhook only; no conversational Google Chat bot is included.
+- Browser, live AI provider, actual Google Chat webhook, microphone and production Cloudflare deployment were not exercised in this environment.

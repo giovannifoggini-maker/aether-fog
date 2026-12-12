@@ -65,18 +65,21 @@ Per il Web Serial servono un contesto sicuro HTTPS, un browser desktop che suppo
 
 Nel deployment Pages il flash USB funziona direttamente dal browser, ma il server Python desktop non è presente. Per questo la gestione dei profili remoti/OTA rimane nel launcher Windows. Non esporre l'agente OTA su Internet e non configurare port forwarding.
 
-## 5. Memoria Cloudflare persistente (facoltativa)
+## 5. Database D1 richiesto per i moduli PRIME persistenti
 
-Senza D1 e Access, AETHER usa la memoria locale del browser. Per una memoria associata all'identità Cloudflare:
+JARVIS PRIME verifica sempre il token proprietario lato server. Per rendere persistenti FOG MEMORY, FOG KNOWLEDGE, FOG AUTOMATION, FOG VAULT e FOG BACKUP serve un database D1 associato al progetto Pages.
 
-1. Crea un database D1, ad esempio `AETHER_DB`.
-2. Nel progetto Pages aggiungi il binding D1 con **Variable name / binding** `AETHER_DB` e seleziona il database.
-3. Esegui lo schema `migrations/0001_memory.sql` sul database.
-4. Configura una policy Cloudflare Access che protegga il dominio Pages.
-5. Aggiungi le variabili Pages `CF_ACCESS_TEAM_DOMAIN` (solo hostname del team, senza `https://`) e `CF_ACCESS_AUD` (Application Audience Tag).
-6. Verifica che la pagina si apra attraverso il flusso Access. Se la memoria D1 non è disponibile, l'app mantiene il fallback `localStorage` del browser.
+1. Cloudflare Dashboard → **Storage & databases → D1 SQL Database** → Create database (per esempio `aether-prime`).
+2. Apri il database e la sua console SQL. Esegui nell'ordine il contenuto completo di `migrations/0001_memory.sql` e poi `migrations/0002_prime_workspace.sql`.
+3. Apri **Workers & Pages → progetto AETHER/JARVIS → Settings → Functions → D1 database bindings**.
+4. Aggiungi il binding con **Variable name** `AETHER_DB` e seleziona il database appena creato. Salva e crea un nuovo deployment.
+5. Apri JARVIS PRIME → FOG WATCH. Il servizio deve riportare il binding D1 come configurato; prova a salvare una memoria e a ricaricare la pagina.
 
-Non inserire chiavi API o token nei file pubblici del repository. La configurazione Access/D1 è opzionale e non è richiesta per il motore IA locale.
+`AETHER_DB` è un binding, non un Secret. Non inserire il nome del database nel codice pubblico. Il vecchio endpoint memoria conversazionale può continuare a richiedere Cloudflare Access (`CF_ACCESS_TEAM_DOMAIN` e `CF_ACCESS_AUD`); il nuovo workspace PRIME usa invece la sessione HMAC proprietaria e non richiede Access per ogni record.
+
+Senza D1, i moduli che richiedono persistenza mostrano un messaggio esplicito e non simulano un salvataggio riuscito. FOG DESIGN e FOG SIMULATOR funzionano localmente nel browser; FOG NETWORK controlla solo la connessione browser/AETHER, senza scansioni LAN.
+
+Non inserire chiavi API o token nei file pubblici del repository. Le chiavi dei provider AI restano nella configurazione AI già esistente e vengono inviate al backend solo per la richiesta corrente.
 
 ## 6. Build firmware T-Embed da GitHub
 
@@ -122,3 +125,29 @@ Il codice proprietario non viene inserito nei file pubblici. La funzione Gmail a
 ## Google Chat
 
 Questa release mantiene esclusivamente il webhook in uscita `GOOGLE_CHAT_WEBHOOK_URL`: AETHER/JARVIS può pubblicare messaggi e report nello spazio collegato. Non è incluso un bot conversazionale e il sito non riceve né legge i messaggi scritti in Google Chat.
+
+## JARVIS PRIME 5.19.0 — Workspace proprietario
+
+- Aggiunta Pages Function `/api/owner/workspace`, protetta da sessione HMAC e same-origin, con dati sempre filtrati per il subject proprietario.
+- Applicare `migrations/0002_prime_workspace.sql` al database D1 associato al binding `AETHER_DB`.
+- `prime-workspace.js` contiene gli strumenti PRIME: orchestratore di piani, memoria, knowledge base, radar, macro vocali consentite, Vault cifrato browser-side, backup manuale, simulatore oscillatore, tavola SVG, diagnostica rete e Fog OS dashboard.
+- FOG VAULT usa AES-GCM con chiave derivata da password tramite PBKDF2; il server riceve solo il ciphertext. La password non viene conservata.
+- L'orchestratore genera piani con il provider già configurato nel browser; se non trova un provider usa un piano preliminare non AI e lo dichiara. I passaggi sono tracciati, non esegue comandi di sistema arbitrari.
+- FOG RADAR richiama la ricerca web soltanto su comando. FOG NETWORK non esegue scansioni LAN.
+- Development Studio resta dipendente dal server desktop locale; FOG 3D resta un viewer, non un CAD parametrico completo.
+
+
+## 8. Comandi vocali PRIME (owner)
+Dopo aver verificato il profilo proprietario e configurato `AETHER_DB`, puoi usare comandi come:
+- `Jarvis, ricorda che ...`
+- `Jarvis, cerca in Fog Memory ...`
+- `Jarvis, salva in Fog Knowledge: ...`
+- `Jarvis, avvia ricerca su ...`
+- `Jarvis, pianifica ...`
+- `Jarvis, crea automazione quando dico ... apri Fog Radar`
+- `Jarvis, esegui automazione ...`
+- `Jarvis, esporta backup`
+- `Jarvis, avvia simulazione`
+- `Jarvis, crea tavola ...`
+
+Le automazioni vocali possono eseguire soltanto azioni della lista consentita (apertura moduli e controllo stato); non possono eseguire codice arbitrario, shell, cancellazioni o pubblicazioni. Il riconoscimento vocale dipende dal supporto del browser e dai permessi microfono.

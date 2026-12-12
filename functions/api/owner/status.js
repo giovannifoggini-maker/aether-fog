@@ -18,6 +18,7 @@ export async function onRequestGet({ request, env }) {
       googleChatConfigured: /^https:\/\/chat\.googleapis\.com\/v1\/spaces\/[^/?#]+\/messages\?/.test(String(env.GOOGLE_CHAT_WEBHOOK_URL || '')),
       gmailConfigured: !!String(env.GMAIL_WEBHOOK_URL || ''),
       cloudMemoryBound: !!env.AETHER_DB,
+      primeWorkspaceBound: !!env.AETHER_DB,
       ownerSessionValid: true
     }
   });
