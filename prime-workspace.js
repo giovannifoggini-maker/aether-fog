@@ -4,7 +4,7 @@
   const AI_PROFILES_KEY = 'aether.cloud.ai.profiles.v2';
   const AI_ACTIVE_KEY = 'aether.cloud.ai.active.v2';
   const $ = (id) => document.getElementById(id);
-  const state = { active: '', items: [], panel: null, working: false, pendingRadarQuery: '', pendingMemoryQuery: '', pendingKnowledgeQuery: '', pendingDesignTitle: '', automationCache: [], automationCacheUntil: 0, scanner: null, qr: null, imageLab: null, pdfLab: null, converter: null };
+  const state = { active: '', items: [], panel: null, working: false, pendingRadarQuery: '', pendingMemoryQuery: '', pendingKnowledgeQuery: '', pendingDesignTitle: '', pendingUniversalQuery: '', automationCache: [], automationCacheUntil: 0, scanner: null, qr: null, imageLab: null, pdfLab: null, converter: null };
   const MODULES = {
     'agent-orchestrator': ['AGENT ORCHESTRATOR', 'Pianifica attività in passi verificabili. Le azioni esterne richiedono un modulo autorizzato.'],
     'cad-lab': ['FOG CAD LAB', 'Modellazione parametrica di solidi, trasformazioni, salvataggio D1 ed esportazione STL/GLB.'],
@@ -25,6 +25,13 @@
     design: ['FOG DESIGN', 'Tavola vettoriale SVG con forme, testo, anteprima ed esportazione.'],
     network: ['FOG NETWORK', 'Diagnostica della connessione del browser e dei servizi AETHER; non esegue scansioni LAN.'],
     watch: ['FOG WATCH', 'Controllo su richiesta della sessione e dei servizi configurati.'],
+    'memory-graph': ['FOG MEMORY GRAPH', 'Visualizzazione dei collegamenti lessicali tra memorie e documenti archiviati.'],
+    'reasoning-lab': ['FOG REASONING LAB', 'Analisi strutturata con il provider AI selezionato.'],
+    'agent-factory': ['FOG AGENT FACTORY', 'Catalogo privato di profili e istruzioni per agenti specializzati.'],
+    'personal-manager': ['FOG PERSONAL MANAGER', 'Attività, priorità e scadenze personali salvate in D1.'],
+    'universal-search': ['FOG UNIVERSAL SEARCH', 'Ricerca trasversale nel workspace PRIME proprietario.'],
+    'activity-stream': ['FOG ACTIVITY STREAM', 'Cronologia locale delle attività PRIME.'],
+    'trust-layer': ['FOG TRUST LAYER', 'Verifica autorizzazioni e disponibilità dei servizi.'],
     'fog-os': ['FOG OS', 'Pannello unificato per lo stato e l’apertura dei moduli proprietari.']
   };
   const ALLOWED_AUTOMATIONS = {
@@ -353,6 +360,165 @@
       }
       notice('Ripristinati ' + imported + ' elementi.');
     }));
+  }
+  async function renderUniversalSearch(body) {
+    const panel = box(body, 'RICERCA IN TUTTO IL WORKSPACE PRIME');
+    const query = addField(panel, 'PAROLA O FRASE', nodeInput('Cerca in memoria, knowledge, attività, piani e titoli Vault', state.pendingUniversalQuery || ''));
+    state.pendingUniversalQuery = '';
+    const results = el('div', { class: 'prime-workspace-list' }); panel.append(results);
+    const run = async () => {
+      const term = query.value.trim();
+      if (term.length < 2) throw new Error('Inserisci almeno due caratteri per cercare.');
+      results.replaceChildren(el('p', {}, 'Ricerca nell’archivio privato…'));
+      const items = await list('all', term);
+      results.replaceChildren();
+      if (!items.length) { results.append(el('p', {}, 'Nessun risultato trovato negli elementi disponibili.')); return; }
+      itemList(results, items, async id => { await remove(id); await run(); notice('Elemento eliminato dall’archivio.'); });
+      notice(items.length + ' risultati trovati nel workspace D1.');
+    };
+    panel.append(button('CERCA IN PRIME', run));
+    if (query.value.trim().length >= 2) await run();
+  }
+  async function renderActivityStream(body) {
+    const panel = box(body, 'CRONOLOGIA ATTIVITÀ DEL BROWSER');
+    const filter = addField(panel, 'FILTRO', nodeInput('Filtra per azione o descrizione'));
+    const results = el('div', { class: 'prime-workspace-list' }); panel.append(results);
+    const refresh = () => {
+      let rows = [];
+      try { rows = JSON.parse(localStorage.getItem('foglabs.jarvis.prime.activity.v1') || '[]'); } catch { rows = []; }
+      if (!Array.isArray(rows)) rows = [];
+      const q = filter.value.trim().toLocaleLowerCase('it-IT');
+      rows = rows.filter(row => !q || (String(row.action || '') + ' ' + String(row.label || '')).toLocaleLowerCase('it-IT').includes(q)).slice(-40).reverse();
+      results.replaceChildren();
+      if (!rows.length) results.append(el('p', {}, 'Nessuna attività registrata nel browser.'));
+      for (const row of rows) {
+        const item = el('article', { class: 'prime-workspace-item' });
+        item.append(el('b', {}, String(row.label || row.action || 'Attività')), el('p', {}, String(row.action || 'evento') + ' · ' + (row.at ? new Date(row.at).toLocaleString('it-IT') : 'data non disponibile')));
+        results.append(item);
+      }
+      notice(rows.length + ' eventi mostrati. La cronologia è locale a questo browser.');
+    };
+    filter.addEventListener('input', refresh);
+    panel.append(button('AGGIORNA', refresh), button('SVUOTA CRONOLOGIA LOCALE', () => {
+      if (!confirm('Eliminare la cronologia PRIME salvata in questo browser?')) return;
+      localStorage.removeItem('foglabs.jarvis.prime.activity.v1'); refresh();
+    }));
+    refresh();
+  }
+  async function renderTrustLayer(body) {
+    const panel = box(body, 'VERIFICA FIDUCIA E SERVIZI');
+    const results = el('div', { class: 'prime-workspace-list' }); panel.append(results);
+    const run = async () => {
+      results.replaceChildren(el('p', {}, 'Verifica sessione, backend e database…'));
+      const [status, health] = await Promise.all([ownerFetch('/api/owner/status'), ownerFetch('/api/owner/health')]);
+      results.replaceChildren();
+      const rows = [
+        ['Sessione proprietario', 'VALIDA'],
+        ['API AETHER', 'RAGGIUNGIBILE'],
+        ['D1 workspace', status.services?.primeWorkspaceBound ? 'CONFIGURATO' : 'NON CONFIGURATO'],
+        ['Memoria cloud', status.services?.cloudMemoryBound ? 'CONFIGURATA' : 'NON CONFIGURATA'],
+        ['Google Chat webhook', status.services?.googleChatConfigured ? 'CONFIGURATO' : 'NON CONFIGURATO'],
+        ['Verifica eseguita', new Date().toLocaleString('it-IT')]
+      ];
+      for (const [label, value] of rows) results.append(el('article', { class: 'prime-workspace-item' }, label + ' · ' + value));
+      for (const check of health.checks || []) results.append(el('article', { class: 'prime-workspace-item' }, String(check.label || 'Controllo') + ' · ' + String(check.detail || check.state || '')));
+      notice('Verifica completata. I servizi non configurati sono indicati senza tentare di aggirare i relativi requisiti.');
+    };
+    panel.append(button('ESEGUI VERIFICA', run));
+    await run();
+  }
+  async function renderPersonalManager(body) {
+    const form = box(body, 'NUOVA ATTIVITÀ');
+    const title = addField(form, 'ATTIVITÀ', nodeInput('Es. Verificare il nuovo deployment'));
+    const detail = addField(form, 'NOTE', nodeArea('Descrizione e prossimi passaggi…'));
+    const due = addField(form, 'SCADENZA (FACOLTATIVA)', nodeInput('', '', 'datetime-local'));
+    const priority = el('select', { class: 'prime-workspace-input' });
+    for (const [v, label] of [['normal','Normale'],['high','Alta'],['low','Bassa']]) priority.append(el('option', { value: v }, label));
+    addField(form, 'PRIORITÀ', priority);
+    form.append(button('SALVA ATTIVITÀ', async () => {
+      const name = title.value.trim(); if (name.length < 3) throw new Error('Inserisci un titolo di almeno 3 caratteri.');
+      await save({ kind: 'task', title: name, content: detail.value.trim() || name, meta: { steps: [], provider: 'personal-manager', state: 'planned', dueAt: due.value || '', priority: priority.value } });
+      title.value = ''; detail.value = ''; due.value = ''; await open('personal-manager'); notice('Attività salvata nel workspace PRIME.');
+    }));
+    const listing = box(body, 'ATTIVITÀ SALVATE');
+    const items = (await list('task')).filter(item => item.meta?.provider === 'personal-manager');
+    if (!items.length) listing.append(el('p', {}, 'Nessuna attività personale.'));
+    for (const item of items) {
+      const row = el('article', { class: 'prime-workspace-item' });
+      const dueText = item.meta?.dueAt ? new Date(item.meta.dueAt).toLocaleString('it-IT') : 'Nessuna scadenza';
+      row.append(el('b', {}, item.title), el('p', {}, item.content + '\nPriorità: ' + (item.meta?.priority || 'normal') + ' · Scadenza: ' + dueText + ' · Stato: ' + (item.meta?.state || 'planned')));
+      row.append(button('COMPLETA', async () => { await save({ ...item, meta: { ...item.meta, state: 'completed' } }); await open('personal-manager'); notice('Attività completata.'); }));
+      row.append(button('ELIMINA', async () => { await remove(item.id); await open('personal-manager'); notice('Attività eliminata.'); })); listing.append(row);
+    }
+  }
+  async function renderAgentFactory(body) {
+    const form = box(body, 'DEFINISCI UN PROFILO AGENTE');
+    const name = addField(form, 'NOME AGENTE', nodeInput('Es. Analista tecnico'));
+    const role = addField(form, 'RUOLO', nodeInput('Es. Analizza requisiti e documentazione'));
+    const instructions = addField(form, 'ISTRUZIONI', nodeArea('Regole, limiti, fonti e formato dei risultati…'));
+    form.append(button('SALVA PROFILO AGENTE', async () => {
+      if (name.value.trim().length < 2 || role.value.trim().length < 5 || instructions.value.trim().length < 10) throw new Error('Completa nome, ruolo e istruzioni (almeno 10 caratteri).');
+      await save({ kind: 'knowledge', title: 'AGENT PROFILE · ' + name.value.trim(), content: 'RUOLO: ' + role.value.trim() + '\nISTRUZIONI: ' + instructions.value.trim(), meta: { type: 'agent-definition', role: role.value.trim(), createdBy: 'Fog user 2024 05' } });
+      name.value = ''; role.value = ''; instructions.value = ''; await open('agent-factory'); notice('Profilo agente archiviato. Questa versione salva le definizioni; non avvia ancora agenti autonomi.');
+    }));
+    const listing = box(body, 'PROFILI ARCHIVIATI');
+    const agents = (await list('knowledge')).filter(item => item.meta?.type === 'agent-definition');
+    if (!agents.length) listing.append(el('p', {}, 'Nessun profilo agente salvato.'));
+    for (const item of agents) {
+      const row = el('article', { class: 'prime-workspace-item' }); row.append(el('b', {}, item.title), el('p', {}, item.content));
+      row.append(button('ELIMINA', async () => { await remove(item.id); await open('agent-factory'); })); listing.append(row);
+    }
+    const info = box(body, 'STATO'); info.append(el('p', {}, 'FOG AGENT FACTORY conserva profili e istruzioni. Il runtime multi-agente con esecuzione coordinata è ancora in sviluppo e non viene simulato.'));
+  }
+  async function askPrimeAI(systemPrompt, userPrompt) {
+    const profiles = JSON.parse(localStorage.getItem(AI_PROFILES_KEY) || '{}');
+    const activeId = localStorage.getItem(AI_ACTIVE_KEY) || 'aihorde';
+    const config = profiles?.[activeId] || {};
+    if (!config.api_key || !config.model) throw new Error('Configura prima un provider AI in AI Core.');
+    const response = await fetch('/api/ai/chat', {
+      method: 'POST', credentials: 'same-origin', cache: 'no-store',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({ provider: activeId, model: config.model, api_key: config.api_key, base_url: config.base_url || '', max_tokens: 1200, temperature: 0.25, stream: false,
+        messages: [{ role: 'system', content: systemPrompt }, { role: 'user', content: userPrompt }] })
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok || !data.content) throw new Error(data.error || data.message || 'Il provider AI non ha restituito una risposta.');
+    return String(data.content);
+  }
+  async function renderReasoningLab(body) {
+    const form = box(body, 'ANALISI STRUTTURATA');
+    const goal = addField(form, 'DOMANDA / DECISIONE', nodeArea('Descrivi la decisione o il problema da analizzare…'));
+    const constraints = addField(form, 'VINCOLI E CRITERI', nodeArea('Budget, requisiti, tempi, criteri di confronto…'));
+    const output = box(body, 'RISULTATO');
+    const result = el('pre', { class: 'prime-workspace-item' }, 'Nessuna analisi eseguita.'); output.append(result);
+    let last = '';
+    form.append(button('ANALIZZA CON AI', async () => {
+      if (goal.value.trim().length < 8) throw new Error('Descrivi una domanda di almeno 8 caratteri.');
+      notice('Analisi in corso con il provider AI selezionato…');
+      last = await askPrimeAI('Sei FOG REASONING LAB. Rispondi in italiano con: problema, ipotesi, 2-3 opzioni, vantaggi, limiti, rischi non tecnici, dati mancanti e prossimi controlli. Non inventare verifiche, non eseguire azioni e dichiara l’incertezza.', 'DOMANDA: ' + goal.value.trim() + '\nVINCOLI: ' + constraints.value.trim());
+      result.textContent = last; notice('Analisi completata. Nessuna operazione esterna è stata eseguita.');
+    }));
+    output.append(button('SALVA IN FOG KNOWLEDGE', async () => { if (!last) throw new Error('Prima esegui un’analisi.'); await save({ kind: 'knowledge', title: 'Reasoning · ' + goal.value.trim().slice(0, 100), content: last, meta: { source: 'fog-reasoning-lab' } }); notice('Analisi salvata in Fog Knowledge.'); }));
+  }
+  async function renderMemoryGraph(body) {
+    const panel = box(body, 'GRAFO DELLE MEMORIE');
+    const results = el('div', { class: 'prime-workspace-list' }); panel.append(results);
+    const items = (await list('memory')).slice(0, 14);
+    if (!items.length) { results.append(el('p', {}, 'Non ci sono ancora memorie da visualizzare. Aggiungi elementi in Fog Memory.')); return; }
+    const svgNS = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(svgNS, 'svg'); svg.setAttribute('viewBox', '0 0 760 520'); svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', 'Grafo lessicale delle memorie'); svg.classList.add('prime-workspace-chart');
+    const cx=380, cy=255, radius=185; const points=items.map((item,index)=>({item,x:cx+Math.cos(index/items.length*Math.PI*2)*radius,y:cy+Math.sin(index/items.length*Math.PI*2)*radius}));
+    const tokens = item => new Set((String(item.title+' '+item.content).toLocaleLowerCase('it-IT').match(/[a-zàèéìòù0-9]{4,}/g)||[]).filter(token=>!['della','delle','dello','questo','questa','progetto','jarvis','foglabs','sono','come','dopo','dalla'].includes(token)));
+    const tokenSets=points.map(point=>tokens(point.item));
+    for(let i=0;i<points.length;i++)for(let j=i+1;j<points.length;j++){
+      const common=[...tokenSets[i]].filter(token=>tokenSets[j].has(token));
+      if(common.length){const line=document.createElementNS(svgNS,'line');line.setAttribute('x1',points[i].x);line.setAttribute('y1',points[i].y);line.setAttribute('x2',points[j].x);line.setAttribute('y2',points[j].y);line.setAttribute('stroke','#9a7444');line.setAttribute('stroke-opacity',String(Math.min(.65,.16+common.length*.09)));line.setAttribute('stroke-width',String(Math.min(4,1+common.length*.4)));svg.append(line);}
+    }
+    for(const point of points){
+      const circle=document.createElementNS(svgNS,'circle');circle.setAttribute('cx',point.x);circle.setAttribute('cy',point.y);circle.setAttribute('r','13');circle.setAttribute('fill','#c78c42');circle.setAttribute('stroke','#ffe0a6');circle.setAttribute('stroke-width','1.5');svg.append(circle);
+      const text=document.createElementNS(svgNS,'text');text.setAttribute('x',point.x);text.setAttribute('y',point.y+29);text.setAttribute('text-anchor','middle');text.setAttribute('fill','#e7d2b2');text.setAttribute('font-size','10');text.textContent=String(point.item.title||'Memoria').slice(0,25);svg.append(text);
+    }
+    results.append(svg,el('p',{},items.length+' memorie visualizzate. I collegamenti sono basati su parole condivise, non su embeddings o relazioni semantiche certificate.'));
   }
   async function renderSimulator(body) {
     const form = box(body, 'OSCILLATORE MASSA – MOLLA SMORZATO');
@@ -916,6 +1082,13 @@
       else if (id === 'network') await renderNetwork(body);
       else if (id === 'watch') await renderWatch(body);
       else if (id === 'fog-os') await renderOS(body);
+      else if (id === 'universal-search') await renderUniversalSearch(body);
+      else if (id === 'activity-stream') await renderActivityStream(body);
+      else if (id === 'trust-layer') await renderTrustLayer(body);
+      else if (id === 'personal-manager') await renderPersonalManager(body);
+      else if (id === 'agent-factory') await renderAgentFactory(body);
+      else if (id === 'reasoning-lab') await renderReasoningLab(body);
+      else if (id === 'memory-graph') await renderMemoryGraph(body);
       else throw new Error('Modulo workspace non implementato.');
       window.dispatchEvent(new CustomEvent('aether:prime-module-opened', { detail: { id } }));
       return { ok: true, message: MODULES[id][0] + ' aperto.' };
@@ -951,6 +1124,57 @@
   }
   async function handleVoiceCommand(text) {
     const value = String(text || '').trim(); let match;
+    if (/^(?:jarvis[, :.!-]*\s*)?(?:attiva|avvia|entra in) (?:la )?modalit[aà] professionista[.!?]*$/i.test(value)) {
+      const result = await window.aetherSetProfessionalMode?.(true);
+      return { handled:true, reply:result?.ok ? 'Modalità professionista attivata.' : (result?.message || 'Non è stato possibile attivare la modalità professionista.') };
+    }
+    if (/^(?:jarvis[, :.!-]*\s*)?(?:esci|disattiva|spegni) (?:dalla )?modalit[aà] professionista[.!?]*$/i.test(value)) {
+      const result = await window.aetherSetProfessionalMode?.(false);
+      return { handled:true, reply:result?.message || 'Modalità professionista disattivata.' };
+    }
+    if (/^(?:jarvis[, :.!-]*\s*)?(?:arresto di emergenza|emergency stop|ferma tutto prime)[.!?]*$/i.test(value)) {
+      const result = window.aetherPrimeEmergencyStop?.();
+      return { handled:true, reply:result?.message || 'Arresto di emergenza eseguito.' };
+    }
+    const ownerModuleAliases = {
+      'fog autopilot x':'agent-orchestrator','autopilot x':'agent-orchestrator',
+      'fog multi brain':'ai-core','multi brain':'ai-core',
+      'fog memory graph':'memory-graph','memory graph':'memory-graph',
+      'fog predict':'fog-predict','fog reasoning lab':'reasoning-lab','reasoning lab':'reasoning-lab',
+      'fog agent factory':'agent-factory','agent factory':'agent-factory',
+      'fog context engine':'memory','context engine':'memory','fog self diagnostic':'watch','self diagnostic':'watch',
+      'fog cad pro':'cad-lab','cad pro':'cad-lab','fog 3d scanner pro':'fog-3d-scanner-pro',
+      'fog mesh repair':'fog-mesh-repair','mesh repair':'fog-mesh-repair','fog pcb studio':'fog-pcb-studio','pcb studio':'fog-pcb-studio',
+      'fog electronics sim':'circuits','electronics sim':'circuits','fog physics engine':'simulator','physics engine':'simulator',
+      'fog material lab':'cad-lab','material lab':'cad-lab','fog 3d print prep':'fog-3d-print-prep',
+      'fog desktop pilot':'fog-desktop-pilot','desktop pilot':'fog-desktop-pilot','fog code factory':'development','code factory':'development',
+      'fog debug pro':'development','debug pro':'development','fog git intelligence':'fog-git-intelligence','git intelligence':'fog-git-intelligence',
+      'fog deploy control':'fog-deploy-control','deploy control':'fog-deploy-control','fog api tester':'fog-api-tester','api tester':'fog-api-tester',
+      'fog database studio':'fog-database-studio','database studio':'fog-database-studio','fog security audit':'fog-security-audit','security audit':'fog-security-audit',
+      'fog document scanner':'scanner','document scanner':'scanner','fog ocr intelligence':'scanner','ocr intelligence':'scanner',
+      'fog object vision':'vision','object vision':'vision','fog video analyzer':'fog-video-analyzer','video analyzer':'fog-video-analyzer',
+      'fog room mapper':'fog-room-mapper','room mapper':'fog-room-mapper','fog image forensics':'fog-image-forensics','image forensics':'fog-image-forensics',
+      'fog personal manager':'personal-manager','personal manager':'personal-manager','fog calendar intelligence':'fog-calendar-intelligence','calendar intelligence':'fog-calendar-intelligence',
+      'fog mail assistant':'comms','mail assistant':'comms','fog report engine':'comms','report engine':'comms',
+      'fog translator live':'translation','translator live':'translation','fog workflow replay':'automation','workflow replay':'automation',
+      'fog holo display':'fog-holo-display','holo display':'fog-holo-display','fog command wall':'fog-os','command wall':'fog-os',
+      'fog smart environment':'control-room','smart environment':'control-room','fog prime emergency':'prime-emergency',
+      'fog universal search':'universal-search','universal search':'universal-search','fog activity stream':'activity-stream','activity stream':'activity-stream',
+      'fog trust layer':'trust-layer','trust layer':'trust-layer','fog global radar':'radar','global radar':'radar','fog radar':'radar','radar':'radar','fog voice memory':'memory','voice memory':'memory','fog visual desktop':'fog-visual-desktop','visual desktop':'fog-visual-desktop'
+    };
+    const openAlias = value.match(/^(?:jarvis[, :.!-]*\s*)?(?:apri|mostra|attiva|entra in|vai in) (?:il |la |lo )?(.+?)[.!?]*$/i);
+    if (openAlias) {
+      const alias = normalize(openAlias[1]);
+      const target = ownerModuleAliases[alias];
+      if (target) {
+        if (target === 'fog-predict' || target === 'fog-3d-scanner-pro' || target === 'fog-mesh-repair' || target === 'fog-pcb-studio' || target === 'fog-3d-print-prep' || target === 'fog-desktop-pilot' || target === 'fog-git-intelligence' || target === 'fog-deploy-control' || target === 'fog-api-tester' || target === 'fog-database-studio' || target === 'fog-security-audit' || target === 'fog-video-analyzer' || target === 'fog-room-mapper' || target === 'fog-image-forensics' || target === 'fog-calendar-intelligence' || target === 'fog-holo-display' || target === 'fog-visual-desktop' || target === 'fog-3d-print-prep') {
+          return { handled:true, reply:'Il modulo richiesto è presente nel catalogo PRIME, ma è ancora in sviluppo: non lo apro come se fosse già operativo.' };
+        }
+        if (target === 'prime-emergency') { const result=window.aetherPrimeEmergencyStop?.(); return {handled:true,reply:result?.message || 'Arresto di emergenza completato.'}; }
+        const result = await window.aetherOpenPrimeModule?.(target);
+        return { handled:true, reply:result?.ok ? 'Apro il modulo richiesto nel Command Center PRIME.' : (result?.message || 'Il modulo richiesto non è disponibile.') };
+      }
+    }
     if (/^(?:jarvis[, :.!-]*\s*)?(?:apri|mostra|attiva|entra in)\s+(?:fog\s+)?(?:scan(?:ner)?(?:\s+lab)?|scanner documenti)[.!?]*$/i.test(value)) {
       await open('scanner'); return { handled: true, reply: 'FOG SCAN LAB è pronto. Puoi caricare un documento o avviare la fotocamera.' };
     }

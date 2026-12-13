@@ -1,13 +1,17 @@
-AETHER / JARVIS PRIME 5.21.0 — 3D VIEWER + TOOL SUITE
+AETHER / JARVIS PRIME 5.22.0 — PROFESSIONAL EXPANSION
 ==================================================
 
-La release 5.21.0 corregge l'apertura del 3D Viewer riservato al proprietario e aggiunge cinque strumenti pratici, accessibili sia dai pulsanti PRIME sia dai comandi vocali: FOG SCAN LAB (camera/file, ritaglio, filtri, OCR e export), FOG QR LAB (lettura QR e codici a barre supportati), FOG IMAGE LAB (ridimensionamento, rotazione, specchio e conversione), FOG PDF LAB (unione PDF ed estrazione di pagine) e FOG CONVERTER (unità di misura).
+La versione corrente estende la sezione PRIME con 76 moduli e capacità, tutti restituiti dal server solo dopo la verifica della sessione proprietaria. La schermata include JARVIS Professional Mode, Prime Emergency, i laboratori tecnici e gli strumenti di intelligence. Le schede indicano in modo esplicito lo stato: integrato, base/parziale, fondamenta o in sviluppo; i moduli non implementati sono disabilitati e non presentati come funzionanti.
 
-Il viewer 3D usa un ticket firmato dal server, mostra statistiche e controlli scena e importa modelli locali. Per GLTF/OBJ con risorse esterne occorre selezionare anche i file collegati. Le nuove funzioni lavorano localmente nel browser quando possibile; D1 serve per salvare dati nel workspace privato.
+Tra le capacità operative aggiunte figurano ricerca trasversale negli archivi PRIME, Activity Stream locale, Trust Layer, Personal Manager D1, Agent Factory come archivio di profili agente (non esecutore autonomo), Reasoning Lab tramite provider AI configurato e Memory Graph lessicale. I comandi vocali hanno alias per i moduli; la modalità professionista sceglie in modo casuale 50/50 tra due player Spotify ufficiali. Il browser o Spotify possono richiedere Play manuale e il player può mostrare il titolo selezionato.
 
-Per aggiornare: sostituisci i file su GitHub mantenendo functions/ nella root e public/ come output directory, fai commit su main e ricarica il sito con Ctrl+F5. Non sono richiesti nuovi Secrets o migrazioni D1. Il binding AETHER_DB già configurato resta necessario per il salvataggio cloud in Fog Knowledge.
+Sono mantenuti i laboratori della release 5.21.0: 3D Viewer con ticket proprietario, Scan Lab, QR Lab, Image Lab, PDF Lab e Converter. Per modelli GLTF/OBJ con risorse esterne occorre selezionare anche i file collegati. Le elaborazioni locali avvengono nel browser quando supportate; D1 serve per la persistenza cloud.
 
-Verifiche automatiche: 230 test Python e 8 test Node superati; controlli JS, Python e Cloudflare Pages OK. I test automatici non sostituiscono le prove dal vivo su browser, camera, WebGL, CDN e D1 di produzione.
+Per aggiornare: sostituisci i file su GitHub mantenendo functions/ nella root e public/ come output directory, fai commit su main e ricarica il sito con Ctrl+F5. Non sono richiesti nuovi Secrets o migrazioni D1. La persistenza cloud richiede il binding AETHER_DB e le migrazioni 0001_memory.sql e 0002_prime_workspace.sql già fornite nelle release precedenti.
+
+Verifiche automatiche della release 5.22.0: 236 test Python e 8 test Node superati; controlli JS, Python e Cloudflare Pages OK. I test automatici non sostituiscono prove dal vivo su browser, microfono, Spotify, WebGL e D1 di produzione.
+
+Google Chat resta esclusivamente un webhook in uscita per inviare messaggi e report su richiesta. Questa release non contiene un bot conversazionale Google Chat e non legge i messaggi dello spazio.
 
 -------------------------------------------------
 DOCUMENTAZIONE PRECEDENTE
@@ -56,7 +60,7 @@ AETHER/JARVIS 5.18.3 — AI HORDE CLOUD API + RIPRISTINO COMANDI MANUALI
 AETHER/JARVIS 5.17.4 — AI HORDE CLOUD API / VOICE-FIRST / INVIO DOPO 1 SECONDO / GOOGLE CHAT
 
 
-VERSIONE CORRENTE 5.18.3 — FLUSSO VOCALE PRINCIPALE, INVIO DOPO 1 SECONDO, INVIO DIRETTO DEI REPORT GOOGLE CHAT SU COMANDO VOCALE
+STORICO RELEASE 5.18.3 — FLUSSO VOCALE PRINCIPALE, INVIO DOPO 1 SECONDO, INVIO DIRETTO DEI REPORT GOOGLE CHAT SU COMANDO VOCALE
 - Barra dei moduli con comandi manuali di riserva sempre visibili; resta disponibile anche l’apertura vocale dei pannelli principali.
 - Chat testuale spostata in un pannello di riserva; avvio/arresto, profilo e connessione AI restano controlli manuali essenziali.
 - Rilevamento pausa vocale impostato a 1000 ms. La latenza percepita dipende comunque dal browser/servizio SpeechRecognition.
@@ -427,8 +431,8 @@ DEPLOY 5.18.0
 - Non rigenerare i Secrets se sono già presenti. Eseguire npm test, npm run check:js e npm run check:pages prima del push.
 
 
-GOOGLE CHAT INTERATTIVO:
-Per scrivere direttamente a JARVIS in un DM Google Chat e ricevere risposte, segui COLLEGA-GOOGLE-CHAT-BOT.md. Il webhook Google Chat già configurato serve soltanto per messaggi in uscita.
+GOOGLE CHAT:
+Il webhook Google Chat è esclusivamente in uscita: JARVIS può pubblicare messaggi e report su comando esplicito. Non è incluso un bot conversazionale e il sito non legge i messaggi scritti in Google Chat.
 
 
 Release 5.18.5: mentre JARVIS parla, pronuncia «Jarvis» per interromperlo e inserire subito una nuova richiesta (Chrome/Edge con SpeechRecognition).
@@ -445,3 +449,7 @@ RELEASE 5.21.0 — 3D VIEWER + WORKSHOP TOOLS
 - Accesso PRIME e 3D resta riservato al profilo proprietario verificato lato server. Le librerie OCR/QR/PDF e i moduli Three.js vengono caricati da CDN quando servono; il primo uso richiede Internet.
 - Nessun cambiamento alle migrazioni D1 o ai Secrets.
 
+
+
+RELEASE 5.22.0 — JARVIS PRIME PROFESSIONAL EXPANSION
+La sezione PRIME include il catalogo dei moduli, i workspace operativi aggiunti, i comandi vocali e Professional Mode. Consultare README-5.22.0.txt, RELEASE-5.22.0-PRIME-PROFESSIONAL-EXPANSION.md e TEST-REPORT-5.22.0.txt per istruzioni e limiti.

@@ -7,7 +7,7 @@
 <meta name="description" content="AETHER // JARVIS HUD — interfaccia vocale AI">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/favicon.ico">
-<title>AETHER // JARVIS · FogLabs · 5.21.0</title>
+<title>AETHER // JARVIS · FogLabs · 5.22.0</title>
 <style>
 :root{color-scheme:dark;--bg:#080603;--cyan:#ffad32;--cyan2:#d97718;--green:#00ff9d;--purple:#ff7a1a;--gold:#ffae39;--muted:#b08b5b;--line:rgba(255,164,35,.21);--glass:rgba(25,14,5,.78)}
 *{box-sizing:border-box}html,body{margin:0;width:100%;min-height:100%;background:var(--bg);color:#fff3df;font-family:Inter,ui-sans-serif,system-ui,Segoe UI,Arial,sans-serif;overflow-x:hidden}
@@ -2967,7 +2967,7 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
   }
   async function routeAssistantCommand(rawText,voiceInitiated=false){
     const text=String(rawText||'').trim();let match;
-    const ownerOnlyIntent=/^(?:apri|mostra|vai\s+in|entra\s+in|attiva)\s+(?:il\s+)?(?:dev\s*labs?|developer\s*labs?|laboratorio\s+di\s+sviluppo|(?:pannello\s+)?esp32(?:[- ]s3)?|schede\s+esp32|report\s+google\s+chat|report\s+su\s+chat|bozze\s+mail|bozze\s+email|gmail\s+webhook|fog\s*radar|fog\s*(?:memory|knowledge|vault|simulator|backup|watch|automation|design|network|audio|vision|os|3d\s+engine|cad\s*lab|data\s*lab|circuits(?:\s+lab)?|scan(?:ner)?(?:\s+lab)?|qr(?:\s+lab|\s+scanner)?|image\s+lab|pdf\s+lab|converter)|laboratorio\s+3d|ai\s*core|connessione\s+ai|communications|comms|agent\s+orchestrator|command\s+center|mission\s+control|3d\s+engine|control\s+room|development\s+studio|scanner|scan lab|scanner documenti|qr|qr lab|qr scanner|image lab|pdf lab|converter|convertitore|unità di misura)[.!?]*$/i.test(text)||/^(?:nel|in)\s+(?:dev\s*labs?|developer\s*labs?)\b/i.test(text)||/^(?:jarvis[, :.!-]*\s*)?(?:ricorda che|ricorda|memorizza che|salva in fog knowledge|cerca in fog knowledge|esegui automazione|crea automazione quando dico|pianifica|prepara un piano per|mostra lo stato del sistema|apri fog knowledge|mostra fog memory|cerca in fog memory|avvia ricerca|cerca sul web|esporta backup|scarica backup|avvia simulazione|esegui simulazione|crea tavola|apri tavola|crea progetto grafico|(?:crea|aggiungi)\s+(?:un\s+|una\s+)?(?:cubo|parallelepipedo|box|sfera|cilindro|cono|toro)|salva progetto cad|esporta modello stl|esporta modello glb|analizza csv|duplica (?:il )?solido|elimina (?:l[’']?ultimo|ultimo|il selezionato) solido|sposta (?:il )?solido|imposta dimensioni (?:del )?solido|cambia materiale(?: del solido)?|centra scena cad|calcola partitore con|simula circuito rc con|avvia scanner|scansiona (?:il )?(?:documento|foglio|pagina|qr|codice)|scannerizza (?:il )?(?:documento|foglio|pagina|qr|codice)|acquisisci (?:il )?(?:documento|foglio|pagina)|leggi (?:il )?(?:qr|codice)|scatta (?:una )?(?:foto|documento|scansione)|esegui ocr|esporta scansione|salva (?:il )?testo ocr|archivia (?:il )?testo ocr|copia (?:il )?risultato qr|apri link qr|ruota (?:l[’']?immagine|immagine)|gira (?:l[’']?immagine|immagine) 90|specchia (?:l[’']?immagine|immagine)|esporta (?:l[’']?immagine|immagine)|unisci pdf|estrai pagine|avvia scansione qr|converti\s+-?\d+|avvia scanner|scatta (?:una )?(?:foto|documento|scansione)|esegui ocr|esporta scansione)\b/i.test(text);
+    const ownerOnlyIntent=/^(?:apri|mostra|vai\s+in|entra\s+in|attiva)\s+(?:il\s+)?(?:dev\s*labs?|developer\s*labs?|laboratorio\s+di\s+sviluppo|(?:pannello\s+)?esp32(?:[- ]s3)?|schede\s+esp32|report\s+google\s+chat|report\s+su\s+chat|bozze\s+mail|bozze\s+email|gmail\s+webhook|fog\s*radar|fog\s*(?:memory|knowledge|vault|simulator|backup|watch|automation|design|network|audio|vision|os|3d\s+engine|cad\s*lab|data\s*lab|circuits(?:\s+lab)?|scan(?:ner)?(?:\s+lab)?|qr(?:\s+lab|\s+scanner)?|image\s+lab|pdf\s+lab|converter)|laboratorio\s+3d|ai\s*core|connessione\s+ai|communications|comms|agent\s+orchestrator|command\s+center|mission\s+control|3d\s+engine|control\s+room|development\s+studio|scanner|scan lab|scanner documenti|qr|qr lab|qr scanner|image lab|pdf lab|converter|convertitore|unità di misura)[.!?]*$/i.test(text)||/^(?:nel|in)\s+(?:dev\s*labs?|developer\s*labs?)\b/i.test(text)||/^(?:jarvis[, :.!-]*\s*)?(?:ricorda che|ricorda|memorizza che|salva in fog knowledge|cerca in fog knowledge|esegui automazione|crea automazione quando dico|pianifica|prepara un piano per|mostra lo stato del sistema|apri fog knowledge|mostra fog memory|cerca in fog memory|avvia ricerca|cerca sul web|esporta backup|scarica backup|avvia simulazione|esegui simulazione|crea tavola|apri tavola|crea progetto grafico|(?:crea|aggiungi)\s+(?:un\s+|una\s+)?(?:cubo|parallelepipedo|box|sfera|cilindro|cono|toro)|salva progetto cad|esporta modello stl|esporta modello glb|analizza csv|duplica (?:il )?solido|elimina (?:l[’']?ultimo|ultimo|il selezionato) solido|sposta (?:il )?solido|imposta dimensioni (?:del )?solido|cambia materiale(?: del solido)?|centra scena cad|calcola partitore con|simula circuito rc con|avvia scanner|scansiona (?:il )?(?:documento|foglio|pagina|qr|codice)|scannerizza (?:il )?(?:documento|foglio|pagina|qr|codice)|acquisisci (?:il )?(?:documento|foglio|pagina)|leggi (?:il )?(?:qr|codice)|scatta (?:una )?(?:foto|documento|scansione)|esegui ocr|esporta scansione|salva (?:il )?testo ocr|archivia (?:il )?testo ocr|copia (?:il )?risultato qr|apri link qr|ruota (?:l[’']?immagine|immagine)|gira (?:l[’']?immagine|immagine) 90|specchia (?:l[’']?immagine|immagine)|esporta (?:l[’']?immagine|immagine)|unisci pdf|estrai pagine|avvia scansione qr|converti\s+-?\d+|avvia scanner|scatta (?:una )?(?:foto|documento|scansione)|esegui ocr|esporta scansione)\b/i.test(text)||/^(?:jarvis[, :.!-]*\s*)?(?:attiva|avvia|entra in|esci|disattiva|spegni) (?:la |dalla )?modalit[aà] professionista[.!?]*$|^(?:jarvis[, :.!-]*\s*)?(?:arresto di emergenza(?: prime)?|emergency stop|ferma tutto prime)[.!?]*$|^(?:jarvis[, :.!-]*\s*)?(?:apri|mostra|attiva|entra in|vai in) (?:il |la |lo )?(?:fog )?(?:autopilot x|multi brain|memory graph|predict|reasoning lab|agent factory|context engine|self diagnostic|cad pro|3d scanner pro|mesh repair|pcb studio|electronics sim|physics engine|material lab|3d print prep|desktop pilot|code factory|debug pro|git intelligence|deploy control|api tester|database studio|security audit|global radar|voice memory|visual desktop|document scanner|ocr intelligence|object vision|video analyzer|room mapper|image forensics|personal manager|calendar intelligence|mail assistant|report engine|translator live|workflow replay|holo display|command wall|smart environment|prime emergency|universal search|activity stream|trust layer)[.!?]*$/i.test(text);
     if(ownerOnlyIntent&&!(await window.aetherEnsurePrimeAccess?.()))return actionReply(text,'Questa funzione è riservata al profilo proprietario verificato Fog user 2024 05.');
     if(ownerOnlyIntent&&typeof window.JarvisPrimeWorkspace?.handleVoiceCommand==='function'){
       const primeVoice=await window.JarvisPrimeWorkspace.handleVoiceCommand(text);
@@ -5000,7 +5000,7 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
   }
 }
 </script>
-<script src="/prime-workspace.js?v=5210a"></script>
+<script src="/prime-workspace.js?v=5220"></script>
 <script>
 (() => {
   'use strict';
@@ -5037,7 +5037,7 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
       .prime-eyebrow{font:10px ui-monospace,monospace;letter-spacing:.24em;color:#d69b4c}.prime-title{font:clamp(22px,4vw,38px) 'Segoe UI',sans-serif;letter-spacing:.12em;color:#ffe0a6;margin:7px 0}.prime-subtitle{font:11px/1.6 ui-monospace,monospace;color:#9e8a70;max-width:760px}
       .prime-status-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:18px 0 25px}.prime-status{border:1px solid rgba(255,177,59,.18);background:rgba(255,255,255,.025);padding:12px}.prime-status b{display:block;color:#ffcf86;font:10px ui-monospace,monospace;letter-spacing:.1em;margin-bottom:7px}.prime-status span{color:#b4a58c;font:11px/1.4 ui-monospace,monospace}
       .prime-group{margin:24px 0}.prime-group h3{font:10px ui-monospace,monospace;letter-spacing:.22em;color:#d39a50;border-bottom:1px solid rgba(255,177,59,.16);padding-bottom:9px}.prime-modules{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,255px),1fr));gap:12px;margin-top:12px}
-      .prime-card{display:flex;flex-direction:column;gap:9px;min-height:184px;padding:15px;border:1px solid rgba(255,177,59,.16);background:linear-gradient(145deg,rgba(255,177,59,.055),rgba(255,255,255,.012));border-radius:8px}.prime-card h4{margin:0;color:#ffe1b0;font:13px ui-monospace,monospace;letter-spacing:.07em}.prime-card small{color:#bc9b70;font:9px ui-monospace,monospace;letter-spacing:.1em}.prime-card p{margin:0;color:#b8b0a3;font:11px/1.55 'Segoe UI',sans-serif;flex:1}.prime-tag{align-self:flex-start;border:1px solid rgba(255,177,59,.25);padding:4px 7px;color:#edbf7e;font:8px ui-monospace,monospace;letter-spacing:.1em}.prime-tag.ready{border-color:rgba(100,204,147,.35);color:#89d6a9}.prime-tag.planned{border-color:rgba(160,160,160,.25);color:#969696}.prime-card button,.prime-card a{align-self:flex-start;text-decoration:none}.prime-card button:disabled{opacity:.42;cursor:not-allowed}.prime-foot{margin-top:24px;padding-top:14px;border-top:1px solid rgba(255,177,59,.17);color:#887b68;font:9px/1.6 ui-monospace,monospace}.prime-close{flex:0 0 auto}.prime-error{padding:12px;border:1px solid rgba(229,105,90,.35);color:#ffb5a8;background:rgba(100,20,20,.14);font:11px ui-monospace,monospace}
+      .prime-card{display:flex;flex-direction:column;gap:9px;min-height:184px;padding:15px;border:1px solid rgba(255,177,59,.16);background:linear-gradient(145deg,rgba(255,177,59,.055),rgba(255,255,255,.012));border-radius:8px}.prime-card h4{margin:0;color:#ffe1b0;font:13px ui-monospace,monospace;letter-spacing:.07em}.prime-card small{color:#bc9b70;font:9px ui-monospace,monospace;letter-spacing:.1em}.prime-card p{margin:0;color:#b8b0a3;font:11px/1.55 'Segoe UI',sans-serif;flex:1}.prime-tag{align-self:flex-start;border:1px solid rgba(255,177,59,.25);padding:4px 7px;color:#edbf7e;font:8px ui-monospace,monospace;letter-spacing:.1em}.prime-tag.ready{border-color:rgba(100,204,147,.35);color:#89d6a9}.prime-tag.planned{border-color:rgba(160,160,160,.25);color:#969696}.prime-card button,.prime-card a{align-self:flex-start;text-decoration:none}.prime-card button:disabled{opacity:.42;cursor:not-allowed}.prime-pro-toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}.prime-pro-panel{margin:14px 0 22px;padding:14px;border:1px solid rgba(220,164,95,.42);background:radial-gradient(ellipse at 50% 0,rgba(170,105,34,.16),#08090c 68%);border-radius:8px}.prime-pro-panel[hidden]{display:none}.prime-pro-panel iframe{display:block;width:min(100%,520px);height:152px;border:0;border-radius:8px;margin-top:10px}.prime-pro-led{display:inline-block;width:8px;height:8px;border-radius:50%;background:#75cf9a;box-shadow:0 0 12px #75cf9a;margin-right:8px}.prime-pro-active .prime-title{text-shadow:0 0 18px rgba(230,164,77,.45)}.prime-foot{margin-top:24px;padding-top:14px;border-top:1px solid rgba(255,177,59,.17);color:#887b68;font:9px/1.6 ui-monospace,monospace}.prime-close{flex:0 0 auto}.prime-error{padding:12px;border:1px solid rgba(229,105,90,.35);color:#ffb5a8;background:rgba(100,20,20,.14);font:11px ui-monospace,monospace}
       @media(max-width:600px){.prime-shell{min-height:calc(100vh - 24px)}.prime-head{flex-direction:column}.prime-close{align-self:flex-end}.prime-card{min-height:160px}}
     `;
     document.head.appendChild(style);
@@ -5050,9 +5050,12 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
     }
     if(!$('ownerPrimeModal')){
       const modal=document.createElement('div');modal.id='ownerPrimeModal';modal.className='prime-modal';modal.setAttribute('role','dialog');modal.setAttribute('aria-modal','true');modal.setAttribute('aria-label','JARVIS PRIME Owner Command Center');
-      modal.innerHTML=`<div class="prime-shell"><header class="prime-head"><div><div class="prime-eyebrow">FOGLABS PRIVATE SYSTEM · OWNER AUTHENTICATED</div><h2 class="prime-title">JARVIS PRIME</h2><div class="prime-subtitle">OWNER COMMAND CENTER · MODULI PRIVATI · ACCESSO VERIFICATO LATO SERVER</div></div><button id="primeClose" class="subbtn prime-close" type="button">CHIUDI</button></header><div id="primeError" class="prime-error" hidden></div><div id="primeStatusGrid" class="prime-status-grid"><div class="prime-status"><b>OWNER SESSION</b><span>Verifica in corso…</span></div></div><div id="primeModuleGroups"></div><footer class="prime-foot">PRIVATE OWNER CONSOLE · AETHER / JARVIS · FOGLABS<br>Le schede contrassegnate come BASE o IN SVILUPPO indicano funzioni parziali o pianificate. Non vengono mostrate come completate prima dell'integrazione reale.</footer></div>`;
+      modal.innerHTML=`<div class="prime-shell"><header class="prime-head"><div><div class="prime-eyebrow">FOGLABS PRIVATE SYSTEM · OWNER AUTHENTICATED</div><h2 class="prime-title">JARVIS PRIME</h2><div class="prime-subtitle">OWNER COMMAND CENTER · MODULI PRIVATI · ACCESSO VERIFICATO LATO SERVER</div><div class="prime-pro-toolbar"><button id="primeProToggle" class="subbtn" type="button">ATTIVA MODALITÀ PROFESSIONISTA</button><button id="primeEmergencyStop" class="subbtn" type="button">PRIME EMERGENCY STOP</button></div></div><button id="primeClose" class="subbtn prime-close" type="button">CHIUDI</button></header><div id="primeError" class="prime-error" hidden></div><section id="primeProfessionalPanel" class="prime-pro-panel" hidden><span class="prime-pro-led"></span><strong>PROFESSIONAL MODE ATTIVA</strong><p>Player ufficiale Spotify selezionato in modo casuale. JARVIS non annuncia la traccia scelta. Se il browser blocca l’avvio automatico, premi Play nel player.</p><div id="primeProPlayerHost"></div><button id="primeProExit" class="subbtn" type="button">ESCI DALLA MODALITÀ PROFESSIONISTA</button></section><div id="primeStatusGrid" class="prime-status-grid"><div class="prime-status"><b>OWNER SESSION</b><span>Verifica in corso…</span></div></div><div id="primeModuleGroups"></div><footer class="prime-foot">PRIVATE OWNER CONSOLE · AETHER / JARVIS · FOGLABS<br>Le schede contrassegnate come BASE o IN SVILUPPO indicano funzioni parziali o pianificate. Non vengono mostrate come completate prima dell'integrazione reale.</footer></div>`;
       document.body.appendChild(modal);
       $('primeClose')?.addEventListener('click',closeConsole);
+      $('primeProToggle')?.addEventListener('click',()=>void setProfessionalMode(true));
+      $('primeProExit')?.addEventListener('click',()=>setProfessionalMode(false));
+      $('primeEmergencyStop')?.addEventListener('click',()=>primeEmergencyStop());
       modal.addEventListener('click',event=>{if(event.target===modal)closeConsole();});
     }
   }
@@ -5088,8 +5091,58 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
     memory:{label:'MOSTRA MEMORIA',click:()=> $('memoryStatus')?.scrollIntoView({behavior:'smooth',block:'center'})},
     status:{label:'AGGIORNA DIAGNOSTICA',click:()=>void refreshConsole()},
     'three-d':{label:'APRI 3D VIEWER',viewerTicket:true},
+    'professional-mode':{label:'ATTIVA MODALITÀ PROFESSIONISTA',click:()=>void setProfessionalMode(true)},
+    'prime-emergency':{label:'ARRESTA ATTIVITÀ AUDIO',click:()=>primeEmergencyStop()},
     'mission-control':{label:'AGGIORNA COMMAND CENTER',click:()=>void refreshConsole()}
   };
+  const PROFESSIONAL_TRACK_IDS = [
+    '5SXsXjVJCWeJuf7FHvgBYR', // The Avengers — Alan Silvestri
+    '08mG3Y1vljYA6bvDt4Wqkj'  // Back In Black — AC/DC
+  ];
+  let professionalTrackChosen = false;
+  function randomProfessionalTrack() {
+    const bits = new Uint32Array(1);
+    crypto.getRandomValues(bits);
+    return PROFESSIONAL_TRACK_IDS[bits[0] & 1];
+  }
+  async function setProfessionalMode(enabled) {
+    if (enabled) {
+      const opened = await openConsole();
+      if (!opened?.ok) return { ok:false, message:opened?.message || 'Modalità professionista riservata al proprietario verificato.' };
+    }
+    ensureShell();
+    const panel = $('primeProfessionalPanel');
+    const host = $('primeProPlayerHost');
+    if (!panel || !host) return { ok:false, message:'Pannello modalità professionista non disponibile.' };
+    if (!enabled) {
+      panel.hidden = true;
+      host.replaceChildren(); // removing the official Spotify embed stops its playback
+      document.body.classList.remove('prime-pro-active');
+      professionalTrackChosen = false;
+      return { ok:true, message:'Modalità professionista disattivata.' };
+    }
+    if (professionalTrackChosen) { panel.hidden = false; return { ok:true, message:'Modalità professionista già attiva.' }; }
+    const trackId = randomProfessionalTrack();
+    const frame = document.createElement('iframe');
+    frame.title = 'Player musicale modalità professionista';
+    frame.loading = 'eager';
+    frame.allow = 'autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture';
+    frame.referrerPolicy = 'strict-origin-when-cross-origin';
+    frame.src = 'https://open.spotify.com/embed/track/' + trackId + '?utm_source=generator&theme=0&autoplay=1';
+    host.replaceChildren(frame);
+    panel.hidden = false;
+    document.body.classList.add('prime-pro-active');
+    professionalTrackChosen = true;
+    return { ok:true, message:'Modalità professionista attivata. Il player musicale è pronto.' };
+  }
+  function primeEmergencyStop() {
+    try { window.speechSynthesis?.cancel(); } catch {}
+    document.querySelectorAll('audio,video').forEach(media => { try { media.pause(); media.currentTime = 0; } catch {} });
+    void setProfessionalMode(false);
+    window.dispatchEvent(new CustomEvent('aether:prime-emergency-stop', { detail:{ source:'owner-prime' } }));
+    showError('PRIME EMERGENCY STOP: audio e player arrestati.');
+    return { ok:true, message:'Arresto di emergenza completato.' };
+  }
   function renderManifest(items){
     manifest=Array.isArray(items)?items:[];
     const host=$('primeModuleGroups');if(!host)return;
@@ -5110,7 +5163,7 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
         if(module.workspace){const button=document.createElement('button');button.type='button';button.className='subbtn';button.textContent='APRI MODULO';button.addEventListener('click',async()=>{logActivity(module.id,module.title);const result=await window.JarvisPrimeWorkspace?.open(module.workspace);if(!result?.ok)showError(result?.message||'Modulo non disponibile.');});card.appendChild(button);}
         else if(action?.viewerTicket){const button=document.createElement('button');button.type='button';button.className='subbtn';button.textContent=action.label;button.addEventListener('click',async()=>{logActivity(module.id,module.title);const result=await openPrimeModule(module.id);if(!result?.ok)showError(result?.message||'Apertura 3D non riuscita.');});card.appendChild(button);}
         else if(action?.href){const link=document.createElement('a');link.className='subbtn';link.href=action.href;link.target='_blank';link.rel='noopener noreferrer';link.textContent=action.label;card.appendChild(link);}
-        else if(action?.click){const button=document.createElement('button');button.type='button';button.className='subbtn';button.textContent=action.label;button.addEventListener('click',()=>{logActivity(module.id,module.title);if(module.id==='mission-control'){action.click();return;}closeConsole();requestAnimationFrame(()=>action.click());});card.appendChild(button);}
+        else if(action?.click){const button=document.createElement('button');button.type='button';button.className='subbtn';button.textContent=action.label;button.addEventListener('click',()=>{logActivity(module.id,module.title);if(['mission-control','professional-mode','prime-emergency'].includes(module.id)){action.click();return;}closeConsole();requestAnimationFrame(()=>action.click());});card.appendChild(button);}
         else {const button=document.createElement('button');button.type='button';button.className='subbtn';button.disabled=true;button.textContent='MODULO NON ANCORA ATTIVO';card.appendChild(button);}
         grid.appendChild(card);
       });
@@ -5156,7 +5209,7 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
     void refreshConsole();logActivity('open-command-center','Apertura JARVIS PRIME');
     return {ok:true,message:'JARVIS PRIME aperto.'};
   }
-  function closeConsole(){$('ownerPrimeModal')?.classList.remove('open');}
+  function closeConsole(){$('ownerPrimeModal')?.classList.remove('open'); if(professionalTrackChosen) void setProfessionalMode(false);}
   async function openPrimeModule(id){
     const opened=await openConsole();if(!opened.ok)return opened;
     const module=manifest.find(item=>item.id===id);
@@ -5192,6 +5245,8 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
   }
   window.aetherOpenPrimeConsole=openConsole;
   window.aetherOpenPrimeModule=openPrimeModule;
+  window.aetherSetProfessionalMode=setProfessionalMode;
+  window.aetherPrimeEmergencyStop=primeEmergencyStop;
   window.aetherPrimeIsOwner=()=>ownerVerified;
   window.aetherEnsurePrimeAccess=async()=>{if(ownerVerified)return true;if(verifyPromise)await verifyPromise;if(!ownerVerified){verifyPromise=verifyOwnerSession();await verifyPromise;verifyPromise=null;}return ownerVerified;};
   window.addEventListener('aether:boot-complete',()=>{verifyPromise=verifyOwnerSession();void verifyPromise.finally(()=>{verifyPromise=null;});},{once:true});

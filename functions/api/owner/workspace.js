@@ -31,7 +31,9 @@ function safeMeta(value, kind) {
         note: cleanText(step?.note, 500)
       })).filter(step => step.title),
       provider: cleanText(meta.provider || 'template', 80),
-      state: ['planned', 'in-progress', 'completed', 'paused'].includes(String(meta.state || 'planned')) ? String(meta.state || 'planned') : 'planned'
+      state: ['planned', 'in-progress', 'completed', 'paused'].includes(String(meta.state || 'planned')) ? String(meta.state || 'planned') : 'planned',
+      dueAt: cleanText(meta.dueAt || '', 40),
+      priority: ['low', 'normal', 'high'].includes(String(meta.priority || 'normal')) ? String(meta.priority || 'normal') : 'normal'
     };
   }
   const encoded = JSON.stringify(meta);
