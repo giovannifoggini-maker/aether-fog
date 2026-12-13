@@ -1,9 +1,9 @@
 {
   "name": "aether-jarvis-foglabs",
-  "version": "5.20.1",
+  "version": "5.21.0",
   "private": true,
   "type": "module",
-  "description": "AETHER by FogLabs — JARVIS PRIME owner workspace with parametric CAD, 3D export, data lab, circuit tools, D1 memory and voice-first modules.",
+  "description": "AETHER FogLabs — JARVIS PRIME with owner-only 3D viewer, CAD, document scanner/OCR, QR/barcode, image, PDF and unit conversion modules.",
   "scripts": {
     "check:python": "python -m py_compile server.py launcher.py stop.py",
     "test": "python -m unittest discover -s tests -v && node --test tests/*.test.mjs",

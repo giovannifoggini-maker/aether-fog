@@ -25,5 +25,3 @@ node_modules/
 Thumbs.db
 .wrangler/
 .dev.vars
-# Locally generated firmware artifacts
-dist/

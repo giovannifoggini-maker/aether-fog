@@ -1,0 +1,33 @@
+AETHER / JARVIS PRIME 5.21.0 — TEST REPORT
+=========================================
+
+Automated results
+- Python unittest: 230 passed.
+- Node test runner: 8 passed, 0 failed.
+- JavaScript syntax check: passed; includes four inline scripts and viewer3d ES module.
+- Python compile check: passed.
+- Cloudflare Pages structure check: passed; ten root/public assets synchronized and required Pages Functions found.
+
+Functional coverage added in this release
+- Owner-gated 3D viewer ticket flow and viewer controls.
+- FOG SCAN LAB: image/camera input UI, crop, filters, OCR action and PNG/PDF export hooks.
+- FOG QR LAB: browser BarcodeDetector path and QR fallback, safe explicit link opening.
+- FOG IMAGE LAB: resize, rotate, mirror and PNG/JPEG/WebP export.
+- FOG PDF LAB: PDF merge and page-range extraction.
+- FOG CONVERTER: length, mass, volume, speed, digital storage, area, pressure, power and temperature conversions.
+- Voice command routing and owner workspace registry coverage for all new modules.
+
+Not verified live
+- Real camera permissions/capture on the user's device.
+- WebGL rendering and import of user-specific large 3D models.
+- OCR, PDF and QR CDN downloads in the production browser.
+- D1 save/read against the user's live Cloudflare database.
+- Voice recognition reliability on the user's microphone/browser.
+
+Known functional limitations
+- OCR is printed-text OCR (Italian language pack); handwriting recognition and automatic perspective correction are not included.
+- Linear barcode reading depends on native BarcodeDetector support; fallback decoder handles QR only.
+- PDF support covers merging and page extraction, not arbitrary editing, signatures, or password-protected PDFs.
+- 3D viewer imports models; it is not a full parametric CAD system.
+- Saving extracted OCR text to Fog Knowledge requires existing Cloudflare D1 binding `AETHER_DB`; local image processing/export does not.
+- Camera requires HTTPS and user permission. Optional OCR/PDF/QR libraries are loaded from CDN on demand and need internet on first use.

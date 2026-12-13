@@ -1,11 +1,13 @@
-AETHER / JARVIS PRIME 5.20.1 — WORKSPACE BUTTONS FIX
-====================================================
+AETHER / JARVIS PRIME 5.21.0 — 3D VIEWER + TOOL SUITE
+==================================================
 
-La release 5.20.1 corregge l'apertura dei moduli CAD Lab, Data Lab e Circuits Lab: i rispettivi ID erano presenti nel catalogo server ma mancavano dal registro frontend dei renderer. I pulsanti ora aprono i workspace e gli errori sincroni/asincroni vengono mostrati nel pannello PRIME.
+La release 5.21.0 corregge l'apertura del 3D Viewer riservato al proprietario e aggiunge cinque strumenti pratici, accessibili sia dai pulsanti PRIME sia dai comandi vocali: FOG SCAN LAB (camera/file, ritaglio, filtri, OCR e export), FOG QR LAB (lettura QR e codici a barre supportati), FOG IMAGE LAB (ridimensionamento, rotazione, specchio e conversione), FOG PDF LAB (unione PDF ed estrazione di pagine) e FOG CONVERTER (unità di misura).
 
-Per aggiornare: sostituisci i file su GitHub, mantieni functions/ nella root e public/ come output directory, fai commit su main e ricarica il sito pubblicato con Ctrl+F5. Non sono richiesti nuovi Secrets, nuove migrazioni o modifiche al binding AETHER_DB.
+Il viewer 3D usa un ticket firmato dal server, mostra statistiche e controlli scena e importa modelli locali. Per GLTF/OBJ con risorse esterne occorre selezionare anche i file collegati. Le nuove funzioni lavorano localmente nel browser quando possibile; D1 serve per salvare dati nel workspace privato.
 
-Verifiche release 5.20.1: 221 test Python e 8 test Node superati; controlli JS/Python/Pages OK. Le prove con browser, WebGL e D1 reali sul tuo account restano da effettuare.
+Per aggiornare: sostituisci i file su GitHub mantenendo functions/ nella root e public/ come output directory, fai commit su main e ricarica il sito con Ctrl+F5. Non sono richiesti nuovi Secrets o migrazioni D1. Il binding AETHER_DB già configurato resta necessario per il salvataggio cloud in Fog Knowledge.
+
+Verifiche automatiche: 230 test Python e 8 test Node superati; controlli JS, Python e Cloudflare Pages OK. I test automatici non sostituiscono le prove dal vivo su browser, camera, WebGL, CDN e D1 di produzione.
 
 -------------------------------------------------
 DOCUMENTAZIONE PRECEDENTE
@@ -430,3 +432,16 @@ Per scrivere direttamente a JARVIS in un DM Google Chat e ricevere risposte, seg
 
 
 Release 5.18.5: mentre JARVIS parla, pronuncia «Jarvis» per interromperlo e inserire subito una nuova richiesta (Chrome/Edge con SpeechRecognition).
+
+
+Release 5.21.0: 3D Viewer card action, viewer controls, Scan Lab, QR Lab, Image Lab, PDF Lab and Converter. See RELEASE-5.21.0-SCAN-TOOLS-3D-VIEWER.md.
+RELEASE 5.21.0 — 3D VIEWER + WORKSHOP TOOLS
+- 3D Viewer: apertura manuale dal Command Center tramite ticket proprietario temporaneo; controlli centra, griglia, assi, wireframe, auto-rotazione, info modello, screenshot e schermo intero. Importazione locale di GLB/GLTF, OBJ/MTL, STL, PLY, FBX, DAE e 3DS; per GLTF/OBJ seleziona anche gli asset collegati (BIN, MTL e texture).
+- FOG SCAN LAB: acquisizione tramite fotocamera o immagine, ritaglio percentuale, filtri, luminosità/contrasto, OCR italiano (Tesseract.js) ed esportazione PNG/PDF; il testo OCR può essere salvato in Fog Knowledge se D1 è configurato. La correzione prospettica automatica non è inclusa.
+- FOG QR LAB: lettura locale QR da fotocamera/immagine; codici a barre tramite BarcodeDetector nei browser che lo supportano. I link non si aprono automaticamente.
+- FOG IMAGE LAB: ridimensionamento, rotazione, specchio ed esportazione PNG/JPEG/WebP.
+- FOG PDF LAB: unione PDF ed estrazione di pagine nel browser; non modifica PDF protetti da password.
+- FOG CONVERTER: conversioni locali per lunghezza, massa, volume, velocità, dati, area, pressione, potenza e temperatura; ora comprende anche comandi vocali per m/s, km/h e unità di area.
+- Accesso PRIME e 3D resta riservato al profilo proprietario verificato lato server. Le librerie OCR/QR/PDF e i moduli Three.js vengono caricati da CDN quando servono; il primo uso richiede Internet.
+- Nessun cambiamento alle migrazioni D1 o ai Secrets.
+

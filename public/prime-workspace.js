@@ -4,12 +4,17 @@
   const AI_PROFILES_KEY = 'aether.cloud.ai.profiles.v2';
   const AI_ACTIVE_KEY = 'aether.cloud.ai.active.v2';
   const $ = (id) => document.getElementById(id);
-  const state = { active: '', items: [], panel: null, working: false, pendingRadarQuery: '', pendingMemoryQuery: '', pendingKnowledgeQuery: '', pendingDesignTitle: '', automationCache: [], automationCacheUntil: 0 };
+  const state = { active: '', items: [], panel: null, working: false, pendingRadarQuery: '', pendingMemoryQuery: '', pendingKnowledgeQuery: '', pendingDesignTitle: '', automationCache: [], automationCacheUntil: 0, scanner: null, qr: null, imageLab: null, pdfLab: null, converter: null };
   const MODULES = {
     'agent-orchestrator': ['AGENT ORCHESTRATOR', 'Pianifica attività in passi verificabili. Le azioni esterne richiedono un modulo autorizzato.'],
     'cad-lab': ['FOG CAD LAB', 'Modellazione parametrica di solidi, trasformazioni, salvataggio D1 ed esportazione STL/GLB.'],
     'data-lab': ['FOG DATA LAB', 'Importazione CSV/TSV, statistiche descrittive, grafici ed esportazione dei dati.'],
     circuits: ['FOG CIRCUITS LAB', 'Calcoli didattici a bassa tensione: partitore resistivo e risposta transitoria RC.'],
+    scanner: ['FOG SCAN LAB', 'Acquisizione documenti da fotocamera o file, ritaglio, pulizia immagine, OCR e PDF.'],
+    'qr-lab': ['FOG QR LAB', 'Lettura locale di QR e codici a barre da fotocamera o immagini.'],
+    'image-lab': ['FOG IMAGE LAB', 'Ridimensionamento, rotazione, compressione e conversione immagini nel browser.'],
+    'pdf-lab': ['FOG PDF LAB', 'Unione e separazione di PDF locali, con selezione delle pagine.'],
+    'calc-lab': ['FOG CONVERTER', 'Conversioni di unità: lunghezza, massa, temperatura, volume, velocità, dati, area, pressione e potenza.'],
     memory: ['FOG MEMORY', 'Memoria proprietaria persistente su D1. Non inserire password o chiavi: usa FOG VAULT.'],
     radar: ['FOG RADAR', 'Ricerca web esplicita, con risultati e collegamenti alle fonti.'],
     knowledge: ['FOG KNOWLEDGE', 'Archivio privato di note e documenti testuali con ricerca locale sul contenuto archiviato.'],
@@ -24,12 +29,12 @@
   };
   const ALLOWED_AUTOMATIONS = {
     open_prime: 'Apri JARVIS PRIME', open_memory: 'Apri FOG MEMORY', open_radar: 'Apri FOG RADAR',
-    open_design: 'Apri FOG DESIGN', open_cad: 'Apri FOG CAD LAB', open_data: 'Apri FOG DATA LAB', open_circuits: 'Apri FOG CIRCUITS LAB', open_dev: 'Apri DEV LAB', open_3d: 'Apri FOG 3D ENGINE',
+    open_design: 'Apri FOG DESIGN', open_cad: 'Apri FOG CAD LAB', open_data: 'Apri FOG DATA LAB', open_circuits: 'Apri FOG CIRCUITS LAB', open_scanner: 'Apri FOG SCAN LAB', open_qr: 'Apri FOG QR LAB', open_image: 'Apri FOG IMAGE LAB', open_pdf: 'Apri FOG PDF LAB', open_calc: 'Apri FOG CONVERTER', open_dev: 'Apri DEV LAB', open_3d: 'Apri FOG 3D ENGINE',
     open_ai: 'Apri AI CORE', open_comms: 'Apri COMMUNICATIONS', open_devices: 'Apri CONTROL ROOM',
     check_status: 'Controlla stato sistema'
   };
   const MODULE_ACTIONS = {
-    open_prime: 'mission-control', open_memory: 'memory', open_radar: 'radar', open_design: 'design', open_cad: 'cad-lab', open_data: 'data-lab', open_circuits: 'circuits',
+    open_prime: 'mission-control', open_memory: 'memory', open_radar: 'radar', open_design: 'design', open_cad: 'cad-lab', open_data: 'data-lab', open_circuits: 'circuits', open_scanner: 'scanner', open_qr: 'qr-lab', open_image: 'image-lab', open_pdf: 'pdf-lab', open_calc: 'calc-lab',
     open_dev: 'development', open_3d: 'three-d', open_ai: 'ai-core', open_comms: 'comms',
     open_devices: 'control-room', check_status: 'watch'
   };
@@ -118,6 +123,15 @@
       .prime-workspace-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.prime-workspace-notice{margin:10px 0;padding:10px;border-left:2px solid #80c99b;color:#bfe4cb;background:rgba(70,160,100,.07);font:11px/1.5 ui-monospace,monospace}.prime-workspace-notice.error{border-color:#e38a78;color:#ffc2b5;background:rgba(160,55,40,.08)}
       .prime-workspace-preview{width:100%;min-height:230px;background:#0b0d12;border:1px solid rgba(255,177,59,.18);border-radius:5px;display:grid;place-items:center;overflow:hidden}.prime-workspace-preview svg{width:100%;height:auto;max-height:450px}
       .prime-cad-layout{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(260px,.9fr);gap:12px}.prime-cad-stage{height:clamp(320px,55vh,620px);min-height:320px;position:relative;overflow:hidden;border:1px solid rgba(255,177,59,.22);border-radius:6px;background:#090d13}.prime-cad-stage canvas{display:block;width:100%;height:100%}.prime-cad-tools{max-height:620px;overflow:auto}.prime-cad-toolbar{display:flex;flex-wrap:wrap;gap:7px;margin:9px 0}.prime-cad-toolbar .subbtn{min-width:0}.prime-cad-partlist{display:grid;gap:5px;max-height:165px;overflow:auto}.prime-cad-part{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:7px;border:1px solid rgba(255,177,59,.13);border-radius:4px;color:#d9c6a9;font:10px ui-monospace,monospace}.prime-cad-part button{padding:5px 7px}.prime-data-table{width:100%;border-collapse:collapse;font:10px Segoe UI,Arial,sans-serif}.prime-data-table th,.prime-data-table td{padding:6px;border-bottom:1px solid rgba(255,255,255,.07);text-align:left;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.prime-data-table th{color:#e2bb82}.prime-data-scroll{overflow:auto;max-height:300px;border:1px solid rgba(255,177,59,.12)}.prime-data-chart{width:100%;height:auto;background:#080a0d;border:1px solid rgba(255,177,59,.12);border-radius:4px}
+      .prime-tool-preview{width:100%;max-height:520px;min-height:180px;display:grid;place-items:center;overflow:auto;background:#080b10;border:1px solid rgba(255,177,59,.18);border-radius:6px;padding:8px}
+      .prime-tool-preview canvas,.prime-tool-preview video,.prime-tool-preview img{max-width:100%;max-height:500px;object-fit:contain;border-radius:4px}
+      .prime-tool-video{width:100%;max-height:420px;background:#050607;object-fit:contain}
+      .prime-tool-actions{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+      .prime-tool-output{white-space:pre-wrap;overflow-wrap:anywhere;max-height:240px;overflow:auto;padding:10px;border:1px solid rgba(255,177,59,.14);background:#080a0d;border-radius:5px;color:#dfd3bf;font:11px/1.5 ui-monospace,monospace}
+      .prime-tool-range{width:100%;accent-color:#dca45f}
+      .prime-tool-note{color:#a99c88;font:11px/1.5 Segoe UI,Arial,sans-serif}
+      .prime-tool-busy{opacity:.68;pointer-events:none}
+      @media(max-width:700px){.prime-tool-preview{max-height:360px}.prime-tool-video{max-height:300px}}
       @media(max-width:850px){.prime-cad-layout{grid-template-columns:1fr}.prime-cad-tools{max-height:none}}
       .prime-workspace-chart{width:100%;height:auto;background:#080a0d;border:1px solid rgba(255,177,59,.12)}.prime-workspace-step{display:flex;align-items:flex-start;gap:8px;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.06);color:#cbbda7;font:11px/1.4 Segoe UI,Arial,sans-serif}.prime-workspace-step input{margin-top:2px}
       @media(max-width:600px){.prime-workspace-panel{padding:12px}.prime-workspace-head{flex-direction:column}}
@@ -127,10 +141,11 @@
   function beginPanel(id) {
     if (!MODULES[id]) throw new Error('Modulo PRIME non riconosciuto.');
     if (state.cad?.dispose) { try { state.cad.dispose(); } catch {} state.cad = null; }
+    for (const key of ['scanner','qr','imageLab','pdfLab']) { try { state[key]?.dispose?.(); } catch {} state[key] = null; }
     const panel = addPanel(); panel.replaceChildren(); panel.hidden = false; state.active = id;
     const head = el('header', { class: 'prime-workspace-head' });
     const title = el('div'); title.append(el('h3', {}, MODULES[id][0]), el('p', {}, MODULES[id][1]));
-    head.append(title, button('CHIUDI MODULO', () => { if (state.cad?.dispose) { try { state.cad.dispose(); } catch {} state.cad = null; } panel.hidden = true; state.active = ''; })); panel.append(head);
+    head.append(title, button('CHIUDI MODULO', () => { if (state.cad?.dispose) { try { state.cad.dispose(); } catch {} state.cad = null; } for (const key of ['scanner','qr','imageLab','pdfLab']) { try { state[key]?.dispose?.(); } catch {} state[key] = null; } panel.hidden = true; state.active = ''; })); panel.append(head);
     const noticeBox = el('div', { id: 'primeWorkspaceNotice', class: 'prime-workspace-notice', hidden: true }); panel.append(noticeBox);
     const body = el('div', { id: 'primeWorkspaceBody' }); panel.append(body);
     panel.scrollIntoView({ behavior: 'smooth', block: 'start' }); return body;
@@ -630,6 +645,213 @@
     rc.append(button('SIMULA CARICA RC',runRC));runRC();
     state.circuits={runDivider(values){vin.value=String(values.v);r1.value=String(values.r1);r2.value=String(values.r2);runDivider();},runRC(values){rv.value=String(values.r);cv.value=String(values.c);rvin.value=String(values.v);runRC();}};
   }
+  function loadScriptOnce(src, globalName) {
+    if (globalName && window[globalName]) return Promise.resolve(window[globalName]);
+    const existing = [...document.scripts].find(script => script.src === src);
+    if (existing) return new Promise((resolve, reject) => {
+      if (globalName && window[globalName]) resolve(window[globalName]);
+      else { existing.addEventListener('load', () => resolve(window[globalName]), { once: true }); existing.addEventListener('error', () => reject(new Error('Libreria non raggiungibile: ' + src)), { once: true }); }
+    });
+    return new Promise((resolve, reject) => {
+      const script = document.createElement('script'); script.src = src; script.async = true;
+      script.onload = () => globalName && window[globalName] ? resolve(window[globalName]) : resolve(true);
+      script.onerror = () => reject(new Error('Download libreria non riuscito: ' + src)); document.head.append(script);
+    });
+  }
+  function canvasBlob(canvas, type = 'image/png', quality) {
+    return new Promise((resolve, reject) => canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('Il browser non è riuscito a creare il file immagine.')), type, quality));
+  }
+  async function renderScanner(body) {
+    const intro = box(body, 'FOG SCAN LAB · DOCUMENTI E OCR');
+    intro.append(el('p', { class: 'prime-tool-note' }, 'Acquisisci una pagina con la fotocamera o carica un’immagine. Puoi ritagliare, correggere luminosità/contrasto, rendere il documento in bianco e nero, estrarre testo OCR in italiano e creare un PDF. Elaborazione locale nel browser; il testo OCR può essere salvato nella tua Fog Knowledge.'));
+    const captureBox = box(body, 'ACQUISIZIONE');
+    const video = el('video', { class: 'prime-tool-video', autoplay: true, muted: true, playsInline: true });
+    const videoWrap = el('div', { class: 'prime-tool-preview' }); videoWrap.append(video); captureBox.append(videoWrap);
+    const file = addField(captureBox, 'CARICA FOTO / DOCUMENTO', el('input', { type: 'file', accept: 'image/*', class: 'prime-workspace-input' }));
+    const cameraStatus = el('p', { class: 'prime-tool-note' }, 'Fotocamera non avviata. Per usare la fotocamera serve HTTPS e il permesso del browser.'); captureBox.append(cameraStatus);
+    const previewBox = box(body, 'ANTEPRIMA E CORREZIONE');
+    const preview = el('div', { class: 'prime-tool-preview' }); const canvas = el('canvas'); preview.append(canvas); previewBox.append(preview);
+    const filter = el('select', { class: 'prime-workspace-input' });
+    for (const [v, label] of [['color','Colore originale'],['gray','Scala di grigi'],['document','Documento / contrasto'],['bw','Bianco e nero']]) filter.append(el('option', { value: v }, label));
+    addField(previewBox, 'FILTRO', filter);
+    const brightness = addField(previewBox, 'LUMINOSITÀ', el('input', { type: 'range', min: '-60', max: '60', value: '0', class: 'prime-tool-range' }));
+    const contrast = addField(previewBox, 'CONTRASTO', el('input', { type: 'range', min: '50', max: '200', value: '115', class: 'prime-tool-range' }));
+    const cropRow = box(body, 'RITAGLIO IN PERCENTUALE');
+    const cropX = addField(cropRow, 'X INIZIALE %', nodeInput('0', '0', 'number'));
+    const cropY = addField(cropRow, 'Y INIZIALE %', nodeInput('0', '0', 'number'));
+    const cropW = addField(cropRow, 'LARGHEZZA %', nodeInput('100', '100', 'number'));
+    const cropH = addField(cropRow, 'ALTEZZA %', nodeInput('100', '100', 'number'));
+    const output = box(body, 'TESTO RICONOSCIUTO');
+    const ocrText = nodeArea('Il testo estratto apparirà qui…'); output.append(ocrText);
+    let stream = null, source = null, currentBlobUrl = '', worker = null, busy = false;
+    const draw = () => {
+      if (!source) throw new Error('Prima acquisisci un documento dalla fotocamera o carica un’immagine.');
+      const sxp = Math.max(0, Math.min(99, Number(cropX.value) || 0));
+      const syp = Math.max(0, Math.min(99, Number(cropY.value) || 0));
+      const swp = Math.max(1, Math.min(100 - sxp, Number(cropW.value) || 100));
+      const shp = Math.max(1, Math.min(100 - syp, Number(cropH.value) || 100));
+      const sx = Math.round(source.width * sxp / 100), sy = Math.round(source.height * syp / 100);
+      const sw = Math.max(1, Math.round(source.width * swp / 100)), sh = Math.max(1, Math.round(source.height * shp / 100));
+      canvas.width = Math.min(2800, sw); canvas.height = Math.min(3600, sh);
+      const ctx = canvas.getContext('2d', { willReadFrequently: true });
+      ctx.drawImage(source, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height);
+      const image = ctx.getImageData(0, 0, canvas.width, canvas.height), data = image.data;
+      const bright = Number(brightness.value), factor = Number(contrast.value) / 100;
+      for (let i = 0; i < data.length; i += 4) {
+        let r = data[i], g = data[i + 1], b = data[i + 2];
+        if (filter.value === 'gray' || filter.value === 'document' || filter.value === 'bw') { const gray = .299 * r + .587 * g + .114 * b; r = g = b = gray; }
+        r = (r - 128) * factor + 128 + bright; g = (g - 128) * factor + 128 + bright; b = (b - 128) * factor + 128 + bright;
+        if (filter.value === 'bw') { const threshold = ((r + g + b) / 3) > 168 ? 255 : 0; r = g = b = threshold; }
+        data[i] = Math.max(0, Math.min(255, r)); data[i + 1] = Math.max(0, Math.min(255, g)); data[i + 2] = Math.max(0, Math.min(255, b));
+      }
+      ctx.putImageData(image, 0, 0);
+      cameraStatus.textContent = `Documento pronto · ${canvas.width} × ${canvas.height} px · ritaglio ${sxp},${syp} ${swp}×${shp}%`;
+    };
+    const setSource = image => { source = image; cropX.value = '0'; cropY.value = '0'; cropW.value = '100'; cropH.value = '100'; draw(); notice('Immagine caricata. Puoi ritagliarla e correggerla.'); };
+    async function startCamera() {
+      if (!navigator.mediaDevices?.getUserMedia) throw new Error('Fotocamera non disponibile: usa HTTPS e un browser compatibile.');
+      stopCamera(); stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false });
+      video.srcObject = stream; await video.play(); cameraStatus.textContent = 'Fotocamera attiva. Inquadra il documento e premi SCATTA DOCUMENTO.';
+    }
+    function stopCamera() { if (stream) stream.getTracks().forEach(track => track.stop()); stream = null; video.srcObject = null; }
+    function capture() {
+      if (!stream || !video.videoWidth) throw new Error('Avvia prima la fotocamera.');
+      const shot = document.createElement('canvas'); shot.width = video.videoWidth; shot.height = video.videoHeight;
+      shot.getContext('2d').drawImage(video, 0, 0); setSource(shot);
+    }
+    async function runOCR() {
+      if (busy) return; if (!source) throw new Error('Carica o scatta prima un documento.');
+      busy = true; output.classList.add('prime-tool-busy');
+      try {
+        draw(); cameraStatus.textContent = 'Caricamento motore OCR italiano…';
+        await loadScriptOnce('https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js', 'Tesseract');
+        if (!window.Tesseract) throw new Error('Motore OCR non disponibile dal CDN.');
+        if (!worker) worker = await window.Tesseract.createWorker('ita', 1, { logger: event => { if (event.status === 'recognizing text' && event.progress) cameraStatus.textContent = 'OCR italiano · ' + Math.round(event.progress * 100) + '%'; } });
+        const result = await worker.recognize(canvas);
+        ocrText.value = String(result.data?.text || '').trim();
+        cameraStatus.textContent = 'OCR completato · ' + (ocrText.value.length) + ' caratteri riconosciuti.';
+        notice('Testo riconosciuto. Rileggilo: l’OCR può commettere errori.');
+      } finally { busy = false; output.classList.remove('prime-tool-busy'); }
+    }
+    async function exportPDF() {
+      if (!source) throw new Error('Nessuna scansione da esportare.'); draw();
+      const { PDFDocument } = await import('https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/+esm');
+      const pdf = await PDFDocument.create(); const png = await pdf.embedPng(await (await canvasBlob(canvas)).arrayBuffer());
+      const pageW = 595.28, pageH = 841.89, scale = Math.min((pageW - 48) / png.width, (pageH - 48) / png.height);
+      const page = pdf.addPage([pageW, pageH]); const w = png.width * scale, h = png.height * scale;
+      page.drawImage(png, { x: (pageW - w) / 2, y: (pageH - h) / 2, width: w, height: h });
+      downloadBlob('foglabs-scan-' + new Date().toISOString().slice(0,10) + '.pdf', new Blob([await pdf.save()], { type: 'application/pdf' })); notice('PDF della scansione creato.');
+    }
+    file.addEventListener('change', async () => { const f = file.files?.[0]; if (!f) return; if (!f.type.startsWith('image/')) { notice('Seleziona un file immagine.', true); return; } if (f.size > 24 * 1024 * 1024) { notice('Immagine oltre 24 MB: riduci il file prima di importarlo.', true); return; }
+      const url = URL.createObjectURL(f); if (currentBlobUrl) URL.revokeObjectURL(currentBlobUrl); currentBlobUrl = url;
+      const image = new Image(); image.onload = () => { const temp = document.createElement('canvas'); const scale = Math.min(1, 2800 / image.naturalWidth, 3600 / image.naturalHeight); temp.width = Math.max(1, Math.round(image.naturalWidth * scale)); temp.height = Math.max(1, Math.round(image.naturalHeight * scale)); temp.getContext('2d').drawImage(image, 0, 0, temp.width, temp.height); setSource(temp); }; image.onerror = () => notice('Immagine non leggibile.', true); image.src = url;
+    });
+    [filter, brightness, contrast, cropX, cropY, cropW, cropH].forEach(input => input.addEventListener('change', () => { if (source) try { draw(); } catch (error) { notice(error.message, true); } }));
+    captureBox.append(button('AVVIA FOTOCAMERA', startCamera), button('SCATTA DOCUMENTO', capture), button('FERMA FOTOCAMERA', stopCamera));
+    previewBox.append(button('APPLICA CORREZIONI', draw), button('ESPORTA PNG', async () => { if (!source) throw new Error('Nessuna scansione.'); draw(); downloadBlob('foglabs-scan.png', await canvasBlob(canvas)); }), button('ESPORTA PDF', exportPDF));
+    async function saveOCR() { if (!ocrText.value.trim()) throw new Error('Esegui prima OCR o inserisci il testo.'); await save({ kind: 'knowledge', title: 'SCANSIONE OCR · ' + new Date().toLocaleString('it-IT'), content: ocrText.value.trim(), meta: { app: 'Fog Scan Lab', source: 'ocr' } }); notice('Testo OCR salvato in Fog Knowledge.'); }
+    output.append(button('ESTRAI TESTO OCR (ITALIANO)', runOCR), button('SALVA TESTO IN FOG KNOWLEDGE', saveOCR));
+    state.scanner = { startCamera, stopCamera, capture, runOCR, exportPDF, saveOCR, dispose() { stopCamera(); if (worker) { void worker.terminate(); worker = null; } if (currentBlobUrl) URL.revokeObjectURL(currentBlobUrl); } };
+  }
+  async function renderQrLab(body) {
+    const intro = box(body, 'FOG QR LAB · CODICI E LINK'); intro.append(el('p', { class: 'prime-tool-note' }, 'Legge QR code e, quando supportato dal browser, codici a barre comuni. La scansione è locale: i contenuti non vengono inviati al server. I link letti non vengono aperti automaticamente.'));
+    const cameraBox = box(body, 'SCANSIONE FOTOCAMERA');
+    const video = el('video', { class: 'prime-tool-video', autoplay: true, muted: true, playsInline: true }); const preview = el('div', { class: 'prime-tool-preview' }); preview.append(video); cameraBox.append(preview);
+    const file = addField(cameraBox, 'SCANSIONA DA IMMAGINE', el('input', { type: 'file', accept: 'image/*', class: 'prime-workspace-input' }));
+    const resultBox = box(body, 'RISULTATO'); const result = el('div', { class: 'prime-tool-output' }, 'Nessun codice rilevato.'); resultBox.append(result);
+    const canvas = document.createElement('canvas'); canvas.width = 1200; canvas.height = 900; const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    let stream = null, raf = 0, detector = null, jsQR = null, running = false, scanBusy = false, lastText = '';
+    function show(value, format = '') { if (!value) return; lastText = String(value).slice(0, 4000); result.textContent = (format ? format + '\n' : '') + lastText; notice('Codice letto. Controlla il contenuto prima di aprire un link.'); }
+    async function getQrDecoder() { if (!jsQR) { await loadScriptOnce('https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js', 'jsQR'); jsQR = window.jsQR; } if (typeof jsQR !== 'function') throw new Error('Decoder QR non disponibile.'); return jsQR; }
+    async function decodeImage(image) {
+      if ('BarcodeDetector' in window) {
+        try { if (!detector) { const requested = ['qr_code','code_128','code_39','ean_13','ean_8','upc_a','upc_e','codabar','itf']; const supported = await BarcodeDetector.getSupportedFormats(); const formats = requested.filter(format => supported.includes(format)); if (formats.length) detector = new BarcodeDetector({ formats }); } const hits = detector ? await detector.detect(image) : []; if (hits.length) { show(hits[0].rawValue, hits[0].format); return true; } } catch (error) { console.warn('BarcodeDetector:', error); }
+      }
+      const qr = await getQrDecoder();
+      const width = image.videoWidth || image.naturalWidth || image.width, height = image.videoHeight || image.naturalHeight || image.height;
+      canvas.width = width; canvas.height = height; ctx.drawImage(image, 0, 0, width, height);
+      const data = ctx.getImageData(0, 0, width, height); const hit = qr(data.data, width, height, { inversionAttempts: 'attemptBoth' });
+      if (hit?.data) { show(hit.data, 'QR CODE'); return true; } return false;
+    }
+    async function frame() {
+      if (!running || scanBusy) return;
+      if (video.readyState >= 2 && video.videoWidth) { scanBusy = true; try { const found = await decodeImage(video); if (found) { stop(); } } catch (error) { result.textContent = 'Errore scansione: ' + String(error.message || error).slice(0,180); } finally { scanBusy = false; } }
+      if (running) raf = requestAnimationFrame(frame);
+    }
+    async function start() {
+      if (!navigator.mediaDevices?.getUserMedia) throw new Error('Fotocamera non disponibile. Usa HTTPS e un browser compatibile.');
+      if (!('BarcodeDetector' in window)) { try { await getQrDecoder(); } catch { throw new Error('Decoder QR non disponibile: verifica la connessione al CDN.'); } }
+      stop(); stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false }); video.srcObject = stream; await video.play(); running = true; result.textContent = 'Inquadra un QR o un codice a barre…'; raf = requestAnimationFrame(frame);
+    }
+    function stop() { running = false; if (raf) cancelAnimationFrame(raf); raf = 0; if (stream) stream.getTracks().forEach(track => track.stop()); stream = null; video.srcObject = null; }
+    file.addEventListener('change', async () => { const f = file.files?.[0]; if (!f) return; if (f.size > 16 * 1024 * 1024) { notice('Immagine oltre 16 MB.', true); return; } try { const image = await createImageBitmap(f); const found = await decodeImage(image); image.close?.(); if (!found) result.textContent = 'Nessun QR/codice riconosciuto nell’immagine.'; } catch (error) { notice('Scansione immagine non riuscita: ' + error.message, true); } });
+    cameraBox.append(button('AVVIA SCANSIONE', start), button('FERMA', stop));
+    async function copyResult() { if (!lastText) throw new Error('Nessun risultato da copiare.'); await navigator.clipboard.writeText(lastText); notice('Risultato copiato.'); }
+    function openLink() { if (!/^https?:\/\//i.test(lastText)) throw new Error('Il risultato non è un URL HTTP/HTTPS.'); location.assign(lastText); }
+    resultBox.append(button('COPIA RISULTATO', copyResult), button('APRI LINK LETTO', openLink));
+    state.qr = { start, stop, getResult: () => lastText, copyResult, openLink, dispose: stop };
+  }
+  async function renderImageLab(body) {
+    const intro = box(body, 'FOG IMAGE LAB · ELABORAZIONE IMMAGINI'); intro.append(el('p', { class: 'prime-tool-note' }, 'Ridimensiona, ruota, comprimi e converti immagini in PNG, JPEG o WebP. Tutto avviene nel browser; il file originale non viene caricato sul server.'));
+    const sourceBox = box(body, 'IMMAGINE'); const file = addField(sourceBox, 'SELEZIONA IMMAGINE', el('input', { type: 'file', accept: 'image/*', class: 'prime-workspace-input' }));
+    const preview = el('div', { class: 'prime-tool-preview' }); const canvas = el('canvas'); preview.append(canvas); sourceBox.append(preview);
+    const width = addField(sourceBox, 'LARGHEZZA OUTPUT (PX)', nodeInput('1600','1600','number'));
+    const height = addField(sourceBox, 'ALTEZZA OUTPUT (PX)', nodeInput('1200','1200','number'));
+    const format = el('select', { class: 'prime-workspace-input' }); for (const [v,l] of [['image/webp','WebP'],['image/jpeg','JPEG'],['image/png','PNG']]) format.append(el('option',{value:v},l)); addField(sourceBox,'FORMATO',format);
+    const quality = addField(sourceBox, 'QUALITÀ JPEG / WEBP', el('input',{type:'range',min:'30',max:'100',value:'85',class:'prime-tool-range'}));
+    const status = el('p',{class:'prime-tool-note'},'Nessuna immagine caricata.'); sourceBox.append(status);
+    let image=null,angle=0,flip=false;
+    function render() {
+      if (!image) throw new Error('Carica prima un’immagine.');
+      const w = Math.max(1,Math.min(8000,Number(width.value)||image.naturalWidth)); const h=Math.max(1,Math.min(8000,Number(height.value)||image.naturalHeight));
+      const swap = Math.abs(angle % 180) === 90; canvas.width=swap?h:w;canvas.height=swap?w:h;
+      const ctx=canvas.getContext('2d');ctx.save();ctx.translate(canvas.width/2,canvas.height/2);ctx.rotate(angle*Math.PI/180);ctx.scale(flip?-1:1,1);ctx.drawImage(image,-w/2,-h/2,w,h);ctx.restore();status.textContent=`Output ${canvas.width} × ${canvas.height} px · ${format.options[format.selectedIndex].text} · qualità ${quality.value}%`;
+    }
+    file.addEventListener('change',()=>{const f=file.files?.[0];if(!f)return;if(!f.type.startsWith('image/')){notice('File immagine non valido.',true);return;}if(f.size>32*1024*1024){notice('File oltre 32 MB.',true);return;}const url=URL.createObjectURL(f);const next=new Image();next.onload=()=>{if(image?.src?.startsWith('blob:'))URL.revokeObjectURL(image.src);image=next;angle=0;flip=false;width.value=String(image.naturalWidth);height.value=String(image.naturalHeight);render();};next.onerror=()=>notice('Immagine non leggibile.',true);next.src=url;});
+    function rotateImage(){if(!image)throw new Error('Carica prima un’immagine.');angle=(angle+90)%360;render();}
+    function mirrorImage(){if(!image)throw new Error('Carica prima un’immagine.');flip=!flip;render();}
+    async function exportImage(){render();const blob=await canvasBlob(canvas,format.value,Number(quality.value)/100);const ext=format.value==='image/png'?'png':format.value==='image/jpeg'?'jpg':'webp';downloadBlob('foglabs-image.'+ext,blob);notice('Immagine esportata.');}
+    const buttons=box(body,'STRUMENTI');buttons.append(button('APPLICA ANTEPRIMA',render),button('RUOTA 90°',rotateImage),button('SPECCHIA',mirrorImage),button('ESPORTA IMMAGINE',exportImage));
+    state.imageLab={render,rotate:rotateImage,mirror:mirrorImage,export:exportImage,dispose(){if(image?.src?.startsWith('blob:'))URL.revokeObjectURL(image.src);}};
+  }
+  async function renderPdfLab(body) {
+    const intro=box(body,'FOG PDF LAB · DOCUMENTI');intro.append(el('p',{class:'prime-tool-note'},'Unisci più PDF o estrai intervalli di pagine in nuovi file. I documenti vengono elaborati localmente nel browser e non vengono caricati su JARVIS. Massimo 10 PDF e 40 MB complessivi per operazione.'));
+    const form=box(body,'SELEZIONE FILE');const file=addField(form,'PDF (PUOI SELEZIONARNE PIÙ DI UNO)',el('input',{type:'file',accept:'application/pdf,.pdf',multiple:true,class:'prime-workspace-input'}));
+    const status=el('div',{class:'prime-tool-output'},'Nessun PDF selezionato.');form.append(status);
+    const splitBox=box(body,'ESTRAI PAGINE DA UN PDF');const range=addField(splitBox,'PAGINE (ESEMPIO: 1,3-5)',nodeInput('1,3-5','1'));
+    let files=[],pdfLib=null,info=[];
+    async function lib(){if(!pdfLib)pdfLib=await import('https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/+esm');return pdfLib;}
+    async function loadFiles(){files=Array.from(file.files||[]);if(!files.length){status.textContent='Nessun PDF selezionato.';info=[];return;}if(files.length>10||files.reduce((s,f)=>s+f.size,0)>40*1024*1024)throw new Error('Limite: 10 file e 40 MB complessivi.');for(const f of files)if(f.type!=='application/pdf'&&!f.name.toLowerCase().endsWith('.pdf'))throw new Error('Formato non PDF: '+f.name);const {PDFDocument}=await lib();info=[];for(const f of files){const doc=await PDFDocument.load(await f.arrayBuffer());info.push({name:f.name,pages:doc.getPageCount(),size:f.size});}status.textContent=info.map(x=>`${x.name} · ${x.pages} pagine · ${(x.size/1024/1024).toFixed(2)} MB`).join('\n');}
+    file.addEventListener('change',()=>{loadFiles().catch(error=>{status.textContent=error.message;notice(error.message,true);});});
+    async function mergePdfs(){if(!files.length)throw new Error('Seleziona prima i PDF.');const {PDFDocument}=await lib();const merged=await PDFDocument.create();for(const f of files){const src=await PDFDocument.load(await f.arrayBuffer());const pages=await merged.copyPages(src,src.getPageIndices());pages.forEach(page=>merged.addPage(page));}downloadBlob('foglabs-merged.pdf',new Blob([await merged.save()],{type:'application/pdf'}));notice('PDF uniti in un solo documento.');}
+    async function extractPages(spec=range.value){if(!files.length)throw new Error('Seleziona un PDF.');if(files.length!==1)throw new Error('Per estrarre pagine seleziona un solo PDF.');const src=await (await lib()).PDFDocument.load(await files[0].arrayBuffer());const indexes=new Set();for(const part of String(spec).split(',')){const m=part.trim().match(/^(\d+)(?:\s*-\s*(\d+))?$/);if(!m)throw new Error('Intervallo pagine non valido. Usa ad esempio 1,3-5.');const a=Number(m[1]),b=Number(m[2]||m[1]);if(a<1||b<a||b>src.getPageCount())throw new Error('Pagine fuori intervallo. Il PDF contiene '+src.getPageCount()+' pagine.');for(let n=a;n<=b;n++)indexes.add(n-1);}const out=await (await lib()).PDFDocument.create();const pages=await out.copyPages(src,[...indexes].sort((a,b)=>a-b));pages.forEach(page=>out.addPage(page));downloadBlob('foglabs-pages.pdf',new Blob([await out.save()],{type:'application/pdf'}));notice('Pagine estratte nel nuovo PDF.');}
+    form.append(button('AGGIORNA INFORMAZIONI PDF',loadFiles),button('UNISCI I PDF SELEZIONATI',mergePdfs));
+    splitBox.append(button('ESPORTA PAGINE SELEZIONATE',()=>extractPages()));
+    state.pdfLab={loadFiles,merge:mergePdfs,extractPages,dispose(){}};
+  }
+  async function renderConverter(body) {
+    const intro=box(body,'FOG CONVERTER · UNITÀ E MISURE');intro.append(el('p',{class:'prime-tool-note'},'Conversioni locali senza chiamate API. Supporta lunghezza, massa, temperatura, volume, velocità, dati digitali, area, pressione e potenza.'));
+    const form=box(body,'CONVERTITORE');
+    const categories={
+      'Lunghezza':{mm:.001,cm:.01,m:1,km:1000,in:0.0254,ft:0.3048},
+      'Massa':{mg:.000001,g:.001,kg:1,t:1000,oz:.028349523125,lb:.45359237},
+      'Volume':{ml:.001,l:1,m3:1000,gal:3.785411784},
+      'Velocità':{'m/s':1,'km/h':1/3.6,mph:.44704},
+      'Dati digitali':{B:1,KB:1000,MB:1e6,GB:1e9,TB:1e12,KiB:1024,MiB:1048576,GiB:1073741824},
+      'Area':{'mm²':.000001,'cm²':.0001,'m²':1,'km²':1e6,'ft²':.09290304},
+      'Pressione':{Pa:1,kPa:1000,bar:100000,psi:6894.757293},
+      'Potenza':{W:1,kW:1000,MW:1e6,hp:745.6998716}
+    };
+    const category=el('select',{class:'prime-workspace-input'});Object.keys(categories).concat(['Temperatura']).forEach(x=>category.append(el('option',{value:x},x)));addField(form,'CATEGORIA',category);
+    const amount=addField(form,'VALORE',nodeInput('100','100','number'));const from=el('select',{class:'prime-workspace-input'}),to=el('select',{class:'prime-workspace-input'});addField(form,'DA',from);addField(form,'A',to);
+    const output=el('div',{class:'prime-tool-output'},'Risultato in attesa.');form.append(output);
+    function refreshUnits(){const names=category.value==='Temperatura'?['°C','°F','K']:Object.keys(categories[category.value]);from.replaceChildren();to.replaceChildren();names.forEach(n=>{from.append(el('option',{value:n},n));to.append(el('option',{value:n},n));});if(names.length>1)to.selectedIndex=1;}
+    function convert(value,src,dst,cat=category.value){const x=Number(value);if(!Number.isFinite(x))throw new Error('Inserisci un valore numerico valido.');let result;if(cat==='Temperatura'){let k=src==='°C'?x+273.15:src==='°F'?(x-32)*5/9+273.15:x;if(k<0)throw new Error('Temperatura inferiore allo zero assoluto.');result=dst==='°C'?k-273.15:dst==='°F'?(k-273.15)*9/5+32:k;}else{const units=categories[cat];if(!(src in units&&dst in units))throw new Error('Unità non supportata.');result=x*units[src]/units[dst];}return Number(result.toPrecision(10));}
+    function run(){const result=convert(amount.value,from.value,to.value);output.textContent=`${amount.value} ${from.value} = ${result} ${to.value}`;return result;}
+    category.addEventListener('change',refreshUnits);form.append(button('CONVERTI',run),button('COPIA RISULTATO',async()=>{if(!output.textContent.includes('='))run();await navigator.clipboard.writeText(output.textContent);notice('Conversione copiata.');}));refreshUnits();run();
+    state.converter={convert(value,src,dst,cat){category.value=cat||category.value;refreshUnits();from.value=src;to.value=dst;amount.value=String(value);return run();}};
+  }
+
   async function renderNetwork(body) {
     const panel = box(body, 'DIAGNOSTICA CONNETTIVITÀ'); const results = el('div', { class: 'prime-workspace-list' }); panel.append(results);
     results.append(el('p', {}, 'Connessione browser: ' + (navigator.onLine ? 'ONLINE' : 'OFFLINE')));
@@ -686,6 +908,11 @@
       else if (id === 'cad-lab') await renderCadLab(body);
       else if (id === 'data-lab') await renderDataLab(body);
       else if (id === 'circuits') await renderCircuits(body);
+      else if (id === 'scanner') await renderScanner(body);
+      else if (id === 'qr-lab') await renderQrLab(body);
+      else if (id === 'image-lab') await renderImageLab(body);
+      else if (id === 'pdf-lab') await renderPdfLab(body);
+      else if (id === 'calc-lab') await renderConverter(body);
       else if (id === 'network') await renderNetwork(body);
       else if (id === 'watch') await renderWatch(body);
       else if (id === 'fog-os') await renderOS(body);
@@ -724,6 +951,73 @@
   }
   async function handleVoiceCommand(text) {
     const value = String(text || '').trim(); let match;
+    if (/^(?:jarvis[, :.!-]*\s*)?(?:apri|mostra|attiva|entra in)\s+(?:fog\s+)?(?:scan(?:ner)?(?:\s+lab)?|scanner documenti)[.!?]*$/i.test(value)) {
+      await open('scanner'); return { handled: true, reply: 'FOG SCAN LAB è pronto. Puoi caricare un documento o avviare la fotocamera.' };
+    }
+    if (/^(?:jarvis[, :.!-]*\s*)?(?:scansiona|scannerizza|acquisisci) (?:il )?(?:documento|foglio|pagina)[.!?]*$/i.test(value)) {
+      await open('scanner'); try { await state.scanner?.startCamera?.(); return { handled:true, reply:'Scanner documento pronto. Inquadra la pagina e dimmi scatta documento.' }; } catch(error) { return { handled:true, reply:'Scanner aperto. Per avviare la fotocamera controlla i permessi del browser: '+String(error.message||error).slice(0,140) }; }
+    }
+    if (/^(?:jarvis[, :.!-]*\s*)?(?:avvia|attiva) (?:la )?(?:fotocamera|scanner documenti|scanner)[.!?]*$/i.test(value)) {
+      await open('scanner'); try { await state.scanner?.startCamera?.(); return { handled:true, reply:'Fotocamera attivata. Inquadra il documento e dimmi scatta documento.' }; } catch(error) { return { handled:true, reply:'Scanner aperto, ma la fotocamera richiede un permesso del browser: '+String(error.message||error).slice(0,140) }; }
+    }
+    if (/^(?:jarvis[, :.!-]*\s*)?scatta (?:una )?(?:foto|documento|scansione)[.!?]*$/i.test(value)) {
+      if(state.active!=='scanner'||!state.scanner)await open('scanner');state.scanner?.capture?.();return {handled:true,reply:'Scansione acquisita. Puoi chiedermi di eseguire OCR o esportare un PDF.'};
+    }
+    if (/^(?:jarvis[, :.!-]*\s*)?(?:esegui|avvia) ocr[.!?]*$/i.test(value)) {
+      if(state.active!=='scanner'||!state.scanner)await open('scanner');await state.scanner?.runOCR?.();return {handled:true,reply:'OCR completato. Il testo riconosciuto è disponibile in FOG SCAN LAB.'};
+    }
+    if (/^(?:jarvis[, :.!-]*\s*)?esporta scansione (?:in )?pdf[.!?]*$/i.test(value)) {
+      if(state.active!=='scanner'||!state.scanner)await open('scanner');await state.scanner?.exportPDF?.();return {handled:true,reply:'PDF della scansione esportato.'};
+    }
+    if (/^(?:jarvis[, :.!-]*\s*)?(?:apri|mostra|attiva|entra in) (?:fog )?(?:qr lab|qr scanner|scanner qr)[.!?]*$/i.test(value)) {
+      await open('qr-lab');return {handled:true,reply:'FOG QR LAB è pronto. Puoi caricare un’immagine o avviare la fotocamera.'};
+    }
+    if (/^(?:jarvis[, :.!-]*\s*)?scansiona (?:il )?(?:qr|codice)[.!?]*$/i.test(value)) {
+      await open('qr-lab'); try { await state.qr?.start?.(); return { handled:true, reply:'Scanner attivo. Inquadra il codice QR.' }; } catch(error) { return { handled:true, reply:'FOG QR LAB aperto; per avviare la camera verifica i permessi: '+String(error.message||error).slice(0,140) }; }
+    }
+    if (/^(?:jarvis[, :.!-]*\s*)?(?:avvia|attiva) (?:la )?(?:scansione qr|scanner qr|lettura codici)[.!?]*$/i.test(value)) {
+      await open('qr-lab');try{await state.qr?.start?.();return {handled:true,reply:'Scanner QR attivo. Inquadra il codice.'};}catch(error){return {handled:true,reply:'FOG QR LAB aperto. Per attivare la fotocamera controlla i permessi: '+String(error.message||error).slice(0,140)};}
+    }
+    if (/^(?:jarvis[, :.!-]*\s*)?(?:salva|archivia) (?:il )?testo ocr(?: in fog knowledge)?[.!?]*$/i.test(value)) {
+      if(state.active!=='scanner'||!state.scanner)await open('scanner');await state.scanner?.saveOCR?.();return {handled:true,reply:'Testo OCR salvato nella tua Fog Knowledge.'};
+    }
+    if (/^(?:jarvis[, :.!-]*\s*)?copia (?:il )?risultato qr[.!?]*$/i.test(value)) {
+      if(state.active!=='qr-lab'||!state.qr)await open('qr-lab');await state.qr?.copyResult?.();return {handled:true,reply:'Risultato QR copiato negli appunti.'};
+    }
+    if (/^(?:jarvis[, :.!-]*\s*)?apri link qr[.!?]*$/i.test(value)) {
+      if(state.active!=='qr-lab'||!state.qr)await open('qr-lab');state.qr?.openLink?.();return {handled:true,reply:'Ho aperto il link letto dal QR su richiesta.'};
+    }
+    if (/^(?:jarvis[, :.!-]*\s*)?(?:ruota|gira) (?:l[’']?immagine|immagine) 90(?: gradi)?[.!?]*$/i.test(value)) {
+      if(state.active!=='image-lab'||!state.imageLab)await open('image-lab');state.imageLab?.rotate?.();return {handled:true,reply:'Immagine ruotata di 90 gradi.'};
+    }
+    if (/^(?:jarvis[, :.!-]*\s*)?specchia (?:l[’']?immagine|immagine)[.!?]*$/i.test(value)) {
+      if(state.active!=='image-lab'||!state.imageLab)await open('image-lab');state.imageLab?.mirror?.();return {handled:true,reply:'Immagine specchiata.'};
+    }
+    if (/^(?:jarvis[, :.!-]*\s*)?esporta (?:l[’']?immagine|immagine)[.!?]*$/i.test(value)) {
+      if(state.active!=='image-lab'||!state.imageLab)await open('image-lab');await state.imageLab?.export?.();return {handled:true,reply:'Immagine esportata.'};
+    }
+    if (/^(?:jarvis[, :.!-]*\s*)?unisci pdf[.!?]*$/i.test(value)) {
+      if(state.active!=='pdf-lab'||!state.pdfLab)await open('pdf-lab');await state.pdfLab?.merge?.();return {handled:true,reply:'I PDF selezionati sono stati uniti.'};
+    }
+    if ((match=value.match(/^(?:jarvis[, :.!-]*\s*)?estrai pagine ([0-9 ,\-]+) dal pdf[.!?]*$/i))) {
+      if(state.active!=='pdf-lab'||!state.pdfLab)await open('pdf-lab');await state.pdfLab?.extractPages?.(match[1]);return {handled:true,reply:'Ho creato un PDF con le pagine richieste.'};
+    }
+    if (/^(?:jarvis[, :.!-]*\s*)?(?:apri|mostra|attiva|entra in) (?:fog )?image lab[.!?]*$/i.test(value)) {
+      await open('image-lab');return {handled:true,reply:'FOG IMAGE LAB è pronto. Seleziona un’immagine per ridimensionarla o convertirla.'};
+    }
+    if (/^(?:jarvis[, :.!-]*\s*)?(?:apri|mostra|attiva|entra in) (?:fog )?pdf lab[.!?]*$/i.test(value)) {
+      await open('pdf-lab');return {handled:true,reply:'FOG PDF LAB è pronto. Puoi unire PDF o estrarre intervalli di pagine.'};
+    }
+    if (/^(?:jarvis[, :.!-]*\s*)?(?:apri|mostra|attiva|entra in) (?:fog )?(?:converter|convertitore|unità di misura)[.!?]*$/i.test(value)) {
+      await open('calc-lab');return {handled:true,reply:'FOG CONVERTER è pronto.'};
+    }
+    if ((match=value.match(/^(?:jarvis[, :.!-]*\s*)?converti\s+(-?\d+(?:[,.]\d+)?)\s*(mm²|cm²|m²|km²|ft²|mm2|cm2|m2|km2|ft2|m\/s|km\/h|mm|cm|m|km|in|ft|mg|g|kg|t|lb|oz|ml|l|m3|gal|mph|°c|°f|k|w|kw|mw|hp|pa|kpa|bar|psi|kib|mib|gib|kb|mb|gb|tb|b)\s+(?:in|a)\s+(mm²|cm²|m²|km²|ft²|mm2|cm2|m2|km2|ft2|m\/s|km\/h|mm|cm|m|km|in|ft|mg|g|kg|t|lb|oz|ml|l|m3|gal|mph|°c|°f|k|w|kw|mw|hp|pa|kpa|bar|psi|kib|mib|gib|kb|mb|gb|tb|b)[.!?]*$/i))) {
+      const aliases={kib:'KiB',mib:'MiB',gib:'GiB',kb:'KB',mb:'MB',gb:'GB',tb:'TB',b:'B','°c':'°C','°f':'°F',k:'K',m3:'m3','m/s':'m/s','km/h':'km/h',mm2:'mm²',cm2:'cm²',m2:'m²',km2:'km²',ft2:'ft²',mph:'mph',psi:'psi',pa:'Pa',kpa:'kPa',w:'W',kw:'kW',mw:'MW',hp:'hp'};
+      const src=aliases[match[2].toLowerCase()]||match[2].toLowerCase(),dst=aliases[match[3].toLowerCase()]||match[3].toLowerCase();
+      const cats={mm:'Lunghezza',cm:'Lunghezza',m:'Lunghezza',km:'Lunghezza',in:'Lunghezza',ft:'Lunghezza',mg:'Massa',g:'Massa',kg:'Massa',t:'Massa',lb:'Massa',oz:'Massa',ml:'Volume',l:'Volume',m3:'Volume',gal:'Volume','m/s':'Velocità','km/h':'Velocità',mph:'Velocità','°C':'Temperatura','°F':'Temperatura',K:'Temperatura',B:'Dati digitali',KB:'Dati digitali',MB:'Dati digitali',GB:'Dati digitali',TB:'Dati digitali',KiB:'Dati digitali',MiB:'Dati digitali',GiB:'Dati digitali','mm²':'Area','cm²':'Area','m²':'Area','km²':'Area','ft²':'Area',W:'Potenza',kW:'Potenza',MW:'Potenza',hp:'Potenza',Pa:'Pressione',kPa:'Pressione',bar:'Pressione',psi:'Pressione'};
+      const category=cats[src];if(!category||cats[dst]!==category)return {handled:true,reply:'Le unità indicate non appartengono alla stessa categoria.'};
+      await open('calc-lab');const result=state.converter?.convert(Number(match[1].replace(',','.')),src,dst,category);return {handled:true,reply:result+' '+dst+'.'};
+    }
     if (/^(?:jarvis[, :.!-]*\s*)?(?:apri|mostra|attiva|entra in)\s+(?:fog\s+)?cad\s*lab[.!?]*$/i.test(value)) {
       await open('cad-lab'); return { handled: true, reply: 'FOG CAD LAB è pronto. Puoi creare solidi, modificarli, salvarli o esportarli.' };
     }
@@ -812,6 +1106,7 @@
         'design': 'open_design', 'fog design': 'open_design',
         'cad': 'open_cad', 'cad lab': 'open_cad', 'fog cad lab': 'open_cad',
         'data lab': 'open_data', 'fog data lab': 'open_data', 'circuits': 'open_circuits', 'circuits lab': 'open_circuits', 'fog circuits lab': 'open_circuits',
+        'scanner': 'open_scanner', 'scan lab': 'open_scanner', 'fog scan lab': 'open_scanner', 'qr lab': 'open_qr', 'qr scanner': 'open_qr', 'fog qr lab': 'open_qr', 'image lab': 'open_image', 'fog image lab': 'open_image', 'pdf lab': 'open_pdf', 'fog pdf lab': 'open_pdf', 'converter': 'open_calc', 'fog converter': 'open_calc',
         'dev': 'open_dev', 'dev lab': 'open_dev', 'development': 'open_dev',
         '3d': 'open_3d', '3d engine': 'open_3d', 'fog 3d engine': 'open_3d',
         'ai': 'open_ai', 'ai core': 'open_ai',

@@ -5,3 +5,6 @@ La 5.20.0 aveva i moduli CAD Lab, Data Lab e Circuits nel manifest ma non nel re
 Aggiornamento: leggi ISTRUZIONI-5.20.1.md.
 Test e limiti: leggi TEST-REPORT-5.20.1.txt.
 Non sono richiesti nuovi Secrets, nuove migrazioni o modifiche al binding AETHER_DB.
+
+
+Release 5.21.0: 3D Viewer card action, viewer controls, Scan Lab, QR Lab, Image Lab, PDF Lab and Converter. See RELEASE-5.21.0-SCAN-TOOLS-3D-VIEWER.md.

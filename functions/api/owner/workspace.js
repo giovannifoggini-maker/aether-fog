@@ -3,7 +3,7 @@ import { json, isSameOriginRequest, verifyOwnerSession } from '../_shared.js';
 const ALLOWED_KINDS = new Set(['memory', 'knowledge', 'automation', 'task', 'vault']);
 const ALLOWED_AUTOMATIONS = new Set([
   'open_prime', 'open_memory', 'open_radar', 'open_design', 'open_dev',
-  'open_3d', 'open_ai', 'open_comms', 'open_devices', 'open_cad', 'open_data', 'open_circuits', 'check_status'
+  'open_3d', 'open_ai', 'open_comms', 'open_devices', 'open_cad', 'open_data', 'open_circuits', 'open_scanner', 'open_qr', 'open_image', 'open_pdf', 'open_calc', 'check_status'
 ]);
 const MAX_BODY = 900 * 1024;
 

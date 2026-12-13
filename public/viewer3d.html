@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>AETHER · 3D Preview</title>
 <style>
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#06101b;color:#dffaff;font:12px/1.4 'Segoe UI',Arial,sans-serif}#stage{position:absolute;inset:0}canvas{display:block;width:100%;height:100%}#hud{position:absolute;inset:12px 12px auto;display:flex;justify-content:space-between;gap:10px;pointer-events:none;align-items:flex-start}#title{background:#03111ddd;border:1px solid #0c7990aa;border-radius:8px;padding:9px 12px;max-width:75%;box-shadow:0 0 25px #00cfe322}#name{font-weight:700;letter-spacing:.12em;color:#9cf5ff;overflow-wrap:anywhere}#status{margin-top:4px;color:#8baeba;font-size:11px}#help{background:#03111dcc;border:1px solid #0c799088;border-radius:8px;padding:8px 10px;color:#91b7c4;text-align:right;font-size:10px}#error{display:none;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(88%,560px);background:#170a12;border:1px solid #a44b65;border-radius:10px;padding:16px;color:#ffd7df;white-space:pre-wrap;box-shadow:0 12px 40px #0009}#badge{position:absolute;bottom:12px;left:12px;background:#03111dcc;border:1px solid #0c799088;border-radius:7px;padding:7px 10px;color:#80aeba;font-size:10px;pointer-events:none}#fileControls{position:absolute;right:12px;bottom:12px;z-index:3;display:flex;gap:8px;align-items:center;pointer-events:auto}#fileControls label{display:inline-block;background:#14212a;border:1px solid #0c7990aa;border-radius:7px;padding:9px 12px;color:#bcebf2;font:10px ui-monospace,monospace;cursor:pointer}#modelFile{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}#dropHint{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);border:1px dashed #28758a;border-radius:9px;background:#03111dcc;padding:18px 22px;color:#8fb4c0;text-align:center;font:11px ui-monospace,monospace;pointer-events:none}body.drag-over #dropHint{border-color:#ffb13b;color:#ffd69c;background:#211606e8}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#06101b;color:#dffaff;font:12px/1.4 'Segoe UI',Arial,sans-serif}#stage{position:absolute;inset:0}canvas{display:block;width:100%;height:100%}#hud{position:absolute;inset:12px 12px auto;display:flex;justify-content:space-between;gap:10px;pointer-events:none;align-items:flex-start}#title{background:#03111ddd;border:1px solid #0c7990aa;border-radius:8px;padding:9px 12px;max-width:75%;box-shadow:0 0 25px #00cfe322}#name{font-weight:700;letter-spacing:.12em;color:#9cf5ff;overflow-wrap:anywhere}#status{margin-top:4px;color:#8baeba;font-size:11px}#help{background:#03111dcc;border:1px solid #0c799088;border-radius:8px;padding:8px 10px;color:#91b7c4;text-align:right;font-size:10px}#error{display:none;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(88%,560px);background:#170a12;border:1px solid #a44b65;border-radius:10px;padding:16px;color:#ffd7df;white-space:pre-wrap;box-shadow:0 12px 40px #0009}#badge{position:absolute;bottom:12px;left:12px;background:#03111dcc;border:1px solid #0c799088;border-radius:7px;padding:7px 10px;color:#80aeba;font-size:10px;pointer-events:none}#fileControls{position:absolute;right:12px;bottom:62px;z-index:3;display:flex;gap:8px;align-items:center;pointer-events:auto}#fileControls label{display:inline-block;background:#14212a;border:1px solid #0c7990aa;border-radius:7px;padding:9px 12px;color:#bcebf2;font:10px ui-monospace,monospace;cursor:pointer}#modelFile{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}#dropHint{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);border:1px dashed #28758a;border-radius:9px;background:#03111dcc;padding:18px 22px;color:#8fb4c0;text-align:center;font:11px ui-monospace,monospace;pointer-events:none}body.drag-over #dropHint{border-color:#ffb13b;color:#ffd69c;background:#211606e8}#viewerTools{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);z-index:4;display:flex;flex-wrap:wrap;gap:6px;max-width:min(90vw,760px);justify-content:center}#viewerTools button{background:#10212acc;border:1px solid #0c7990aa;color:#bcebf2;padding:8px 10px;border-radius:6px;font:10px ui-monospace,monospace;cursor:pointer}#viewerTools button:hover{border-color:#ffb13b;color:#ffd69c}#viewerInfo{position:absolute;right:12px;top:82px;max-width:260px;max-height:40vh;overflow:auto;background:#03111ddd;border:1px solid #0c799088;padding:10px;border-radius:7px;color:#a8cbd3;font:10px/1.5 ui-monospace,monospace;white-space:pre-wrap;display:none}body:not(.owner-viewer-ready) #viewerTools,body:not(.owner-viewer-ready) #viewerInfo{visibility:hidden}@media(max-width:700px){#viewerTools{bottom:62px}#viewerTools button{font-size:9px;padding:7px 8px}#fileControls{left:10px;right:10px;justify-content:center}}
 #ownerGate{position:absolute;inset:0;display:grid;place-items:center;padding:24px;background:radial-gradient(ellipse at center,#1d1308,#030405);z-index:10;text-align:center;color:#f2d6a5}#ownerGate>div{max-width:520px;border:1px solid rgba(255,177,59,.35);padding:28px;background:rgba(10,9,7,.94)}#ownerGate h1{font:18px ui-monospace,monospace;letter-spacing:.16em;color:#ffca78}#ownerGate p{font:12px/1.6 ui-monospace,monospace;color:#ae9a7a}body:not(.owner-viewer-ready) #stage,body:not(.owner-viewer-ready) #hud,body:not(.owner-viewer-ready) #badge,body:not(.owner-viewer-ready) #error{visibility:hidden}
 </style>
 </head>
@@ -13,9 +13,9 @@
 <div id="ownerGate"><div><h1>FOGLABS · JARVIS PRIME</h1><p>VISUALIZZATORE 3D RISERVATO AL PROFILO PROPRIETARIO.</p><p>Apri JARVIS PRIME e seleziona APRI 3D VIEWER. Il collegamento è temporaneo e viene verificato dal server.</p></div></div>
 <div id="stage"></div>
 <div id="hud"><div id="title"><div id="name">AETHER // MODEL VIEWER</div><div id="status">Caricamento modello…</div></div><div id="help">TRASCINA · ORBITA<br>ROTELLINA · ZOOM<br>TASTO DESTRO · PAN</div></div>
-<div id="badge">3D LOCAL PREVIEW · WEBGL</div><div id="error"></div><div id="dropHint">TRASCINA QUI UN MODELLO 3D<br>GLTF: AGGIUNGI ANCHE .BIN / TEXTURE<br>OBJ: AGGIUNGI .MTL / TEXTURE SE PRESENTI</div><div id="fileControls"><label for="modelFile">CARICA MODELLO 3D<input id="modelFile" type="file" multiple accept=".glb,.gltf,.bin,.obj,.mtl,.stl,.ply,.fbx,.dae,.3ds,.png,.jpg,.jpeg,.webp"></label></div>
+<div id="badge">3D LOCAL PREVIEW · WEBGL</div><div id="viewerTools"><button type="button" data-action="home">CENTRA</button><button type="button" data-action="grid">GRIGLIA</button><button type="button" data-action="axes">ASSI</button><button type="button" data-action="wire">WIREFRAME</button><button type="button" data-action="rotate">AUTO-ROTATE</button><button type="button" data-action="info">INFO MODELLO</button><button type="button" data-action="shot">SCREENSHOT</button><button type="button" data-action="full">SCHERMO INTERO</button></div><div id="viewerInfo"></div><div id="error"></div><div id="dropHint">TRASCINA QUI UN MODELLO 3D<br>GLTF: AGGIUNGI ANCHE .BIN / TEXTURE<br>OBJ: AGGIUNGI .MTL / TEXTURE SE PRESENTI</div><div id="fileControls"><label for="modelFile">CARICA MODELLO 3D<input id="modelFile" type="file" multiple accept=".glb,.gltf,.bin,.obj,.mtl,.stl,.ply,.fbx,.dae,.3ds,.png,.jpg,.jpeg,.webp"></label></div>
 <script>setTimeout(()=>{const s=document.querySelector('#status');if(s&&s.textContent.includes('Caricamento modello')){s.textContent='Il viewer 3D non si è caricato. Verifica la connessione Internet e ricarica la preview.';}},12000);</script>
-<script src="/viewer3d-auth.js?v=5.18.4"></script>
+<script src="/viewer3d-auth.js?v=5.21.0"></script>
 <script type="importmap">
 {
   "imports": {
@@ -55,15 +55,41 @@ const axes=new THREE.AxesHelper(1.5);scene.add(axes);
 function resize(){const w=Math.max(1,stage.clientWidth),h=Math.max(1,stage.clientHeight);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
 new ResizeObserver(resize).observe(stage);resize();
 function setError(message){errorEl.style.display='block';errorEl.textContent=message;statusEl.textContent='PREVIEW NON DISPONIBILE';}
-let currentModel=null;
+let currentModel=null, wireEnabled=false;
 function disposeModel(object){if(!object)return;object.traverse?.(node=>{if(node.geometry)node.geometry.dispose();if(node.material){for(const material of (Array.isArray(node.material)?node.material:[node.material])){for(const value of Object.values(material)){if(value?.isTexture)value.dispose();}material.dispose();}}});scene.remove(object);}
 function fitObject(object){
   if(currentModel)disposeModel(currentModel);currentModel=object;scene.add(object);document.querySelector('#dropHint').style.display='none';const box=new THREE.Box3().setFromObject(object);if(box.isEmpty())throw new Error('Il modello non contiene geometrie visibili.');
   const size=box.getSize(new THREE.Vector3()),center=box.getCenter(new THREE.Vector3());object.position.sub(center);
   const max=Math.max(size.x,size.y,size.z,0.001);const distance=max/(2*Math.tan(THREE.MathUtils.degToRad(camera.fov*.5)))*1.7;
   camera.position.set(distance*.9,distance*.65,distance);camera.near=Math.max(max/1000,.001);camera.far=Math.max(max*100,100);camera.updateProjectionMatrix();controls.target.set(0,0,0);controls.minDistance=max*.025;controls.maxDistance=max*100;controls.update();grid.position.y=-size.y*.55;
-  statusEl.textContent=`MODELLO CARICATO · ${size.x.toFixed(2)} × ${size.y.toFixed(2)} × ${size.z.toFixed(2)}`;
+  let vertices=0,triangles=0,meshes=0;
+  object.traverse(node=>{if(node.isMesh){meshes++;const count=node.geometry?.getAttribute('position')?.count||0;vertices+=count;triangles+=node.geometry?.index?.count?node.geometry.index.count/3:Math.floor(count/3);}});
+  statusEl.textContent=`MODELLO CARICATO · ${size.x.toFixed(2)} × ${size.y.toFixed(2)} × ${size.z.toFixed(2)} · ${meshes} mesh`;
+  const info=document.querySelector('#viewerInfo');if(info)info.textContent=`MODELLO: ${document.querySelector('#name').textContent}\nDIMENSIONI: ${size.x.toFixed(2)} × ${size.y.toFixed(2)} × ${size.z.toFixed(2)}\nMESH: ${meshes}\nVERTICI: ${vertices.toLocaleString('it-IT')}\nTRIANGOLI: ${Math.round(triangles).toLocaleString('it-IT')}`;
+  object.traverse(node=>{if(node.material){for(const mat of (Array.isArray(node.material)?node.material:[node.material]))if('wireframe' in mat)mat.wireframe=wireEnabled;}});
 }
+function frameCurrentModel(){
+  if(!currentModel)return;
+  const box=new THREE.Box3().setFromObject(currentModel);if(box.isEmpty())return;
+  const size=box.getSize(new THREE.Vector3()),center=box.getCenter(new THREE.Vector3()),max=Math.max(size.x,size.y,size.z,.001);
+  const distance=max/(2*Math.tan(THREE.MathUtils.degToRad(camera.fov*.5)))*1.7;
+  camera.position.copy(center).add(new THREE.Vector3(distance*.9,distance*.65,distance));camera.near=Math.max(max/1000,.001);camera.far=Math.max(max*100,100);camera.updateProjectionMatrix();controls.target.copy(center);controls.minDistance=max*.025;controls.maxDistance=max*100;controls.update();
+}
+function toggleWireframe(){wireEnabled=!wireEnabled;if(currentModel)currentModel.traverse(node=>{if(node.material){for(const mat of (Array.isArray(node.material)?node.material:[node.material]))if('wireframe' in mat)mat.wireframe=wireEnabled;}});statusEl.textContent='WIREFRAME '+(wireEnabled?'ATTIVO':'DISATTIVATO');}
+function takeScreenshot(){renderer.domElement.toBlob(blob=>{if(!blob){setError('Screenshot non disponibile.');return;}const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='foglabs-3d-preview.png';a.click();setTimeout(()=>URL.revokeObjectURL(url),1200);},'image/png');}
+document.querySelector('#viewerTools').addEventListener('click',event=>{
+  const action=event.target?.closest?.('button')?.dataset?.action;if(!action)return;
+  try{
+    if(action==='home')frameCurrentModel();
+    else if(action==='grid'){grid.visible=!grid.visible;statusEl.textContent='GRIGLIA '+(grid.visible?'ATTIVA':'NASCOSTA');}
+    else if(action==='axes'){axes.visible=!axes.visible;statusEl.textContent='ASSI '+(axes.visible?'ATTIVI':'NASCOSTI');}
+    else if(action==='wire')toggleWireframe();
+    else if(action==='rotate'){controls.autoRotate=!controls.autoRotate;controls.autoRotateSpeed=1.1;statusEl.textContent='ROTAZIONE AUTOMATICA '+(controls.autoRotate?'ATTIVA':'DISATTIVATA');}
+    else if(action==='info'){const info=document.querySelector('#viewerInfo');info.style.display=info.style.display==='block'?'none':'block';}
+    else if(action==='shot')takeScreenshot();
+    else if(action==='full'){const target=document.documentElement;if(!document.fullscreenElement)target.requestFullscreen?.();else document.exitFullscreen?.();}
+  }catch(error){setError('Operazione 3D non riuscita: '+String(error?.message||error).slice(0,180));}
+});
 function createLocalAssetManager(files){
   const byName=new Map();
   for(const file of files){
