@@ -7,7 +7,7 @@
 <meta name="description" content="AETHER // JARVIS HUD — interfaccia vocale AI">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/favicon.ico">
-<title>AETHER // JARVIS · FogLabs · 5.22.0</title>
+<title>AETHER // JARVIS · FogLabs · 5.22.1</title>
 <style>
 :root{color-scheme:dark;--bg:#080603;--cyan:#ffad32;--cyan2:#d97718;--green:#00ff9d;--purple:#ff7a1a;--gold:#ffae39;--muted:#b08b5b;--line:rgba(255,164,35,.21);--glass:rgba(25,14,5,.78)}
 *{box-sizing:border-box}html,body{margin:0;width:100%;min-height:100%;background:var(--bg);color:#fff3df;font-family:Inter,ui-sans-serif,system-ui,Segoe UI,Arial,sans-serif;overflow-x:hidden}
@@ -2963,7 +2963,7 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
   function actionReply(userText,assistantText,onComplete=null){
     assistantText=ensureSignoreVocative(assistantText);
     history.push({role:'user',content:userText},{role:'assistant',content:assistantText});history=history.slice(-48);void savePersistentMemory();
-    setState('SPEAKING',assistantText);speak(assistantText,enabled,onComplete);return true;
+    setState('SPEAKING',assistantText);const completion=()=>{try{if(window.aetherProfessionalMusicIsPending?.())window.aetherStartProfessionalMusic?.();}catch(error){console.warn('JARVIS Professional music start:',error);}if(typeof onComplete==='function')onComplete();};speak(assistantText,enabled,completion);return true;
   }
   async function routeAssistantCommand(rawText,voiceInitiated=false){
     const text=String(rawText||'').trim();let match;
@@ -5000,7 +5000,7 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
   }
 }
 </script>
-<script src="/prime-workspace.js?v=5220"></script>
+<script src="/prime-workspace.js?v=5221"></script>
 <script>
 (() => {
   'use strict';
@@ -5037,8 +5037,24 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
       .prime-eyebrow{font:10px ui-monospace,monospace;letter-spacing:.24em;color:#d69b4c}.prime-title{font:clamp(22px,4vw,38px) 'Segoe UI',sans-serif;letter-spacing:.12em;color:#ffe0a6;margin:7px 0}.prime-subtitle{font:11px/1.6 ui-monospace,monospace;color:#9e8a70;max-width:760px}
       .prime-status-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:18px 0 25px}.prime-status{border:1px solid rgba(255,177,59,.18);background:rgba(255,255,255,.025);padding:12px}.prime-status b{display:block;color:#ffcf86;font:10px ui-monospace,monospace;letter-spacing:.1em;margin-bottom:7px}.prime-status span{color:#b4a58c;font:11px/1.4 ui-monospace,monospace}
       .prime-group{margin:24px 0}.prime-group h3{font:10px ui-monospace,monospace;letter-spacing:.22em;color:#d39a50;border-bottom:1px solid rgba(255,177,59,.16);padding-bottom:9px}.prime-modules{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,255px),1fr));gap:12px;margin-top:12px}
-      .prime-card{display:flex;flex-direction:column;gap:9px;min-height:184px;padding:15px;border:1px solid rgba(255,177,59,.16);background:linear-gradient(145deg,rgba(255,177,59,.055),rgba(255,255,255,.012));border-radius:8px}.prime-card h4{margin:0;color:#ffe1b0;font:13px ui-monospace,monospace;letter-spacing:.07em}.prime-card small{color:#bc9b70;font:9px ui-monospace,monospace;letter-spacing:.1em}.prime-card p{margin:0;color:#b8b0a3;font:11px/1.55 'Segoe UI',sans-serif;flex:1}.prime-tag{align-self:flex-start;border:1px solid rgba(255,177,59,.25);padding:4px 7px;color:#edbf7e;font:8px ui-monospace,monospace;letter-spacing:.1em}.prime-tag.ready{border-color:rgba(100,204,147,.35);color:#89d6a9}.prime-tag.planned{border-color:rgba(160,160,160,.25);color:#969696}.prime-card button,.prime-card a{align-self:flex-start;text-decoration:none}.prime-card button:disabled{opacity:.42;cursor:not-allowed}.prime-pro-toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}.prime-pro-panel{margin:14px 0 22px;padding:14px;border:1px solid rgba(220,164,95,.42);background:radial-gradient(ellipse at 50% 0,rgba(170,105,34,.16),#08090c 68%);border-radius:8px}.prime-pro-panel[hidden]{display:none}.prime-pro-panel iframe{display:block;width:min(100%,520px);height:152px;border:0;border-radius:8px;margin-top:10px}.prime-pro-led{display:inline-block;width:8px;height:8px;border-radius:50%;background:#75cf9a;box-shadow:0 0 12px #75cf9a;margin-right:8px}.prime-pro-active .prime-title{text-shadow:0 0 18px rgba(230,164,77,.45)}.prime-foot{margin-top:24px;padding-top:14px;border-top:1px solid rgba(255,177,59,.17);color:#887b68;font:9px/1.6 ui-monospace,monospace}.prime-close{flex:0 0 auto}.prime-error{padding:12px;border:1px solid rgba(229,105,90,.35);color:#ffb5a8;background:rgba(100,20,20,.14);font:11px ui-monospace,monospace}
-      @media(max-width:600px){.prime-shell{min-height:calc(100vh - 24px)}.prime-head{flex-direction:column}.prime-close{align-self:flex-end}.prime-card{min-height:160px}}
+      .prime-card{display:flex;flex-direction:column;gap:9px;min-height:184px;padding:15px;border:1px solid rgba(255,177,59,.16);background:linear-gradient(145deg,rgba(255,177,59,.055),rgba(255,255,255,.012));border-radius:8px}.prime-card h4{margin:0;color:#ffe1b0;font:13px ui-monospace,monospace;letter-spacing:.07em}.prime-card small{color:#bc9b70;font:9px ui-monospace,monospace;letter-spacing:.1em}.prime-card p{margin:0;color:#b8b0a3;font:11px/1.55 'Segoe UI',sans-serif;flex:1}.prime-tag{align-self:flex-start;border:1px solid rgba(255,177,59,.25);padding:4px 7px;color:#edbf7e;font:8px ui-monospace,monospace;letter-spacing:.1em}.prime-tag.ready{border-color:rgba(100,204,147,.35);color:#89d6a9}.prime-tag.planned{border-color:rgba(160,160,160,.25);color:#969696}.prime-card button,.prime-card a{align-self:flex-start;text-decoration:none}.prime-card button:disabled{opacity:.42;cursor:not-allowed}.prime-pro-toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}.prime-pro-panel{margin:14px 0 22px;padding:14px;border:1px solid rgba(220,164,95,.42);background:radial-gradient(ellipse at 50% 0,rgba(170,105,34,.16),#08090c 68%);border-radius:8px}.prime-pro-panel[hidden]{display:none}.prime-pro-panel iframe{display:block;width:min(100%,520px);height:152px;border:0;border-radius:8px;margin-top:10px}      .prime-pro-led{display:inline-block;width:8px;height:8px;border-radius:50%;background:#75cf9a;box-shadow:0 0 12px #75cf9a;margin-right:8px}.prime-pro-active .prime-title{text-shadow:0 0 18px rgba(205,94,67,.5)}.prime-foot{margin-top:24px;padding-top:14px;border-top:1px solid rgba(255,177,59,.17);color:#887b68;font:9px/1.6 ui-monospace,monospace}.prime-close{flex:0 0 auto}.prime-error{padding:12px;border:1px solid rgba(229,105,90,.35);color:#ffb5a8;background:rgba(100,20,20,.14);font:11px ui-monospace,monospace}
+      /* App-wide JARVIS Professional copper/oxblood steampunk skin. */
+      body.prime-pro-active{--bg:#100908;--cyan:#d36b55;--cyan2:#9a453b;--green:#b7c58c;--purple:#a84b42;--gold:#e0b36e;--muted:#c49a78;--line:rgba(187,79,61,.38);--glass:rgba(27,14,12,.9);background:radial-gradient(ellipse at 50% 0,rgba(117,46,34,.22),transparent 54%),linear-gradient(180deg,#100908,#080707 72%)}
+      body.prime-pro-active .shell{background:linear-gradient(135deg,rgba(65,30,24,.12),transparent 38%,rgba(150,92,42,.06))}
+      body.prime-pro-active .top,body.prime-pro-active .manual-nav-toolbar,body.prime-pro-active .bottom{border-color:rgba(196,92,66,.42)!important}
+      body.prime-pro-active .brand h1,body.prime-pro-active .brandmark{filter:drop-shadow(0 0 9px rgba(192,75,56,.32))}
+      body.prime-pro-active .brand small,body.prime-pro-active .manual-nav-label{color:#c98769!important}
+      body.prime-pro-active .panel,body.prime-pro-active .card,body.prime-pro-active .metric,body.prime-pro-active .side,body.prime-pro-active .modal-card,body.prime-pro-active .chatbar{border-color:rgba(195,111,76,.32)!important;box-shadow:inset 0 1px 0 rgba(245,190,126,.055),0 10px 30px rgba(0,0,0,.2)}
+      body.prime-pro-active button,body.prime-pro-active .subbtn,body.prime-pro-active .primary{border-color:rgba(203,112,76,.48)!important}
+      body.prime-pro-active .online,body.prime-pro-active .dot{color:#c6c996!important}
+      .prime-pro-dock{position:fixed;right:18px;bottom:18px;z-index:1800;width:min(380px,calc(100vw - 24px));padding:10px;border:1px solid rgba(204,119,78,.58);border-radius:8px;background:linear-gradient(145deg,rgba(35,18,16,.97),rgba(8,8,9,.97));box-shadow:0 12px 42px rgba(0,0,0,.68),inset 0 1px 0 rgba(255,220,172,.09);backdrop-filter:blur(14px)}
+      .prime-pro-dock[hidden]{display:none!important}.prime-pro-dock-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;color:#edc18a;font:9px ui-monospace,monospace;letter-spacing:.1em}.prime-pro-dock-head span{color:#c6c995}.prime-pro-player-host iframe{display:block;width:100%;height:152px;border:0;border-radius:6px}.prime-pro-dock-note{margin-top:7px;color:#b29c88;font:9px/1.4 ui-monospace,monospace}
+      .prime-pro-sweep{position:fixed;top:-2vh;bottom:-2vh;left:0;width:4px;z-index:99999;pointer-events:none;background:linear-gradient(180deg,transparent 0%,#ffb0a1 12%,#f0443a 42%,#9f111b 78%,transparent 100%);box-shadow:0 0 12px 4px rgba(241,45,43,.78),0 0 45px 12px rgba(185,32,34,.42);animation:prime-pro-sweep 1.15s cubic-bezier(.2,.72,.26,1) both}
+      @keyframes prime-pro-sweep{from{transform:translateX(-8px);opacity:0}8%{opacity:1}to{transform:translateX(105vw);opacity:0}}
+      .prime-pro-activation{position:fixed;z-index:99998;left:50%;top:13%;transform:translateX(-50%);padding:13px 22px;border:1px solid rgba(214,121,83,.75);background:linear-gradient(90deg,rgba(24,9,10,.96),rgba(65,20,21,.94),rgba(24,9,10,.96));box-shadow:0 0 38px rgba(213,45,42,.3);color:#f4c18c;text-align:center;font:11px ui-monospace,monospace;letter-spacing:.22em;animation:prime-pro-banner 2.4s ease both;pointer-events:none}
+      @keyframes prime-pro-banner{0%{opacity:0;letter-spacing:.45em;filter:blur(4px)}18%,72%{opacity:1;letter-spacing:.22em;filter:none}100%{opacity:0;transform:translate(-50%,-12px)}}
+      @media(max-width:600px){.prime-shell{min-height:calc(100vh - 24px)}.prime-head{flex-direction:column}.prime-close{align-self:flex-end}.prime-card{min-height:160px}.prime-pro-dock{right:10px;bottom:10px;width:calc(100vw - 20px)}}
+      @media(prefers-reduced-motion:reduce){.prime-pro-sweep,.prime-pro-activation{animation-duration:.01ms!important}}
     `;
     document.head.appendChild(style);
   }
@@ -5050,14 +5066,24 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
     }
     if(!$('ownerPrimeModal')){
       const modal=document.createElement('div');modal.id='ownerPrimeModal';modal.className='prime-modal';modal.setAttribute('role','dialog');modal.setAttribute('aria-modal','true');modal.setAttribute('aria-label','JARVIS PRIME Owner Command Center');
-      modal.innerHTML=`<div class="prime-shell"><header class="prime-head"><div><div class="prime-eyebrow">FOGLABS PRIVATE SYSTEM · OWNER AUTHENTICATED</div><h2 class="prime-title">JARVIS PRIME</h2><div class="prime-subtitle">OWNER COMMAND CENTER · MODULI PRIVATI · ACCESSO VERIFICATO LATO SERVER</div><div class="prime-pro-toolbar"><button id="primeProToggle" class="subbtn" type="button">ATTIVA MODALITÀ PROFESSIONISTA</button><button id="primeEmergencyStop" class="subbtn" type="button">PRIME EMERGENCY STOP</button></div></div><button id="primeClose" class="subbtn prime-close" type="button">CHIUDI</button></header><div id="primeError" class="prime-error" hidden></div><section id="primeProfessionalPanel" class="prime-pro-panel" hidden><span class="prime-pro-led"></span><strong>PROFESSIONAL MODE ATTIVA</strong><p>Player ufficiale Spotify selezionato in modo casuale. JARVIS non annuncia la traccia scelta. Se il browser blocca l’avvio automatico, premi Play nel player.</p><div id="primeProPlayerHost"></div><button id="primeProExit" class="subbtn" type="button">ESCI DALLA MODALITÀ PROFESSIONISTA</button></section><div id="primeStatusGrid" class="prime-status-grid"><div class="prime-status"><b>OWNER SESSION</b><span>Verifica in corso…</span></div></div><div id="primeModuleGroups"></div><footer class="prime-foot">PRIVATE OWNER CONSOLE · AETHER / JARVIS · FOGLABS<br>Le schede contrassegnate come BASE o IN SVILUPPO indicano funzioni parziali o pianificate. Non vengono mostrate come completate prima dell'integrazione reale.</footer></div>`;
+      modal.innerHTML=`<div class="prime-shell"><header class="prime-head"><div><div class="prime-eyebrow">FOGLABS PRIVATE SYSTEM · OWNER AUTHENTICATED</div><h2 class="prime-title">JARVIS PRIME</h2><div class="prime-subtitle">OWNER COMMAND CENTER · MODULI PRIVATI · ACCESSO VERIFICATO LATO SERVER</div><div class="prime-pro-toolbar"><button id="primeProToggle" class="subbtn" type="button">ATTIVA MODALITÀ PROFESSIONISTA</button><button id="primeEmergencyStop" class="subbtn" type="button">PRIME EMERGENCY STOP</button></div></div><button id="primeClose" class="subbtn prime-close" type="button">CHIUDI</button></header><div id="primeError" class="prime-error" hidden></div><section id="primeProfessionalPanel" class="prime-pro-panel" hidden><span class="prime-pro-led"></span><strong>PROFESSIONAL MODE ATTIVA</strong><p>Interfaccia professionale attiva. Il lettore musicale resta disponibile anche quando chiudi il Command Center. Per terminare pronuncia: «Jarvis, esci dalla modalità professionista».</p></section><div id="primeStatusGrid" class="prime-status-grid"><div class="prime-status"><b>OWNER SESSION</b><span>Verifica in corso…</span></div></div><div id="primeModuleGroups"></div><footer class="prime-foot">PRIVATE OWNER CONSOLE · AETHER / JARVIS · FOGLABS<br>Le schede contrassegnate come BASE o IN SVILUPPO indicano funzioni parziali o pianificate. Non vengono mostrate come completate prima dell'integrazione reale.</footer></div>`;
       document.body.appendChild(modal);
       $('primeClose')?.addEventListener('click',closeConsole);
       $('primeProToggle')?.addEventListener('click',()=>void setProfessionalMode(true));
-      $('primeProExit')?.addEventListener('click',()=>setProfessionalMode(false));
       $('primeEmergencyStop')?.addEventListener('click',()=>primeEmergencyStop());
       modal.addEventListener('click',event=>{if(event.target===modal)closeConsole();});
     }
+    ensureProfessionalDock();
+  }
+  function ensureProfessionalDock(){
+    let dock=$('primeProfessionalDock');if(dock)return dock;
+    dock=document.createElement('aside');dock.id='primeProfessionalDock';dock.className='prime-pro-dock';dock.hidden=true;
+    const head=document.createElement('div');head.className='prime-pro-dock-head';
+    const title=document.createElement('strong');title.textContent='FOGLABS · JARVIS PROFESSIONAL';
+    const state=document.createElement('span');state.id='primeProDockState';state.textContent='MODE ACTIVE';head.append(title,state);
+    const host=document.createElement('div');host.id='primeProPlayerHost';host.className='prime-pro-player-host';
+    const note=document.createElement('div');note.className='prime-pro-dock-note';note.textContent='La musica resta attiva mentre navighi nell’app. Per fermarla: «Jarvis, esci dalla modalità professionista». Il browser può richiedere Play nel player Spotify.';
+    dock.append(head,host,note);document.body.appendChild(dock);return dock;
   }
   async function authFetch(path,options={}){
     const p=profile();
@@ -5100,41 +5126,63 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
     '08mG3Y1vljYA6bvDt4Wqkj'  // Back In Black — AC/DC
   ];
   let professionalTrackChosen = false;
+  let professionalSelectedTrackId = '';
+  let professionalMusicPending = false;
+  let professionalMusicStarted = false;
   function randomProfessionalTrack() {
     const bits = new Uint32Array(1);
     crypto.getRandomValues(bits);
     return PROFESSIONAL_TRACK_IDS[bits[0] & 1];
   }
-  async function setProfessionalMode(enabled) {
-    if (enabled) {
-      const opened = await openConsole();
-      if (!opened?.ok) return { ok:false, message:opened?.message || 'Modalità professionista riservata al proprietario verificato.' };
+  function showProfessionalActivation(){
+    const sweep=document.createElement('div');sweep.className='prime-pro-sweep';sweep.setAttribute('aria-hidden','true');document.body.appendChild(sweep);
+    const banner=document.createElement('div');banner.className='prime-pro-activation';banner.setAttribute('role','status');banner.setAttribute('aria-live','polite');banner.textContent='JARVIS PRIME · MODALITÀ PROFESSIONISTA ATTIVATA';document.body.appendChild(banner);
+    window.setTimeout(()=>sweep.remove(),1350);window.setTimeout(()=>banner.remove(),2500);
+  }
+  function startProfessionalMusic(){
+    if(!professionalTrackChosen||!professionalMusicPending||professionalMusicStarted||!professionalSelectedTrackId)return {ok:false,started:false};
+    const host=$('primeProPlayerHost');if(!host)return {ok:false,started:false};
+    const frame=document.createElement('iframe');
+    frame.title='Player musicale ufficiale modalità professionista';
+    frame.loading='eager';
+    frame.allow='autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture';
+    frame.referrerPolicy='strict-origin-when-cross-origin';
+    frame.src='https://open.spotify.com/embed/track/'+professionalSelectedTrackId+'?utm_source=generator&theme=0&autoplay=1';
+    host.replaceChildren(frame);
+    professionalMusicPending=false;professionalMusicStarted=true;
+    return {ok:true,started:true};
+  }
+  async function setProfessionalMode(enabled, options={}) {
+    if (enabled && !window.aetherPrimeIsOwner?.()) {
+      const authorized = await window.aetherEnsurePrimeAccess?.();
+      if (!authorized) return { ok:false, message:'Modalità professionista riservata al profilo proprietario verificato.' };
     }
-    ensureShell();
-    const panel = $('primeProfessionalPanel');
-    const host = $('primeProPlayerHost');
-    if (!panel || !host) return { ok:false, message:'Pannello modalità professionista non disponibile.' };
+    ensureStyles();ensureShell();
+    const panel=$('primeProfessionalPanel');const dock=ensureProfessionalDock();
+    if(!panel||!dock||!$('primeProPlayerHost'))return {ok:false,message:'Interfaccia modalità professionista non disponibile.'};
     if (!enabled) {
-      panel.hidden = true;
-      host.replaceChildren(); // removing the official Spotify embed stops its playback
+      $('primeProPlayerHost').replaceChildren();dock.hidden=true;panel.hidden=true;
       document.body.classList.remove('prime-pro-active');
-      professionalTrackChosen = false;
+      professionalTrackChosen=false;professionalSelectedTrackId='';professionalMusicPending=false;professionalMusicStarted=false;
+      logActivity('professional-mode-stop','Modalità professionista disattivata su richiesta');
       return { ok:true, message:'Modalità professionista disattivata.' };
     }
-    if (professionalTrackChosen) { panel.hidden = false; return { ok:true, message:'Modalità professionista già attiva.' }; }
-    const trackId = randomProfessionalTrack();
-    const frame = document.createElement('iframe');
-    frame.title = 'Player musicale modalità professionista';
-    frame.loading = 'eager';
-    frame.allow = 'autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture';
-    frame.referrerPolicy = 'strict-origin-when-cross-origin';
-    frame.src = 'https://open.spotify.com/embed/track/' + trackId + '?utm_source=generator&theme=0&autoplay=1';
-    host.replaceChildren(frame);
-    panel.hidden = false;
-    document.body.classList.add('prime-pro-active');
-    professionalTrackChosen = true;
-    return { ok:true, message:'Modalità professionista attivata. Il player musicale è pronto.' };
+    if (professionalTrackChosen) {
+      panel.hidden=false;dock.hidden=false;
+      if(!options.deferMusic)startProfessionalMusic();
+      return { ok:true, message:'Modalità professionista già attiva.' };
+    }
+    professionalSelectedTrackId=randomProfessionalTrack();professionalTrackChosen=true;professionalMusicPending=true;professionalMusicStarted=false;
+    panel.hidden=false;dock.hidden=false;
+    const dockState=$('primeProDockState');if(dockState)dockState.textContent='MODE ACTIVE';
+    document.body.classList.add('prime-pro-active');showProfessionalActivation();
+    logActivity('professional-mode-start','Modalità professionista attivata');
+    // Voice flow starts Spotify only after the spoken acknowledgement; a direct button click starts immediately.
+    if(!options.deferMusic)startProfessionalMusic();
+    return { ok:true, message:'Modalità professionista attivata.' };
   }
+  window.aetherProfessionalMusicIsPending=()=>professionalMusicPending;
+  window.aetherStartProfessionalMusic=startProfessionalMusic;
   function primeEmergencyStop() {
     try { window.speechSynthesis?.cancel(); } catch {}
     document.querySelectorAll('audio,video').forEach(media => { try { media.pause(); media.currentTime = 0; } catch {} });
@@ -5199,7 +5247,7 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
       return false;
     }
   }
-  function hidePrime(){const launch=$('primeLaunch');if(launch)launch.remove();const modal=$('ownerPrimeModal');if(modal)modal.remove();ownerVerified=false;setOwnerBadge(false);}
+  function hidePrime(){const launch=$('primeLaunch');if(launch)launch.remove();const modal=$('ownerPrimeModal');if(modal)modal.remove();const dock=$('primeProfessionalDock');if(dock)dock.remove();document.body.classList.remove('prime-pro-active');professionalTrackChosen=false;professionalSelectedTrackId='';professionalMusicPending=false;professionalMusicStarted=false;ownerVerified=false;setOwnerBadge(false);}
   async function openConsole(){
     if(verifyPromise)await verifyPromise;
     if(!ownerVerified){verifyPromise=verifyOwnerSession();await verifyPromise;verifyPromise=null;}
@@ -5209,7 +5257,7 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
     void refreshConsole();logActivity('open-command-center','Apertura JARVIS PRIME');
     return {ok:true,message:'JARVIS PRIME aperto.'};
   }
-  function closeConsole(){$('ownerPrimeModal')?.classList.remove('open'); if(professionalTrackChosen) void setProfessionalMode(false);}
+  function closeConsole(){ $('ownerPrimeModal')?.classList.remove('open'); }
   async function openPrimeModule(id){
     const opened=await openConsole();if(!opened.ok)return opened;
     const module=manifest.find(item=>item.id===id);

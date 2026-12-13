@@ -15,7 +15,7 @@
 <div id="hud"><div id="title"><div id="name">AETHER // MODEL VIEWER</div><div id="status">Caricamento modello…</div></div><div id="help">TRASCINA · ORBITA<br>ROTELLINA · ZOOM<br>TASTO DESTRO · PAN</div></div>
 <div id="badge">3D LOCAL PREVIEW · WEBGL</div><div id="viewerTools"><button type="button" data-action="home">CENTRA</button><button type="button" data-action="grid">GRIGLIA</button><button type="button" data-action="axes">ASSI</button><button type="button" data-action="wire">WIREFRAME</button><button type="button" data-action="rotate">AUTO-ROTATE</button><button type="button" data-action="info">INFO MODELLO</button><button type="button" data-action="shot">SCREENSHOT</button><button type="button" data-action="full">SCHERMO INTERO</button></div><div id="viewerInfo"></div><div id="error"></div><div id="dropHint">TRASCINA QUI UN MODELLO 3D<br>GLTF: AGGIUNGI ANCHE .BIN / TEXTURE<br>OBJ: AGGIUNGI .MTL / TEXTURE SE PRESENTI</div><div id="fileControls"><label for="modelFile">CARICA MODELLO 3D<input id="modelFile" type="file" multiple accept=".glb,.gltf,.bin,.obj,.mtl,.stl,.ply,.fbx,.dae,.3ds,.png,.jpg,.jpeg,.webp"></label></div>
 <script>setTimeout(()=>{const s=document.querySelector('#status');if(s&&s.textContent.includes('Caricamento modello')){s.textContent='Il viewer 3D non si è caricato. Verifica la connessione Internet e ricarica la preview.';}},12000);</script>
-<script src="/viewer3d-auth.js?v=5.22.0"></script>
+<script src="/viewer3d-auth.js?v=5.22.1"></script>
 <script type="importmap">
 {
   "imports": {

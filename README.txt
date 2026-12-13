@@ -1,4 +1,4 @@
-AETHER / JARVIS PRIME 5.22.0 — PROFESSIONAL EXPANSION
+AETHER / JARVIS PRIME 5.22.1 — PROFESSIONAL EXPANSION
 ==================================================
 
 La versione corrente estende la sezione PRIME con 76 moduli e capacità, tutti restituiti dal server solo dopo la verifica della sessione proprietaria. La schermata include JARVIS Professional Mode, Prime Emergency, i laboratori tecnici e gli strumenti di intelligence. Le schede indicano in modo esplicito lo stato: integrato, base/parziale, fondamenta o in sviluppo; i moduli non implementati sono disabilitati e non presentati come funzionanti.
@@ -453,3 +453,6 @@ RELEASE 5.21.0 — 3D VIEWER + WORKSHOP TOOLS
 
 RELEASE 5.22.0 — JARVIS PRIME PROFESSIONAL EXPANSION
 La sezione PRIME include il catalogo dei moduli, i workspace operativi aggiunti, i comandi vocali e Professional Mode. Consultare README-5.22.0.txt, RELEASE-5.22.0-PRIME-PROFESSIONAL-EXPANSION.md e TEST-REPORT-5.22.0.txt per istruzioni e limiti.
+
+RELEASE 5.22.1 — PROFESSIONAL MODE FIX
+Comando vocale diretto, tema steampunk a pagina intera, scanline rossa, player Spotify in dock persistente esterno al modal PRIME e arresto con comando vocale di uscita. Consultare RELEASE-5.22.1-PROFESSIONAL-MODE.md e TEST-REPORT-5.22.1.txt.

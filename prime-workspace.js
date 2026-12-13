@@ -1125,7 +1125,7 @@
   async function handleVoiceCommand(text) {
     const value = String(text || '').trim(); let match;
     if (/^(?:jarvis[, :.!-]*\s*)?(?:attiva|avvia|entra in) (?:la )?modalit[aà] professionista[.!?]*$/i.test(value)) {
-      const result = await window.aetherSetProfessionalMode?.(true);
+      const result = await window.aetherSetProfessionalMode?.(true, { deferMusic:true });
       return { handled:true, reply:result?.ok ? 'Modalità professionista attivata.' : (result?.message || 'Non è stato possibile attivare la modalità professionista.') };
     }
     if (/^(?:jarvis[, :.!-]*\s*)?(?:esci|disattiva|spegni) (?:dalla )?modalit[aà] professionista[.!?]*$/i.test(value)) {

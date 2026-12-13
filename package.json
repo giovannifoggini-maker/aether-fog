@@ -1,9 +1,9 @@
 {
   "name": "aether-jarvis-foglabs",
-  "version": "5.22.0",
+  "version": "5.22.1",
   "private": true,
   "type": "module",
-  "description": "AETHER FogLabs — JARVIS PRIME Professional Expansion with owner-only professional mode, modules, workspace search, reasoning, personal manager and operational tools.",
+  "description": "AETHER FogLabs — JARVIS PRIME professional mode with persistent official Spotify player and steampunk visual system.",
   "scripts": {
     "check:python": "python -m py_compile server.py launcher.py stop.py",
     "test": "python -m unittest discover -s tests -v && node --test tests/*.test.mjs",

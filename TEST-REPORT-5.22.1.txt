@@ -1,0 +1,24 @@
+JARVIS PRIME 5.22.1 — TEST REPORT
+
+AUTOMATED TESTS
+- Python unittest suite: 242 passed, 0 failed.
+- Node test suite: 8 passed, 0 failed.
+- JavaScript syntax: all inline scripts, Pages Functions, PRIME workspace and 3D viewer module checks passed.
+- Python compilation: server.py, launcher.py and stop.py passed.
+- Cloudflare Pages structure: 10 mirrored assets synchronized; AI/Gmail/Google Chat/Profile/Owner PRIME/3D viewer ticket Functions detected.
+
+PROFESSIONAL MODE CHECKS
+- Server-verified owner session required before activation.
+- Voice activation does not open the PRIME Command Center modal.
+- App-wide copper/oxblood theme, red scan-line animation and activation banner included.
+- Track is selected randomly 50/50 from the two existing official Spotify embed IDs. Track name is not spoken by JARVIS.
+- In voice mode, Spotify embed is mounted after the generic spoken acknowledgement.
+- Spotify player dock is a body-level element outside the PRIME modal; closing the modal does not remove the iframe or stop playback.
+- Explicit voice exit, PRIME Emergency Stop, or owner session revocation removes the player and resets the theme.
+
+NOT TESTED LIVE
+- Spotify actual playback/autoplay on the user's browser/account. Spotify's official embed is requested with autoplay=1 and iframe permission, but browser, user-account, regional and Spotify policies may require pressing Play. A web app cannot override those autoplay restrictions.
+- Microphone command recognition and end-to-end voice timing on the user's device.
+- Music persists when the PRIME modal is closed or hidden. A full page navigation, refresh, tab close, or browser close unloads the embed and stops playback; the dock persists across in-app modal changes, not across page unload.
+
+No new Cloudflare Secret or D1 migration introduced.
