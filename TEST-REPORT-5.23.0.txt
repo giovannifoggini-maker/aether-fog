@@ -1,0 +1,34 @@
+JARVIS PRIME 5.23.0 — TEST REPORT
+=================================
+
+Catalogo PRIME
+- Moduli unici: 139
+- Categorie: 19
+- Frasi vocali: 139
+- Ingressi manuali: 139 (route specifica o workspace prerequisiti)
+- Stato: 29 ready, 98 limited, 3 foundation, 9 planned
+
+Verifiche automatiche (eseguite nel progetto)
+- Python unittest: 251 superati
+- Node test: 8 superati
+- JavaScript syntax check: OK
+- Python compile check: OK
+- Cloudflare Pages asset/deployment structure check: OK
+- Root/public synchronization: index.html, prime-workspace.js, prime-professional-tools.js sincronizzati
+
+Controlli di sicurezza
+- Manifest PRIME dietro verifyOwnerSession.
+- Workspace open verifica il ruolo owner e la sessione server.
+- Endpoint D1 owner-only e same-origin.
+- Test rifiuto sessioni non proprietarie e token non validi nella suite storica.
+- API tester browser con filtri per host locali/privati e credenziali URL.
+- Macro limitate a una allowlist di azioni; nessun eseguibile shell generico.
+
+Limiti
+- I test sono automatici e locali: non equivalgono a una prova end-to-end sul deployment Cloudflare dell'utente.
+- Microfono, provider AI, Spotify/autoplay, videocamera, WebGL e D1 produzione devono essere provati nel browser/account reale.
+- I moduli `planned` mostrano prerequisiti e non simulano funzioni assenti.
+- Il CAD è parametrico di base, non un kernel CAD professionale completo.
+- La fotogrammetria 3D, desktop remote, render farm e integrazione telefonica nativa richiedono componenti dedicati non inclusi.
+
+Data test: 2026-12-13

@@ -1059,6 +1059,13 @@
   }
   async function open(id) {
     const p = profile(); if (!p || p.role !== 'owner' || !p.sessionToken) return { ok: false, message: 'JARVIS PRIME è riservato al proprietario.' };
+    const proToolId = String(id).startsWith('pro-tool:') ? String(id).slice(9) : '';
+    if (proToolId) {
+      const catalogue = (window.JarvisPrimeManifest || []).find(module => module.id === proToolId);
+      const meta = window.JarvisProfessionalTools?.config?.[proToolId] || (catalogue ? [catalogue.title, catalogue.description || catalogue.subtitle || 'Strumento PRIME.'] : (/^fog-[a-z0-9-]{2,64}$/.test(proToolId) ? ['FOG ' + proToolId.slice(4).replace(/-/g,' ').toUpperCase(), 'Strumento PRIME: prerequisiti e strumenti disponibili.'] : null));
+      if (!meta || !window.JarvisProfessionalTools?.render) return { ok:false, message:'Strumento professionale non riconosciuto o non caricato.' };
+      MODULES[id] = [meta[0], meta[1]];
+    }
     state.working = true;
     try {
       await ownerFetch('/api/owner/status');
@@ -1089,8 +1096,9 @@
       else if (id === 'agent-factory') await renderAgentFactory(body);
       else if (id === 'reasoning-lab') await renderReasoningLab(body);
       else if (id === 'memory-graph') await renderMemoryGraph(body);
+      else if (proToolId) await window.JarvisProfessionalTools.render(body, proToolId, { el, box, button, notice, ownerFetch, save, list, open, downloadText });
       else throw new Error('Modulo workspace non implementato.');
-      window.dispatchEvent(new CustomEvent('aether:prime-module-opened', { detail: { id } }));
+      window.dispatchEvent(new CustomEvent('aether:prime-module-opened', { detail: { id: proToolId || id } }));
       return { ok: true, message: MODULES[id][0] + ' aperto.' };
     } catch (error) {
       notice(error?.message || 'Modulo non disponibile.', true);
@@ -1162,13 +1170,50 @@
       'fog universal search':'universal-search','universal search':'universal-search','fog activity stream':'activity-stream','activity stream':'activity-stream',
       'fog trust layer':'trust-layer','trust layer':'trust-layer','fog global radar':'radar','global radar':'radar','fog radar':'radar','radar':'radar','fog voice memory':'memory','voice memory':'memory','fog visual desktop':'fog-visual-desktop','visual desktop':'fog-visual-desktop'
     };
-    const openAlias = value.match(/^(?:jarvis[, :.!-]*\s*)?(?:apri|mostra|attiva|entra in|vai in) (?:il |la |lo )?(.+?)[.!?]*$/i);
+    // Derive spoken aliases from every professional tool loaded in the catalogue.
+    const additionalProfessionalAliases = [
+      'fog-agent-marketplace','fog-task-scheduler','fog-cad-sketch','fog-solid-modeler','fog-assembly-studio','fog-point-cloud','fog-material-sim','fog-digital-twin','fog-pcb-router','fog-electronics-lab','fog-ide-pro','fog-code-review','fog-test-factory','fog-api-lab','fog-architect','fog-deploy-pipeline','fog-container-lab','fog-database-visualizer','fog-version-control','fog-smart-scanner','fog-handwriting-ocr','fog-table-extractor','fog-image-compare','fog-object-tracker','fog-room-reconstruction','fog-calendar-pro','fog-meeting-assistant','fog-mail-intelligence','fog-call-assistant','fog-translation-pro','fog-document-factory','fog-video-studio','fog-audio-master','fog-3d-animation','fog-render-farm','fog-asset-manager','fog-presentation-studio','fog-device-manager','fog-remote-desktop','fog-workspace-sync','fog-plugin-studio','fog-activity-replay','fog-professional-mode-2','fog-emergency-control','fog-security-center','fog-dependency-audit','fog-report-builder','fog-data-cleaner','fog-data-science','fog-forecast-lab','fog-spreadsheet-pro','fog-graph-studio','fog-access-log','fog-network-monitor','fog-command-wall','fog-self-repair','fog-decision-engine','fog-context-memory','fog-multi-agent-team','fog-smart-environment','fog-video-indexer','fog-image-forensics','fog-document-scanner','fog-object-vision','fog-3d-print-center','fog-predict','fog-3d-scanner-pro','fog-mesh-repair','fog-3d-print-prep','fog-remote-desktop','fog-holo-display','fog-holo-display','fog-visual-desktop','fog-macro-studio','fog-ai-council-pro','fog-memory-graph-pro','fog-mesh-repair-pro','fog-assembly-studio','fog-pcb-router','fog-electronics-lab','fog-3d-print-center','fog-test-factory','fog-api-lab','fog-deploy-pipeline','fog-version-control','fog-smart-scanner','fog-handwriting-ocr','fog-table-extractor','fog-image-compare','fog-object-tracker','fog-room-reconstruction','fog-calendar-pro','fog-meeting-assistant','fog-mail-intelligence','fog-call-assistant','fog-translation-pro','fog-document-factory','fog-video-studio','fog-audio-master','fog-3d-animation','fog-asset-manager','fog-presentation-studio','fog-device-manager','fog-remote-desktop','fog-workspace-sync','fog-plugin-studio','fog-activity-replay','fog-professional-mode-2','fog-emergency-control','fog-security-center','fog-dependency-audit','fog-report-builder','fog-data-cleaner','fog-data-science','fog-forecast-lab','fog-spreadsheet-pro','fog-graph-studio','fog-access-log','fog-network-monitor','fog-command-wall','fog-self-repair','fog-decision-engine','fog-context-memory','fog-multi-agent-team','fog-smart-environment','fog-video-indexer','fog-image-forensics','fog-document-scanner','fog-object-vision','fog-3d-scanner-pro','fog-point-cloud','fog-material-sim','fog-digital-twin','fog-agent-marketplace','fog-predict','fog-multi-brain','fog-forecast-lab','fog-render-farm','fog-container-lab','fog-database-visualizer','fog-code-review','fog-architect','fog-3d-print-prep','fog-3d-print-center'
+    ];
+    for (const toolId of additionalProfessionalAliases) {
+      const stem = normalize(toolId.replace(/^fog-/, '').replace(/-/g, ' '));
+      ownerModuleAliases[stem] = 'pro-tool:' + toolId;
+      ownerModuleAliases['fog ' + stem] = 'pro-tool:' + toolId;
+    }
+    for (const [toolId, meta] of Object.entries(window.JarvisProfessionalTools?.config || {})) {
+      const stem = normalize(toolId.replace(/^fog-/, '').replace(/-/g, ' '));
+      ownerModuleAliases[stem] = 'pro-tool:' + toolId;
+      ownerModuleAliases['fog ' + stem] = 'pro-tool:' + toolId;
+      if (meta?.[0]) ownerModuleAliases[normalize(meta[0])] = 'pro-tool:' + toolId;
+    }
+    const openAlias = value.match(/^(?:jarvis[, :.!-]*\s*)?(?:apri|mostra|attiva|avvia|esegui|entra in|vai in) (?:il |la |lo )?(.+?)[.!?]*$/i);
     if (openAlias) {
       const alias = normalize(openAlias[1]);
+      const catalogModule = (window.JarvisPrimeManifest || []).find(module => {
+        const voice = normalize(String(module.voice || '').replace(/^jarvis\s*[, :.!-]*\s*/i, '').replace(/^(?:apri|mostra|attiva|entra in|vai in)\s+/i, ''));
+        return voice === alias || normalize(module.title || '') === alias;
+      });
+      if (catalogModule) {
+        if (catalogModule.workspace) {
+          const result = await open(catalogModule.workspace);
+          return { handled:true, reply:result?.ok ? ('Apro '+(catalogModule.title||'il modulo')+' in JARVIS PRIME.') : (result?.message || 'Modulo non disponibile.') };
+        }
+        if (catalogModule.action && typeof window.aetherOpenPrimeModule === 'function') {
+          const result = await window.aetherOpenPrimeModule(catalogModule.id);
+          return { handled:true, reply:result?.ok ? ('Apro '+(catalogModule.title||'il modulo')+' in JARVIS PRIME.') : (result?.message || 'Modulo non disponibile.') };
+        }
+      }
       const target = ownerModuleAliases[alias];
       if (target) {
+        if (String(target).startsWith('pro-tool:')) {
+          const result = await open(target);
+          return { handled:true, reply:result?.ok ? 'Apro lo strumento professionale richiesto.' : (result?.message || 'Strumento non disponibile.') };
+        }
+        if (window.JarvisProfessionalTools?.config?.[target]) {
+          const result = await open('pro-tool:' + target);
+          return { handled:true, reply:result?.ok ? 'Apro lo strumento professionale richiesto.' : (result?.message || 'Strumento non disponibile.') };
+        }
         if (target === 'fog-predict' || target === 'fog-3d-scanner-pro' || target === 'fog-mesh-repair' || target === 'fog-pcb-studio' || target === 'fog-3d-print-prep' || target === 'fog-desktop-pilot' || target === 'fog-git-intelligence' || target === 'fog-deploy-control' || target === 'fog-api-tester' || target === 'fog-database-studio' || target === 'fog-security-audit' || target === 'fog-video-analyzer' || target === 'fog-room-mapper' || target === 'fog-image-forensics' || target === 'fog-calendar-intelligence' || target === 'fog-holo-display' || target === 'fog-visual-desktop' || target === 'fog-3d-print-prep') {
-          return { handled:true, reply:'Il modulo richiesto è presente nel catalogo PRIME, ma è ancora in sviluppo: non lo apro come se fosse già operativo.' };
+          return { handled:true, reply:'Il modulo richiede ancora un motore o un collegamento esterno.' };
         }
         if (target === 'prime-emergency') { const result=window.aetherPrimeEmergencyStop?.(); return {handled:true,reply:result?.message || 'Arresto di emergenza completato.'}; }
         const result = await window.aetherOpenPrimeModule?.(target);
@@ -1366,5 +1411,21 @@
     if (/^(?:jarvis[, :.!-]*\s*)?(?:apri|mostra)\s+fog knowledge$/i.test(value)) { await open('knowledge'); return { handled: true, reply: 'Apro Fog Knowledge.' }; }
     return { handled: false };
   }
-  window.JarvisPrimeWorkspace = { open, handleVoiceCommand, runVoiceAutomation, list, save, ownerFetch, exportBackup, parseDelimited };
+  function isPrimeVoiceIntent(text) {
+    const m = String(text || '').trim().match(/^(?:jarvis[, :.!-]*\s*)?(?:apri|mostra|attiva|avvia|esegui|entra in|vai in) (?:il |la |lo )?(.+?)[.!?]*$/i);
+    if (!m) return false;
+    const alias = normalize(m[1]);
+    if ((window.JarvisPrimeManifest || []).some(module => {
+      const voice = normalize(String(module.voice || '').replace(/^jarvis\s*[, :.!-]*\s*/i, '').replace(/^(?:apri|mostra|attiva|entra in|vai in)\s+/i, ''));
+      return voice === alias || normalize(module.title || '') === alias;
+    })) return true;
+    if (['jarvis prime','prime command center','command center','centro di comando','mission control'].includes(alias)) return true;
+    if (['fog autopilot x','autopilot x','fog multi brain','multi brain','fog memory graph','memory graph','fog reasoning lab','reasoning lab','fog agent factory','agent factory','fog context engine','context engine','fog self diagnostic','self diagnostic','fog cad pro','cad pro','fog electronics sim','electronics sim','fog physics engine','physics engine','fog personal manager','personal manager','fog universal search','universal search','fog activity stream','activity stream','fog trust layer','trust layer','fog global radar','global radar','fog voice memory','voice memory','fog visual desktop','visual desktop'].includes(alias)) return true;
+    for (const [id, meta] of Object.entries(window.JarvisProfessionalTools?.config || {})) {
+      const stem = normalize(id.replace(/^fog-/, '').replace(/-/g, ' '));
+      if (alias === stem || alias === 'fog ' + stem || alias === normalize(meta?.[0] || '')) return true;
+    }
+    return false;
+  }
+  window.JarvisPrimeWorkspace = { open, handleVoiceCommand, isPrimeVoiceIntent, runVoiceAutomation, list, save, ownerFetch, exportBackup, parseDelimited };
 })();

@@ -3,7 +3,7 @@ import path from 'node:path';
 
 const root = process.cwd();
 const publicDir = path.join(root, 'public');
-const required = ['index.html', 'sw.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'favicon.ico', 'viewer3d.html', 'viewer3d-auth.js', 'prime-workspace.js', '_headers'];
+const required = ['index.html', 'sw.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'favicon.ico', 'viewer3d.html', 'viewer3d-auth.js', 'prime-workspace.js', 'prime-professional-tools.js', '_headers'];
 const failures = [];
 
 for (const name of required) {
@@ -41,4 +41,4 @@ if (failures.length) {
   console.error('CHECK PAGES FALLITO:\n- ' + failures.join('\n- '));
   process.exit(1);
 }
-console.log(`CHECK PAGES OK: ${required.length} asset sincronizzati, Pages Functions AI/Gmail/Google Chat webhook/profilo/Owner Prime, workspace D1 e ticket viewer 3D presenti, flash USB browser/HTTPS abilitato.`);
+console.log(`CHECK PAGES OK: ${required.length} asset sincronizzati, Pages Functions AI/Gmail/Google Chat webhook/profilo/Owner Prime, workspace D1, toolbench PRIME, asset JS pubblici e ticket viewer 3D presenti, flash USB browser/HTTPS abilitato.`);

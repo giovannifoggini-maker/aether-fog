@@ -7,7 +7,7 @@
 <meta name="description" content="AETHER // JARVIS HUD — interfaccia vocale AI">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/favicon.ico">
-<title>AETHER // JARVIS · FogLabs · 5.22.1</title>
+<title>AETHER // JARVIS · FogLabs · 5.23.0</title>
 <style>
 :root{color-scheme:dark;--bg:#080603;--cyan:#ffad32;--cyan2:#d97718;--green:#00ff9d;--purple:#ff7a1a;--gold:#ffae39;--muted:#b08b5b;--line:rgba(255,164,35,.21);--glass:rgba(25,14,5,.78)}
 *{box-sizing:border-box}html,body{margin:0;width:100%;min-height:100%;background:var(--bg);color:#fff3df;font-family:Inter,ui-sans-serif,system-ui,Segoe UI,Arial,sans-serif;overflow-x:hidden}
@@ -2968,8 +2968,9 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
   async function routeAssistantCommand(rawText,voiceInitiated=false){
     const text=String(rawText||'').trim();let match;
     const ownerOnlyIntent=/^(?:apri|mostra|vai\s+in|entra\s+in|attiva)\s+(?:il\s+)?(?:dev\s*labs?|developer\s*labs?|laboratorio\s+di\s+sviluppo|(?:pannello\s+)?esp32(?:[- ]s3)?|schede\s+esp32|report\s+google\s+chat|report\s+su\s+chat|bozze\s+mail|bozze\s+email|gmail\s+webhook|fog\s*radar|fog\s*(?:memory|knowledge|vault|simulator|backup|watch|automation|design|network|audio|vision|os|3d\s+engine|cad\s*lab|data\s*lab|circuits(?:\s+lab)?|scan(?:ner)?(?:\s+lab)?|qr(?:\s+lab|\s+scanner)?|image\s+lab|pdf\s+lab|converter)|laboratorio\s+3d|ai\s*core|connessione\s+ai|communications|comms|agent\s+orchestrator|command\s+center|mission\s+control|3d\s+engine|control\s+room|development\s+studio|scanner|scan lab|scanner documenti|qr|qr lab|qr scanner|image lab|pdf lab|converter|convertitore|unità di misura)[.!?]*$/i.test(text)||/^(?:nel|in)\s+(?:dev\s*labs?|developer\s*labs?)\b/i.test(text)||/^(?:jarvis[, :.!-]*\s*)?(?:ricorda che|ricorda|memorizza che|salva in fog knowledge|cerca in fog knowledge|esegui automazione|crea automazione quando dico|pianifica|prepara un piano per|mostra lo stato del sistema|apri fog knowledge|mostra fog memory|cerca in fog memory|avvia ricerca|cerca sul web|esporta backup|scarica backup|avvia simulazione|esegui simulazione|crea tavola|apri tavola|crea progetto grafico|(?:crea|aggiungi)\s+(?:un\s+|una\s+)?(?:cubo|parallelepipedo|box|sfera|cilindro|cono|toro)|salva progetto cad|esporta modello stl|esporta modello glb|analizza csv|duplica (?:il )?solido|elimina (?:l[’']?ultimo|ultimo|il selezionato) solido|sposta (?:il )?solido|imposta dimensioni (?:del )?solido|cambia materiale(?: del solido)?|centra scena cad|calcola partitore con|simula circuito rc con|avvia scanner|scansiona (?:il )?(?:documento|foglio|pagina|qr|codice)|scannerizza (?:il )?(?:documento|foglio|pagina|qr|codice)|acquisisci (?:il )?(?:documento|foglio|pagina)|leggi (?:il )?(?:qr|codice)|scatta (?:una )?(?:foto|documento|scansione)|esegui ocr|esporta scansione|salva (?:il )?testo ocr|archivia (?:il )?testo ocr|copia (?:il )?risultato qr|apri link qr|ruota (?:l[’']?immagine|immagine)|gira (?:l[’']?immagine|immagine) 90|specchia (?:l[’']?immagine|immagine)|esporta (?:l[’']?immagine|immagine)|unisci pdf|estrai pagine|avvia scansione qr|converti\s+-?\d+|avvia scanner|scatta (?:una )?(?:foto|documento|scansione)|esegui ocr|esporta scansione)\b/i.test(text)||/^(?:jarvis[, :.!-]*\s*)?(?:attiva|avvia|entra in|esci|disattiva|spegni) (?:la |dalla )?modalit[aà] professionista[.!?]*$|^(?:jarvis[, :.!-]*\s*)?(?:arresto di emergenza(?: prime)?|emergency stop|ferma tutto prime)[.!?]*$|^(?:jarvis[, :.!-]*\s*)?(?:apri|mostra|attiva|entra in|vai in) (?:il |la |lo )?(?:fog )?(?:autopilot x|multi brain|memory graph|predict|reasoning lab|agent factory|context engine|self diagnostic|cad pro|3d scanner pro|mesh repair|pcb studio|electronics sim|physics engine|material lab|3d print prep|desktop pilot|code factory|debug pro|git intelligence|deploy control|api tester|database studio|security audit|global radar|voice memory|visual desktop|document scanner|ocr intelligence|object vision|video analyzer|room mapper|image forensics|personal manager|calendar intelligence|mail assistant|report engine|translator live|workflow replay|holo display|command wall|smart environment|prime emergency|universal search|activity stream|trust layer)[.!?]*$/i.test(text);
-    if(ownerOnlyIntent&&!(await window.aetherEnsurePrimeAccess?.()))return actionReply(text,'Questa funzione è riservata al profilo proprietario verificato Fog user 2024 05.');
-    if(ownerOnlyIntent&&typeof window.JarvisPrimeWorkspace?.handleVoiceCommand==='function'){
+    const professionalToolIntent = window.JarvisPrimeWorkspace?.isPrimeVoiceIntent?.(text) === true;
+    if((ownerOnlyIntent||professionalToolIntent)&&!(await window.aetherEnsurePrimeAccess?.()))return actionReply(text,'Questa funzione è riservata al profilo proprietario verificato Fog user 2024 05.');
+    if((ownerOnlyIntent||professionalToolIntent)&&typeof window.JarvisPrimeWorkspace?.handleVoiceCommand==='function'){
       const primeVoice=await window.JarvisPrimeWorkspace.handleVoiceCommand(text);
       if(primeVoice?.handled)return actionReply(text,primeVoice.reply||'Operazione PRIME completata.');
     }
@@ -5000,7 +5001,8 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
   }
 }
 </script>
-<script src="/prime-workspace.js?v=5221"></script>
+<script src="/prime-workspace.js?v=5230"></script>
+<script src="/prime-professional-tools.js?v=5230"></script>
 <script>
 (() => {
   'use strict';
@@ -5193,6 +5195,7 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
   }
   function renderManifest(items){
     manifest=Array.isArray(items)?items:[];
+    window.JarvisPrimeManifest=manifest;
     const host=$('primeModuleGroups');if(!host)return;
     host.replaceChildren();
     const groups=new Map();
@@ -5202,7 +5205,7 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
       modules.forEach(module=>{
         const card=document.createElement('article');card.className='prime-card';
         const tag=document.createElement('span');tag.className='prime-tag '+(module.status==='ready'?'ready':module.status==='planned'?'planned':'');
-        tag.textContent=module.status==='ready'?'INTEGRATO':module.status==='limited'?'BASE / PARZIALE':module.status==='foundation'?'FONDAMENTA':'IN SVILUPPO';
+        tag.textContent=module.status==='ready'?'INTEGRATO':module.status==='limited'?'BASE / PARZIALE':module.status==='foundation'?'FONDAMENTA':(module.workspace?'LAB / REQUISITI':'IN SVILUPPO');
         const title=document.createElement('h4');title.textContent=module.title;
         const subtitle=document.createElement('small');subtitle.textContent=module.subtitle||'';
         const description=document.createElement('p');description.textContent=module.description||'';
