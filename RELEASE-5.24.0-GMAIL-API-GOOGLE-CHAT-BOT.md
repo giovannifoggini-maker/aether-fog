@@ -24,7 +24,13 @@ Questa release aggiunge le integrazioni server-side reali senza rimuovere i webh
 
 ## D1
 
-Aggiungere il binding Pages `AETHER_DB` al database D1 già usato da AETHER. Applicare la migrazione nuova `migrations/0003_google_integrations.sql` (non riapplicare le migrazioni già installate).
+Architettura D1 a due database:
+- Lasciare il binding Pages `AETHER_DB` collegato al database principale `aether-prime-prod` (memoria e workspace già esistenti).
+- Aggiungere un secondo binding Pages chiamato `GOOGLE_DB` collegato al database dedicato `aether-prime`.
+- Applicare SOLO `migrations/0003_google_integrations.sql` al database `aether-prime`.
+- Non spostare `AETHER_DB`, non cancellare database e non applicare `0001`/`0002` al database Google.
+
+Gmail OAuth e cronologia thread Google Chat leggono e scrivono tramite `GOOGLE_DB`; le funzioni generali continuano a usare `AETHER_DB`.
 
 La migrazione crea:
 - `google_oauth_tokens`: refresh token cifrato, email e scope.

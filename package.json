@@ -1,6 +1,6 @@
 {
   "name": "aether-jarvis-foglabs",
-  "version": "5.24.0",
+  "version": "5.24.1",
   "private": true,
   "type": "module",
   "description": "AETHER FogLabs \u2014 JARVIS PRIME with Gmail OAuth API and bidirectional Google Chat bot.",

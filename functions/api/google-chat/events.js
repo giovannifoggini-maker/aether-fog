@@ -44,9 +44,9 @@ export async function onRequestPost({request,env}){
   if(!raw&&!fullText)return json({});
   const ownerId=String(env.FOGLABS_OWNER_CODE||'FogLabs-JARVIS');
   let history=[],knownThread=false;
-  if(env.AETHER_DB&&spaceName&&threadName){
+  if(env.GOOGLE_DB&&spaceName&&threadName){
     try{
-      const row=await env.AETHER_DB.prepare('SELECT history_json FROM google_chat_threads WHERE owner_id=? AND space_name=? AND thread_name=?')
+      const row=await env.GOOGLE_DB.prepare('SELECT history_json FROM google_chat_threads WHERE owner_id=? AND space_name=? AND thread_name=?')
         .bind(ownerId,spaceName,threadName).first();
       if(row){knownThread=true;try{history=JSON.parse(row.history_json||'[]');if(!Array.isArray(history))history=[];}catch{history=[];}}
     }catch{}
@@ -57,9 +57,9 @@ export async function onRequestPost({request,env}){
   try{
     const clipped=history.slice(-10).filter(m=>['user','assistant'].includes(m.role)&&typeof m.content==='string');
     const reply=await generateReply([...clipped,{role:'user',content:prompt}],env);
-    if(env.AETHER_DB&&spaceName&&threadName){
+    if(env.GOOGLE_DB&&spaceName&&threadName){
       const updated=[...clipped,{role:'user',content:prompt},{role:'assistant',content:reply}].slice(-12);
-      await env.AETHER_DB.prepare(`INSERT INTO google_chat_threads(owner_id,space_name,thread_name,history_json,updated_at)
+      await env.GOOGLE_DB.prepare(`INSERT INTO google_chat_threads(owner_id,space_name,thread_name,history_json,updated_at)
         VALUES(?,?,?,?,?) ON CONFLICT(owner_id,space_name,thread_name) DO UPDATE SET history_json=excluded.history_json,updated_at=excluded.updated_at`)
         .bind(ownerId,spaceName,threadName,JSON.stringify(updated),new Date().toISOString()).run();
     }

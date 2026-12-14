@@ -72,8 +72,8 @@ export async function decryptToken(value, env) {
   return new TextDecoder().decode(plain);
 }
 export async function getRefreshToken(owner, env) {
-  if(!env.AETHER_DB) throw new Error('Database D1 AETHER_DB non collegato. Applica la migrazione 0003_google_integrations.sql.');
-  const row=await env.AETHER_DB.prepare('SELECT refresh_token_enc FROM google_oauth_tokens WHERE owner_id = ?').bind(owner.sub).first();
+  if(!env.GOOGLE_DB) throw new Error('Database D1 GOOGLE_DB non collegato. Applica la migrazione 0003_google_integrations.sql.');
+  const row=await env.GOOGLE_DB.prepare('SELECT refresh_token_enc FROM google_oauth_tokens WHERE owner_id = ?').bind(owner.sub).first();
   if(!row?.refresh_token_enc) throw new Error('Gmail non è ancora collegato. Premi COLLEGA GMAIL API.');
   return decryptToken(row.refresh_token_enc,env);
 }

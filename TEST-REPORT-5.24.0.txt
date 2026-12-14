@@ -28,3 +28,11 @@ Limiti e prerequisiti
 - Il bot mantiene il contesto dei thread solo quando D1 è collegato.
 
 Data test: 2026-12-14
+
+
+CORREZIONE 5.24.1 (14-12-2026)
+- Gmail OAuth ora usa il binding D1 GOOGLE_DB.
+- Google Chat thread history ora usa il binding D1 GOOGLE_DB.
+- Il binding AETHER_DB resta riservato alle funzioni generali del sito.
+- Verificata staticamente l'assenza di riferimenti env.AETHER_DB nelle funzioni Gmail/Google Chat.
+- Necessario aggiungere il binding GOOGLE_DB verso aether-prime e ridistribuire Pages.
