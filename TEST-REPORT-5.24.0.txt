@@ -1,0 +1,30 @@
+JARVIS PRIME 5.24.0 — TEST REPORT
+=================================
+
+Integrazioni aggiunte
+- Gmail API OAuth 2.0: avvio autorizzazione, callback, status, lettura messaggi e contenuto plain text, bozze, invio.
+- Refresh token cifrato AES-GCM e conservato in D1.
+- Google Chat Bot HTTP endpoint: verifica ID token Google, gestione eventi MESSAGE / ADDED_TO_SPACE / REMOVED_FROM_SPACE, trigger "Jarvis", risposte nello stesso thread.
+- Memoria conversazionale per thread Google Chat in D1.
+- UI Gmail: collegamento account, lettura posta, apertura messaggio, salvataggio bozza e invio con conferma.
+- Conservati i webhook Gmail Apps Script e Google Chat in uscita già presenti.
+
+Verifiche eseguite
+- Python unittest: 251 superati.
+- Node test: 10 superati (inclusi test OAuth state e cifratura refresh token).
+- JavaScript syntax check: OK.
+- Inline JavaScript check: OK.
+- Python compile check: OK.
+- Cloudflare Pages structure/synchronization check: OK.
+- Migrazione D1 0003 verificata con SQLite: OK.
+- Tutti i nuovi file Functions sottoposti a node --check: OK.
+
+Limiti e prerequisiti
+- Non è stato eseguito un test end-to-end con credenziali reali Google/Cloudflare.
+- Gmail API richiede D1 binding AETHER_DB, OAuth Client ID/Secret e chiave di cifratura.
+- Google Chat Bot richiede Google Chat API configurata con HTTP endpoint e una chiave AI server-side.
+- Le chiavi AI configurate solo nel localStorage del browser non sono accessibili al bot server-side.
+- Google OAuth Testing e gli scope Gmail restano soggetti alle regole e ai limiti di Google.
+- Il bot mantiene il contesto dei thread solo quando D1 è collegato.
+
+Data test: 2026-12-14

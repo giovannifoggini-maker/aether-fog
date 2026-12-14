@@ -1121,9 +1121,11 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
       <div class="gmail-actions"><button class="primary" id="gmailGenerate" type="button">GENERA BOZZA CON AETHER</button></div>
       <label for="gmailSubject">OGGETTO</label><input id="gmailSubject" type="text" maxlength="250" placeholder="Oggetto della mail">
       <label for="gmailBody">TESTO EMAIL</label><textarea id="gmailBody" placeholder="La bozza apparirà qui. Rileggila e modifica i dettagli prima di aprire la posta."></textarea>
-      <div class="gmail-actions"><button class="primary" id="gmailSendWebhook" type="button" disabled>INVIA CON GMAIL · CONFERMA</button><button class="subbtn" id="gmailSaveLocal" type="button">SALVA BOZZA LOCALE</button><button class="primary" id="gmailOpenGmail" type="button">APRI IN GMAIL</button><button class="subbtn" id="gmailOpenMailApp" type="button">APRI APP EMAIL</button><button class="subbtn" id="gmailCopyDraft" type="button">COPIA TESTO</button></div>
+      <div class="gmail-actions"><button class="primary" id="gmailSendWebhook" type="button" disabled>INVIA CON WEBHOOK</button><button class="primary" id="gmailConnectApi" type="button">COLLEGA GMAIL API</button><button class="subbtn" id="gmailReadApi" type="button" disabled>LEGGI POSTA</button><button class="subbtn" id="gmailSaveApiDraft" type="button" disabled>SALVA BOZZA SU GMAIL</button><button class="primary" id="gmailSendApi" type="button" disabled>INVIA CON GMAIL API · CONFERMA</button><button class="subbtn" id="gmailSaveLocal" type="button">SALVA BOZZA LOCALE</button><button class="primary" id="gmailOpenGmail" type="button">APRI IN GMAIL</button><button class="subbtn" id="gmailOpenMailApp" type="button">APRI APP EMAIL</button><button class="subbtn" id="gmailCopyDraft" type="button">COPIA TESTO</button></div>
       <div class="gmail-status" id="gmailDraftStatus">BOZZA NON ANCORA CREATA · NESSUNA EMAIL VERRÀ INVIATA DA AETHER.</div>
       <div class="gmail-status" id="gmailWebhookStatus" role="status" aria-live="polite">INVIO GMAIL NON CONFIGURATO · CREA UNA BOZZA PER INIZIARE.</div>
+      <div class="gmail-status" id="gmailApiStatus" role="status" aria-live="polite">GMAIL API NON COLLEGATA.</div>
+      <div class="integration-list" id="gmailInboxList" aria-live="polite"></div>
       <p class="gmail-help">L’invio webhook richiede il profilo proprietario e una configurazione Google Apps Script + Cloudflare. Prima dell’invio JARVIS mostra destinatario, oggetto e testo e chiede una seconda conferma. Non sono supportati CC, BCC o allegati. Le funzioni APRI IN GMAIL e APRI APP EMAIL restano disponibili senza webhook.</p>
     </div>
   </div>
@@ -1474,7 +1476,7 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
     if(!readProfile())openProfileGate();
     else{
       const profile=readProfile();paintProfile(profile);closeProfileGate();
-      if(profile.role==='owner'&&profile.sessionToken)void refreshGmailWebhookStatus();
+      if(profile.role==='owner'&&profile.sessionToken)void refreshGmailWebhookStatus();void gmailApiStatus();
     }
   },{once:true});
   $('profileForm')?.addEventListener('submit',async event=>{
@@ -4328,6 +4330,77 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
   $('gmailSendWebhook').addEventListener('click',sendGmailWebhook);
   $('closeGmail').addEventListener('click',()=>$('gmailModal').classList.remove('open'));
   $('gmailModal').addEventListener('click',e=>{if(e.target===$('gmailModal'))$('gmailModal').classList.remove('open');});
+  async function gmailApiStatus(){
+    const profile=readProfile(),connect=$('gmailConnectApi'),read=$('gmailReadApi'),draft=$('gmailSaveApiDraft'),send=$('gmailSendApi'),label=$('gmailApiStatus');
+    if(!label)return false;
+    [read,draft,send].forEach(b=>{if(b)b.disabled=true;});
+    if(!profile||profile.role!=='owner'||!profile.sessionToken){label.textContent='GMAIL API RISERVATA AL PROFILO PROPRIETARIO VERIFICATO.';return false;}
+    try{
+      const r=await fetch('/api/gmail/oauth/status',{headers:{Authorization:'Bearer '+profile.sessionToken,Accept:'application/json'},cache:'no-store'});
+      const d=await r.json().catch(()=>({}));
+      if(!r.ok){label.textContent=d.error||'SESSIONE PROPRIETARIO NON VALIDA.';return false;}
+      if(!d.connected){label.textContent=d.error||'GMAIL API NON COLLEGATA · PREMI COLLEGA GMAIL API.';return false;}
+      label.textContent='GMAIL API COLLEGATA · '+d.email+' · LETTURA, BOZZE E INVIO DISPONIBILI.';
+      [read,draft,send].forEach(b=>{if(b)b.disabled=false;});
+      return true;
+    }catch(e){label.textContent='STATO GMAIL API NON DISPONIBILE.';return false;}
+  }
+  async function connectGmailApi(){
+    const profile=readProfile(),button=$('gmailConnectApi'),label=$('gmailApiStatus');
+    if(!profile||profile.role!=='owner'||!profile.sessionToken){toast('Collegamento Gmail riservato al profilo proprietario verificato.');return;}
+    if(button)button.disabled=true;if(label)label.textContent='APERTURA AUTORIZZAZIONE GOOGLE…';
+    try{
+      const r=await fetch('/api/gmail/oauth/start',{method:'POST',headers:{Authorization:'Bearer '+profile.sessionToken,Accept:'application/json'},cache:'no-store'});
+      const d=await r.json().catch(()=>({}));
+      if(!r.ok||!d.authorizationUrl)throw new Error(d.error||'Impossibile avviare OAuth Gmail.');
+      window.location.assign(d.authorizationUrl);
+    }catch(e){if(label)label.textContent=e.message||'Errore OAuth Gmail.';if(button)button.disabled=false;}
+  }
+  async function readGmailApi(){
+    const profile=readProfile(),label=$('gmailApiStatus'),list=$('gmailInboxList'),button=$('gmailReadApi');
+    if(!profile?.sessionToken||!await gmailApiStatus())return;
+    if(button)button.disabled=true;if(list)list.textContent='CARICAMENTO POSTA…';
+    try{
+      const r=await fetch('/api/gmail/messages?maxResults=12',{headers:{Authorization:'Bearer '+profile.sessionToken,Accept:'application/json'},cache:'no-store'});
+      const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'Lettura Gmail non riuscita.');
+      if(list){list.replaceChildren();if(!d.messages?.length){list.textContent='NESSUN MESSAGGIO TROVATO.';}else d.messages.forEach(m=>{
+        const item=document.createElement('div');item.className='integration-item';
+        const strong=document.createElement('strong');strong.textContent=m.subject||'(senza oggetto)';
+        const small=document.createElement('div');small.textContent=(m.from||'Mittente non disponibile')+' · '+(m.date||'');
+        const preview=document.createElement('p');preview.textContent=m.snippet||'';
+        const open=document.createElement('button');open.type='button';open.className='subbtn';open.textContent='APRI MESSAGGIO';
+        open.addEventListener('click',async()=>{open.disabled=true;preview.textContent='CARICAMENTO MESSAGGIO…';try{const full=await fetch('/api/gmail/messages?id='+encodeURIComponent(m.id),{headers:{Authorization:'Bearer '+profile.sessionToken,Accept:'application/json'},cache:'no-store'});const detail=await full.json().catch(()=>({}));if(!full.ok)throw new Error(detail.error||'Impossibile leggere il messaggio.');preview.textContent=detail.message?.body||detail.message?.snippet||'Il messaggio non contiene testo semplice.';}catch(err){preview.textContent=err.message||'Errore lettura messaggio.';}finally{open.disabled=false;}});
+        item.append(strong,small,preview,open);list.append(item);
+      });}
+      if(label)label.textContent='POSTA CARICATA · '+(d.messages?.length||0)+' MESSAGGI.';
+    }catch(e){if(list)list.textContent=e.message||'Errore lettura posta.';}
+    finally{if(button)button.disabled=false;}
+  }
+  async function saveGmailApiDraft(){
+    const profile=readProfile();if(!profile?.sessionToken||!await gmailApiStatus())return;
+    const payload={to:$('gmailTo').value.trim(),subject:$('gmailSubject').value.trim(),body:$('gmailBody').value.trim()};
+    if(!payload.to||!payload.subject||!payload.body){toast('Completa destinatario, oggetto e testo.');return;}
+    const label=$('gmailApiStatus');label.textContent='SALVATAGGIO BOZZA SU GMAIL…';
+    try{const r=await fetch('/api/gmail/drafts',{method:'POST',headers:{Authorization:'Bearer '+profile.sessionToken,'Content-Type':'application/json'},body:JSON.stringify(payload)});
+      const d=await r.json().catch(()=>({}));if(!r.ok||!d.ok)throw new Error(d.error||'Creazione bozza non riuscita.');
+      label.textContent='BOZZA SALVATA SU GMAIL · '+d.id;toast('Bozza salvata in Gmail.');
+    }catch(e){label.textContent=e.message||'Errore creazione bozza.';toast(label.textContent);}
+  }
+  async function sendGmailApi(){
+    const profile=readProfile();if(!profile?.sessionToken||!await gmailApiStatus())return;
+    const payload={to:$('gmailTo').value.trim(),subject:$('gmailSubject').value.trim(),body:$('gmailBody').value.trim()};
+    if(!/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(payload.to)||!payload.subject||!payload.body){toast('Completa destinatario, oggetto e testo validi.');return;}
+    if(!window.confirm('CONFERMA INVIO TRAMITE GMAIL API\n\nA: '+payload.to+'\nOggetto: '+payload.subject+'\n\n'+payload.body+'\n\nInviare ora?'))return;
+    const label=$('gmailApiStatus');label.textContent='INVIO TRAMITE GMAIL API…';
+    try{const r=await fetch('/api/gmail/send-api',{method:'POST',headers:{Authorization:'Bearer '+profile.sessionToken,'Content-Type':'application/json'},body:JSON.stringify(payload)});
+      const d=await r.json().catch(()=>({}));if(!r.ok||!d.sent)throw new Error(d.error||'Invio Gmail API non riuscito.');
+      label.textContent='EMAIL INVIATA TRAMITE GMAIL API A '+d.to+' · '+new Date(d.sentAt||Date.now()).toLocaleString('it-IT');toast('Email inviata tramite Gmail API.');
+    }catch(e){label.textContent=e.message||'Errore invio Gmail API.';toast(label.textContent);}
+  }
+  $('gmailConnectApi')?.addEventListener('click',connectGmailApi);
+  $('gmailReadApi')?.addEventListener('click',readGmailApi);
+  $('gmailSaveApiDraft')?.addEventListener('click',saveGmailApiDraft);
+  $('gmailSendApi')?.addEventListener('click',sendGmailApi);
   function parseModelJson(text){
     const cleaned=String(text||'').replace(/^```(?:json)?\s*/i,'').replace(/\s*```$/,'').trim();
     try{return JSON.parse(cleaned);}catch(error){}
