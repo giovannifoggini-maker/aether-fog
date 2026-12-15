@@ -4302,7 +4302,7 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
       const response=await fetch('/api/gmail/status',{headers:{'Authorization':'Bearer '+profile.sessionToken,'Accept':'application/json'},cache:'no-store'});
       const data=await response.json().catch(()=>({}));
       if(!response.ok||!data.authorized){status.textContent=data.error||'SESSIONE PROPRIETARIO NON VALIDA. REGISTRA NUOVAMENTE IL PROFILO.';return false;}
-      if(!data.configured){status.textContent='PROFILO PROPRIETARIO RICONOSCIUTO · WEBHOOK GMAIL NON ANCORA CONFIGURATO SU CLOUDFLARE.';return false;}
+      if(!data.configured){status.textContent='VECCHIO WEBHOOK GMAIL NON CONFIGURATO · OPZIONALE: GMAIL API OAUTH È GESTITA SEPARATAMENTE.';return false;}
       status.textContent='GMAIL COLLEGATO · INVIO MANUALE CON DOPPIA CONFERMA.';button.disabled=false;return true;
     }catch(error){status.textContent='WEBHOOK GMAIL NON RAGGIUNGIBILE DA QUESTA INSTALLAZIONE. USA IL SITO CLOUDFLARE CONFIGURATO.';return false;}
   }

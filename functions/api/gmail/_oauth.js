@@ -5,9 +5,21 @@ export function ownerFromRequest(request, env) {
   return verifyOwnerSession(token, env);
 }
 export function sameOrigin(request) {
+  // Browsers commonly omit the Origin header on same-origin GET requests.
+  // Prefer Origin when present; otherwise validate Fetch Metadata, then Referer.
+  const targetOrigin = new URL(request.url).origin;
   const origin = request.headers.get('Origin');
-  if (!origin) return false;
-  try { return new URL(origin).origin === new URL(request.url).origin; } catch { return false; }
+  if (origin) {
+    try { return new URL(origin).origin === targetOrigin; } catch { return false; }
+  }
+  const fetchSite = request.headers.get('Sec-Fetch-Site');
+  if (fetchSite) return fetchSite === 'same-origin';
+  const referer = request.headers.get('Referer');
+  if (referer) {
+    try { return new URL(referer).origin === targetOrigin; } catch { return false; }
+  }
+  // No trustworthy browser-origin metadata: reject rather than infer trust.
+  return false;
 }
 export function gmailConfig(env) {
   const id = String(env.GOOGLE_OAUTH_CLIENT_ID || '');
