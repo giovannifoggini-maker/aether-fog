@@ -7,7 +7,7 @@
 <meta name="description" content="AETHER // JARVIS HUD — interfaccia vocale AI">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/favicon.ico">
-<title>AETHER // JARVIS · FogLabs · 5.23.0</title>
+<title>AETHER // JARVIS · FogLabs · 5.24.3</title>
 <style>
 :root{color-scheme:dark;--bg:#080603;--cyan:#ffad32;--cyan2:#d97718;--green:#00ff9d;--purple:#ff7a1a;--gold:#ffae39;--muted:#b08b5b;--line:rgba(255,164,35,.21);--glass:rgba(25,14,5,.78)}
 *{box-sizing:border-box}html,body{margin:0;width:100%;min-height:100%;background:var(--bg);color:#fff3df;font-family:Inter,ui-sans-serif,system-ui,Segoe UI,Arial,sans-serif;overflow-x:hidden}
@@ -1476,9 +1476,19 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
     if(!readProfile())openProfileGate();
     else{
       const profile=readProfile();paintProfile(profile);closeProfileGate();
-      if(profile.role==='owner'&&profile.sessionToken)void refreshGmailWebhookStatus();void gmailApiStatus();
+      if(profile.role==='owner'&&profile.sessionToken){
+        void refreshGmailWebhookStatus();
+        void gmailApiStatus();
+        void loadRemoteAIProfile(true);
+      }
     }
   },{once:true});
+  // When the owner signs in, synchronize the currently selected cloud AI slot
+  // so the Google Chat endpoint can answer without a separate provider key.
+  window.addEventListener('aether:profile-updated',()=>{
+    const profile=readProfile();
+    if(profile?.role==='owner'&&profile.sessionToken)void loadRemoteAIProfile(true);
+  });
   $('profileForm')?.addEventListener('submit',async event=>{
     event.preventDefault();
     const button=$('profileContinue'),status=$('profileStatus'),username=$('profileUsername').value.trim();
@@ -1706,12 +1716,34 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
   function cloudProfileFor(provider){
     const profiles=readCloudAIProfiles();return profiles[String(provider||'local_qwen')]||{};
   }
+  let lastGoogleChatProfileSync='';
+  async function syncGoogleChatAIProfile(profile=remoteAIProfile,{silent=true,force=false}={}){
+    const owner=readProfile();
+    if(!owner||owner.role!=='owner'||!owner.sessionToken||isLocalAetherNode())return {skipped:true};
+    const selected=String(profile?.provider||'local_qwen').toLowerCase();
+    const local=selected==='local_qwen'||selected==='ollama_local';
+    const slot={provider:selected,model:String(profile?.model||''),base_url:String(profile?.base_url||''),api_key:String(profile?.api_key||'')};
+    const signature=JSON.stringify(slot);
+    if(!force&&signature===lastGoogleChatProfileSync)return {ok:true,unchanged:true};
+    try{
+      const response=await fetch('/api/google-chat/ai-profile',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json','Authorization':'Bearer '+owner.sessionToken},body:JSON.stringify(local?{provider:selected,disabled:true}:slot),cache:'no-store'});
+      const data=await response.json().catch(()=>({}));
+      if(!response.ok||!data.ok)throw new Error(data.error||'Sincronizzazione del provider AI con JARVIS Chat non riuscita.');
+      lastGoogleChatProfileSync=signature;
+      if(!silent&&$('aiProviderStatus'))$('aiProviderStatus').textContent=local?'JARVIS Chat: provider locale non raggiungibile dal server. Seleziona uno slot AI cloud.':'PROVIDER AI SINCRONIZZATO E CIFRATO PER JARVIS CHAT · '+selected.toUpperCase()+' / '+slot.model;
+      return {ok:true,configured:!!data.configured,provider:selected};
+    }catch(error){
+      if(!silent&&$('aiProviderStatus'))$('aiProviderStatus').textContent='Provider AETHER salvato; sincronizzazione JARVIS Chat non riuscita: '+String(error.message||error).slice(0,180);
+      return {ok:false,error:String(error.message||error)};
+    }
+  }
   function activateCloudProfile(provider){
     const id=String(provider||'local_qwen');
     try{localStorage.setItem(CLOUD_AI_ACTIVE_KEY,id);sessionStorage.setItem(CLOUD_AI_ACTIVE_KEY,id);}catch{}
     const profiles=readCloudAIProfiles();const item=profiles[id]||{};
     remoteAIProfile={provider:id,model:String(item.model||''),base_url:String(item.base_url||''),label:String(item.label||''),api_key:String(item.api_key||''),has_key:!!item.api_key,slots:profiles};
     providerProfileLoaded=true;
+    void syncGoogleChatAIProfile(remoteAIProfile,{silent:true});
     return remoteAIProfile;
   }
   const LOCAL_AI_STORAGE_KEY='aetherLocalModel_v5151';
@@ -1915,11 +1947,10 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
       // Mobile browsers often expose a partial WebGPU API but cannot host
       // multi-GB LLM weights reliably. Prefer an API slot configured in THIS
       // browser session. Desktop users can still explicitly run local WebLLM.
-      if(active==='gemini'){active='local_qwen';try{localStorage.setItem(CLOUD_AI_ACTIVE_KEY,active);sessionStorage.setItem(CLOUD_AI_ACTIVE_KEY,active);}catch{}}
       if(active==='ollama_local')active='local_qwen';
       if(active==='local_qwen'&&!(await canRunLocalAI())){
         const profiles=readCloudAIProfiles();
-        const preferred=['aihorde','groq','openai','deepseek','mistral','anthropic','custom_1','custom_2','custom_3','custom_4','custom_5','custom_6','custom_7','custom_8','custom'];
+        const preferred=['aihorde','groq','openai','gemini','deepseek','mistral','anthropic','custom_1','custom_2','custom_3','custom_4','custom_5','custom_6','custom_7','custom_8','custom'];
         const available=preferred.find(id=>profiles[id]?.api_key&&profiles[id]?.model);
         if(available){active=available;try{localStorage.setItem(CLOUD_AI_ACTIVE_KEY,active);sessionStorage.setItem(CLOUD_AI_ACTIVE_KEY,active);}catch{}}
       }
@@ -2007,6 +2038,7 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
         remoteAIProfile={provider:config.provider||'local_qwen',model:config.model||'',base_url:config.base_url||'',has_key:!!config.has_key,slots:config.slots||{}};providerProfileLoaded=true;
       }
       $('aiApiKey').value='';
+      const chatSync=await syncGoogleChatAIProfile(remoteAIProfile,{silent:false,force:true});
       updateProviderConfigUI();
       $('aiEngineName').textContent=providerDisplayName();$('providerMetric').textContent=providerDisplayName();
       $('modelMetric').textContent=remoteAIProfile.provider==='local_qwen'?localAIModelLabel():(remoteAIProfile.model||'MODEL NON INDICATO');
@@ -4956,14 +4988,14 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
 <div class="settings" id="googleChatModal" role="dialog" aria-modal="true" aria-labelledby="googleChatTitle">
   <div class="dialog feature-dialog">
     <button class="close" id="closeGoogleChat" aria-label="Chiudi">×</button>
-    <h2 id="googleChatTitle">AETHER / REPORT ANALISI → GOOGLE CHAT</h2>
-    <p>Google Chat riceve i report delle analisi e i messaggi che chiedi esplicitamente a JARVIS di inviare. Non è una chat interattiva con l'assistente.</p>
+    <h2 id="googleChatTitle">JARVIS · GOOGLE CHAT</h2>
+    <p>Il webhook invia report e messaggi da AETHER. L'app JARVIS in Google Chat riceve le richieste e risponde in DM; negli spazi di gruppo risponde quando viene menzionata. Il provider cloud selezionato in AETHER viene sincronizzato in forma cifrata per il bot.</p>
     <div class="gmail-block">
       <h3>01 / ULTIMO REPORT</h3>
       <div id="googleChatReportPreview" class="gmail-status" style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:42vh;overflow:auto;text-align:left;">Nessuna analisi completata in questa sessione.</div>
       <div class="gmail-actions"><button class="primary" id="googleChatSend" type="button" disabled>INVIA REPORT ANALISI · MANUALE</button></div>
       <div class="gmail-status" id="googleChatStatus" role="status" aria-live="polite">VERIFICA PROFILO PROPRIETARIO…</div>
-      <p class="gmail-help">Per inviare un report: «Jarvis, invia i risultati dell’analisi su Google Chat». Per un messaggio libero: «Jarvis, invia ciao a Google Chat». Le richieste vocali esplicite vengono inviate direttamente senza click; i comandi digitati chiedono conferma. Dal pannello resta disponibile l'invio manuale dei report. Il webhook pubblica nello spazio Google Chat associato all'URL e non invia messaggi privati 1:1.</p>
+      <p class="gmail-help">Per conversare con il bot, apri la chat 1:1 con JARVIS. Per attivare la sua AI, seleziona e salva uno slot cloud in CONNESSIONE AI. Per inviare un report: «Jarvis, invia i risultati dell’analisi su Google Chat». Per un messaggio libero: «Jarvis, invia ciao a Google Chat». Le richieste vocali esplicite vengono inviate direttamente senza click; i comandi digitati chiedono conferma. Dal pannello resta disponibile l'invio manuale dei report. Il webhook pubblica nello spazio Google Chat associato all'URL e non invia messaggi privati 1:1.</p>
     </div>
   </div>
 </div>
@@ -5002,7 +5034,7 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
       if(!r.ok||!d.authorized){label.textContent=d.error||'SESSIONE PROPRIETARIO NON VALIDA. REGISTRA NUOVAMENTE IL PROFILO.';return false;}
       if(!d.configured){label.textContent='PROFILO AUTORIZZATO · AGGIUNGI GOOGLE_CHAT_WEBHOOK_URL NEI SECRETS CLOUDFLARE.';return false;}
       connected=true;button.disabled=!latestReport;
-      label.textContent=latestReport?'GOOGLE CHAT COLLEGATO · MESSAGGI E REPORT DISPONIBILI.':'GOOGLE CHAT COLLEGATO · PRONTO PER MESSAGGI O REPORT.';
+      label.textContent=latestReport?'WEBHOOK GOOGLE CHAT COLLEGATO · REPORT PRONTI.':'WEBHOOK GOOGLE CHAT COLLEGATO · INVIO PRONTO.';
       return true;
     }catch(e){label.textContent='WEBHOOK NON RAGGIUNGIBILE DA QUESTA INSTALLAZIONE. APRI IL SITO CLOUDFLARE.';return false;}
   }
@@ -5374,7 +5406,10 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
   window.aetherPrimeIsOwner=()=>ownerVerified;
   window.aetherEnsurePrimeAccess=async()=>{if(ownerVerified)return true;if(verifyPromise)await verifyPromise;if(!ownerVerified){verifyPromise=verifyOwnerSession();await verifyPromise;verifyPromise=null;}return ownerVerified;};
   window.addEventListener('aether:boot-complete',()=>{verifyPromise=verifyOwnerSession();void verifyPromise.finally(()=>{verifyPromise=null;});},{once:true});
-  window.addEventListener('aether:profile-updated',()=>{verifyPromise=verifyOwnerSession();void verifyPromise.finally(()=>{verifyPromise=null;});});
+  window.addEventListener('aether:profile-updated',()=>{
+    verifyPromise=verifyOwnerSession();
+    void verifyPromise.finally(()=>{verifyPromise=null;});
+  });
   window.addEventListener('storage',event=>{if(event.key===PROFILE_KEY){verifyPromise=verifyOwnerSession();void verifyPromise.finally(()=>{verifyPromise=null;});}});
   window.addEventListener('aether:prime-voice-hint',event=>{const message=String(event.detail?.text||'');if(message&&typeof window.aetherSpeakSystem==='function')window.aetherSpeakSystem(message);});
   window.addEventListener('keydown',event=>{if(event.key==='Escape')closeConsole();});
