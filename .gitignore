@@ -25,3 +25,6 @@ node_modules/
 Thumbs.db
 .wrangler/
 .dev.vars
+
+# Generated deployment config contains the real D1 database ID
+workers/google-chat-consumer/wrangler.jsonc

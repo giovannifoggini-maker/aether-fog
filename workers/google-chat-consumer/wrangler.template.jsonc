@@ -1,0 +1,29 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "jarvis-google-chat-consumer",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-16",
+  "observability": {
+    "enabled": true
+  },
+  "d1_databases": [
+    {
+      "binding": "GOOGLE_DB",
+      "database_name": "aether-prime",
+      "database_id": "__GOOGLE_DB_DATABASE_ID__"
+    }
+  ],
+  "queues": {
+    "consumers": [
+      {
+        "queue": "jarvis-google-chat-jobs",
+        "dead_letter_queue": "jarvis-google-chat-jobs-dlq",
+        "max_batch_size": 1,
+        "max_batch_timeout": 1,
+        "max_retries": 100,
+        "retry_delay": 30,
+        "max_concurrency": 1
+      }
+    ]
+  }
+}
