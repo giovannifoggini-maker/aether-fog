@@ -122,20 +122,80 @@ async function getAIProfile(ownerId, env) {
   catch { throw new Error('Non riesco a decifrare il provider AI salvato. Controlla GOOGLE_TOKEN_ENCRYPTION_KEY.'); }
 }
 
+/**
+ * Google Chat created after July 2025 commonly sends Workspace Add-on event
+ * objects (`event.chat.messagePayload`) and expects a hostAppDataAction reply.
+ * Older Chat apps send `event.type` / `event.message` and expect `{text}`.
+ * Support both wire formats so the same Pages Function works with either app.
+ */
+export function normalizeGoogleChatEvent(event) {
+  const chat = event?.chat && typeof event.chat === 'object' ? event.chat : null;
+  if (chat) {
+    if (chat.addedToSpacePayload) {
+      return { format: 'addon', type: 'ADDED_TO_SPACE', message: {}, space: chat.addedToSpacePayload.space || chat.space || {}, threadName: '' };
+    }
+    if (chat.removedFromSpacePayload) {
+      return { format: 'addon', type: 'REMOVED_FROM_SPACE', message: {}, space: chat.removedFromSpacePayload.space || chat.space || {}, threadName: '' };
+    }
+    const payload = chat.messagePayload || chat.appCommandPayload || null;
+    if (payload) {
+      const message = payload.message || {};
+      const threadName = cleanText(message.thread?.name || payload.thread?.name, 300);
+      return {
+        format: 'addon',
+        type: chat.messagePayload ? 'MESSAGE' : 'APP_COMMAND',
+        message,
+        space: payload.space || chat.space || {},
+        threadName
+      };
+    }
+    return { format: 'addon', type: 'OTHER', message: {}, space: chat.space || {}, threadName: '' };
+  }
+
+  const message = event?.message || {};
+  return {
+    format: 'legacy',
+    type: String(event?.type || ''),
+    message,
+    space: event?.space || {},
+    threadName: cleanText(message.thread?.name, 300)
+  };
+}
+
+export function googleChatResponse(format, message = {}) {
+  if (format === 'addon') {
+    return {
+      hostAppDataAction: {
+        chatDataAction: {
+          createMessageAction: { message }
+        }
+      }
+    };
+  }
+  return message;
+}
+
+function eventJson(format, message = {}, status = 200) {
+  return json(googleChatResponse(format, message), status);
+}
+
 export async function onRequestPost({ request, env }) {
   if (!await verifyGoogleChat(request, env)) return json({ error: 'Richiesta Google Chat non autenticata.' }, 401);
   let event;
   try { event = await request.json(); } catch { return json({ error: 'JSON non valido.' }, 400); }
-  const type = String(event.type || '');
-  if (type === 'ADDED_TO_SPACE') return json({ text: 'Ciao! Sono JARVIS di FogLabs. In questo messaggio diretto puoi scrivermi normalmente. Negli spazi di gruppo, menzionami con @JARVIS.' });
-  if (type === 'REMOVED_FROM_SPACE') return json({});
-  if (type !== 'MESSAGE') return json({});
 
-  const message = event.message || {};
+  const normalized = normalizeGoogleChatEvent(event);
+  const { format, type, message } = normalized;
+  const space = normalized.space || {};
+  if (type === 'ADDED_TO_SPACE') {
+    return eventJson(format, { text: 'Ciao! Sono JARVIS di FogLabs. In questo messaggio diretto puoi scrivermi normalmente. Negli spazi di gruppo, menzionami con @JARVIS.' });
+  }
+  if (type === 'REMOVED_FROM_SPACE' || type === 'OTHER') return json({});
+  if (type !== 'MESSAGE' && type !== 'APP_COMMAND') return json({});
+
   if (message.sender?.type === 'BOT') return json({});
-  const space = event.space || {};
   const spaceName = cleanText(space.name, 250);
-  const originalThreadName = cleanText(message.thread?.name, 300);
+  const originalThreadName = normalized.threadName;
   const isDirectMessage = space.singleUserBotDm === true || space.spaceType === 'DIRECT_MESSAGE' || space.type === 'DM';
   const fullText = cleanText(message.text || message.argumentText, 6000);
   const raw = cleanText(message.argumentText || message.text, 6000);
@@ -153,7 +213,7 @@ export async function onRequestPost({ request, env }) {
     } catch { /* Missing thread table is reported below only if history cannot be stored. */ }
   }
   const mentioned = /\bjarvis\b/i.test(fullText) || Boolean(message.mention?.length) || Boolean(message.annotations?.some?.(item => item.type === 'USER_MENTION'));
-  if (!isDirectMessage && !mentioned && !(originalThreadName && knownThread)) return json({});
+  if (!isDirectMessage && type !== 'APP_COMMAND' && !mentioned && !(originalThreadName && knownThread)) return json({});
   const prompt = (raw || fullText).replace(/^\s*@?jarvis[\s,:-]*/i, '').trim() || 'Ciao JARVIS.';
 
   try {
@@ -171,10 +231,10 @@ export async function onRequestPost({ request, env }) {
     }
     const result = { text: reply };
     if (originalThreadName && !isDirectMessage) result.thread = { name: originalThreadName };
-    return json(result);
+    return eventJson(format, result);
   } catch (error) {
     const result = { text: 'Non riesco a completare la richiesta in questo momento: ' + String(error?.message || error).slice(0, 240) };
     if (originalThreadName && !isDirectMessage) result.thread = { name: originalThreadName };
-    return json(result);
+    return eventJson(format, result);
   }
 }

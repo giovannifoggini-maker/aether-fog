@@ -1,9 +1,9 @@
 {
   "name": "aether-jarvis-foglabs",
-  "version": "5.24.3",
+  "version": "5.24.4",
   "private": true,
   "type": "module",
-  "description": "AETHER FogLabs — JARVIS PRIME with Gmail OAuth API and bidirectional Google Chat bot.",
+  "description": "AETHER FogLabs \u2014 JARVIS PRIME with Gmail OAuth API and Google Chat Add-on + legacy event compatibility.",
   "scripts": {
     "check:python": "python -m py_compile server.py launcher.py stop.py",
     "test": "python -m unittest discover -s tests -v && node --test tests/*.test.mjs",

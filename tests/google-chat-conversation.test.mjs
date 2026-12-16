@@ -17,7 +17,7 @@ test('Google Chat uses the encrypted active AETHER provider, not a separate Groq
 test('Direct messages are answered without a Jarvis keyword; group spaces require mention or an existing thread', () => {
   assert.match(eventSource, /space\.singleUserBotDm === true/);
   assert.match(eventSource, /space\.spaceType === 'DIRECT_MESSAGE'/);
-  assert.match(eventSource, /if \(!isDirectMessage && !mentioned && !\(originalThreadName && knownThread\)\)/);
+  assert.match(eventSource, /if \(!isDirectMessage && type !== 'APP_COMMAND' && !mentioned && !\(originalThreadName && knownThread\)\)/);
 });
 
 test('Google Chat AI profile reuses the existing encryption key and separate Google D1 binding', () => {
