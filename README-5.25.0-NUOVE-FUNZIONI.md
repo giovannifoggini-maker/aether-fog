@@ -31,3 +31,7 @@ Vedi `RELEASE-5.25.0-INTERACTIVE-VOICE-WRITER-MORSE-VISION.md` per le note compl
 ## Rapporto di verifica
 
 Consulta `TEST-REPORT-5.25.0.txt` per i test automatici e i limiti delle verifiche live.
+
+
+## Release 5.25.2 — PRIME visuals
+Le immagini molto elaborate sono state sostituite da icone SVG semplici e monocromatiche. Il Bridge MorseChat si trova nel gruppo SYSTEMS & DEVICES, terza scheda, dopo FOG AUDIO e FOG VISION.

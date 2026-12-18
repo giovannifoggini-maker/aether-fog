@@ -70,3 +70,7 @@ Per la ricezione audio servono un browser aggiornato (Chrome/Edge) e un contesto
 - `npm run check:pages` — superato.
 
 Le verifiche sono locali e automatiche. Non equivalgono a una prova live del tuo account AI Horde, della videocamera, di Windows o della stanza MorseChat.
+
+
+## Release 5.25.2 — PRIME visuals
+Le immagini molto elaborate sono state sostituite da icone SVG semplici e monocromatiche. Il Bridge MorseChat si trova nel gruppo SYSTEMS & DEVICES, terza scheda, dopo FOG AUDIO e FOG VISION.

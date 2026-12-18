@@ -7,7 +7,7 @@
 <meta name="description" content="AETHER // JARVIS HUD — interfaccia vocale AI">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/favicon.ico">
-<title>AETHER // JARVIS PRIME · FogLabs · 5.25.0</title>
+<title>AETHER // JARVIS PRIME · FogLabs · 5.25.2</title>
 <style>
 :root{color-scheme:dark;--bg:#080603;--cyan:#ffad32;--cyan2:#d97718;--green:#00ff9d;--purple:#ff7a1a;--gold:#ffae39;--muted:#b08b5b;--line:rgba(255,164,35,.21);--glass:rgba(25,14,5,.78)}
 *{box-sizing:border-box}html,body{margin:0;width:100%;min-height:100%;background:var(--bg);color:#fff3df;font-family:Inter,ui-sans-serif,system-ui,Segoe UI,Arial,sans-serif;overflow-x:hidden}
@@ -5177,9 +5177,9 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
   }
 }
 </script>
-<script src="/decoder-core.js?v=5250"></script>
-<script src="/prime-workspace.js?v=5250"></script>
-<script src="/prime-professional-tools.js?v=5250"></script>
+<script src="/decoder-core.js?v=5252"></script>
+<script src="/prime-workspace.js?v=5252"></script>
+<script src="/prime-professional-tools.js?v=5252"></script>
 <script>
 (() => {
   'use strict';
@@ -5216,7 +5216,7 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
       .prime-eyebrow{font:10px ui-monospace,monospace;letter-spacing:.24em;color:#d69b4c}.prime-title{font:clamp(22px,4vw,38px) 'Segoe UI',sans-serif;letter-spacing:.12em;color:#ffe0a6;margin:7px 0}.prime-subtitle{font:11px/1.6 ui-monospace,monospace;color:#9e8a70;max-width:760px}
       .prime-status-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:18px 0 25px}.prime-status{border:1px solid rgba(255,177,59,.18);background:rgba(255,255,255,.025);padding:12px}.prime-status b{display:block;color:#ffcf86;font:10px ui-monospace,monospace;letter-spacing:.1em;margin-bottom:7px}.prime-status span{color:#b4a58c;font:11px/1.4 ui-monospace,monospace}
       .prime-group{margin:24px 0}.prime-group h3{font:10px ui-monospace,monospace;letter-spacing:.22em;color:#d39a50;border-bottom:1px solid rgba(255,177,59,.16);padding-bottom:9px}.prime-modules{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,255px),1fr));gap:12px;margin-top:12px}
-      .prime-card{display:flex;flex-direction:column;gap:9px;min-height:184px;padding:15px;border:1px solid rgba(255,177,59,.16);background:linear-gradient(145deg,rgba(255,177,59,.055),rgba(255,255,255,.012));border-radius:8px}.prime-card h4{margin:0;color:#ffe1b0;font:13px ui-monospace,monospace;letter-spacing:.07em}.prime-card small{color:#bc9b70;font:9px ui-monospace,monospace;letter-spacing:.1em}.prime-card p{margin:0;color:#b8b0a3;font:11px/1.55 'Segoe UI',sans-serif;flex:1}.prime-tag{align-self:flex-start;border:1px solid rgba(255,177,59,.25);padding:4px 7px;color:#edbf7e;font:8px ui-monospace,monospace;letter-spacing:.1em}.prime-tag.ready{border-color:rgba(100,204,147,.35);color:#89d6a9}.prime-tag.planned{border-color:rgba(160,160,160,.25);color:#969696}.prime-card button,.prime-card a{align-self:flex-start;text-decoration:none}.prime-card button:disabled{opacity:.42;cursor:not-allowed}.prime-pro-toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}.prime-pro-panel{margin:14px 0 22px;padding:14px;border:1px solid rgba(220,164,95,.42);background:radial-gradient(ellipse at 50% 0,rgba(170,105,34,.16),#08090c 68%);border-radius:8px}.prime-pro-panel[hidden]{display:none}.prime-pro-panel iframe{display:block;width:min(100%,520px);height:152px;border:0;border-radius:8px;margin-top:10px}      .prime-pro-led{display:inline-block;width:8px;height:8px;border-radius:50%;background:#75cf9a;box-shadow:0 0 12px #75cf9a;margin-right:8px}.prime-pro-active .prime-title{text-shadow:0 0 18px rgba(205,94,67,.5)}.prime-foot{margin-top:24px;padding-top:14px;border-top:1px solid rgba(255,177,59,.17);color:#887b68;font:9px/1.6 ui-monospace,monospace}.prime-close{flex:0 0 auto}.prime-error{padding:12px;border:1px solid rgba(229,105,90,.35);color:#ffb5a8;background:rgba(100,20,20,.14);font:11px ui-monospace,monospace}
+      .prime-card{display:flex;flex-direction:column;gap:9px;min-height:142px;padding:14px;border:1px solid rgba(190,178,155,.17);background:#101112;border-radius:8px}.prime-card h4{margin:0;color:#e5dfd3;font:13px 'Segoe UI',sans-serif;font-weight:600;letter-spacing:.02em}.prime-card small{color:#a9a295;font:10px 'Segoe UI',sans-serif;letter-spacing:.02em}.prime-card p{margin:0;color:#c0bbb1;font:11px/1.5 'Segoe UI',sans-serif;flex:1}.prime-tag{align-self:flex-start;border:1px solid rgba(190,178,155,.25);padding:3px 7px;color:#c3b9a7;background:rgba(255,255,255,.025);font:8px 'Segoe UI',sans-serif;letter-spacing:.04em}.prime-tag.ready{border-color:rgba(147,170,145,.35);color:#b4c2b0}.prime-tag.planned{border-color:rgba(160,160,160,.25);color:#969696}.prime-card button,.prime-card a{align-self:flex-start;text-decoration:none}.prime-card button:disabled{opacity:.42;cursor:not-allowed}.prime-card-visual{display:block;flex:0 0 42px;width:42px;height:42px;object-fit:contain;object-position:center;border:0;border-radius:0;background:transparent;box-shadow:none;filter:none;opacity:.88}.prime-card-head{display:flex;align-items:flex-start;gap:12px;min-width:0}.prime-card-copy{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:0}.prime-card{overflow:hidden}.prime-card-visual[hidden]{display:none}@media(max-width:600px){.prime-card{min-height:126px;padding:12px}.prime-card-visual{flex-basis:36px;width:36px;height:36px}}.prime-pro-toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}.prime-pro-panel{margin:14px 0 22px;padding:14px;border:1px solid rgba(220,164,95,.42);background:radial-gradient(ellipse at 50% 0,rgba(170,105,34,.16),#08090c 68%);border-radius:8px}.prime-pro-panel[hidden]{display:none}.prime-pro-panel iframe{display:block;width:min(100%,520px);height:152px;border:0;border-radius:8px;margin-top:10px}      .prime-pro-led{display:inline-block;width:8px;height:8px;border-radius:50%;background:#75cf9a;box-shadow:0 0 12px #75cf9a;margin-right:8px}.prime-pro-active .prime-title{text-shadow:0 0 18px rgba(205,94,67,.5)}.prime-foot{margin-top:24px;padding-top:14px;border-top:1px solid rgba(255,177,59,.17);color:#887b68;font:9px/1.6 ui-monospace,monospace}.prime-close{flex:0 0 auto}.prime-error{padding:12px;border:1px solid rgba(229,105,90,.35);color:#ffb5a8;background:rgba(100,20,20,.14);font:11px ui-monospace,monospace}
       /* App-wide JARVIS Professional copper/oxblood steampunk skin. */
       body.prime-pro-active{--bg:#100908;--cyan:#d36b55;--cyan2:#9a453b;--green:#b7c58c;--purple:#a84b42;--gold:#e0b36e;--muted:#c49a78;--line:rgba(187,79,61,.38);--glass:rgba(27,14,12,.9);background:radial-gradient(ellipse at 50% 0,rgba(117,46,34,.22),transparent 54%),linear-gradient(180deg,#100908,#080707 72%)}
       body.prime-pro-active .shell{background:linear-gradient(135deg,rgba(65,30,24,.12),transparent 38%,rgba(150,92,42,.06))}
@@ -5370,6 +5370,26 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
     showError('PRIME EMERGENCY STOP: audio e player arrestati.');
     return { ok:true, message:'Arresto di emergenza completato.' };
   }
+  const PRIME_MODULE_VISUALS = Object.freeze({
+    'mission-control':'core.svg','ai-core':'brain.svg','agent-orchestrator':'flow.svg','memory':'memory.svg','fog-os':'core.svg',
+    'writer-bot':'writer.svg','fog-document-factory':'writer.svg','fog-report-builder':'writer.svg','fog-mail-intelligence':'writer.svg','fog-meeting-assistant':'writer.svg',
+    'morsechat':'morse.svg','fog-morsechat-bridge':'morse.svg',
+    'vision':'vision.svg','fog-object-vision':'vision.svg','scanner':'vision.svg','qr-lab':'vision.svg','image-lab':'vision.svg',
+    'audio':'audio.svg','translation':'comms.svg','fog-translation-pro':'comms.svg','fog-voice-memory':'voice.svg',
+    'three-d':'cube.svg','cad-lab':'cube.svg','fog-3d-animation':'cube.svg','fog-3d-scanner-pro':'cube.svg',
+    'comms':'comms.svg','gmail':'writer.svg','google-chat':'comms.svg','data-lab':'data.svg','radar':'search.svg',
+    'network':'tools.svg','watch':'security.svg','vault':'security.svg','automation':'flow.svg'
+  });
+  const PRIME_GROUP_VISUALS = Object.freeze({
+    'COMMAND & INTELLIGENCE':'brain.svg','FOGLABS WORKSHOP':'cube.svg','INTELLIGENCE':'search.svg',
+    'PRODUCTIVITY & COMMUNICATION':'writer.svg','SYSTEMS & DEVICES':'morse.svg','OWNER SECURITY':'security.svg',
+    'VISION & DOCUMENTS':'vision.svg','VISION & DOCUMENTS X':'vision.svg','DATA & ANALYTICS':'data.svg',
+    'PRIME PROFESSIONAL MODE':'tools.svg','MULTIMEDIA & ASSETS':'audio.svg','CONTROL & SECURITY':'security.svg'
+  });
+  function primeModuleVisual(module){
+    const file=PRIME_MODULE_VISUALS[module.id]||PRIME_GROUP_VISUALS[module.group]||'module.svg';
+    return '/assets/prime/icons/'+file;
+  }
   function renderManifest(items){
     manifest=Array.isArray(items)?items:[];
     window.JarvisPrimeManifest=manifest;
@@ -5381,12 +5401,16 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
       const section=document.createElement('section');section.className='prime-group';const heading=document.createElement('h3');heading.textContent=name;const grid=document.createElement('div');grid.className='prime-modules';
       modules.forEach(module=>{
         const card=document.createElement('article');card.className='prime-card';
+        const head=document.createElement('div');head.className='prime-card-head';
+        const visual=document.createElement('img');visual.className='prime-card-visual';visual.src=primeModuleVisual(module);visual.alt='Icona: '+String(module.title||'modulo PRIME');visual.loading='lazy';visual.decoding='async';visual.addEventListener('error',()=>visual.remove(),{once:true});
+        const copy=document.createElement('div');copy.className='prime-card-copy';
         const tag=document.createElement('span');tag.className='prime-tag '+(module.status==='ready'?'ready':module.status==='planned'?'planned':'');
         tag.textContent=module.status==='ready'?'INTEGRATO':module.status==='limited'?'BASE / PARZIALE':module.status==='foundation'?'FONDAMENTA':(module.workspace?'LAB / REQUISITI':'IN SVILUPPO');
         const title=document.createElement('h4');title.textContent=module.title;
         const subtitle=document.createElement('small');subtitle.textContent=module.subtitle||'';
+        copy.append(tag,title,subtitle);head.append(visual,copy);
         const description=document.createElement('p');description.textContent=module.description||'';
-        card.append(tag,title,subtitle,description);
+        card.append(head,description);
         const action=actionButtons[module.action||module.id];
         if(module.workspace){const button=document.createElement('button');button.type='button';button.className='subbtn';button.textContent='APRI MODULO';button.addEventListener('click',async()=>{logActivity(module.id,module.title);const result=await window.JarvisPrimeWorkspace?.open(module.workspace);if(!result?.ok)showError(result?.message||'Modulo non disponibile.');});card.appendChild(button);}
         else if(action?.viewerTicket){const button=document.createElement('button');button.type='button';button.className='subbtn';button.textContent=action.label;button.addEventListener('click',async()=>{logActivity(module.id,module.title);const result=await openPrimeModule(module.id);if(!result?.ok)showError(result?.message||'Apertura 3D non riuscita.');});card.appendChild(button);}

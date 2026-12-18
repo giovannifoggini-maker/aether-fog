@@ -33,7 +33,7 @@ export async function onRequestPost({ request }) {
     if (estimatedBytes<1 || estimatedBytes>MAX_IMAGE_BYTES) return json({ ok:false, error:'Immagine oltre il limite di 5 MiB.' }, 413);
     const upstream=await fetch('https://oai.aihorde.net/v1/chat/completions', {
       method:'POST',
-      headers:{'Content-Type':'application/json','Accept':'application/json','Authorization':`Bearer ${apiKey}`,'Client-Agent':'AETHER-JARVIS:5.25.0:FOGLABS'},
+      headers:{'Content-Type':'application/json','Accept':'application/json','Authorization':`Bearer ${apiKey}`,'Client-Agent':'AETHER-JARVIS:5.25.2:FOGLABS'},
       body:JSON.stringify({
         model,
         messages:[

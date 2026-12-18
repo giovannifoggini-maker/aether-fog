@@ -49,8 +49,8 @@ class ProfessionalSuite5230Tests(unittest.TestCase):
         self.assertIn('module.voice ||', WORKSPACE)
 
     def test_browser_toolbench_is_loaded_and_published(self):
-        self.assertIn('/prime-professional-tools.js?v=5250', INDEX)
-        self.assertIn('/prime-professional-tools.js?v=5250', PUBLIC_INDEX)
+        self.assertIn('/prime-professional-tools.js?v=5252', INDEX)
+        self.assertIn('/prime-professional-tools.js?v=5252', PUBLIC_INDEX)
         self.assertEqual((ROOT/'prime-professional-tools.js').read_bytes(), (ROOT/'public/prime-professional-tools.js').read_bytes())
 
     def test_real_local_workbenches_are_available(self):

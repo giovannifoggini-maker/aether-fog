@@ -68,7 +68,7 @@ OLLAMA_MODELS_ALLOWED = {"qwen3:4b", "qwen3:1.7b"}
 OLLAMA_PULL_LOCK = threading.Lock()
 OLLAMA_PULL_STATE = {"pulling": False, "model": "", "message": "", "progress": 0.0, "error": ""}
 OLLAMA_SERVER_PROCESS = None
-BUILD_ID = "5.25.0-INTERACTIVE-VOICE-PRIME-MORSE-VISION"
+BUILD_ID = "5.25.2-PRIME-SIMPLE-ICONS"
 ESP32_DEVICE_FILE = APP_DATA_DIR / "esp32s3-devices.json"
 ESP32_DEVICE_SECRET_FILE = APP_DATA_DIR / "esp32s3-device-secrets.dpapi"
 ESP32_SECRET_ENTROPY = b"FogLabs-AETHER-ESP32S3-DeviceTokens-v1"
@@ -2126,7 +2126,7 @@ try {
 
 
 class Handler(BaseHTTPRequestHandler):
-    server_version = "AETHER local/5.25.0"
+    server_version = "AETHER local/5.25.2"
 
     def log_message(self, fmt: str, *args: object) -> None:
         # No request body or API key logging.
@@ -2234,7 +2234,7 @@ class Handler(BaseHTTPRequestHandler):
             return
         if parsed.path == "/api/ai/vision-models":
             try:
-                request = Request("https://oai.aihorde.net/v1/models", headers={"Accept": "application/json", "Client-Agent": "AETHER-JARVIS:5.25.0:FOGLABS"})
+                request = Request("https://oai.aihorde.net/v1/models", headers={"Accept": "application/json", "Client-Agent": "AETHER-JARVIS:5.25.2:FOGLABS"})
                 with urlopen(request, timeout=15) as response:
                     payload = json.loads(response.read().decode("utf-8"))
                 models = []
@@ -2465,6 +2465,23 @@ class Handler(BaseHTTPRequestHandler):
             "/morse-worklet.js": ("morse-worklet.js", "application/javascript; charset=utf-8"),
             "/viewer3d.html": ("viewer3d.html", "text/html; charset=utf-8"),
             "/viewer3d-auth.js": ("viewer3d-auth.js", "application/javascript; charset=utf-8"),
+            "/assets/prime/icons/module.svg": ("assets/prime/icons/module.svg", "image/svg+xml; charset=utf-8"),
+            "/assets/prime/icons/core.svg": ("assets/prime/icons/core.svg", "image/svg+xml; charset=utf-8"),
+            "/assets/prime/icons/brain.svg": ("assets/prime/icons/brain.svg", "image/svg+xml; charset=utf-8"),
+            "/assets/prime/icons/voice.svg": ("assets/prime/icons/voice.svg", "image/svg+xml; charset=utf-8"),
+            "/assets/prime/icons/writer.svg": ("assets/prime/icons/writer.svg", "image/svg+xml; charset=utf-8"),
+            "/assets/prime/icons/morse.svg": ("assets/prime/icons/morse.svg", "image/svg+xml; charset=utf-8"),
+            "/assets/prime/icons/vision.svg": ("assets/prime/icons/vision.svg", "image/svg+xml; charset=utf-8"),
+            "/assets/prime/icons/google.svg": ("assets/prime/icons/google.svg", "image/svg+xml; charset=utf-8"),
+            "/assets/prime/icons/cube.svg": ("assets/prime/icons/cube.svg", "image/svg+xml; charset=utf-8"),
+            "/assets/prime/icons/memory.svg": ("assets/prime/icons/memory.svg", "image/svg+xml; charset=utf-8"),
+            "/assets/prime/icons/data.svg": ("assets/prime/icons/data.svg", "image/svg+xml; charset=utf-8"),
+            "/assets/prime/icons/search.svg": ("assets/prime/icons/search.svg", "image/svg+xml; charset=utf-8"),
+            "/assets/prime/icons/tools.svg": ("assets/prime/icons/tools.svg", "image/svg+xml; charset=utf-8"),
+            "/assets/prime/icons/security.svg": ("assets/prime/icons/security.svg", "image/svg+xml; charset=utf-8"),
+            "/assets/prime/icons/audio.svg": ("assets/prime/icons/audio.svg", "image/svg+xml; charset=utf-8"),
+            "/assets/prime/icons/flow.svg": ("assets/prime/icons/flow.svg", "image/svg+xml; charset=utf-8"),
+            "/assets/prime/icons/comms.svg": ("assets/prime/icons/comms.svg", "image/svg+xml; charset=utf-8"),
         }
         item = routes.get(parsed.path)
         if not item:
@@ -2531,7 +2548,7 @@ class Handler(BaseHTTPRequestHandler):
             upstream_request = Request(
                 "https://oai.aihorde.net/v1/chat/completions",
                 data=json.dumps(payload, ensure_ascii=False).encode("utf-8"),
-                headers={"Content-Type": "application/json", "Accept": "application/json", "Authorization": "Bearer " + api_key, "Client-Agent": "AETHER-JARVIS:5.25.0:FOGLABS"},
+                headers={"Content-Type": "application/json", "Accept": "application/json", "Authorization": "Bearer " + api_key, "Client-Agent": "AETHER-JARVIS:5.25.2:FOGLABS"},
                 method="POST"
             )
             try:

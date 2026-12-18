@@ -1,0 +1,24 @@
+JARVIS PRIME 5.25.2 — TEST REPORT
+
+Automated checks:
+- Python unit tests: 263 passed.
+- Node.js tests: 30 passed.
+- Python compile check (server.py, launcher.py, stop.py, morsechat_bridge.py): passed.
+- JavaScript syntax check (npm run check:js): passed.
+- Inline JavaScript extraction/syntax check: passed (4 inline scripts + 3D ES module).
+- Cloudflare Pages structure check: passed (13 synced assets, Pages Functions, D1 workspaces, Fog Writer, MorseChat assets and PRIME toolbench).
+- PRIME simple-icons regression tests: passed.
+
+Visual changes:
+- PRIME module cards now use small, local, monochrome SVG line icons.
+- Removed the large panoramic sci-fi banner and generated high-fluorescence function art.
+- SVG paths are served from both Cloudflare Pages public/assets/prime/icons and the Windows local server explicit allowlist.
+
+MorseChat Bridge location:
+- JARVIS PRIME > SYSTEMS & DEVICES > third card: FOG MORSECHAT BRIDGE.
+- It appears after FOG AUDIO and FOG VISION.
+- Open with APRI MODULO or the voice command: "Jarvis, apri MorseChat Bridge".
+
+Notes:
+- Tests are local automated checks; no live Google, Cloudflare account or AI Horde request was performed as part of this visual-only release.
+- No new Secrets, bindings, D1 migrations or API dependencies are required.

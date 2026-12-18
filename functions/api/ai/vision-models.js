@@ -3,7 +3,7 @@ import { json } from '../_shared.js';
 export async function onRequestGet() {
   try {
     const response = await fetch('https://oai.aihorde.net/v1/models', {
-      headers: { Accept: 'application/json', 'Client-Agent': 'AETHER-JARVIS:5.25.0:FOGLABS' },
+      headers: { Accept: 'application/json', 'Client-Agent': 'AETHER-JARVIS:5.25.2:FOGLABS' },
       cf: { cacheTtl: 5, cacheEverything: true }
     });
     if (!response.ok) return json({ ok:false, error:`AI Horde non ha restituito i modelli (HTTP ${response.status}).` }, 502);
