@@ -33,6 +33,14 @@ from urllib.error import HTTPError, URLError
 from urllib.parse import urlsplit, parse_qs, unquote, quote, urlencode
 from urllib.request import Request, urlopen, build_opener, HTTPRedirectHandler
 
+# FogSignal MorseChat bridge: local Windows-only keyboard/audio integration.
+try:
+    from morsechat_bridge import _find_morsechat_window, _morse_send_cancel, transmit_morsechat_message
+except Exception:  # Keep AETHER usable if the optional bridge module is unavailable.
+    _find_morsechat_window = None
+    _morse_send_cancel = None
+    transmit_morsechat_message = None
+
 ROOT = Path(__file__).resolve().parent
 WORKSPACE = ROOT / "workspace"
 CONFIG_FILE = ROOT / "config.json"
@@ -60,7 +68,7 @@ OLLAMA_MODELS_ALLOWED = {"qwen3:4b", "qwen3:1.7b"}
 OLLAMA_PULL_LOCK = threading.Lock()
 OLLAMA_PULL_STATE = {"pulling": False, "model": "", "message": "", "progress": 0.0, "error": ""}
 OLLAMA_SERVER_PROCESS = None
-BUILD_ID = "5.17.5-WEBGPU-MANUAL-ACTIVATION"
+BUILD_ID = "5.25.0-INTERACTIVE-VOICE-PRIME-MORSE-VISION"
 ESP32_DEVICE_FILE = APP_DATA_DIR / "esp32s3-devices.json"
 ESP32_DEVICE_SECRET_FILE = APP_DATA_DIR / "esp32s3-device-secrets.dpapi"
 ESP32_SECRET_ENTROPY = b"FogLabs-AETHER-ESP32S3-DeviceTokens-v1"
@@ -2118,7 +2126,7 @@ try {
 
 
 class Handler(BaseHTTPRequestHandler):
-    server_version = "AETHER local/5.14.0"
+    server_version = "AETHER local/5.25.0"
 
     def log_message(self, fmt: str, *args: object) -> None:
         # No request body or API key logging.
@@ -2131,6 +2139,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Pragma", "no-cache")
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("Referrer-Policy", "no-referrer")
+        self.send_header("Permissions-Policy", "camera=(self), microphone=(self), display-capture=(self), geolocation=(), payment=()")
         # Keep strict same-origin isolation for the local AETHER UI.
         self.send_header("Cross-Origin-Opener-Policy", "same-origin")
         self.send_header("Cross-Origin-Embedder-Policy", "credentialless")
@@ -2183,6 +2192,21 @@ class Handler(BaseHTTPRequestHandler):
             self._json({"error": "Host non consentito."}, 403)
             return
         parsed = urlsplit(self.path)
+        if parsed.path == "/api/morsechat/status":
+            if os.name != "nt" or _find_morsechat_window is None:
+                self._json({"ok": True, "supported": False, "windowFound": False, "code": "windows_only", "message": "Il ponte MorseChat diretto è disponibile nella versione desktop Windows."})
+                return
+            try:
+                hwnd, matched = _find_morsechat_window()
+                if hwnd is not None:
+                    self._json({"ok": True, "supported": True, "windowFound": True, "code": "window_ready", "message": "Una finestra MorseChat è stata identificata."})
+                elif matched:
+                    self._json({"ok": True, "supported": True, "windowFound": False, "code": "window_ambiguous", "message": "Sono presenti più finestre MorseChat: lasciane aperta una sola."})
+                else:
+                    self._json({"ok": True, "supported": True, "windowFound": False, "code": "window_not_found", "message": "Apri MorseChat in una finestra dedicata."})
+            except Exception as exc:
+                self._json({"ok": False, "supported": True, "windowFound": False, "code": "status_error", "error": str(exc)[:180]}, 500)
+            return
         if parsed.path == "/api/radio/search":
             try:
                 query = parse_qs(parsed.query, keep_blank_values=True)
@@ -2207,6 +2231,28 @@ class Handler(BaseHTTPRequestHandler):
             return
         if parsed.path == "/api/gmail/status":
             self._json({"ok": False, "error": "AETHER usa il compositore bozze del browser; SMTP e credenziali email non sono più abilitati."}, 410)
+            return
+        if parsed.path == "/api/ai/vision-models":
+            try:
+                request = Request("https://oai.aihorde.net/v1/models", headers={"Accept": "application/json", "Client-Agent": "AETHER-JARVIS:5.25.0:FOGLABS"})
+                with urlopen(request, timeout=15) as response:
+                    payload = json.loads(response.read().decode("utf-8"))
+                models = []
+                for model in payload.get("data", []) if isinstance(payload, dict) else []:
+                    architecture = model.get("architecture") or {}
+                    horde = model.get("x_horde") or {}
+                    if "image" not in (architecture.get("input_modalities") or []):
+                        continue
+                    workers = int(horde.get("workers") or 0)
+                    if workers < 1:
+                        continue
+                    models.append({"id": str(model.get("id") or ""), "workers": workers, "queued": float(horde.get("queued") or 0), "context_length": int(model.get("context_length") or 0)})
+                models = [item for item in models if item["id"]]
+                models.sort(key=lambda item: (-item["workers"], item["queued"]))
+                self._json({"ok": True, "models": models[:60], "count": min(60, len(models))})
+            except (HTTPError, URLError, TimeoutError, ValueError, json.JSONDecodeError) as exc:
+                detail = getattr(exc, "reason", None) or str(exc)
+                self._json({"ok": False, "error": "Impossibile leggere i modelli vision AI Horde: " + str(detail)[:220]}, 502)
             return
         if parsed.path == "/api/ai/local/status":
             self._json(_ollama_status())
@@ -2413,6 +2459,12 @@ class Handler(BaseHTTPRequestHandler):
             "/icon-192.png": ("icon-192.png", "image/png"),
             "/icon-512.png": ("icon-512.png", "image/png"),
             "/favicon.ico": ("icon.ico", "image/x-icon"),
+            "/prime-workspace.js": ("prime-workspace.js", "application/javascript; charset=utf-8"),
+            "/prime-professional-tools.js": ("prime-professional-tools.js", "application/javascript; charset=utf-8"),
+            "/decoder-core.js": ("decoder-core.js", "application/javascript; charset=utf-8"),
+            "/morse-worklet.js": ("morse-worklet.js", "application/javascript; charset=utf-8"),
+            "/viewer3d.html": ("viewer3d.html", "text/html; charset=utf-8"),
+            "/viewer3d-auth.js": ("viewer3d-auth.js", "application/javascript; charset=utf-8"),
         }
         item = routes.get(parsed.path)
         if not item:
@@ -2438,6 +2490,97 @@ class Handler(BaseHTTPRequestHandler):
             return
         parsed_url = urlsplit(self.path)
         parsed = parsed_url.path
+        if parsed == "/api/ai/vision":
+            try:
+                data = self._read_json()
+            except (ValueError, json.JSONDecodeError, UnicodeDecodeError) as exc:
+                self._json({"ok": False, "error": str(exc)}, 400)
+                return
+            api_key = str(data.get("api_key", "")).strip()[:600]
+            model = str(data.get("model", "")).strip()[:180]
+            prompt = str(data.get("prompt", "")).strip()[:2500]
+            image = str(data.get("image_data_url", ""))
+            match = re.fullmatch(r"data:image/(jpeg|png|webp);base64,([A-Za-z0-9+/]+={0,2})", image)
+            if not api_key or not model:
+                self._json({"ok": False, "error": "Configura lo slot AI Horde e seleziona un modello vision."}, 400)
+                return
+            if not match:
+                self._json({"ok": False, "error": "Formato immagine non valido. Usa JPEG, PNG o WebP."}, 400)
+                return
+            try:
+                image_bytes = base64.b64decode(match.group(2), validate=True)
+            except (ValueError, base64.binascii.Error):
+                self._json({"ok": False, "error": "Dati immagine base64 non validi."}, 400)
+                return
+            if not image_bytes or len(image_bytes) > 5 * 1024 * 1024:
+                self._json({"ok": False, "error": "Immagine oltre il limite di 5 MiB."}, 413)
+                return
+            payload = {
+                "model": model,
+                "messages": [
+                    {"role": "system", "content": "Sei il modulo di analisi visiva di AETHER/JARVIS. Descrivi solo ciò che è visibile, segnala incertezza, non identificare persone e non inferire caratteristiche sensibili o diagnosi. Non inventare dettagli."},
+                    {"role": "user", "content": [
+                        {"type": "text", "text": prompt or "Descrivi gli elementi visibili nell’immagine."},
+                        {"type": "image_url", "image_url": {"url": image, "detail": "high"}}
+                    ]}
+                ],
+                "max_tokens": 850,
+                "temperature": 0.25,
+                "stream": False
+            }
+            upstream_request = Request(
+                "https://oai.aihorde.net/v1/chat/completions",
+                data=json.dumps(payload, ensure_ascii=False).encode("utf-8"),
+                headers={"Content-Type": "application/json", "Accept": "application/json", "Authorization": "Bearer " + api_key, "Client-Agent": "AETHER-JARVIS:5.25.0:FOGLABS"},
+                method="POST"
+            )
+            try:
+                with urlopen(upstream_request, timeout=85) as upstream:
+                    result = json.loads(upstream.read().decode("utf-8"))
+                content = (result.get("choices") or [{}])[0].get("message", {}).get("content", "") if isinstance(result, dict) else ""
+                if isinstance(content, list):
+                    content = "".join(str(part.get("text", "")) for part in content if isinstance(part, dict))
+                if not str(content).strip():
+                    self._json({"ok": False, "error": "AI Horde non ha restituito una descrizione testuale. Prova un altro modello vision."}, 502)
+                else:
+                    self._json({"ok": True, "content": str(content).strip()[:12000], "model": model, "provider": "aihorde"})
+            except HTTPError as exc:
+                raw = exc.read().decode("utf-8", errors="replace")[:500]
+                if exc.code == 403 and re.search(r"TimeoutIP|put into timeout|abuse prevention", raw, re.I):
+                    message = "AI Horde ha applicato un blocco temporaneo di rete (HTTP 403 TimeoutIP). Attendi la scadenza del blocco oppure contatta il supporto AI Horde. JARVIS non ripeterà automaticamente la richiesta."
+                else:
+                    message = f"AI Horde ha rifiutato l’analisi (HTTP {exc.code}): {raw[:300]}"
+                self._json({"ok": False, "error": message, "provider_status": exc.code}, 502)
+            except (URLError, TimeoutError, json.JSONDecodeError) as exc:
+                self._json({"ok": False, "error": "Analisi AI non riuscita: " + str(getattr(exc, "reason", None) or exc)[:240]}, 502)
+            return
+        if parsed in {"/api/morsechat/send", "/api/morsechat/stop"}:
+            try:
+                data = self._read_json()
+            except (ValueError, json.JSONDecodeError, UnicodeDecodeError) as exc:
+                self._json({"ok": False, "code": "invalid_request", "error": str(exc)}, 400)
+                return
+            if parsed == "/api/morsechat/stop":
+                if _morse_send_cancel is not None:
+                    _morse_send_cancel.set()
+                self._json({"ok": True, "code": "cancel_requested", "message": "Interruzione richiesta."})
+                return
+            if transmit_morsechat_message is None:
+                self._json({"ok": False, "code": "bridge_unavailable", "message": "Modulo MorseChat non disponibile."}, 503)
+                return
+            try:
+                message = str(data.get("message", ""))
+                if len(message) > 160:
+                    raise ValueError("Il messaggio MorseChat è limitato a 160 caratteri.")
+                result = transmit_morsechat_message(message, data.get("wpm", 12), data.get("confirmed", False))
+                code = result.get("code")
+                status = 200 if result.get("ok") else (501 if code == "windows_only" else 409 if code in {"window_not_found", "window_ambiguous", "window_not_foreground", "window_focus_lost", "send_busy"} else 400)
+                self._json(result, status)
+            except ValueError as exc:
+                self._json({"ok": False, "code": "invalid_message", "error": str(exc)}, 400)
+            except Exception as exc:
+                self._json({"ok": False, "code": "send_error", "error": "Invio MorseChat non riuscito: " + str(exc)[:160]}, 500)
+            return
         if parsed == "/api/dev/import-zip":
             try:
                 length = int(self.headers.get("Content-Length", "0"))

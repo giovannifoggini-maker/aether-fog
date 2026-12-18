@@ -1,0 +1,32 @@
+AETHER / JARVIS PRIME 5.25.0 — LOCAL VALIDATION REPORT
+======================================================
+
+Automated checks executed in the project directory:
+
+- Python unittest suite: 259 tests passed.
+- Node.js test suite: 30 tests passed.
+- npm run check:python: passed.
+- npm run check:js: passed, including inline browser-script syntax checks.
+- npm run check:pages: passed; 13 synchronized public assets, Pages Functions,
+  Gmail OAuth, Google Chat, AI Vision, Owner PRIME, Fog Writer, MorseChat assets,
+  and PRIME toolbench were detected.
+- FogSignal MorseChat decoder smoke tests: passed.
+- FogSignal AudioWorklet smoke tests: passed.
+
+Scope and limitations:
+- These are local automated syntax, structure, and unit/smoke tests.
+- They are not a live end-to-end test of the user's Cloudflare deployment,
+  Windows desktop, webcam, browser audio capture, MorseChat room, Google Chat,
+  or AI Horde account/workers.
+- AI Horde may still reject requests with HTTP 403 TimeoutIP. This release reports
+  that service response and does not attempt to bypass its abuse-prevention block.
+- Camera images are sent to AI Horde only after the user explicitly presses
+  ANALIZZA CON IA. The feature does not perform identity recognition.
+- MorseChat keyboard transmission is available only in the Windows local app
+  launched with AVVIA-JARVIS.bat; a hosted Pages site cannot send keyboard events
+  to the user's PC. Audio reception requires explicit browser tab/window sharing.
+- No new Cloudflare Secrets, D1 migrations, or Queue bindings are required for
+  this release. Existing Gmail/Google Chat configuration is retained.
+
+No local .env, private key, service-account JSON, or OAuth client-secret file
+was included in the release archive.

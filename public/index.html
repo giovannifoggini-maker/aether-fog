@@ -7,7 +7,7 @@
 <meta name="description" content="AETHER // JARVIS HUD — interfaccia vocale AI">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/favicon.ico">
-<title>AETHER // JARVIS · FogLabs · 5.24.3</title>
+<title>AETHER // JARVIS PRIME · FogLabs · 5.25.0</title>
 <style>
 :root{color-scheme:dark;--bg:#080603;--cyan:#ffad32;--cyan2:#d97718;--green:#00ff9d;--purple:#ff7a1a;--gold:#ffae39;--muted:#b08b5b;--line:rgba(255,164,35,.21);--glass:rgba(25,14,5,.78)}
 *{box-sizing:border-box}html,body{margin:0;width:100%;min-height:100%;background:var(--bg);color:#fff3df;font-family:Inter,ui-sans-serif,system-ui,Segoe UI,Arial,sans-serif;overflow-x:hidden}
@@ -20,7 +20,7 @@ button,input{font:inherit}button{cursor:pointer}.mono{font-family:ui-monospace,S
 .manual-nav-toolbar .subbtn{min-width:94px;padding:8px 10px;font-size:9px;white-space:nowrap}
 .controls{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px}
 .controls #activateBtn{min-width:205px}
-.controls #voiceQuickBtn,.controls #pushBtn{min-width:135px}
+.controls #voiceQuickBtn,.controls #pushBtn{min-width:135px}.controls #bargeInBtn{min-width:170px;border-color:rgba(255,173,50,.72);color:#ffe0ac} .controls #bargeInBtn[hidden]{display:none}
 
 .corner{position:fixed;width:75px;height:75px;border-color:rgba(255,164,35,.48);border-style:solid;pointer-events:none;z-index:2;opacity:.65}.tl{top:12px;left:12px;border-width:1px 0 0 1px}.tr{top:12px;right:12px;border-width:1px 1px 0 0}.bl{bottom:12px;left:12px;border-width:0 0 1px 1px}.br{bottom:12px;right:12px;border-width:0 1px 1px 0}
 .grid{flex:1;display:grid;grid-template-columns:minmax(210px,280px) minmax(320px,1fr) minmax(210px,280px);gap:clamp(12px,2.1vw,30px);align-items:center;padding:22px 0 12px}.panel{background:linear-gradient(140deg,rgba(34,19,7,.82),rgba(15,9,4,.76));border:1px solid rgba(255,145,22,.25);box-shadow:inset 0 0 30px rgba(220,105,12,.045),0 12px 45px rgba(0,0,0,.16);backdrop-filter:blur(12px);position:relative}.panel:before,.panel:after{content:"";position:absolute;width:12px;height:12px;border-color:var(--cyan);border-style:solid;opacity:.7}.panel:before{top:-1px;left:-1px;border-width:1px 0 0 1px}.panel:after{bottom:-1px;right:-1px;border-width:0 1px 1px 0}.side{padding:17px 16px;min-height:270px}.paneltitle{display:flex;justify-content:space-between;align-items:center;color:#b48750;font:10px ui-monospace,monospace;letter-spacing:.2em;margin-bottom:18px}.paneltitle b{font-weight:500;color:#f3d4a0}.metric{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid rgba(244,132,20,.09);font:10px ui-monospace,monospace;color:#a98b62}.metric strong{font-weight:500;color:#ffe8c4;text-align:right}.metric strong.green{color:var(--green)}.metric strong.cyan{color:var(--cyan)}.bars{height:55px;display:flex;align-items:end;gap:3px;margin:14px 0 8px}.bars span{flex:1;background:linear-gradient(to top,rgba(255,145,24,.16),rgba(255,164,35,.9));height:18%;border-radius:2px 2px 0 0;opacity:.82;transition:height .09s}.smallnote{color:#967449;font:9px/1.5 ui-monospace,monospace;letter-spacing:.08em;margin-top:13px}
@@ -914,7 +914,7 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
       <div class="controls">
         <button class="primary" id="activateBtn">◉ &nbsp; ATTIVA JARVIS</button>
         <button class="subbtn" id="stopBtn" title="Arresto manuale di sicurezza">SPEGNI ASCOLTO</button>
-        <button class="subbtn" id="voiceQuickBtn" type="button" aria-controls="voiceSettings" aria-expanded="false">CAMBIA VOCE</button><button class="subbtn" id="pushBtn" type="button">PREMI E PARLA · RISERVA</button>
+        <button class="subbtn" id="voiceQuickBtn" type="button" aria-controls="voiceSettings" aria-expanded="false">CAMBIA VOCE</button><button class="subbtn" id="pushBtn" type="button">PREMI E PARLA · RISERVA</button><button class="subbtn" id="bargeInBtn" type="button" hidden>▣ INTERROMPI E PARLA</button>
       </div>
       <details class="advanced-panel" id="voiceSettings"><summary>IMPOSTAZIONI VOCE E RISPOSTE</summary>
       <div class="focus-row" aria-label="Impostazioni di concentrazione e voce">
@@ -1195,15 +1195,17 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
   <div class="dialog feature-dialog camera-dialog">
     <button class="close" id="cameraClose" aria-label="Chiudi">×</button>
     <h2 id="cameraTitle">AETHER / VISIONE LOCALE</h2>
-    <p>Riconoscimento di oggetti comuni direttamente nel browser. La videocamera richiede il tuo permesso; immagini e video non vengono caricati sul cloud. Nessun riconoscimento dell'identità delle persone.</p>
+    <p>Rilevamento locale degli oggetti e analisi AI opzionale su richiesta. L'immagine viene inviata al provider AI Horde soltanto quando premi ANALIZZA CON IA. Non viene eseguito alcun invio automatico e non viene effettuato riconoscimento dell'identità.</p>
     <div class="vision-stage" id="visionStage"><video id="visionVideo" autoplay muted playsinline></video><img id="visionImage" alt="Immagine selezionata" hidden><canvas id="visionOverlay"></canvas><div class="vision-empty" id="visionEmpty">CAMERA IN STANDBY<br><small>Avvia la videocamera oppure scegli un'immagine</small></div></div>
     <div class="feature-actions"><button class="primary" id="cameraStart">AVVIA CAMERA</button><button class="subbtn" id="cameraSwitch">CAMBIA CAMERA</button><button class="subbtn" id="cameraStop">FERMA</button><label class="file-button subbtn" for="visionFile">CARICA FOTO</label><input id="visionFile" type="file" accept="image/*" capture="environment" hidden></div>
+    <div class="feature-actions"><select id="visionAIModel" aria-label="Modello AI visione"><option value="">Modello visione AI Horde · carica elenco</option></select><button class="subbtn" id="visionModelsRefresh" type="button">AGGIORNA MODELLI VISIONE</button><button class="primary" id="visionAnalyzeAI" type="button">ANALIZZA CON IA</button></div>
+    <div class="vision-results" id="visionAIResult" hidden aria-live="polite"></div>
     <div class="camera-status" id="cameraStatus">MODELLO VISIONE NON CARICATO · ELABORAZIONE LOCALE</div>
     <div class="vision-results" id="visionResults"><span class="muted">Nessun oggetto rilevato.</span></div>
     <label for="visionDetails">DETTAGLI PER UNA STIMA ORIENTATIVA</label>
     <textarea id="visionDetails" placeholder="Marca, modello, dimensioni, stato, accessori o altri dettagli che conosci…"></textarea>
     <div class="feature-actions"><button class="primary" id="visionEstimate">CHIEDI STIMA INDICATIVA AD AETHER</button></div>
-    <p class="gmail-help">Il modello riconosce solo categorie generiche (ad esempio telefono, laptop, tazza o bottiglia). La stima non è una quotazione di mercato verificata: per restringere l'intervallo servono marca, modello e condizioni. Il rilevamento non riconosce identità o volti.</p>
+    <p class="gmail-help">La fotocamera e il rilevamento COCO restano locali. Il pulsante ANALIZZA CON IA invia uno snapshot compresso al modello vision AI Horde selezionato: controlla il contenuto prima dell'invio. I modelli disponibili cambiano con i worker online; un errore 403 TimeoutIP dipende dal servizio AI Horde e non dalla fotocamera.</p>
   </div>
 </div>
 
@@ -1596,6 +1598,7 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
     $('outputState').textContent = state==='SPEAKING' ? 'VOICE OUT' : 'IDLE';
     $('activateBtn').classList.toggle('active', enabled);
     $('activateBtn').textContent = enabled ? '◉  JARVIS ATTIVO' : '◉  ATTIVA JARVIS';
+    const barge=$('bargeInBtn');if(barge)barge.hidden=!(enabled&&recognitionSupported&&state==='SPEAKING'&&pausedForReply);
   }
   async function apiRequest(path,options={}){
     if(location.protocol==='file:')throw new Error('Hai aperto index.html direttamente. Avvia AVVIA-JARVIS.bat: il server locale serve per workspace, mail e impostazioni.');
@@ -2506,6 +2509,12 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
       if(remainder)appendCapture(remainder);
     }
     return true;
+  }
+  function manualSpeechBargeIn(){
+    if(!enabled||currentState!=='SPEAKING'||!pausedForReply){toast('Interruzione disponibile mentre JARVIS sta parlando e l’ascolto è attivo.');return;}
+    if(!beginSpeechWakeInterrupt('Jarvis',false)){toast('Non è stato possibile interrompere la risposta. Usa PREMI E PARLA dopo che JARVIS ha terminato.');return;}
+    $('subtitle').textContent='Risposta interrotta manualmente. Ti ascolto; invio dopo un secondo di pausa.';
+    toast('JARVIS interrotto · puoi parlare.');
   }
   function handleFinalSpeech(raw){
     if(!enabled)return;
@@ -4297,7 +4306,7 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
   });
   updateFocusHint();
 
-  $('activateBtn').addEventListener('click',activate);$('stopBtn').addEventListener('click',deactivate);
+  $('activateBtn').addEventListener('click',activate);$('stopBtn').addEventListener('click',deactivate);$('bargeInBtn').addEventListener('click',manualSpeechBargeIn);
   const voiceSettingsPanel=$('voiceSettings');
   voiceSettingsPanel.addEventListener('toggle',()=>$('voiceQuickBtn').setAttribute('aria-expanded',String(voiceSettingsPanel.open)));
   $('voiceQuickBtn').addEventListener('click',()=>{
@@ -4786,6 +4795,66 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
     setCameraStatus('ANALISI COMPLETATA · '+visible+' CATEGORIE OGGETTO · ELABORAZIONE LOCALE');
     return detections;
   }
+  async function loadVisionModelChoices(force=false){
+    const select=$('visionAIModel');
+    if(select.dataset.loaded==='true'&&!force)return;
+    const old=select.value;
+    select.disabled=true;setCameraStatus('RICERCA MODELLI VISION AI HORDE…');
+    try{
+      const response=await fetch('/api/ai/vision-models',{method:'GET',credentials:'same-origin',cache:'no-store',headers:{Accept:'application/json'}});
+      const data=await response.json().catch(()=>({}));
+      if(!response.ok||!data.ok)throw new Error(data.error||'Elenco modelli visione non disponibile.');
+      select.replaceChildren(new Option('Seleziona modello visione…',''));
+      for(const model of data.models||[])select.append(new Option(`${model.id} · ${model.workers} worker · coda ${model.queued}`,model.id));
+      if(old&&[...select.options].some(option=>option.value===old))select.value=old;
+      select.dataset.loaded='true';
+      if(!data.models?.length)throw new Error('Al momento AI Horde non segnala worker visione online. Riprova più tardi.');
+      setCameraStatus('MODELLI VISIONE DISPONIBILI · '+data.models.length+' MODELLI');
+    }catch(error){setCameraStatus(String(error.message||error),true);throw error;}
+    finally{select.disabled=false;}
+  }
+  async function captureVisionSnapshot(){
+    const img=$('visionImage'),video=$('visionVideo');
+    let source=null;
+    if(!img.hidden&&img.complete&&img.naturalWidth>0)source=img;
+    else if(cameraStream&&video.readyState>=2&&video.videoWidth>0)source=video;
+    if(!source)throw new Error('Prima avvia la videocamera oppure carica una foto.');
+    const width=source.videoWidth||source.naturalWidth, height=source.videoHeight||source.naturalHeight;
+    if(!width||!height)throw new Error('Immagine non pronta per l’analisi.');
+    const scale=Math.min(1,1024/Math.max(width,height));
+    const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(width*scale));canvas.height=Math.max(1,Math.round(height*scale));
+    const ctx=canvas.getContext('2d',{alpha:false});if(!ctx)throw new Error('Canvas immagine non disponibile.');
+    ctx.drawImage(source,0,0,canvas.width,canvas.height);
+    const dataUrl=canvas.toDataURL('image/jpeg',0.58);
+    if(dataUrl.length>650000)throw new Error('Immagine ancora troppo grande. Prova a ritagliare il soggetto o caricare una foto più piccola.');
+    return dataUrl;
+  }
+  async function analyzeCameraWithAI(){
+    const button=$('visionAnalyzeAI'), resultBox=$('visionAIResult');
+    button.disabled=true;resultBox.hidden=false;resultBox.textContent='Preparazione snapshot…';
+    try{
+      const profiles=readCloudAIProfiles();
+      const horde=profiles.aihorde||((remoteAIProfile?.provider==='aihorde')?remoteAIProfile:{});
+      const apiKey=String(horde.api_key||'').trim();
+      if(!apiKey)throw new Error('Configura e salva prima lo slot AI Horde in CONNESSIONE AI.');
+      await loadVisionModelChoices(false);
+      const model=String($('visionAIModel').value||'').trim();
+      if(!model)throw new Error('Seleziona un modello che supporti immagini e abbia worker online.');
+      const image_data_url=await captureVisionSnapshot();
+      const details=String($('visionDetails').value||'').trim().slice(0,1200);
+      const prompt='Analizza la foto in italiano. Descrivi soltanto elementi visibili: oggetti, componenti, testo leggibile se presente, stato apparente, colori e relazioni spaziali. Distingui osservazioni da ipotesi e indica incertezze. Non identificare persone, non dedurre identità o caratteristiche sensibili e non formulare diagnosi mediche. Non inventare marca, modello, prezzo o dettagli che non si vedono. Richiesta/dettagli dell’utente: '+(details||'Descrivi l’immagine con ordine e concisione.');
+      resultBox.textContent='Invio esplicito dello snapshot al modello vision AI Horde…';
+      const response=await fetch('/api/ai/vision',{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({provider:'aihorde',model,api_key:apiKey,image_data_url,prompt})});
+      const data=await response.json().catch(()=>({}));
+      if(!response.ok||!data.ok)throw new Error(data.error||`Analisi AI non riuscita (HTTP ${response.status}).`);
+      resultBox.textContent=String(data.content||'').trim()||'Il modello non ha restituito una descrizione.';
+      setCameraStatus('ANALISI AI COMPLETATA · '+model);
+    }catch(error){
+      const message=String(error?.message||error);
+      resultBox.textContent=message;
+      setCameraStatus(message,true);
+    }finally{button.disabled=false;}
+  }
   function waitForCameraFrame(video,timeoutMs=7000){
     if(video.readyState>=2&&video.videoWidth>0)return Promise.resolve();
     return new Promise((resolve,reject)=>{
@@ -4918,6 +4987,8 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
   $('cameraClose').addEventListener('click',()=>{$('cameraModal').classList.remove('open');stopCamera();});
   $('cameraModal').addEventListener('click',e=>{if(e.target===$('cameraModal')){$('cameraModal').classList.remove('open');stopCamera();}});
   $('cameraStart').addEventListener('click',startCamera);
+  $('visionModelsRefresh').addEventListener('click',()=>{void loadVisionModelChoices(true).catch(error=>toast(error.message));});
+  $('visionAnalyzeAI').addEventListener('click',()=>{void analyzeCameraWithAI();});
   $('cameraStop').addEventListener('click',stopCamera);
   $('cameraSwitch').addEventListener('click',()=>{cameraFacing=cameraFacing==='environment'?'user':'environment';void startCamera();});
   $('visionFile').addEventListener('change',async e=>{
@@ -5106,8 +5177,9 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
   }
 }
 </script>
-<script src="/prime-workspace.js?v=5230"></script>
-<script src="/prime-professional-tools.js?v=5230"></script>
+<script src="/decoder-core.js?v=5250"></script>
+<script src="/prime-workspace.js?v=5250"></script>
+<script src="/prime-professional-tools.js?v=5250"></script>
 <script>
 (() => {
   'use strict';

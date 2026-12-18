@@ -1,6 +1,6 @@
 {
   "id": "/",
-  "name": "AETHER // JARVIS HUD 5.13.1",
+  "name": "AETHER // JARVIS PRIME 5.25.0",
   "short_name": "AETHER",
   "description": "AETHER by FogLabs — assistente AI con WebGPU, voci di sistema/browser, radio, camera, flash USB ESP32-S3/LILYGO T-Embed e pannello locale.",
   "start_url": "/",
@@ -22,5 +22,5 @@
       "purpose": "any maskable"
     }
   ],
-  "version": "5.13.1"
+  "version": "5.25.0"
 }

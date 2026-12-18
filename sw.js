@@ -1,3 +1,3 @@
-// AETHER / JARVIS PRIME 5.24.3 — cache-busting via versioned application assets.
-
-// PRIME toolbench 5.24.3 assets are versioned in index.html query strings.
+// AETHER / JARVIS PRIME 5.25.0 — assets use versioned URLs and network-first responses.
+self.addEventListener("install",event=>self.skipWaiting());
+self.addEventListener("activate",event=>event.waitUntil(self.clients.claim()));

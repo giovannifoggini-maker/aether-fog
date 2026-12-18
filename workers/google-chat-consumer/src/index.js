@@ -160,7 +160,7 @@ async function submitHordeChat(job, profile, messages) {
       'Content-Type': 'application/json',
       Accept: 'application/json',
       apikey: String(profile.api_key),
-      'Client-Agent': 'AETHER-JARVIS:5.24.5'
+      'Client-Agent': 'AETHER-JARVIS:5.25.0'
     },
     body: JSON.stringify(body)
   }, 30000);
@@ -191,7 +191,7 @@ async function pollHordeChatOnce(requestId, profile) {
     headers: {
       Accept: 'application/json',
       apikey: String(profile.api_key),
-      'Client-Agent': 'AETHER-JARVIS:5.24.5'
+      'Client-Agent': 'AETHER-JARVIS:5.25.0'
     }
   }, 25000);
   if (!response.ok) await responseError(response, 'AI Horde status');

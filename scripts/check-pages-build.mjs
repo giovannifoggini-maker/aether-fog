@@ -3,7 +3,7 @@ import path from 'node:path';
 
 const root = process.cwd();
 const publicDir = path.join(root, 'public');
-const required = ['index.html', 'sw.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'favicon.ico', 'viewer3d.html', 'viewer3d-auth.js', 'prime-workspace.js', 'prime-professional-tools.js', '_headers'];
+const required = ['index.html', 'sw.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'favicon.ico', 'viewer3d.html', 'viewer3d-auth.js', 'prime-workspace.js', 'prime-professional-tools.js', 'decoder-core.js', 'morse-worklet.js', '_headers'];
 const failures = [];
 
 for (const name of required) {
@@ -18,7 +18,7 @@ for (const name of required) {
   }
 }
 
-for (const name of ['_middleware.js', 'api/ai/prompts.js', 'api/ai/chat.js', 'api/ai/transcribe.js', 'api/memory.js', 'api/research.js', 'api/radio/search.js', 'api/radio/click.js', 'api/radio/stream.js', 'api/profile/register.js', 'api/gmail/status.js', 'api/gmail/send.js', 'api/gmail/_oauth.js', 'api/gmail/oauth/start.js', 'api/gmail/oauth/callback.js', 'api/gmail/oauth/status.js', 'api/gmail/messages.js', 'api/gmail/drafts.js', 'api/gmail/send-api.js', 'api/google-chat/status.js', 'api/google-chat/send.js', 'api/google-chat/events.js', 'api/owner/status.js', 'api/owner/manifest.js', 'api/owner/health.js', 'api/owner/viewer-ticket.js', 'api/owner/workspace.js', 'api/owner/workspace.js']) {
+for (const name of ['_middleware.js', 'api/ai/prompts.js', 'api/ai/chat.js', 'api/ai/transcribe.js', 'api/memory.js', 'api/research.js', 'api/radio/search.js', 'api/radio/click.js', 'api/radio/stream.js', 'api/profile/register.js', 'api/gmail/status.js', 'api/gmail/send.js', 'api/gmail/_oauth.js', 'api/gmail/oauth/start.js', 'api/gmail/oauth/callback.js', 'api/gmail/oauth/status.js', 'api/gmail/messages.js', 'api/gmail/drafts.js', 'api/gmail/send-api.js', 'api/google-chat/status.js', 'api/google-chat/send.js', 'api/google-chat/events.js', 'api/ai/vision.js', 'api/ai/vision-models.js', 'api/owner/status.js', 'api/owner/manifest.js', 'api/owner/health.js', 'api/owner/viewer-ticket.js', 'api/owner/workspace.js', 'api/owner/workspace.js']) {
   try { await stat(path.join(root, 'functions', name)); }
   catch { failures.push(`Pages Function mancante: functions/${name}`); }
 }
@@ -26,12 +26,14 @@ for (const name of ['_middleware.js', 'api/ai/prompts.js', 'api/ai/chat.js', 'ap
 try {
   const headers = await readFile(path.join(publicDir, '_headers'), 'utf8');
   if (!/Permissions-Policy:.*serial=\(self\)/i.test(headers)) failures.push('public/_headers: serial=(self) non abilitato');
+  if (!/Permissions-Policy:.*display-capture=\(self\)/i.test(headers)) failures.push('public/_headers: display-capture=(self) non abilitato per ricezione audio MorseChat');
   for (const host of ['cas-server.xethub.hf.co','cas-server.xethub-eu.hf.co','transfer.xethub.hf.co','transfer.xethub-eu.hf.co','us.aws.cdn.hf.co','us.gcp.cdn.hf.co','cdn-lfs-us-1.hf.co','cdn-lfs-eu-1.hf.co']) {
     if (!headers.includes(host)) failures.push(`public/_headers: host Hugging Face mancante (${host})`);
   }
 } catch { /* Missing headers already reported above. */ }
 
 try { await stat(path.join(root, 'migrations/0003_google_integrations.sql')); } catch { failures.push('Migrazione D1 mancante: migrations/0003_google_integrations.sql'); }
+try { await stat(path.join(root, 'migrations/0004_google_chat_ai_profile.sql')); } catch { failures.push('Migrazione D1 mancante: migrations/0004_google_chat_ai_profile.sql'); }
 
 const html = await readFile(path.join(root, 'index.html'), 'utf8').catch(() => '');
 const usbBlock = html.slice(html.indexOf("$('espUsbFlash').addEventListener"), html.indexOf("function ensureSignoreVocative"));
@@ -43,4 +45,4 @@ if (failures.length) {
   console.error('CHECK PAGES FALLITO:\n- ' + failures.join('\n- '));
   process.exit(1);
 }
-console.log(`CHECK PAGES OK: ${required.length} asset sincronizzati, Pages Functions AI/Gmail OAuth API/Google Chat bot + webhook/profilo/Owner Prime, workspace D1, toolbench PRIME, asset JS pubblici e ticket viewer 3D presenti, flash USB browser/HTTPS abilitato.`);
+console.log(`CHECK PAGES OK: ${required.length} asset sincronizzati, Pages Functions AI/Gmail OAuth/Google Chat/AI Vision/Owner Prime, workspace D1, Fog Writer, MorseChat assets e toolbench PRIME presenti.`);

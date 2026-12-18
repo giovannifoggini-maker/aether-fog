@@ -4,7 +4,7 @@
   const AI_PROFILES_KEY = 'aether.cloud.ai.profiles.v2';
   const AI_ACTIVE_KEY = 'aether.cloud.ai.active.v2';
   const $ = (id) => document.getElementById(id);
-  const state = { active: '', items: [], panel: null, working: false, pendingRadarQuery: '', pendingMemoryQuery: '', pendingKnowledgeQuery: '', pendingDesignTitle: '', pendingUniversalQuery: '', automationCache: [], automationCacheUntil: 0, scanner: null, qr: null, imageLab: null, pdfLab: null, converter: null };
+  const state = { active: '', items: [], panel: null, working: false, pendingRadarQuery: '', pendingMemoryQuery: '', pendingKnowledgeQuery: '', pendingDesignTitle: '', pendingUniversalQuery: '', automationCache: [], automationCacheUntil: 0, scanner: null, qr: null, imageLab: null, pdfLab: null, converter: null, morsechat: null };
   const MODULES = {
     'agent-orchestrator': ['AGENT ORCHESTRATOR', 'Pianifica attività in passi verificabili. Le azioni esterne richiedono un modulo autorizzato.'],
     'cad-lab': ['FOG CAD LAB', 'Modellazione parametrica di solidi, trasformazioni, salvataggio D1 ed esportazione STL/GLB.'],
@@ -27,6 +27,8 @@
     watch: ['FOG WATCH', 'Controllo su richiesta della sessione e dei servizi configurati.'],
     'memory-graph': ['FOG MEMORY GRAPH', 'Visualizzazione dei collegamenti lessicali tra memorie e documenti archiviati.'],
     'reasoning-lab': ['FOG REASONING LAB', 'Analisi strutturata con il provider AI selezionato.'],
+    'writer-bot': ['FOG WRITER BOT', 'Assistente di scrittura per email, messaggi, relazioni, post e revisioni. Salva le bozze nel workspace PRIME.'],
+    'morsechat': ['FOG MORSECHAT BRIDGE', 'Ponte MorseChat per trasmissione Morse controllata e ricezione audio su Windows desktop.'],
     'agent-factory': ['FOG AGENT FACTORY', 'Catalogo privato di profili e istruzioni per agenti specializzati.'],
     'personal-manager': ['FOG PERSONAL MANAGER', 'Attività, priorità e scadenze personali salvate in D1.'],
     'universal-search': ['FOG UNIVERSAL SEARCH', 'Ricerca trasversale nel workspace PRIME proprietario.'],
@@ -148,11 +150,12 @@
   function beginPanel(id) {
     if (!MODULES[id]) throw new Error('Modulo PRIME non riconosciuto.');
     if (state.cad?.dispose) { try { state.cad.dispose(); } catch {} state.cad = null; }
+    if (state.morsechat?.dispose) { try { state.morsechat.dispose(); } catch {} state.morsechat = null; }
     for (const key of ['scanner','qr','imageLab','pdfLab']) { try { state[key]?.dispose?.(); } catch {} state[key] = null; }
     const panel = addPanel(); panel.replaceChildren(); panel.hidden = false; state.active = id;
     const head = el('header', { class: 'prime-workspace-head' });
     const title = el('div'); title.append(el('h3', {}, MODULES[id][0]), el('p', {}, MODULES[id][1]));
-    head.append(title, button('CHIUDI MODULO', () => { if (state.cad?.dispose) { try { state.cad.dispose(); } catch {} state.cad = null; } for (const key of ['scanner','qr','imageLab','pdfLab']) { try { state[key]?.dispose?.(); } catch {} state[key] = null; } panel.hidden = true; state.active = ''; })); panel.append(head);
+    head.append(title, button('CHIUDI MODULO', () => { if (state.cad?.dispose) { try { state.cad.dispose(); } catch {} state.cad = null; } if (state.morsechat?.dispose) { try { state.morsechat.dispose(); } catch {} state.morsechat = null; } for (const key of ['scanner','qr','imageLab','pdfLab']) { try { state[key]?.dispose?.(); } catch {} state[key] = null; } panel.hidden = true; state.active = ''; })); panel.append(head);
     const noticeBox = el('div', { id: 'primeWorkspaceNotice', class: 'prime-workspace-notice', hidden: true }); panel.append(noticeBox);
     const body = el('div', { id: 'primeWorkspaceBody' }); panel.append(body);
     panel.scrollIntoView({ behavior: 'smooth', block: 'start' }); return body;
@@ -485,6 +488,183 @@
     if (!response.ok || !data.content) throw new Error(data.error || data.message || 'Il provider AI non ha restituito una risposta.');
     return String(data.content);
   }
+  async function renderWriterBot(body) {
+    const form = box(body, 'NUOVA BOZZA / TESTO');
+    const kind = el('select', { class: 'prime-workspace-input' });
+    for (const [value, label] of [
+      ['email','Email'],['message','Messaggio / chat'],['report','Relazione / report'],
+      ['social','Post social'],['description','Descrizione prodotto o progetto'],['school','Testo informativo / scolastico']
+    ]) kind.append(el('option', { value }, label));
+    addField(form, 'TIPO DI TESTO', kind);
+    const audience = addField(form, 'DESTINATARIO / PUBBLICO', nodeInput('Es. collega, cliente, docente, pubblico generale'));
+    const subject = addField(form, 'ARGOMENTO / TITOLO', nodeInput('Argomento principale'));
+    const tone = el('select', { class: 'prime-workspace-input' });
+    for (const [value, label] of [['professional','Professionale'],['friendly','Cordiale'],['formal','Formale'],['clear','Semplice e chiaro'],['persuasive','Persuasivo ma corretto'],['technical','Tecnico']]) tone.append(el('option',{value},label));
+    addField(form, 'TONO', tone);
+    const notes = addField(form, 'ISTRUZIONI / PUNTI DA INCLUDERE', nodeArea('Inserisci fatti, dati e punti da trattare. Non inserire password o dati molto personali.'));
+    const outputBox = box(body, 'RISULTATO MODIFICABILE');
+    const output = nodeArea('La bozza generata apparirà qui…'); output.rows = 12;
+    outputBox.append(output);
+    let lastTitle = 'Bozza Fog Writer';
+    async function run(action) {
+      const topic = subject.value.trim();
+      if (topic.length < 3) throw new Error('Inserisci un argomento o un titolo di almeno 3 caratteri.');
+      if (action !== 'create' && !output.value.trim()) throw new Error('Prima genera una bozza da modificare.');
+      const actionLabel = ({create:'Crea una prima bozza',rewrite:'Riscrivi mantenendo i fatti',shorten:'Accorcia e rendi più chiaro',expand:'Amplia con struttura e transizioni',polish:'Correggi grammatica, tono e chiarezza'})[action];
+      const system = 'Sei FOG WRITER, assistente di scrittura di JARVIS PRIME. Scrivi in italiano, salvo richiesta diversa. Non inventare fatti, nomi, fonti, cifre o esperienze; segnala i dati mancanti con [da verificare]. Mantieni il significato e distingui fatti forniti da ipotesi. Non aggiungere un saluto o una firma non richiesti. Restituisci direttamente il testo pronto da modificare, senza preamboli.';
+      const prompt = [
+        'AZIONE: ' + actionLabel,
+        'TIPO: ' + kind.selectedOptions[0].textContent,
+        'PUBBLICO: ' + (audience.value.trim() || 'non specificato'),
+        'ARGOMENTO: ' + topic,
+        'TONO: ' + tone.selectedOptions[0].textContent,
+        'ISTRUZIONI E FATTI FORNITI: ' + (notes.value.trim() || 'nessun dettaglio aggiuntivo'),
+        action === 'create' ? '' : 'TESTO ATTUALE DA MODIFICARE:\n' + output.value.trim(),
+        'Produci un testo ben organizzato, con punteggiatura e paragrafi appropriati.'
+      ].filter(Boolean).join('\n\n');
+      notice('FOG WRITER: richiesta al provider AI configurato in AETHER…');
+      const result = await askPrimeAI(system, prompt);
+      output.value = result;
+      lastTitle = (topic || 'Bozza Fog Writer').slice(0, 100);
+      notice('Bozza pronta. Rileggila e modifica i dettagli prima di inviarla o pubblicarla.');
+    }
+    const actions = el('div', { class: 'prime-workspace-actions' });
+    actions.append(
+      button('CREA BOZZA', () => run('create'), 'subbtn primary'),
+      button('RISCRIVI', () => run('rewrite')),
+      button('ACCORCIA', () => run('shorten')),
+      button('AMPLIA', () => run('expand')),
+      button('MIGLIORA', () => run('polish'))
+    );
+    form.append(actions);
+    const outputActions = el('div', { class: 'prime-workspace-actions' });
+    outputActions.append(
+      button('COPIA TESTO', async () => { if (!output.value.trim()) throw new Error('Nessun testo da copiare.'); await navigator.clipboard.writeText(output.value); notice('Testo copiato.'); }),
+      button('SCARICA .TXT', () => { if (!output.value.trim()) throw new Error('Nessun testo da scaricare.'); downloadText('FOG-WRITER-' + Date.now() + '.txt', output.value); }),
+      button('SALVA IN FOG KNOWLEDGE', async () => { if (!output.value.trim()) throw new Error('Nessun testo da archiviare.'); await save({ kind: 'knowledge', title: 'Fog Writer · ' + lastTitle, content: output.value.trim(), meta: { source: 'fog-writer-bot', textType: kind.value, tone: tone.value } }); notice('Bozza salvata in Fog Knowledge.'); })
+    );
+    outputBox.append(outputActions);
+    const note = el('p', { class: 'prime-tool-note' }, 'Il provider AI usa lo slot cloud attualmente configurato in AETHER. Controlla nomi, date, cifre e dettagli prima di utilizzare il testo.');
+    body.append(note);
+  }
+
+  async function renderMorseChat(body) {
+    const statusBox = box(body, 'STATO MORSECHAT');
+    const status = el('p', { class: 'prime-tool-note' }, 'Verifica del servizio locale in corso…');
+    statusBox.append(status);
+    const statusActions = el('div', { class: 'prime-workspace-actions' });
+    statusActions.append(
+      button('APRI MORSECHAT', () => { window.open('https://morse.halb.it/', '_blank', 'noopener'); notice('MorseChat aperto in una nuova scheda. Seleziona manualmente stanza e account.'); }),
+      button('VERIFICA FINESTRA DESKTOP', async () => { await checkBridge(); })
+    );
+    statusBox.append(statusActions);
+
+    const sendBox = box(body, 'TRASMISSIONE · TESTO → MORSECHAT');
+    const message = addField(sendBox, 'MESSAGGIO (MAX 160 CARATTERI)', nodeArea('Scrivi il testo da trasmettere in Morse…'));
+    message.maxLength = 160;
+    const speed = el('select', { class: 'prime-workspace-input' });
+    for (const wpm of [5,8,10,12,15,18,20,25]) speed.append(el('option',{value:String(wpm)},wpm+' WPM'));
+    speed.value = '12'; addField(sendBox, 'VELOCITÀ', speed);
+    const preview = el('pre', { class: 'prime-workspace-item', 'aria-live': 'polite' }, 'Anteprima Morse…'); sendBox.append(preview);
+    const consentWrap = el('label', { class: 'prime-workspace-step' });
+    const consent = el('input', { type: 'checkbox' });
+    consentWrap.append(consent, el('span', {}, 'Confermo l’invio nella finestra MorseChat dedicata che ho aperto. L’invio usa impulsi della barra spaziatrice: resterà fermo se la finestra perde il focus.'));
+    sendBox.append(consentWrap);
+    const sendActions = el('div', { class: 'prime-workspace-actions' });
+    const updatePreview = () => {
+      const map = MORSE_MAP;
+      const normalized = message.value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/\s+/g,' ').trim();
+      const unsupported = [...new Set([...normalized].filter(ch => ch !== ' ' && !map[ch]))];
+      preview.textContent = !normalized ? 'Anteprima Morse…' : unsupported.length ? ('Caratteri non supportati: ' + unsupported.join(' ')) : normalized.split(' ').map(word => [...word].map(ch => map[ch]).join(' ')).join(' / ');
+    };
+    message.addEventListener('input', updatePreview); updatePreview();
+    sendActions.append(
+      button('INVIA IN MORSECHAT', async () => {
+        if (!consent.checked) throw new Error('Conferma prima la stanza e la finestra MorseChat.');
+        if (!message.value.trim()) throw new Error('Scrivi prima un messaggio.');
+        status.textContent = 'Trasmissione avviata. Non spostare il focus dalla finestra MorseChat.';
+        const response = await fetch('/api/morsechat/send', { method:'POST', credentials:'same-origin', cache:'no-store', headers:{'Content-Type':'application/json','Accept':'application/json'}, body:JSON.stringify({ message:message.value, wpm:Number(speed.value), confirmed:true }) });
+        const data = await response.json().catch(()=>({}));
+        if (!response.ok || !data.ok) throw new Error(data.message || data.error || ('MorseChat HTTP ' + response.status));
+        status.textContent = 'Invio completato · ' + data.symbols + ' impulsi · ' + data.wpm + ' WPM.';
+        notice('Messaggio MorseChat trasmesso.');
+      }),
+      button('INTERROMPI INVIO', async () => { const response=await fetch('/api/morsechat/stop',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({cancel:true})});const data=await response.json().catch(()=>({}));if(!response.ok||!data.ok)throw new Error(data.error||'Interruzione non riuscita.');status.textContent='Interruzione richiesta.'; })
+    );
+    sendBox.append(sendActions);
+
+    const receiveBox = box(body, 'RICEZIONE · AUDIO MORSECHAT → TESTO');
+    const frequency = el('select', { class: 'prime-workspace-input' });
+    for (const f of [450,500,550,600,650,700,750,800,850,900]) frequency.append(el('option',{value:String(f)},f+' Hz'));
+    frequency.value='650'; addField(receiveBox, 'FREQUENZA TONO', frequency);
+    const sensitivity = el('select', { class: 'prime-workspace-input' });
+    for (const n of [35,45,55,65,75,85]) sensitivity.append(el('option',{value:String(n)},'Sensibilità '+n));
+    sensitivity.value='65'; addField(receiveBox, 'SENSIBILITÀ', sensitivity);
+    const rxStatus = el('p', { class: 'prime-tool-note' }, 'Ricezione non attiva. Premi il pulsante e, nella finestra di condivisione, scegli la scheda MorseChat con audio condiviso.'); receiveBox.append(rxStatus);
+    const level = el('div', { class:'prime-workspace-preview' }, 'LIVELLO AUDIO · 0%'); receiveBox.append(level);
+    const decoded = nodeArea('Il testo decodificato apparirà qui…'); decoded.rows = 5; receiveBox.append(decoded);
+    const rxActions = el('div', { class:'prime-workspace-actions' });
+    let displayStream=null, audioCtx=null, workletNode=null, sourceNode=null, edges=[];
+    const stopRx = async () => {
+      if (workletNode) { try { workletNode.port.onmessage=null; workletNode.disconnect(); } catch {} workletNode=null; }
+      if (sourceNode) { try { sourceNode.disconnect(); } catch {} sourceNode=null; }
+      if (displayStream) { displayStream.getTracks().forEach(track=>{try{track.stop();}catch{}}); displayStream=null; }
+      if (audioCtx) { try { await audioCtx.close(); } catch {} audioCtx=null; }
+      rxStatus.textContent='Ricezione audio fermata.';
+    };
+    const startRx = async () => {
+      if (!navigator.mediaDevices?.getDisplayMedia || !window.AudioWorkletNode) throw new Error('La ricezione audio richiede Chrome o Edge aggiornato e un sito HTTPS o localhost.');
+      await stopRx(); edges=[]; decoded.value='';
+      displayStream = await navigator.mediaDevices.getDisplayMedia({ video:true, audio:true });
+      if (!displayStream.getAudioTracks().length) { await stopRx(); throw new Error('Non è stata condivisa la traccia audio. Ripeti la condivisione selezionando anche “Condividi audio”.'); }
+      audioCtx = new AudioContext();
+      await audioCtx.audioWorklet.addModule('/morse-worklet.js');
+      sourceNode = audioCtx.createMediaStreamSource(displayStream);
+      workletNode = new AudioWorkletNode(audioCtx, 'morse-tone-detector');
+      workletNode.port.postMessage({type:'config', frequency:Number(frequency.value), sensitivity:Number(sensitivity.value)});
+      workletNode.port.onmessage = event => {
+        const data=event.data||{};
+        if(data.type==='edge'){
+          edges.push({active:!!data.active,t:Number(data.t)});
+          if(edges.length>3000)edges=edges.slice(-2000);
+          const morse=window.FogSignalDecoder?.eventsToMorse(edges, Number(speed.value)||12)||'';
+          decoded.value=window.FogSignalDecoder?.decodeMorse(morse, MORSE_MAP)||'';
+        } else if(data.type==='level') {
+          level.textContent='LIVELLO AUDIO · '+Math.round((Number(data.level)||0)*100)+'% · '+(data.active?'TONO':'SILENZIO');
+        }
+      };
+      sourceNode.connect(workletNode); workletNode.connect(audioCtx.destination); await audioCtx.resume();
+      rxStatus.textContent='Ricezione attiva · ascolto del tono Morse dalla scheda condivisa.';
+      for(const track of displayStream.getTracks())track.addEventListener('ended',()=>{void stopRx();},{once:true});
+    };
+    frequency.addEventListener('change',()=>workletNode?.port.postMessage({type:'config',frequency:Number(frequency.value),sensitivity:Number(sensitivity.value)}));
+    sensitivity.addEventListener('change',()=>workletNode?.port.postMessage({type:'config',frequency:Number(frequency.value),sensitivity:Number(sensitivity.value)}));
+    rxActions.append(
+      button('CONDIVIDI AUDIO MORSECHAT', startRx, 'subbtn primary'),
+      button('FERMA RICEZIONE', stopRx),
+      button('TRASFERISCI TESTO AL COMPOSITORE', () => { if(!decoded.value.trim())throw new Error('Non c’è ancora testo decodificato.');message.value=decoded.value.trim();updatePreview();notice('Testo trasferito al compositore MorseChat.'); })
+    );
+    receiveBox.append(rxActions);
+    const caveat=el('p',{class:'prime-tool-note'},'Il ponte MorseChat diretto è disponibile soltanto nella versione desktop Windows avviata con AVVIA-JARVIS.bat. La ricezione audio usa la condivisione esplicita di una scheda/finestra: scegli MorseChat e abilita la condivisione audio. Su Pages in cloud il trasmettitore locale non è disponibile.');
+    body.append(caveat);
+    const checkBridge = async () => {
+      try {
+        const response=await fetch('/api/morsechat/status',{credentials:'same-origin',cache:'no-store'});
+        const data=await response.json().catch(()=>({}));
+        if(!response.ok)throw new Error(data.message||'Il servizio locale non è disponibile.');
+        status.textContent=data.message||(!data.supported?'Ponte diretto disponibile solo su Windows desktop.':data.windowFound?'Finestra MorseChat pronta.':'Apri una sola finestra MorseChat.');
+        return data;
+      } catch(error) { status.textContent='Ponte desktop non collegato. Avvia la versione Windows di AETHER per inviare tasti a MorseChat. ('+String(error.message||error).slice(0,100)+')'; return null; }
+    };
+    state.morsechat={dispose:()=>{void stopRx();}};
+    await checkBridge();
+  }
+
+  const MORSE_MAP = {
+    A:'.-',B:'-...',C:'-.-.',D:'-..',E:'.',F:'..-.',G:'--.',H:'....',I:'..',J:'.---',K:'-.-',L:'.-..',M:'--',N:'-.',O:'---',P:'.--.',Q:'--.-',R:'.-.',S:'...',T:'-',U:'..-',V:'...-',W:'.--',X:'-..-',Y:'-.--',Z:'--..',
+    '0':'-----','1':'.----','2':'..---','3':'...--','4':'....-','5':'.....','6':'-....','7':'--...','8':'---..','9':'----.','&':'.-...',"'":'.----.','@':'.--.-.','!':'-.-.--','(':'-.--.',')':'-.--.-',':':'---...',',':'--..--','=':'-...-','-':'-....-','+':'.-.-.','"':'.-..-.','?':'..--..','/':'-..-.',';':'-.-.-.','_':'..--.-','.':'.-.-.-'
+  };
+
   async function renderReasoningLab(body) {
     const form = box(body, 'ANALISI STRUTTURATA');
     const goal = addField(form, 'DOMANDA / DECISIONE', nodeArea('Descrivi la decisione o il problema da analizzare…'));
@@ -1096,6 +1276,8 @@
       else if (id === 'agent-factory') await renderAgentFactory(body);
       else if (id === 'reasoning-lab') await renderReasoningLab(body);
       else if (id === 'memory-graph') await renderMemoryGraph(body);
+      else if (id === 'writer-bot') await renderWriterBot(body);
+      else if (id === 'morsechat') await renderMorseChat(body);
       else if (proToolId) await window.JarvisProfessionalTools.render(body, proToolId, { el, box, button, notice, ownerFetch, save, list, open, downloadText });
       else throw new Error('Modulo workspace non implementato.');
       window.dispatchEvent(new CustomEvent('aether:prime-module-opened', { detail: { id: proToolId || id } }));
@@ -1148,6 +1330,8 @@
       'fog autopilot x':'agent-orchestrator','autopilot x':'agent-orchestrator',
       'fog multi brain':'ai-core','multi brain':'ai-core',
       'fog memory graph':'memory-graph','memory graph':'memory-graph',
+      'bot scrittura':'writer-bot','writer bot':'writer-bot','fog writer':'writer-bot',
+      'morsechat bridge':'morsechat','morse chat bridge':'morsechat','morsechat':'morsechat',
       'fog predict':'fog-predict','fog reasoning lab':'reasoning-lab','reasoning lab':'reasoning-lab',
       'fog agent factory':'agent-factory','agent factory':'agent-factory',
       'fog context engine':'memory','context engine':'memory','fog self diagnostic':'watch','self diagnostic':'watch',
@@ -1420,7 +1604,7 @@
       return voice === alias || normalize(module.title || '') === alias;
     })) return true;
     if (['jarvis prime','prime command center','command center','centro di comando','mission control'].includes(alias)) return true;
-    if (['fog autopilot x','autopilot x','fog multi brain','multi brain','fog memory graph','memory graph','fog reasoning lab','reasoning lab','fog agent factory','agent factory','fog context engine','context engine','fog self diagnostic','self diagnostic','fog cad pro','cad pro','fog electronics sim','electronics sim','fog physics engine','physics engine','fog personal manager','personal manager','fog universal search','universal search','fog activity stream','activity stream','fog trust layer','trust layer','fog global radar','global radar','fog voice memory','voice memory','fog visual desktop','visual desktop'].includes(alias)) return true;
+    if (['fog autopilot x','autopilot x','fog multi brain','multi brain','fog memory graph','memory graph','fog reasoning lab','reasoning lab','fog agent factory','agent factory','fog context engine','context engine','fog self diagnostic','self diagnostic','fog cad pro','cad pro','fog electronics sim','electronics sim','fog physics engine','physics engine','fog personal manager','personal manager','fog universal search','universal search','fog activity stream','activity stream','fog trust layer','trust layer','fog global radar','global radar','fog voice memory','voice memory','fog visual desktop','visual desktop','bot scrittura','writer bot','fog writer','morsechat bridge','morse chat bridge','morsechat'].includes(alias)) return true;
     for (const [id, meta] of Object.entries(window.JarvisProfessionalTools?.config || {})) {
       const stem = normalize(id.replace(/^fog-/, '').replace(/-/g, ' '));
       if (alias === stem || alias === 'fog ' + stem || alias === normalize(meta?.[0] || '')) return true;

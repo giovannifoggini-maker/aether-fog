@@ -190,8 +190,8 @@ class IntegrationContractTests(unittest.TestCase):
         self.assertNotIn('edge-tts', launcher)
         self.assertFalse((self.root / 'requirements-voice.txt').exists())
 
-    def test_server_build_id_is_5173(self):
-        self.assertEqual(server.BUILD_ID, '5.17.5-WEBGPU-MANUAL-ACTIVATION')
+    def test_server_build_id_is_5250(self):
+        self.assertEqual(server.BUILD_ID, '5.25.0-INTERACTIVE-VOICE-PRIME-MORSE-VISION')
 
     def test_push_to_talk_keeps_interim_text_and_sends_to_ai(self):
         self.assertIn("captureInterim=text", self.html)
@@ -378,7 +378,7 @@ class IntegrationContractTests(unittest.TestCase):
 
     def test_ai_function_directory_exposes_secure_chat_and_transcription_routes(self):
         names = sorted(path.name for path in (self.root / 'functions/api/ai').iterdir())
-        self.assertEqual(names, ['chat.js', 'prompts.js', 'transcribe.js', 'tts-voices.js', 'tts.js'])
+        self.assertEqual(names, ['chat.js', 'prompts.js', 'transcribe.js', 'tts-voices.js', 'tts.js', 'vision-models.js', 'vision.js'])
         chat = (self.root / 'functions/api/ai/chat.js').read_text(encoding='utf-8')
         transcribe = (self.root / 'functions/api/ai/transcribe.js').read_text(encoding='utf-8')
         tts = (self.root / 'functions/api/ai/tts.js').read_text(encoding='utf-8')
