@@ -7,7 +7,7 @@
 <meta name="description" content="AETHER // JARVIS HUD — interfaccia vocale AI">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/favicon.ico">
-<title>AETHER // JARVIS PRIME · FogLabs · 5.25.2</title>
+<title>AETHER // JARVIS PRIME · FogLabs · 5.25.3</title>
 <style>
 :root{color-scheme:dark;--bg:#080603;--cyan:#ffad32;--cyan2:#d97718;--green:#00ff9d;--purple:#ff7a1a;--gold:#ffae39;--muted:#b08b5b;--line:rgba(255,164,35,.21);--glass:rgba(25,14,5,.78)}
 *{box-sizing:border-box}html,body{margin:0;width:100%;min-height:100%;background:var(--bg);color:#fff3df;font-family:Inter,ui-sans-serif,system-ui,Segoe UI,Arial,sans-serif;overflow-x:hidden}
@@ -3824,6 +3824,10 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
   ];
   let cachedGeminiTtsVoices=[];
   const VOICE_SELECTION_MIGRATION_KEY='aether.voice.selection.v5151';
+  const ELEVENLABS_VOICE_CHOICE='elevenlabs::jarvis-5.2';
+  const ELEVENLABS_DEFAULT_MIGRATION_KEY='aether.voice.default.v5253';
+  let elevenLabsVoiceAvailable=false;
+  let elevenLabsStatusChecked=false;
   let geminiVoiceCatalogLoadedAt=0;
   let voiceAudioContext=null;
   let activeGeminiVoiceSource=null;
@@ -3834,6 +3838,25 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
   function hasGeminiTtsCredential(){
     if(isLocalAetherNode())return !!(remoteAIProfile.slots?.gemini?.has_key||(remoteAIProfile.provider==='gemini'&&remoteAIProfile.has_key));
     return !!geminiVoiceKey();
+  }
+  function readJarvisOwnerProfile(){
+    try{
+      const value=JSON.parse(localStorage.getItem('foglabs.jarvis.profile.v1')||'null');
+      if(value&&value.role==='owner'&&typeof value.sessionToken==='string'&&value.sessionToken)return value;
+      if(isLocalAetherNode()&&value&&typeof value.username==='string')return {...value,sessionToken:'LOCAL-DESKTOP'};
+      return null;
+    }catch{return null;}
+  }
+  async function loadElevenLabsVoiceStatus(){
+    const owner=readJarvisOwnerProfile();
+    if(!owner){elevenLabsVoiceAvailable=false;elevenLabsStatusChecked=true;return false;}
+    try{
+      const response=await fetch('/api/ai/elevenlabs',{headers:{'Authorization':'Bearer '+owner.sessionToken,'Accept':'application/json'},credentials:'same-origin',cache:'no-store'});
+      const data=await response.json().catch(()=>({}));
+      elevenLabsVoiceAvailable=response.ok&&data.ok===true&&data.available===true;
+    }catch(error){console.warn('JARVIS ElevenLabs status:',error);elevenLabsVoiceAvailable=false;}
+    elevenLabsStatusChecked=true;
+    return elevenLabsVoiceAvailable;
   }
   function unlockVoiceAudio(){
     try{
@@ -3858,6 +3881,49 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
     if(!cachedGeminiTtsVoices.length)throw new Error(data.error||'Google non ha restituito voci utilizzabili.');
     geminiVoiceCatalogLoadedAt=Date.now();
     return cachedGeminiTtsVoices;
+  }
+  async function requestElevenLabsTts(text,generation){
+    const owner=readJarvisOwnerProfile();
+    if(!owner)throw new Error('La voce ElevenLabs richiede il profilo proprietario verificato.');
+    const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),65000);
+    let response;
+    try{
+      response=await fetch('/api/ai/elevenlabs',{method:'POST',headers:{'Content-Type':'application/json','Accept':'audio/mpeg','Authorization':'Bearer '+owner.sessionToken},credentials:'same-origin',cache:'no-store',body:JSON.stringify({text}),signal:controller.signal});
+    }catch(error){if(error?.name==='AbortError')throw new Error('Generazione ElevenLabs scaduta dopo 65 secondi.');throw new Error('Connessione ElevenLabs non riuscita: '+String(error?.message||error).slice(0,160));}
+    finally{clearTimeout(timer);}
+    if(!response.ok){let detail='HTTP '+response.status;try{const data=await response.json();detail=data.error||detail;}catch{}throw new Error(detail);}
+    const blob=await response.blob();
+    if(blob.size<256||blob.size>18*1024*1024||blob.type&&!blob.type.toLowerCase().includes('audio/mpeg'))throw new Error('ElevenLabs ha restituito un audio MP3 non valido o troppo grande.');
+    if(generation!==voiceGeneration)return null;
+    return blob;
+  }
+  async function speakElevenLabsTts(text,generation,complete){
+    const chunks=splitSpeechChunks(text,isMobileDevice()?620:1100);
+    $('voiceEngine').textContent='ELEVENLABS · JARVIS 5.2';
+    $('outputState').textContent='VOICE OUT · ELEVENLABS';
+    $('outputAudioState').textContent='GENERATING';
+    setState('SPEAKING','Genero la voce Jarvis 5.2…');
+    for(let i=0;i<chunks.length;i++){
+      if(generation!==voiceGeneration)return false;
+      const blob=await requestElevenLabsTts(chunks[i],generation);
+      if(!blob||generation!==voiceGeneration)return false;
+      const ctx=unlockVoiceAudio();
+      if(!ctx)throw new Error('Questo dispositivo non supporta l’uscita audio richiesta da ElevenLabs.');
+      if(ctx.state==='suspended')await ctx.resume();
+      const buffer=await ctx.decodeAudioData(await blob.arrayBuffer());
+      if(generation!==voiceGeneration)return false;
+      const source=ctx.createBufferSource(),gain=ctx.createGain();
+      gain.gain.value=getVoiceSettings().volume;source.buffer=buffer;source.connect(gain);gain.connect(ctx.destination);
+      activeGeminiVoiceSource=source;
+      $('outputAudioState').textContent='PLAYING · '+(i+1)+'/'+chunks.length;
+      const played=await new Promise(resolve=>{
+        source.onended=()=>{if(activeGeminiVoiceSource===source)activeGeminiVoiceSource=null;resolve(generation===voiceGeneration);};
+        startSpeechInterruptListener();
+        try{source.start(0);}catch(error){if(activeGeminiVoiceSource===source)activeGeminiVoiceSource=null;resolve(false);}
+      });
+      if(!played)return false;
+    }
+    $('outputState').textContent='IDLE';$('outputAudioState').textContent='READY';complete();return true;
   }
   async function requestGeminiTts(text,voice,generation){
     const apiKey=isLocalAetherNode()?'':geminiVoiceKey();
@@ -3971,6 +4037,22 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
     if(!clean){currentSpeechText='';complete();return;}
     if('speechSynthesis'in window)window.speechSynthesis.cancel();
     let selectedVoice=String($('voiceName')?.value||'');
+    if(selectedVoice===ELEVENLABS_VOICE_CHOICE){
+      if(elevenLabsVoiceAvailable){
+        try{const spoken=await speakElevenLabsTts(clean,generation,complete);if(spoken||generation!==voiceGeneration)return;}
+        catch(error){
+          if(generation!==voiceGeneration)return;
+          console.warn('JARVIS ElevenLabs TTS fallback:',error);
+          $('outputAudioState').textContent='FALLBACK · DEVICE VOICE';
+          $('voiceCompatibilityHint').textContent='ElevenLabs non disponibile in questo momento. Jarvis passa temporaneamente alla voce italiana del dispositivo; la selezione resta salvata.';
+          toast('ElevenLabs non disponibile: uso temporaneamente la voce del dispositivo.');
+        }
+      }else{
+        $('voiceCompatibilityHint').textContent=isLocalAetherNode()?'Per attivare JARVIS 5.2 imposta ELEVENLABS_API_KEY nelle variabili ambiente di Windows e riavvia AVVIA-JARVIS.bat.':'Per attivare JARVIS 5.2 aggiungi il Secret ELEVENLABS_API_KEY su Cloudflare Pages e ridistribuisci il sito.';
+        toast('ElevenLabs non configurato: uso temporaneamente la voce del dispositivo.');
+      }
+      selectedVoice='';
+    }
     if(selectedVoice.startsWith('gemini-tts::')&&hasGeminiTtsCredential()){
       const voice=selectedVoice.slice('gemini-tts::'.length);
       try{const spoken=await speakGeminiTts(clean,voice,generation,complete);if(spoken||generation!==voiceGeneration)return;}
@@ -4175,6 +4257,13 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
     const browserItalian=(browserVoices||[]).filter(v=>/^it(?:-|$)/i.test(v.lang||'')).sort((a,b)=>voiceQualityScore(b)-voiceQualityScore(a));
     const sapiItalian=(sapiVoices||[]).filter(v=>/^it(?:-|$)/i.test(String(v.lang||'')));
     select.replaceChildren(new Option('AUTOMATICA · PREFERISCE VOCE NATURALE',''));
+    const ownerProfile=readJarvisOwnerProfile();
+    if(ownerProfile){
+      const group=document.createElement('optgroup');group.label='ELEVENLABS · VOCE CLOUD PERSONALE';
+      const option=document.createElement('option');option.value=ELEVENLABS_VOICE_CHOICE;
+      option.textContent=elevenLabsVoiceAvailable?'JARVIS 5.2 · ELEVENLABS · ITALIANO':'JARVIS 5.2 · CONFIGURA SECRET ELEVENLABS_API_KEY';
+      group.appendChild(option);select.appendChild(group);
+    }
     if(browserItalian.length){
       const group=document.createElement('optgroup');group.label='BROWSER / EDGE · VOCI REALISTICHE QUANDO DISPONIBILI';
       for(const voice of browserItalian){
@@ -4209,6 +4298,8 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
       if(browserMatch)current=browserVoiceValue(browserMatch);else if(sapiMatch)current=sapiVoiceValue(sapiMatch);else current='';
     }
     if(current.startsWith('gemini-tts::')&&!hasGeminiTtsCredential())current='';
+    let elevenLabsDefaultMigrated=false;try{elevenLabsDefaultMigrated=localStorage.getItem(ELEVENLABS_DEFAULT_MIGRATION_KEY)==='1';}catch{}
+    if(ownerProfile&&!elevenLabsDefaultMigrated){current=ELEVENLABS_VOICE_CHOICE;try{localStorage.setItem(ELEVENLABS_DEFAULT_MIGRATION_KEY,'1');}catch{}}
     select.value=current;
     if(!browserItalian.length&&!sapiItalian.length){select.options[0].textContent='AUTOMATICA · VOCE DI SISTEMA · SENZA API KEY';}
     try{localStorage.setItem('aetherVoiceName',select.value);}catch{}
@@ -4217,7 +4308,11 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
     try{localStorage.setItem('aetherVoiceName',$('voiceName').value);localStorage.setItem(VOICE_SELECTION_MIGRATION_KEY,'1');}catch{}
     const selected=$('voiceName').selectedOptions?.[0]?.textContent||'AUTOMATICA';
     $('voiceEngine').textContent=$('voiceName').value?'VOCE SELEZIONATA · '+selected.split(' · ')[0]:'AUTO · PRIORITÀ NATURALE';
-    toast($('voiceName').value.startsWith('gemini-tts::')?'Voce cloud selezionata: richiede una chiave Google Gemini.':($('voiceName').value?'Voce di sistema selezionata.':'Voce automatica del dispositivo: non richiede chiavi API.'));
+    if($('voiceName').value===ELEVENLABS_VOICE_CHOICE){
+      toast(elevenLabsVoiceAvailable?'Voce JARVIS 5.2 selezionata tramite ElevenLabs.':(isLocalAetherNode()?'Imposta ELEVENLABS_API_KEY nelle variabili ambiente di Windows.':'Aggiungi il Secret ELEVENLABS_API_KEY su Cloudflare Pages.'));
+    }else{
+      toast($('voiceName').value.startsWith('gemini-tts::')?'Voce cloud selezionata: richiede una chiave Google Gemini.':($('voiceName').value?'Voce di sistema selezionata.':'Voce automatica del dispositivo: non richiede chiavi API.'));
+    }
   });
   let cachedSapiVoices=[];
   async function loadNativeVoiceChoices(force=false){
@@ -4225,6 +4320,7 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
     voiceChoicesPromise=(async()=>{
       if(!providerProfileLoaded)await loadRemoteAIProfile();
       const browserVoices='speechSynthesis'in window?await availableVoices(force?4200:1800):[];
+      await loadElevenLabsVoiceStatus();
       cachedSapiVoices=[];windowsSapiAvailable=false;
       cachedGeminiTtsVoices=[];
       if(hasGeminiTtsCredential()){
@@ -4242,6 +4338,7 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
       const natural=italian.filter(isNaturalBrowserVoice);
       const male=italian.filter(isLikelyMaleVoice);
       $('voiceEngine').textContent=natural.length?'BROWSER · '+natural.length+' VOCI NATURAL':(windowsSapiAvailable?'WINDOWS · SAPI':(italian.length?'BROWSER · VOCI ITALIANE':'NESSUNA VOCE ITALIANA RILEVATA'));
+      if($('voiceName')?.value===ELEVENLABS_VOICE_CHOICE)$('voiceEngine').textContent=elevenLabsVoiceAvailable?'ELEVENLABS · JARVIS 5.2':'ELEVENLABS · DA CONFIGURARE';
       if(hasGeminiTtsCredential()&&cachedGeminiTtsVoices.length){
         $('voiceCompatibilityHint').textContent='Catalogo Gemini Natural pronto: '+cachedGeminiTtsVoices.length+' voci, con opzioni maschili come Orus, Charon, Algieba e Algenib. Seleziona una voce e premi PROVA VOCE.';
       }else if(!hasGeminiTtsCredential()){
@@ -4254,16 +4351,23 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
       }else{
         $('voiceCompatibilityHint').textContent='Rilevate '+natural.length+' voci italiane Natural/Neural'+(male.length?' · '+male.length+' con nome maschile riconoscibile':'')+'. Seleziona quella desiderata: AETHER non scarica voci aggiuntive.';
       }
-      return {browserVoices,sapiVoices:cachedSapiVoices,geminiVoices:cachedGeminiTtsVoices};
+      if(readJarvisOwnerProfile()){
+        $('voiceCompatibilityHint').textContent=elevenLabsVoiceAvailable
+          ?'ELEVENLABS PRONTO · JARVIS 5.2 è disponibile come voce personale predefinita. Selezionala nel menu e premi PROVA USCITA AUDIO.'
+          :(isLocalAetherNode()?'JARVIS 5.2: per attivarlo imposta ELEVENLABS_API_KEY nelle variabili ambiente di Windows e riavvia AVVIA-JARVIS.bat.':'JARVIS 5.2 è pronto da collegare: aggiungi ELEVENLABS_API_KEY nei Secrets di Cloudflare Pages, poi ridistribuisci il sito. Fino ad allora restano disponibili le voci del dispositivo.');
+      }
+      return {browserVoices,sapiVoices:cachedSapiVoices,geminiVoices:cachedGeminiTtsVoices,elevenLabsAvailable:elevenLabsVoiceAvailable};
     })();
     try{return await voiceChoicesPromise;}finally{voiceChoicesPromise=null;}
   }
   $('voiceRefresh')?.addEventListener('click',async()=>{
     const button=$('voiceRefresh');if(button){button.disabled=true;button.textContent='RICERCA VOCI…';}
-    try{const result=await loadNativeVoiceChoices(true);const count=result.browserVoices.filter(v=>/^it(?:-|$)/i.test(v.lang||'')).length+result.sapiVoices.filter(v=>/^it(?:-|$)/i.test(String(v.lang||''))).length+(result.geminiVoices||[]).length;toast(count?'Rilevate '+count+' opzioni vocali tra browser, Windows e Gemini.':'Nessuna voce italiana esposta dal dispositivo. Controlla le voci vocali del sistema operativo; Gemini resta un’opzione facoltativa.')}
+    try{const result=await loadNativeVoiceChoices(true);const count=result.browserVoices.filter(v=>/^it(?:-|$)/i.test(v.lang||'')).length+result.sapiVoices.filter(v=>/^it(?:-|$)/i.test(String(v.lang||''))).length+(result.geminiVoices||[]).length+(result.elevenLabsAvailable?1:0);toast(count?'Rilevate '+count+' opzioni vocali tra browser, Windows, Gemini ed ElevenLabs.':'Nessuna voce italiana esposta dal dispositivo. Controlla le voci vocali del sistema operativo; Gemini ed ElevenLabs restano facoltativi.')}
     catch(error){toast('Rilevamento voci non riuscito: '+error.message);}
     finally{if(button){button.disabled=false;button.textContent='RILEVA VOCI DISPONIBILI';}}
   });
+  window.addEventListener('aether:profile-updated',()=>{voiceChoicesPromise=null;void loadNativeVoiceChoices(true);});
+  window.addEventListener('aether:boot-complete',()=>{voiceChoicesPromise=null;void loadNativeVoiceChoices(true);},{once:true});
   if(isMobileDevice()){
     const mobileVoiceInputHint='MOBILE: la voce in uscita usa le voci già presenti nel dispositivo e non richiede chiavi API. Le voci Gemini sono facoltative. L’ingresso vocale usa SpeechRecognition se il browser lo supporta; in alternativa la registrazione e trascrizione può richiedere un provider. L’ascolto continuo con parola di attivazione non è garantito dai browser mobili.';
     const compatibility=$('voiceCompatibilityHint');

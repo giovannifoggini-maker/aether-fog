@@ -18,7 +18,7 @@ for (const name of required) {
   }
 }
 
-for (const name of ['_middleware.js', 'api/ai/prompts.js', 'api/ai/chat.js', 'api/ai/transcribe.js', 'api/memory.js', 'api/research.js', 'api/radio/search.js', 'api/radio/click.js', 'api/radio/stream.js', 'api/profile/register.js', 'api/gmail/status.js', 'api/gmail/send.js', 'api/gmail/_oauth.js', 'api/gmail/oauth/start.js', 'api/gmail/oauth/callback.js', 'api/gmail/oauth/status.js', 'api/gmail/messages.js', 'api/gmail/drafts.js', 'api/gmail/send-api.js', 'api/google-chat/status.js', 'api/google-chat/send.js', 'api/google-chat/events.js', 'api/ai/vision.js', 'api/ai/vision-models.js', 'api/owner/status.js', 'api/owner/manifest.js', 'api/owner/health.js', 'api/owner/viewer-ticket.js', 'api/owner/workspace.js', 'api/owner/workspace.js']) {
+for (const name of ['_middleware.js', 'api/ai/prompts.js', 'api/ai/chat.js', 'api/ai/transcribe.js', 'api/memory.js', 'api/research.js', 'api/radio/search.js', 'api/radio/click.js', 'api/radio/stream.js', 'api/profile/register.js', 'api/gmail/status.js', 'api/gmail/send.js', 'api/gmail/_oauth.js', 'api/gmail/oauth/start.js', 'api/gmail/oauth/callback.js', 'api/gmail/oauth/status.js', 'api/gmail/messages.js', 'api/gmail/drafts.js', 'api/gmail/send-api.js', 'api/google-chat/status.js', 'api/google-chat/send.js', 'api/google-chat/events.js', 'api/ai/vision.js', 'api/ai/vision-models.js', 'api/ai/elevenlabs.js', 'api/owner/status.js', 'api/owner/manifest.js', 'api/owner/health.js', 'api/owner/viewer-ticket.js', 'api/owner/workspace.js', 'api/owner/workspace.js']) {
   try { await stat(path.join(root, 'functions', name)); }
   catch { failures.push(`Pages Function mancante: functions/${name}`); }
 }
@@ -45,4 +45,4 @@ if (failures.length) {
   console.error('CHECK PAGES FALLITO:\n- ' + failures.join('\n- '));
   process.exit(1);
 }
-console.log(`CHECK PAGES OK: ${required.length} asset sincronizzati, Pages Functions AI/Gmail OAuth/Google Chat/AI Vision/Owner Prime, workspace D1, Fog Writer, MorseChat assets e toolbench PRIME presenti.`);
+console.log(`CHECK PAGES OK: ${required.length} asset sincronizzati, Pages Functions AI/Gmail OAuth/Google Chat/AI Vision/ElevenLabs TTS/Owner Prime, workspace D1, Fog Writer, MorseChat assets e toolbench PRIME presenti.`);

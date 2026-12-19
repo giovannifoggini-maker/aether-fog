@@ -68,7 +68,7 @@ OLLAMA_MODELS_ALLOWED = {"qwen3:4b", "qwen3:1.7b"}
 OLLAMA_PULL_LOCK = threading.Lock()
 OLLAMA_PULL_STATE = {"pulling": False, "model": "", "message": "", "progress": 0.0, "error": ""}
 OLLAMA_SERVER_PROCESS = None
-BUILD_ID = "5.25.2-PRIME-SIMPLE-ICONS"
+BUILD_ID = "5.25.3-ELEVENLABS-JARVIS"
 ESP32_DEVICE_FILE = APP_DATA_DIR / "esp32s3-devices.json"
 ESP32_DEVICE_SECRET_FILE = APP_DATA_DIR / "esp32s3-device-secrets.dpapi"
 ESP32_SECRET_ENTROPY = b"FogLabs-AETHER-ESP32S3-DeviceTokens-v1"
@@ -740,6 +740,51 @@ def _extract_nested_text(value) -> str:
         for item in value:
             chunks.append(_extract_nested_text(item))
     return "".join(chunks)
+
+
+DEFAULT_ELEVENLABS_VOICE_ID = "BwYPpCJInptx3FCkO4dI"
+
+
+def _elevenlabs_tts_audio(text: str) -> bytes:
+    clean_text = str(text or "").strip()
+    if not clean_text or len(clean_text) > 3000:
+        raise ValueError("Il testo vocale deve contenere da 1 a 3000 caratteri.")
+    api_key = str(os.environ.get("ELEVENLABS_API_KEY", "")).strip()
+    if not api_key:
+        raise RuntimeError("Imposta ELEVENLABS_API_KEY nelle variabili ambiente di Windows e riavvia AVVIA-JARVIS.bat.")
+    voice_id = str(os.environ.get("ELEVENLABS_VOICE_ID", DEFAULT_ELEVENLABS_VOICE_ID)).strip()
+    if not re.fullmatch(r"[A-Za-z0-9]{10,64}", voice_id):
+        raise RuntimeError("ELEVENLABS_VOICE_ID non è valido.")
+    payload = {
+        "text": clean_text,
+        "model_id": "eleven_multilingual_v2",
+        "voice_settings": {"stability": 0.58, "similarity_boost": 0.84, "style": 0.12, "use_speaker_boost": True},
+    }
+    request = Request(
+        f"https://api.elevenlabs.io/v1/text-to-speech/{voice_id}?output_format=mp3_44100_128",
+        data=json.dumps(payload).encode("utf-8"),
+        headers={"xi-api-key": api_key, "Content-Type": "application/json", "Accept": "audio/mpeg"},
+        method="POST",
+    )
+    try:
+        with urlopen(request, timeout=55) as response:
+            audio = response.read(18 * 1024 * 1024 + 1)
+    except HTTPError as exc:
+        try:
+            detail = json.loads(exc.read(400_000).decode("utf-8", errors="replace"))
+            message = str((detail.get("detail") or {}).get("message") or "") if isinstance(detail, dict) else ""
+        except Exception:
+            message = ""
+        if exc.code in {401, 403}:
+            raise RuntimeError("ElevenLabs ha rifiutato la chiave API. Controlla ELEVENLABS_API_KEY.") from None
+        if exc.code == 429:
+            raise RuntimeError("Limite o credito ElevenLabs raggiunto. Controlla il piano e l’utilizzo del tuo account.") from None
+        raise RuntimeError(f"ElevenLabs HTTP {exc.code}: {message or 'Richiesta rifiutata.'}"[:420]) from None
+    except (URLError, TimeoutError, OSError) as exc:
+        raise RuntimeError("ElevenLabs non è raggiungibile: " + str(getattr(exc, "reason", exc))[:160]) from None
+    if len(audio) < 256 or len(audio) > 18 * 1024 * 1024:
+        raise RuntimeError("ElevenLabs ha restituito un audio vuoto o troppo grande.")
+    return audio
 
 
 def _gemini_tts_api_key() -> str:
@@ -2126,7 +2171,7 @@ try {
 
 
 class Handler(BaseHTTPRequestHandler):
-    server_version = "AETHER local/5.25.2"
+    server_version = "AETHER local/5.25.3"
 
     def log_message(self, fmt: str, *args: object) -> None:
         # No request body or API key logging.
@@ -2292,6 +2337,11 @@ class Handler(BaseHTTPRequestHandler):
             return
         if parsed.path in {"/api/tts/status", "/api/tts/voices"}:
             self._json(windows_tts_voices())
+            return
+        if parsed.path == "/api/ai/elevenlabs":
+            api_key = str(os.environ.get("ELEVENLABS_API_KEY", "")).strip()
+            voice_id = str(os.environ.get("ELEVENLABS_VOICE_ID", DEFAULT_ELEVENLABS_VOICE_ID)).strip()
+            self._json({"ok": True, "available": bool(api_key and re.fullmatch(r"[A-Za-z0-9]{10,64}", voice_id)), "voice": "JARVIS 5.2", "provider": "ElevenLabs", "model": "eleven_multilingual_v2"})
             return
         if parsed.path == "/api/ai/tts-voices":
             try:
@@ -2664,13 +2714,33 @@ class Handler(BaseHTTPRequestHandler):
             except OSError as exc:
                 self._json({"ok": False, "error": "Archivio firmware non riuscito: " + str(exc)[:160]}, 500)
             return
-        if parsed not in {"/api/dev/save", "/api/shutdown", "/api/gmail/connect", "/api/gmail/disconnect", "/api/gmail/send", "/api/memory", "/api/device/action", "/api/tts", "/api/esp32/device/save", "/api/esp32/device/delete", "/api/esp32/gpio", "/api/esp32/firmware/flash", "/api/ai/provider/save", "/api/ai/provider/clear", "/api/ai/provider/test", "/api/ai/provider/chat", "/api/ai/local/pull", "/api/ai/local/select", "/api/ai/tts", "/api/ai/tts-voices"}:
+        if parsed not in {"/api/dev/save", "/api/shutdown", "/api/gmail/connect", "/api/gmail/disconnect", "/api/gmail/send", "/api/memory", "/api/device/action", "/api/tts", "/api/esp32/device/save", "/api/esp32/device/delete", "/api/esp32/gpio", "/api/esp32/firmware/flash", "/api/ai/provider/save", "/api/ai/provider/clear", "/api/ai/provider/test", "/api/ai/provider/chat", "/api/ai/local/pull", "/api/ai/local/select", "/api/ai/tts", "/api/ai/tts-voices", "/api/ai/elevenlabs"}:
             self._json({"error": "Endpoint non trovato."}, 404)
             return
         try:
             data = self._read_json()
         except (ValueError, json.JSONDecodeError, UnicodeDecodeError) as exc:
             self._json({"error": str(exc)}, 400)
+            return
+
+        if parsed == "/api/ai/elevenlabs":
+            try:
+                audio = _elevenlabs_tts_audio(str(data.get("text", "")))
+                self.send_response(200)
+                self.send_header("Content-Type", "audio/mpeg")
+                self.send_header("Content-Length", str(len(audio)))
+                self.send_header("Cache-Control", "no-store, max-age=0")
+                self.send_header("X-Content-Type-Options", "nosniff")
+                self.send_header("Content-Disposition", 'inline; filename="jarvis-voice-5-2.mp3"')
+                self.end_headers()
+                try:
+                    self.wfile.write(audio)
+                except (BrokenPipeError, ConnectionResetError):
+                    pass
+            except ValueError as exc:
+                self._json({"ok": False, "error": str(exc)}, 400)
+            except RuntimeError as exc:
+                self._json({"ok": False, "error": str(exc)}, 502)
             return
 
         if parsed == "/api/ai/local/pull":

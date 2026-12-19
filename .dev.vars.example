@@ -6,3 +6,8 @@ CF_ACCESS_AUD=
 GOOGLE_CHAT_OWNER_USER_ID=users/1234567890
 AIHORDE_API_KEY=replace-with-your-private-ai-horde-key
 AIHORDE_MODEL_ID=Qwen/Qwen3.8-Flash-Next
+
+# Personal Jarvis TTS. Use as a local Pages/Wrangler secret; never commit a real key.
+ELEVENLABS_API_KEY=replace-with-your-elevenlabs-api-key
+# Optional override; defaults to the Voice ID selected for Jarvis 5.2.
+# ELEVENLABS_VOICE_ID=BwYPpCJInptx3FCkO4dI
