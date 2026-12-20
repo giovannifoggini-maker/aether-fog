@@ -36,6 +36,7 @@ function makeHand({ extended = [], thumb = 'folded', pinch = false } = {}) {
   points[3] = { x: 0.36, y: 0.55, z: 0 };
   if (thumb === 'away') points[4] = { x: 0.25, y: 0.60, z: 0 };
   else if (thumb === 'up') points[4] = { x: 0.25, y: 0.25, z: 0 };
+  else if (thumb === 'down') points[4] = { x: 0.25, y: 0.94, z: 0 };
   else points[4] = { x: 0.39, y: 0.62, z: 0 };
   if (pinch) {
     points[4] = { x: 0.405, y: 0.21, z: 0 };
@@ -50,3 +51,12 @@ test('victory sign is recognized', () => assert.equal(classifyHandGesture(makeHa
 test('thumb-index pinch is recognized when other fingers are relaxed', () => assert.equal(classifyHandGesture(makeHand({ extended: [1,2,3], pinch: true })), 'pinch'));
 test('index pointing is recognized', () => assert.equal(classifyHandGesture(makeHand({ extended: [0] })), 'point'));
 test('closed fist is recognized', () => assert.equal(classifyHandGesture(makeHand()), 'fist'));
+
+test('three extended fingers opens agent orchestrator', () => assert.equal(classifyHandGesture(makeHand({ extended: [0,1,2] })), 'threeFingers'));
+test('four fingers with thumb folded opens vision', () => assert.equal(classifyHandGesture(makeHand({ extended: [0,1,2,3] })), 'fourFingers'));
+test('shaka gesture is recognized', () => assert.equal(classifyHandGesture(makeHand({ extended: [3], thumb: 'away' })), 'shaka'));
+test('rock horns gesture is recognized', () => assert.equal(classifyHandGesture(makeHand({ extended: [0,3] })), 'horns'));
+test('thumbs down is recognized', () => assert.equal(classifyHandGesture(makeHand({ thumb: 'down' })), 'thumbsDown'));
+test('ring finger only is recognized', () => assert.equal(classifyHandGesture(makeHand({ extended: [2] })), 'ringOnly'));
+test('pinky only is recognized', () => assert.equal(classifyHandGesture(makeHand({ extended: [3] })), 'pinkyOnly'));
+test('letter L is recognized', () => assert.equal(classifyHandGesture(makeHand({ extended: [0], thumb: 'away' })), 'letterL'));

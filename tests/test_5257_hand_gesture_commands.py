@@ -14,8 +14,8 @@ class HandGestureCommands5257Tests(unittest.TestCase):
         self.assertIn('COMANDI MANUALI DISATTIVATI', self.html)
         self.assertIn('id="visionGestureStatus"', self.html)
 
-    def test_six_gestures_map_only_to_prime_modules(self):
-        for gesture, module in [('openPalm','mission-control'),('thumbsUp','ai-core'),('victory','cad-lab'),('pinch','memory'),('point','three-d'),('fist','fog-os')]:
+    def test_fourteen_gestures_map_only_to_prime_modules(self):
+        for gesture, module in [('openPalm','mission-control'),('thumbsUp','ai-core'),('victory','cad-lab'),('pinch','memory'),('point','three-d'),('fist','fog-os'),('threeFingers','agent-orchestrator'),('fourFingers','vision'),('shaka','comms'),('horns','morsechat'),('thumbsDown','data-lab'),('ringOnly','audio'),('pinkyOnly','fog-mail-assistant'),('letterL','scanner')]:
             self.assertIn(f"{gesture}:{{label:", self.html)
             self.assertIn(f"module:'{module}'", self.html)
 

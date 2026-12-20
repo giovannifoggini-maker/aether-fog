@@ -13,6 +13,17 @@ class PrimeSimpleIconsTests(unittest.TestCase):
         self.assertTrue((ROOT / "assets/prime/icons/morse.svg").exists())
         self.assertTrue((ROOT / "public/assets/prime/icons/morse.svg").exists())
 
+    def test_every_prime_manifest_module_has_its_own_svg_icon(self):
+        import re
+        ids = list(dict.fromkeys(re.findall(r"""id:\s*['"]([^'"]+)['"]""", MANIFEST)))
+        icon_dir = ROOT / "public/assets/prime/icons/modules"
+        self.assertEqual(len(ids), 141)
+        for module_id in ids:
+            self.assertTrue((icon_dir / f"{module_id}.svg").is_file(), module_id)
+            self.assertTrue((ROOT / "assets/prime/icons/modules" / f"{module_id}.svg").is_file(), module_id)
+        self.assertIn("/assets/prime/icons/modules/", INDEX)
+        self.assertIn("PRIME_MODULE_ICON_VERSION='5.25.8'", INDEX)
+
     def test_large_generated_banner_is_removed(self):
         self.assertNotIn("prime-overview-banner", INDEX)
         self.assertNotIn("prime-overview.webp", INDEX)

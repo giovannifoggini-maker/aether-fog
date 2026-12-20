@@ -1,0 +1,300 @@
+TAP version 13
+# Subtest: ElevenLabs status is available only to the verified owner
+ok 1 - ElevenLabs status is available only to the verified owner
+  ---
+  duration_ms: 23.160366
+  type: 'test'
+  ...
+# Subtest: ElevenLabs TTS sends text to the configured private provider and returns MP3
+ok 2 - ElevenLabs TTS sends text to the configured private provider and returns MP3
+  ---
+  duration_ms: 2.722561
+  type: 'test'
+  ...
+# Subtest: ElevenLabs TTS rejects oversized text and missing API credentials
+ok 3 - ElevenLabs TTS rejects oversized text and missing API credentials
+  ---
+  duration_ms: 1.99067
+  type: 'test'
+  ...
+# Subtest: ElevenLabs provider errors are converted into safe JSON messages
+ok 4 - ElevenLabs provider errors are converted into safe JSON messages
+  ---
+  duration_ms: 1.879834
+  type: 'test'
+  ...
+# Subtest: Google Workspace add-on message payload is recognized as a Chat message
+ok 5 - Google Workspace add-on message payload is recognized as a Chat message
+  ---
+  duration_ms: 0.758321
+  type: 'test'
+  ...
+# Subtest: Google Workspace add-on added-to-space event is recognized
+ok 6 - Google Workspace add-on added-to-space event is recognized
+  ---
+  duration_ms: 0.249352
+  type: 'test'
+  ...
+# Subtest: Google Workspace add-on responses use hostAppDataAction envelope
+ok 7 - Google Workspace add-on responses use hostAppDataAction envelope
+  ---
+  duration_ms: 1.155834
+  type: 'test'
+  ...
+# Subtest: Legacy Chat API events and responses remain supported
+ok 8 - Legacy Chat API events and responses remain supported
+  ---
+  duration_ms: 0.169493
+  type: 'test'
+  ...
+# Subtest: Google Chat messages are acknowledged immediately and queued for async processing
+ok 9 - Google Chat messages are acknowledged immediately and queued for async processing
+  ---
+  duration_ms: 19.44955
+  type: 'test'
+  ...
+# Subtest: Google Chat Pages endpoint enqueues jobs and does not wait synchronously for AI Horde
+ok 10 - Google Chat Pages endpoint enqueues jobs and does not wait synchronously for AI Horde
+  ---
+  duration_ms: 1.00591
+  type: 'test'
+  ...
+# Subtest: Google Chat async consumer reuses the encrypted AETHER AI profile without a second AI key
+ok 11 - Google Chat async consumer reuses the encrypted AETHER AI profile without a second AI key
+  ---
+  duration_ms: 0.203534
+  type: 'test'
+  ...
+# Subtest: AI Horde uses its native async chat route and persists the request ID before polling
+ok 12 - AI Horde uses its native async chat route and persists the request ID before polling
+  ---
+  duration_ms: 0.226738
+  type: 'test'
+  ...
+# Subtest: Async Google Chat replies use service-account app authentication and an idempotent requestId
+ok 13 - Async Google Chat replies use service-account app authentication and an idempotent requestId
+  ---
+  duration_ms: 0.149943
+  type: 'test'
+  ...
+# Subtest: Direct messages are answered without a Jarvis keyword; group spaces require mention or a thread
+ok 14 - Direct messages are answered without a Jarvis keyword; group spaces require mention or a thread
+  ---
+  duration_ms: 0.180099
+  type: 'test'
+  ...
+# Subtest: Google Chat AI profile uses the separate GOOGLE_DB binding and existing encryption key
+ok 15 - Google Chat AI profile uses the separate GOOGLE_DB binding and existing encryption key
+  ---
+  duration_ms: 0.089904
+  type: 'test'
+  ...
+# Subtest: AETHER syncs the selected cloud provider only for an owner session
+ok 16 - AETHER syncs the selected cloud provider only for an owner session
+  ---
+  duration_ms: 1.384405
+  type: 'test'
+  ...
+# Subtest: AI Horde remains an eligible active cloud provider in AETHER
+ok 17 - AI Horde remains an eligible active cloud provider in AETHER
+  ---
+  duration_ms: 0.153038
+  type: 'test'
+  ...
+# Subtest: AI Horde native chat request converts user text into the documented text content-part format
+ok 18 - AI Horde native chat request converts user text into the documented text content-part format
+  ---
+  duration_ms: 8.565666
+  type: 'test'
+  ...
+# Subtest: Google integration endpoints use GOOGLE_DB, not the main AETHER_DB
+ok 19 - Google integration endpoints use GOOGLE_DB, not the main AETHER_DB
+  ---
+  duration_ms: 4.593552
+  type: 'test'
+  ...
+# Subtest: Gmail OAuth state is signed, purpose-bound, and verifies
+ok 20 - Gmail OAuth state is signed, purpose-bound, and verifies
+  ---
+  duration_ms: 7.181321
+  type: 'test'
+  ...
+# Subtest: Gmail refresh token encryption round-trips and uses randomized ciphertext
+ok 21 - Gmail refresh token encryption round-trips and uses randomized ciphertext
+  ---
+  duration_ms: 4.479622
+  type: 'test'
+  ...
+# Subtest: Gmail same-origin guard accepts same-origin browser GET without Origin when Fetch Metadata confirms it
+ok 22 - Gmail same-origin guard accepts same-origin browser GET without Origin when Fetch Metadata confirms it
+  ---
+  duration_ms: 14.551014
+  type: 'test'
+  ...
+# Subtest: Gmail same-origin guard accepts a same-origin Referer fallback
+ok 23 - Gmail same-origin guard accepts a same-origin Referer fallback
+  ---
+  duration_ms: 0.262982
+  type: 'test'
+  ...
+# Subtest: Gmail same-origin guard rejects cross-origin requests
+ok 24 - Gmail same-origin guard rejects cross-origin requests
+  ---
+  duration_ms: 0.418785
+  type: 'test'
+  ...
+# Subtest: open palm is recognized
+ok 25 - open palm is recognized
+  ---
+  duration_ms: 1.014513
+  type: 'test'
+  ...
+# Subtest: thumbs up is recognized
+ok 26 - thumbs up is recognized
+  ---
+  duration_ms: 0.330943
+  type: 'test'
+  ...
+# Subtest: victory sign is recognized
+ok 27 - victory sign is recognized
+  ---
+  duration_ms: 0.165788
+  type: 'test'
+  ...
+# Subtest: thumb-index pinch is recognized when other fingers are relaxed
+ok 28 - thumb-index pinch is recognized when other fingers are relaxed
+  ---
+  duration_ms: 0.192817
+  type: 'test'
+  ...
+# Subtest: index pointing is recognized
+ok 29 - index pointing is recognized
+  ---
+  duration_ms: 0.118677
+  type: 'test'
+  ...
+# Subtest: closed fist is recognized
+ok 30 - closed fist is recognized
+  ---
+  duration_ms: 0.117576
+  type: 'test'
+  ...
+# Subtest: three extended fingers opens agent orchestrator
+ok 31 - three extended fingers opens agent orchestrator
+  ---
+  duration_ms: 0.102172
+  type: 'test'
+  ...
+# Subtest: four fingers with thumb folded opens vision
+ok 32 - four fingers with thumb folded opens vision
+  ---
+  duration_ms: 0.08696
+  type: 'test'
+  ...
+# Subtest: shaka gesture is recognized
+ok 33 - shaka gesture is recognized
+  ---
+  duration_ms: 0.251635
+  type: 'test'
+  ...
+# Subtest: rock horns gesture is recognized
+ok 34 - rock horns gesture is recognized
+  ---
+  duration_ms: 0.377743
+  type: 'test'
+  ...
+# Subtest: thumbs down is recognized
+ok 35 - thumbs down is recognized
+  ---
+  duration_ms: 0.181941
+  type: 'test'
+  ...
+# Subtest: ring finger only is recognized
+ok 36 - ring finger only is recognized
+  ---
+  duration_ms: 0.745492
+  type: 'test'
+  ...
+# Subtest: pinky only is recognized
+ok 37 - pinky only is recognized
+  ---
+  duration_ms: 0.169993
+  type: 'test'
+  ...
+# Subtest: letter L is recognized
+ok 38 - letter L is recognized
+  ---
+  duration_ms: 0.086309
+  type: 'test'
+  ...
+# FogSignal decoder smoke tests passed
+# Subtest: tests/morsechat-decoder-smoke.test.mjs
+ok 7 - tests/morsechat-decoder-smoke.test.mjs
+  ---
+  duration_ms: 87.464691
+  type: 'test'
+  ...
+# FogSignal live AudioWorklet smoke test passed
+# Subtest: tests/morsechat-worklet-smoke.test.mjs
+ok 8 - tests/morsechat-worklet-smoke.test.mjs
+  ---
+  duration_ms: 55.430649
+  type: 'test'
+  ...
+# Subtest: workspace API rejects a foreign origin
+ok 41 - workspace API rejects a foreign origin
+  ---
+  duration_ms: 23.841452
+  type: 'test'
+  ...
+# Subtest: workspace API rejects non-owner sessions
+ok 42 - workspace API rejects non-owner sessions
+  ---
+  duration_ms: 0.653394
+  type: 'test'
+  ...
+# Subtest: workspace API clearly requires D1
+ok 43 - workspace API clearly requires D1
+  ---
+  duration_ms: 2.905925
+  type: 'test'
+  ...
+# Subtest: owner can save and read a private memory record
+ok 44 - owner can save and read a private memory record
+  ---
+  duration_ms: 3.39245
+  type: 'test'
+  ...
+# Subtest: Vault rejects plaintext before it reaches D1
+ok 45 - Vault rejects plaintext before it reaches D1
+  ---
+  duration_ms: 1.613166
+  type: 'test'
+  ...
+# Subtest: Automation API rejects actions outside its allowlist
+ok 46 - Automation API rejects actions outside its allowlist
+  ---
+  duration_ms: 2.36633
+  type: 'test'
+  ...
+# Subtest: validly signed but different account cannot read owner workspace
+ok 47 - validly signed but different account cannot read owner workspace
+  ---
+  duration_ms: 1.813856
+  type: 'test'
+  ...
+# Subtest: Agent Orchestrator provider and state metadata persist in D1
+ok 48 - Agent Orchestrator provider and state metadata persist in D1
+  ---
+  duration_ms: 2.021675
+  type: 'test'
+  ...
+1..48
+# tests 48
+# suites 0
+# pass 48
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 659.33264
