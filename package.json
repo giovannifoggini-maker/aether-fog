@@ -1,9 +1,9 @@
 {
   "name": "aether-jarvis-foglabs",
-  "version": "5.26.4",
+  "version": "5.26.5",
   "private": true,
   "type": "module",
-  "description": "JARVIS PRIME with restored persistent camera hand tracking, global landmark overlay, CAD hand control and 10 new project engineering studios.",
+  "description": "JARVIS PRIME with repaired hand-tracking viewer bridge and opt-in local background object detection.",
   "scripts": {
     "check:python": "python -m py_compile server.py launcher.py stop.py morsechat_bridge.py",
     "test": "python -m unittest discover -s tests -v && node --test tests/*.test.mjs",

@@ -1,0 +1,186 @@
+    // The camera is always owned by one shared background stream. The modal is only
+    // a preview surface; closing it never tears down the tracking session.
+    const previewRequested=options.background===false||!!$('cameraModal')?.classList.contains('open');
+    const background=true;
+    if(cameraStream&&cameraBackgroundMode&&activeCameraVideo?.srcObject===cameraStream){
+      if(previewRequested)return showCameraPreview();
+      updateCameraPrivacyIndicator('CAMERA ATTIVA · TRACKING CONDIVISO');return true;
+    }
+    if(!navigator.mediaDevices?.getUserMedia){setCameraStatus('CAMERA NON DISPONIBILE: SERVE HTTPS O LOCALHOST E UN BROWSER COMPATIBILE.',true);return false;}
+    if(!window.isSecureContext&&!['localhost','127.0.0.1'].includes(location.hostname)){setCameraStatus('CONNESSIONE NON SICURA · APRI AETHER SU HTTPS O LOCALHOST PER ABILITARE LA CAMERA.',true);return false;}
+    if(cameraStream)stopCamera(false);else{visionLoop++;}
+    cameraBackgroundMode=background;window.__jarvisCameraBackground=background;const token=visionLoop;const startButton=$('cameraStart');if(startButton){startButton.disabled=true;startButton.textContent='AVVIO…';}
+    try{
+      if(background){
+        ensureBackgroundCameraElements();$('cameraModal')?.classList.remove('open');$('visionTrackHands').checked=true;$('visionGestureCommands').checked=true;$('visionTrackBody').checked=false;
+        updateCameraPrivacyIndicator('RICHIESTA PERMESSO CAMERA · SOLO TRACCIAMENTO LOCALE');
+      }
+      setCameraStatus('RICHIESTA ACCESSO ALLA VIDEOCAMERA…');
+      const preferred=options.facingMode||cameraFacing;let stream;
+      try{stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:preferred},width:{ideal:background?640:1280},height:{ideal:background?480:720},frameRate:{ideal:30,max:30}}});}
+      catch(firstError){const alternate=preferred==='environment'?'user':'environment';try{stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:alternate},width:{ideal:background?640:1280},height:{ideal:background?480:720},frameRate:{ideal:30,max:30}}});cameraFacing=alternate;}catch{throw firstError;}}
+      if(token!==visionLoop){stream.getTracks().forEach(track=>track.stop());return false;}
+      cameraStream=stream;window.__jarvisCameraActive=true;const video=background?ensureBackgroundCameraElements().video:$('visionVideo');activeCameraVideo=video;
+      if(background){$('visionImage').hidden=true;$('visionEmpty').hidden=true;video.hidden=false;}
+      else{$('visionImage').hidden=true;video.hidden=false;$('visionEmpty').hidden=true;hideCameraPrivacyIndicator();}
+      video.muted=true;video.playsInline=true;video.autoplay=true;video.srcObject=stream;
+      await video.play();await waitForCameraFrame(video);
+      for(const track of stream.getVideoTracks())track.addEventListener('ended',()=>{if(cameraStream===stream){stopCamera();setCameraStatus('VIDEOCAMERA DISCONNESSA · RIAVVIA CON IL COMANDO VOCALE.',true);}},{once:true});
+      let model=null,trackingReady=false;const wantHands=background||$('visionTrackHands').checked,wantBody=!background&&$('visionTrackBody').checked;
+      if(wantHands||wantBody){
+        setCameraStatus('CAMERA ATTIVA · PREPARAZIONE TRACKING MANI/CORPO…');
+        try{trackingReady=await loadPoseHandModels(wantHands,wantBody);if(!trackingReady)throw new Error('Nessun modello richiesto è pronto.');}
+        catch(trackingError){if(background)throw trackingError;setCameraStatus('TRACKING NON CARICATO · '+(trackingError?.message||trackingError),true);}
+      }
+      if(token!==visionLoop||cameraStream!==stream)return false;
+      let objectBusy=false,lastObject=0,lastTrack=0,lastTrackVideoTime=-1,lastTrackTimestamp=0;visionLastRun=0;
+      const tick=now=>{
+        if(token!==visionLoop||cameraStream!==stream)return;
+        const source=activeCameraVideo||video;
+        if(source?.readyState>=2&&source.videoWidth>=160&&source.videoHeight>=120&&source.currentTime!==lastTrackVideoTime&&now-lastTrack>=40&&((poseLandmarker&&$('visionTrackBody').checked)||(handLandmarker&&$('visionTrackHands').checked))){
+          lastTrack=now;lastTrackVideoTime=source.currentTime;const timestamp=Math.max(now,lastTrackTimestamp+1);lastTrackTimestamp=timestamp;
+          try{updatePoseHandTracking(source,timestamp);}catch(error){setCameraStatus('ERRORE TRACKING · '+String(error?.message||error),true);}
+        }
+        if(previewRequested&&$('cameraModal')?.classList.contains('open')&&model&&!objectBusy&&now-lastObject>=1200&&source?.readyState>=2){objectBusy=true;lastObject=now;model.detect(source,12,.48).then(predictions=>{if(token===visionLoop&&cameraStream===stream)drawVisionPredictions(source,predictions);}).catch(error=>{if(token===visionLoop)setCameraStatus('RILEVAMENTO OGGETTI NON RIUSCITO: '+String(error?.message||error),true);}).finally(()=>{objectBusy=false;});}
+        visionFrame=requestAnimationFrame(tick);
+      };
+      visionFrame=requestAnimationFrame(tick);
+      if(previewRequested){void getCocoModel().then(loaded=>{if(token===visionLoop&&cameraStream===stream)model=loaded;}).catch(modelError=>{if(token===visionLoop&&cameraStream===stream&&!trackingReady)setCameraStatus('CAMERA ATTIVA · MODELLI OGGETTI NON DISPONIBILI: '+(modelError?.message||modelError),true);});}
+      updateCameraPrivacyIndicator('CAMERA ATTIVA · TRACKING CONDIVISO · GESTI LOCALI');
+      setGestureStatus('PRONTO · MANI TRACCIATE SU TUTTE LE PAGINE · OK PER INVIARE · PINZA PER SELEZIONARE');
+      if(previewRequested)await showCameraPreview();
+      toast(previewRequested?'Videocamera attiva: chiudere l’anteprima non fermerà il tracking.':'Videocamera attivata. Tracking locale condiviso tra home e moduli.');
+      return true;
+    }catch(error){
+      if(token!==visionLoop)return false;stopCamera(false);
+      const name=error?.name||'';const message=name==='NotAllowedError'?'PERMESSO CAMERA NEGATO · ABILITALO NELLE IMPOSTAZIONI DEL BROWSER':name==='NotFoundError'?'NESSUNA VIDEOCAMERA TROVATA SUL DISPOSITIVO':name==='NotReadableError'?'VIDEOCAMERA OCCUPATA DA UN’ALTRA APPLICAZIONE':String(error?.message||error);
+      setCameraStatus(message,true);toast('Videocamera non disponibile: '+message);return false;
+    }finally{if(token===visionLoop&&startButton){startButton.disabled=false;startButton.textContent='AVVIA CAMERA';}}
+  }
+  let visionFrame=0;
+  function stopCamera(showStatus=true){
+    visionLoop++;if(visionFrame){cancelAnimationFrame(visionFrame);visionFrame=0;}
+    const active=cameraStream;cameraStream=null;window.__jarvisCameraActive=false;const stoppedDetail={hands:[],cameraActive:false,timestamp:performance.now()};try{window.dispatchEvent(new CustomEvent('jarvis:hand-landmarks',{detail:stoppedDetail}));}catch{}postHandLandmarksToPrimeViewer(stoppedDetail);cameraBackgroundMode=false;window.__jarvisCameraBackground=false;activeCameraVideo=null;
+    if(active)active.getTracks().forEach(track=>{try{track.stop();}catch{}});
+    const overlay=$('visionOverlay');if(overlay){const ctx=overlay.getContext('2d');ctx?.clearRect(0,0,overlay.width,overlay.height);overlay.style.width='0px';overlay.style.height='0px';}
+    if(globalHandOverlay){globalHandOverlay.style.display='none';globalHandOverlayCtx?.clearRect(0,0,globalHandOverlay.width,globalHandOverlay.height);}
+    lastPoseLandmarks=[];lastHandLandmarks=[];lastHandedness=[];smoothedHandLandmarks=[];lastVisionPredictions=[];okGestureSince=0;okGestureFrames=0;okGestureArmed=true;okGestureReleasedSince=0;gestureCandidate='';gestureCandidateSince=0;gestureCandidateFrames=0;gestureReleasedSince=0;gestureSwipeSamples=[];gestureArmed=true;
+    for(const video of [$('visionVideo'),backgroundGestureVideo])if(video){try{video.pause();video.srcObject=null;}catch{}}
+    hideCameraPrivacyIndicator();
+    if(showStatus)setCameraStatus('CAMERA FERMA · TRACKING E VIDEO INTERROTTI · ELABORAZIONE LOCALE');
+  }
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&cameraStream&&cameraBackgroundMode)updateCameraPrivacyIndicator('CAMERA ATTIVA · TRACKING RIPRESO');});
+  window.addEventListener('pagehide',()=>{if(cameraStream)stopCamera(false);});
+  // ---------------- LIVE VOICE TRANSLATION ----------------
+  let translationRecognition=null,translationActive=false,translationBusy=false,translationPending=0,translationQueue=Promise.resolve(),translationSequence=0;
+  const translationLanguageNames={'it-IT':'Italian','en-US':'English','es-ES':'Spanish','fr-FR':'French','de-DE':'German','pt-PT':'Portuguese','ja-JP':'Japanese','zh-CN':'Chinese (Mandarin)','ar-SA':'Arabic'};
+  function translationStatus(text,error=false){$('translateStatus').textContent=text;$('translateStatus').style.borderLeftColor=error?'#ff5c3a':'#ffad32';}
+  async function translateSentence(sourceText){
+    const source=$('translateSource').value,target=$('translateTarget').value;
+    if(source===target){$('translateResult').textContent=sourceText;return sourceText;}
+    const seq=++translationSequence;
+    translationStatus('TRADUZIONE IN CORSO · '+translationLanguageNames[source]+' → '+translationLanguageNames[target]);
+    const result=await browserCompletion([
+      {role:'system',content:'Traduci fedelmente il testo ricevuto dalla lingua '+translationLanguageNames[source]+' alla lingua '+translationLanguageNames[target]+'. Restituisci soltanto la traduzione, senza note, virgolette o spiegazioni. Mantieni nomi propri, numeri e significato.'},
+      {role:'user',content:sourceText}
+    ],{focusLevel:'rapid',maxTokens:260});
+    const translated=String(result||'').trim();
+    if(!translated)throw new Error('Il motore AI non ha restituito una traduzione.');
+    if(seq===translationSequence)$('translateResult').textContent=translated;
+    return translated;
+  }
+  async function speakTranslation(text,lang){
+    const generation=++voiceGeneration;
+    if(!('speechSynthesis'in window)){translationStatus('SINTESI VOCALE NON DISPONIBILE',true);return;}
+    const synth=window.speechSynthesis;synth.cancel();synth.resume();
+    const utterance=new SpeechSynthesisUtterance(text);utterance.lang=lang;utterance.rate=1.02;utterance.pitch=.98;utterance.volume=getVoiceSettings().volume;
+    const voices=synth.getVoices(),prefix=lang.split('-')[0].toLowerCase();
+    const voice=voices.filter(v=>(v.lang||'').toLowerCase().startsWith(prefix)).sort((a,b)=>voiceQualityScore(b)-voiceQualityScore(a))[0];if(voice)utterance.voice=voice;
+    await new Promise(resolve=>{let settled=false;const finish=()=>{if(settled)return;settled=true;clearTimeout(watchdog);resolve();};let watchdog=setTimeout(()=>{synth.cancel();finish();},30000);utterance.onstart=()=>translationStatus('TRADUZIONE VOCALE · '+lang.toUpperCase());utterance.onend=finish;utterance.onerror=finish;synth.speak(utterance);});
+  }
+  function queueTranslation(text){
+    const cleaned=String(text||'').replace(/\s+/g,' ').trim();if(!cleaned)return;
+    $('translateOriginal').textContent=($('translateOriginal').textContent==='In attesa di una frase…'?'':$('translateOriginal').textContent+'\n')+cleaned;
+    translationPending++;translationBusy=true;try{translationRecognition?.stop();}catch{}
+    translationQueue=translationQueue.then(async()=>{
+      try{const translated=await translateSentence(cleaned);if(translationActive){const lang=$('translateTarget').value;await speakTranslation(translated,lang);}}
+      catch(error){translationStatus('ERRORE · '+error.message,true);toast(error.message);}
+      finally{translationPending=Math.max(0,translationPending-1);if(translationPending===0){translationBusy=false;if(translationActive){translationStatus('ASCOLTO ATTIVO · IN ATTESA DELLA PROSSIMA FRASE');try{translationRecognition?.start();}catch{}}}}
+    });
+  }
+  function startTranslation(){
+    const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+    if(!SR){translationStatus('RICONOSCIMENTO VOCALE NON SUPPORTATO · USA CHROME O EDGE',true);toast('Il browser non supporta SpeechRecognition.');return;}
+    if($('translateSource').value===$('translateTarget').value){toast('Scegli due lingue diverse.');return;}
+    stopTranslation(false,false);
+    if(enabled){pausedForReply=true;clearRecognitionRestart();clearRecognitionWatchdog();try{recognition?.stop();}catch{}}
+    try{
+      translationRecognition=new SR();translationRecognition.lang=$('translateSource').value;translationRecognition.continuous=true;translationRecognition.interimResults=true;translationRecognition.maxAlternatives=1;
+      translationRecognition.onstart=()=>{translationActive=true;$('translateStart').disabled=true;$('translateStop').disabled=false;translationStatus('ASCOLTO ATTIVO · PARLA CON FRASI NATURALI');};
+      translationRecognition.onresult=event=>{for(let i=event.resultIndex;i<event.results.length;i++){const result=event.results[i];const transcript=(result[0]?.transcript||'').trim();if(!transcript)continue;if(result.isFinal){const command=transcript.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[.!?]/g,'').trim();if(/^(?:ferma|stop|interrompi|basta) (?:la )?traduzione$|^(?:stop|ferma) translating$/.test(command)){stopTranslation(true,true);toast('Traduzione vocale fermata.');return;}queueTranslation(transcript);}}};
+      translationRecognition.onerror=event=>{if(event.error==='not-allowed'||event.error==='service-not-allowed'){translationStatus('MICROFONO NEGATO · ABILITA IL PERMESSO DEL BROWSER',true);stopTranslation(false);}else if(event.error!=='no-speech'&&event.error!=='aborted'){translationStatus('RICONOSCIMENTO: '+event.error,true);}};
+      translationRecognition.onend=()=>{if(translationActive&&!translationBusy){setTimeout(()=>{if(translationActive&&!translationBusy)try{translationRecognition.start();}catch{}},180);}};
+      translationRecognition.start();
+    }catch(error){stopTranslation(false);translationStatus('AVVIO NON RIUSCITO · '+error.message,true);}
+  }
+  function stopTranslation(closeModal=true,resumeAssistant=true){
+    translationActive=false;translationBusy=false;translationPending=0;translationSequence++;try{translationRecognition?.stop();}catch{}translationRecognition=null;
+    if('speechSynthesis'in window)window.speechSynthesis.cancel();stopNativeTts();
+    $('translateStart').disabled=false;$('translateStop').disabled=true;
+    if(closeModal)$('translateModal').classList.remove('open');
+    translationStatus('TRADUZIONE FERMA · PREMI AVVIA ASCOLTO PER RIPRENDERE');
+    if(resumeAssistant&&enabled){pausedForReply=false;resumeWake();}
+  }
+
+  $('cameraBtn').addEventListener('click',()=>{$('cameraModal').classList.add('open');if(cameraBackgroundMode&&cameraStream)void showCameraPreview();});
+  $('translateBtn').addEventListener('click',()=>$('translateModal').classList.add('open'));
+  $('translateClose').addEventListener('click',stopTranslation);
+  $('translateModal').addEventListener('click',e=>{if(e.target===$('translateModal'))stopTranslation();});
+  $('translateStart').addEventListener('click',startTranslation);
+  $('translateStop').addEventListener('click',stopTranslation);
+  $('translateClear').addEventListener('click',()=>{$('translateOriginal').textContent='In attesa di una frase…';$('translateResult').textContent='La traduzione apparirà qui.';});
+  $('cameraClose').addEventListener('click',()=>{$('cameraModal').classList.remove('open');hideCameraPreview();renderGlobalHandOverlay(lastHandLandmarks);});
+  $('cameraModal').addEventListener('click',e=>{if(e.target===$('cameraModal')){$('cameraModal').classList.remove('open');hideCameraPreview();renderGlobalHandOverlay(lastHandLandmarks);}});
+  $('cameraStart').addEventListener('click',async()=>{const started=await startCamera({background:true,facingMode:cameraFacing});if(started)await showCameraPreview();});
+  $('visionTrackHands').addEventListener('change',async()=>{lastHandLandmarks=[];if(!$('visionTrackHands').checked&&$('visionGestureCommands').checked){$('visionGestureCommands').checked=false;setGestureStatus('COMANDI DISATTIVATI · IL TRACKING MANI È SPENTO');}if(cameraStream&&$('visionTrackHands').checked){try{await loadPoseHandModels(true,false);setCameraStatus('TRACCIAMENTO MANI ATTIVATO · ELABORAZIONE LOCALE');}catch(error){setCameraStatus('MODELLO MANI NON DISPONIBILE · '+(error?.message||error),true);}}renderVisionOverlay($('visionVideo'));});
+  $('visionGestureCommands').addEventListener('change',async()=>{
+    gestureCandidate='';gestureCandidateSince=0;gestureCandidateFrames=0;gestureReleasedSince=0;gestureArmed=true;
+    if(!$('visionGestureCommands').checked){setGestureStatus('COMANDI MANUALI DISATTIVATI · IL TRACKING CONTINUA NORMALMENTE');return;}
+    $('visionTrackHands').checked=true;
+    setGestureStatus('CARICAMENTO RICONOSCIMENTO GESTI…');
+    try{if(cameraStream)await loadPoseHandModels(true,false);setGestureStatus(cameraStream?'PRONTO · MOSTRA UN GESTO E MANTIENILO PER 0,7 SECONDI':'GESTI ABILITATI · ORA AVVIA LA CAMERA');}
+    catch(error){$('visionGestureCommands').checked=false;setGestureStatus('GESTI NON DISPONIBILI · '+String(error?.message||error),'error');}
+  });
+  $('visionTrackBody').addEventListener('change',async()=>{lastPoseLandmarks=[];if(cameraStream&&$('visionTrackBody').checked){try{await loadPoseHandModels(false,true);setCameraStatus('TRACCIAMENTO CORPO ATTIVATO · ELABORAZIONE LOCALE');}catch(error){setCameraStatus('MODELLO CORPO NON DISPONIBILE · '+(error?.message||error),true);}}renderVisionOverlay($('visionVideo'));});
+  $('visionModelsRefresh').addEventListener('click',()=>{void loadVisionModelChoices(true).catch(error=>toast(error.message));});
+  $('visionAnalyzeAI').addEventListener('click',()=>{void analyzeCameraWithAI();});
+  $('cameraStop').addEventListener('click',stopCamera);
+  $('cameraSwitch').addEventListener('click',async()=>{cameraFacing=cameraFacing==='environment'?'user':'environment';if(cameraStream)stopCamera(false);const started=await startCamera({background:true,facingMode:cameraFacing});if(started)await showCameraPreview();});
+  $('visionFile').addEventListener('change',async e=>{
+    const file=e.target.files?.[0];e.target.value='';if(!file)return;
+    if(!file.type.startsWith('image/')){toast('Scegli un file immagine.');return;}
+    if(!cameraBackgroundMode)stopCamera();if(visionObjectUrl)URL.revokeObjectURL(visionObjectUrl);visionObjectUrl=URL.createObjectURL(file);
+    const img=$('visionImage');img.onload=async()=>{img.hidden=false;$('visionVideo').hidden=true;$('visionEmpty').hidden=true;try{await analyseVisionSource(img);}catch(error){setCameraStatus(error.message,true);}};img.src=visionObjectUrl;
+  });
+  $('visionEstimate').addEventListener('click',()=>{
+    if(!lastDetections.length){toast('Prima rileva almeno un oggetto.');return;}
+    const labels=lastDetections.map(x=>x.label+' ('+Math.round(x.score*100)+'%)').join(', ');
+    const details=$('visionDetails').value.trim()||'Nessun dettaglio aggiuntivo fornito.';
+    const prompt='Aiutami a valutare in modo orientativo l’oggetto rilevato da un classificatore locale. Categorie rilevate: '+labels+'. Dettagli inseriti dall’utente: '+details+'. IMPORTANTE: non hai ricevuto la foto o il video, solo etichette generiche e confidenze; non affermare di aver visto l’immagine, non inventare marca, modello, età o condizioni. Se non ci sono elementi sufficienti, spiega quali dettagli mancano. Se proponi una fascia economica, marcala come stima molto approssimativa non verificata e non come prezzo di mercato o perizia. Rispondi in italiano, distinguendo ciò che è rilevato da ciò che è ipotizzato.';
+    $('cameraModal').classList.remove('open');if(!cameraBackgroundMode)stopCamera();sendToAI(prompt,false);
+  });
+
+  // ---------------- ADVANCED LOCAL UTILITIES ----------------
+  $('toolsBtn').addEventListener('click',()=>{$('toolsModal').classList.add('open');void refreshHardwareStatus();});
+  $('toolsClose').addEventListener('click',()=>$('toolsModal').classList.remove('open'));
+  $('toolsModal').addEventListener('click',e=>{if(e.target===$('toolsModal'))$('toolsModal').classList.remove('open');});
+  function safeCalculate(expression){
+    const source=String(expression||'').replace(/,/g,'.').replace(/\s+/g,'');let pos=0;
+    const peek=()=>source[pos]||'';const eat=c=>{if(peek()===c){pos++;return true;}return false;};
+    function primary(){
+      if(eat('+'))return primary();if(eat('-'))return -primary();
+      if(eat('(')){const v=expr();if(!eat(')'))throw new Error('Parentesi non chiusa.');return v;}
+      const fn=source.slice(pos).match(/^(sqrt|abs|round|sin|cos|tan|log|ln)(?=\()/i);
+      if(fn){pos+=fn[0].length;if(!eat('('))throw new Error('Funzione non valida.');const arg=expr();if(!eat(')'))throw new Error('Parentesi non chiusa.');const f=fn[1].toLowerCase();const v=({sqrt:Math.sqrt,abs:Math.abs,round:Math.round,sin:x=>Math.sin(x*Math.PI/180),cos:x=>Math.cos(x*Math.PI/180),tan:x=>Math.tan(x*Math.PI/180),log:Math.log10,ln:Math.log})[f](arg);if(!Number.isFinite(v))throw new Error('Risultato non definito.');return v;}
+      const n=source.slice(pos).match(/^(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?/i);if(!n)throw new Error('Espressione non valida vicino a: '+source.slice(pos,10));pos+=n[0].length;return Number(n[0]);
+    }

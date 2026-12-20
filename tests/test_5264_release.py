@@ -32,7 +32,10 @@ class Release5264Tests(unittest.TestCase):
 
     def test_hand_events_remain_available_to_prime_and_3d_viewer(self):
         self.assertIn("new CustomEvent('jarvis:hand-landmarks'", self.html)
-        self.assertIn('postHandLandmarksToPrimeViewer(handDetail)', self.html)
+        self.assertIn("new CustomEvent('jarvis:hand-landmarks'", self.html)
+        self.assertIn('window.__jarvisHandLandmarksSnapshot=handDetail', self.html)
+        self.assertIn("window.addEventListener('jarvis:hand-landmarks'", self.html)
+        self.assertIn('postHandLandmarksToPrimeViewer(window.__jarvisHandLandmarksSnapshot', self.html)
         self.assertIn('detectForVideo(video,timestamp)', self.html)
 
     def test_ten_new_modules_are_unique_and_have_workspaces(self):
@@ -67,8 +70,8 @@ class Release5264Tests(unittest.TestCase):
 
     def test_project_studio_loaded_after_toolbench_and_public_mirrored(self):
         self.assertIn('/prime-project-studio.js?v=5264', self.html)
-        self.assertIn('5.26.4', (ROOT/'sw.js').read_text(encoding='utf-8'))
-        self.assertIn('5.26.4', (ROOT/'manifest.webmanifest').read_text(encoding='utf-8'))
+        self.assertIn('5.26.5', (ROOT/'sw.js').read_text(encoding='utf-8'))
+        self.assertIn('5.26.5', (ROOT/'manifest.webmanifest').read_text(encoding='utf-8'))
         self.assertEqual(self.html, (ROOT/'public/index.html').read_text(encoding='utf-8'))
         self.assertEqual(self.studio, (ROOT/'public/prime-project-studio.js').read_text(encoding='utf-8'))
         self.assertEqual((ROOT/'prime-professional-tools.js').read_bytes(), (ROOT/'public/prime-professional-tools.js').read_bytes())

@@ -1,0 +1,541 @@
+      const glow=ctx.createRadialGradient(0,0,scale*.015,0,0,scale*.92);
+      glow.addColorStop(0,`rgba(${rgb},${.22+audioLevel*.045})`);glow.addColorStop(.14,`rgba(${rgb},.13)`);glow.addColorStop(.48,`rgba(${rgb},.045)`);glow.addColorStop(.82,`rgba(${rgb},.009)`);glow.addColorStop(1,'rgba(0,0,0,0)');
+      ctx.fillStyle=glow;ctx.beginPath();ctx.arc(0,0,scale*1.08*pulse,0,Math.PI*2);ctx.fill();
+      const yaw=t*.30,pitch=.24+Math.sin(t*.19)*.07;
+      const rotation={cy:Math.cos(yaw),sy:Math.sin(yaw),cp:Math.cos(pitch),sp:Math.sin(pitch)};
+      // Interior plasma dust: gives the sphere a filled, energetic center instead of an empty wire cage.
+      innerBucketCounts.fill(0);
+      for(const p of reactorInnerParticles){
+        const swell=1+Math.sin(t*1.25+p.phase)*.012+audioLevel*.012;
+        const q=projectSpherePoint(p.x*swell,p.y*swell,p.z*swell,scale,rotation);
+        const front=(q.depth+1)*.5,twinkle=.62+.38*(.5+.5*Math.sin(t*1.8+p.phase));
+        const alpha=(.095+front*.30)*twinkle*(.78+p.heat*.20),bucket=Math.max(0,Math.min(3,Math.floor(alpha*4)));
+        const offset=innerBucketCounts[bucket]++*3,buffer=innerBuckets[bucket];buffer[offset]=q.x;buffer[offset+1]=q.y;buffer[offset+2]=p.size*(.65+front*.38);
+      }
+      for(let b=0;b<innerBuckets.length;b++){
+        const buffer=innerBuckets[b],count=innerBucketCounts[b];if(!count)continue;
+        ctx.beginPath();for(let i=0;i<count;i++){const j=i*3,r=buffer[j+2];ctx.moveTo(buffer[j]+r,buffer[j+1]);ctx.arc(buffer[j],buffer[j+1],r,0,Math.PI*2);}
+        ctx.fillStyle=`rgba(${rgb},${.10+b*.075})`;ctx.fill();
+      }
+      // Eight soft orbital strings wrap the spherical body on tilted planes.
+      for(const f of reactorFilaments)drawString(f,scale,t,rgb,audioLevel,rotation);
+      // Dense spherical skin, projected and depth-shaded to make the central ball unmistakable.
+      shellBucketCounts.fill(0);
+      for(const p of reactorParticles){
+        const swell=1+Math.sin(t*1.25+p.phase)*.008+audioLevel*.01;
+        const q=projectSpherePoint(p.x*swell,p.y*swell,p.z*swell,scale,rotation);
+        const front=(q.depth+1)*.5,twinkle=.68+.32*(.5+.5*Math.sin(t*(1.55+p.heat*.8)+p.phase));
+        const alpha=Math.max(.075,(.14+front*.43)*twinkle*p.twinkle),size=p.size*(.58+front*.68),bucket=Math.max(0,Math.min(3,Math.floor(alpha*4)));
+        const offset=shellBucketCounts[bucket]++*3,buffer=shellBuckets[bucket];buffer[offset]=q.x;buffer[offset+1]=q.y;buffer[offset+2]=size;
+      }
+      for(let b=0;b<shellBuckets.length;b++){
+        const buffer=shellBuckets[b],count=shellBucketCounts[b];if(!count)continue;
+        ctx.beginPath();for(let i=0;i<count;i++){const j=i*3,r=buffer[j+2];ctx.moveTo(buffer[j]+r,buffer[j+1]);ctx.arc(buffer[j],buffer[j+1],r,0,Math.PI*2);}
+        ctx.fillStyle=`rgba(${rgb},${.13+b*.085})`;ctx.fill();
+      }
+      // Loose sparks orbit outside the sphere and leave short luminous trails.
+      for(const spark of reactorSparks){
+        const a=spark.angle+t*spark.speed,rr=spark.radius+Math.sin(t*1.4+spark.phase)*.022;
+        const x=Math.cos(a)*scale*rr,y=Math.sin(a)*scale*rr*.86;
+        const flicker=.38+.62*(.5+.5*Math.sin(t*1.9+spark.phase)),alpha=flicker*(.095+audioLevel*.065);
+        ctx.fillStyle=`rgba(${rgb},${alpha})`;ctx.shadowBlur=0;
+        ctx.beginPath();ctx.arc(x,y,spark.size,0,Math.PI*2);ctx.fill();
+        if(spark.tail){ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-Math.sin(a)*spark.tail,y+Math.cos(a)*spark.tail);ctx.strokeStyle=`rgba(255,207,143,${alpha*.65})`;ctx.lineWidth=.7;ctx.stroke();}
+      }
+      // A restrained inner gyroscope around the softly lit nucleus.
+      ctx.shadowBlur=0;
+      for(let i=0;i<3;i++){
+        ctx.save();ctx.rotate(t*(i%2?-.38:.31)+i*1.23);ctx.scale(1,.34+i*.115);ctx.beginPath();
+        ctx.ellipse(0,0,scale*(.115+i*.055),scale*(.07+i*.025),0,.1+i*.7,.1+i*.7+Math.PI*(.85+(i%2)*.72));
+        ctx.strokeStyle=`rgba(218,${170+i*7},${105+i*6},${.18+i*.025+audioLevel*.025})`;ctx.lineWidth=i===0?1.05:.58;ctx.shadowBlur=0;ctx.stroke();ctx.restore();
+      }
+      const coreGlow=ctx.createRadialGradient(-scale*.018,-scale*.024,scale*.002,0,0,scale*.255);
+      coreGlow.addColorStop(0,'rgba(242,218,176,.76)');coreGlow.addColorStop(.028,`rgba(${rgb},.72)`);coreGlow.addColorStop(.12,`rgba(${rgb},.42)`);coreGlow.addColorStop(.34,`rgba(${rgb},.16)`);coreGlow.addColorStop(1,'rgba(0,0,0,0)');
+      ctx.fillStyle=coreGlow;ctx.beginPath();ctx.arc(0,0,scale*.26*(1+audioLevel*.10),0,Math.PI*2);ctx.fill();
+      ctx.fillStyle='rgba(238,211,164,.74)';ctx.shadowBlur=0;ctx.beginPath();ctx.arc(0,0,Math.max(1.3,scale*.009),0,Math.PI*2);ctx.fill();
+      ctx.restore();ctx.globalCompositeOperation='source-over';ctx.shadowBlur=0;ctx.globalAlpha=1;
+      if(updateUi)barEls.forEach((bar,i)=>{const v=audioData?audioData[Math.min(audioData.length-1,Math.floor(i/audioData.length*audioData.length*2))]/255:audioLevel*(.3+.7*Math.abs(Math.sin(t*2+i*.55)));bar.style.height=(8+v*72)+'%';});
+    }
+    document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelAnimationFrame(rendererRaf);rendererRaf=0;}else if(!rendererRaf){rendererRaf=requestAnimationFrame(draw);}});
+    rendererRaf=requestAnimationFrame(draw);
+  }
+
+  // ---------------- AETHER MEDIA PLAYER ----------------
+  const musicState={items:[],index:-1,urls:[]};
+  function renderPlaylist(){
+    const list=$('musicPlaylist');list.innerHTML='';
+    musicState.items.forEach((file,index)=>{const li=document.createElement('li');li.textContent=(index+1)+'. '+file.name+' · '+(file.size/1048576).toFixed(1)+' MB';li.classList.toggle('active',index===musicState.index);li.addEventListener('click',()=>playTrack(index));list.appendChild(li);});
+    $('trackMeta').textContent=musicState.items.length+' BRANI IN CODA · FILE SOLO LOCALI';
+  }
+  function playTrack(index){
+    if(index<0||index>=musicState.items.length)return;
+    musicState.index=index;
+    const file=musicState.items[index];
+    if($('musicAudio').src)URL.revokeObjectURL($('musicAudio').src);
+    $('musicAudio').src=URL.createObjectURL(file);$('trackName').textContent=file.name;
+    $('musicAudio').play().then(()=>{$('musicPlay').textContent='IN RIPRODUZIONE';}).catch(()=>toast('Premi Play per avviare il brano.'));
+    renderPlaylist();
+  }
+  $('mediaBtn').addEventListener('click',()=>$('mediaModal').classList.add('open'));
+  $('mediaClose').addEventListener('click',()=>$('mediaModal').classList.remove('open'));
+  $('mediaModal').addEventListener('click',e=>{if(e.target===$('mediaModal'))$('mediaModal').classList.remove('open');});
+  $('musicFiles').addEventListener('change',e=>{const files=[...(e.target.files||[])].filter(f=>f.type.startsWith('audio/'));if(!files.length)return;musicState.items.push(...files);if(musicState.index<0)playTrack(0);else renderPlaylist();toast(files.length+' brani aggiunti alla coda locale.');e.target.value='';});
+  $('musicPlay').addEventListener('click',async()=>{const audio=$('musicAudio');if(!audio.src){toast('Scegli prima uno o più file audio.');return;}if(audio.paused){try{await audio.play();$('musicPlay').textContent='IN RIPRODUZIONE';}catch{toast('Il browser non ha potuto avviare il file audio.');}}else{audio.pause();$('musicPlay').textContent='RIPRODUCI';}});
+  $('musicAudio').addEventListener('ended',()=>{if(musicState.index+1<musicState.items.length)playTrack(musicState.index+1);else $('musicPlay').textContent='RIPRODUCI';});
+  $('musicAudio').addEventListener('pause',()=>{if($('musicAudio').src)$('musicPlay').textContent='RIPRODUCI';});
+  $('musicPrev').addEventListener('click',()=>playTrack(Math.max(0,musicState.index-1)));
+  $('musicNext').addEventListener('click',()=>playTrack(Math.min(musicState.items.length-1,musicState.index+1)));
+  $('musicClear').addEventListener('click',()=>{const audio=$('musicAudio');audio.pause();if(audio.src)URL.revokeObjectURL(audio.src);audio.removeAttribute('src');audio.load();musicState.items=[];musicState.index=-1;$('trackName').textContent='Nessun brano selezionato';$('trackMeta').textContent='SCEGLI FILE AUDIO DAL DISPOSITIVO';renderPlaylist();});
+
+  // ---------------- LOCAL OBJECT DETECTION ----------------
+  let cocoModel=null, cameraStream=null, cameraFacing='environment', visionLoop=0, visionLastRun=0, lastDetections=[];
+  let poseLandmarker=null, handLandmarker=null, poseHandModelsPromise=null, lastPoseLandmarks=[], lastHandLandmarks=[], lastHandedness=[], lastVisionPredictions=[];
+  let visionObjectUrl='',cameraBackgroundMode=false,activeCameraVideo=null,backgroundGestureVideo=null,cameraPrivacyIndicator=null,cameraPrivacyText=null,airPointerElement=null,airPointerTarget=null,airPinchSince=0,airPinchTriggered=false,globalHandOverlay=null,globalHandOverlayCtx=null,globalHandOverlayResizeBound=false;
+  let gestureSwipeSamples=[],backgroundModuleIndex=-1,backgroundNavigationBusy=false;
+  function ensureBackgroundCameraElements(){
+    if(!backgroundGestureVideo){backgroundGestureVideo=document.createElement('video');backgroundGestureVideo.id='jarvisBackgroundGestureVideo';backgroundGestureVideo.autoplay=true;backgroundGestureVideo.muted=true;backgroundGestureVideo.playsInline=true;backgroundGestureVideo.setAttribute('aria-hidden','true');backgroundGestureVideo.tabIndex=-1;backgroundGestureVideo.style.cssText='position:fixed;right:2px;bottom:2px;width:320px;height:240px;opacity:.001;pointer-events:none;z-index:1;object-fit:cover;display:block;';document.body.appendChild(backgroundGestureVideo);}
+    if(!cameraPrivacyIndicator){
+      cameraPrivacyIndicator=document.createElement('div');cameraPrivacyIndicator.id='jarvisCameraPrivacyIndicator';cameraPrivacyIndicator.className='camera-privacy-indicator';cameraPrivacyIndicator.hidden=true;cameraPrivacyIndicator.setAttribute('role','status');cameraPrivacyIndicator.setAttribute('aria-live','polite');
+      const led=document.createElement('span');led.className='camera-privacy-led';led.setAttribute('aria-hidden','true');
+      cameraPrivacyText=document.createElement('span');cameraPrivacyText.className='camera-privacy-text';cameraPrivacyText.textContent='CAMERA ATTIVA · GESTI LOCALI';
+      const stop=document.createElement('button');stop.type='button';stop.className='camera-privacy-stop';stop.textContent='SPEGNI';stop.setAttribute('aria-label','Spegni videocamera e tracciamento');stop.addEventListener('click',()=>{stopCamera();toast('Videocamera disattivata.');});
+      cameraPrivacyIndicator.append(led,cameraPrivacyText,stop);document.body.appendChild(cameraPrivacyIndicator);
+    }
+    if(!airPointerElement){airPointerElement=document.createElement('div');airPointerElement.id='jarvisAirPointer';airPointerElement.className='air-pointer';airPointerElement.setAttribute('aria-hidden','true');document.body.appendChild(airPointerElement);}
+    if(!globalHandOverlay){globalHandOverlay=document.createElement('canvas');globalHandOverlay.id='jarvisGlobalHandOverlay';globalHandOverlay.setAttribute('aria-hidden','true');globalHandOverlay.style.cssText='position:fixed;inset:0;width:100vw;height:100vh;z-index:20008;pointer-events:none;display:none;';document.body.appendChild(globalHandOverlay);globalHandOverlayCtx=globalHandOverlay.getContext('2d',{alpha:true});}
+    if(!globalHandOverlayResizeBound){globalHandOverlayResizeBound=true;window.addEventListener('resize',resizeGlobalHandOverlay,{passive:true});}
+    return {video:backgroundGestureVideo,indicator:cameraPrivacyIndicator,pointer:airPointerElement,overlay:globalHandOverlay};
+  }
+  function updateCameraPrivacyIndicator(message='CAMERA ATTIVA · GESTI LOCALI'){
+    if(!cameraBackgroundMode)return;ensureBackgroundCameraElements();cameraPrivacyIndicator.hidden=false;
+    const next=String(message||'CAMERA ATTIVA · GESTI LOCALI').slice(0,90);
+    if(cameraPrivacyText.textContent!==next)cameraPrivacyText.textContent=next;
+  }
+  function hideCameraPrivacyIndicator(){if(cameraPrivacyIndicator)cameraPrivacyIndicator.hidden=true;if(airPointerElement){airPointerElement.classList.remove('active','pinch');airPointerElement.style.transform='translate3d(-100px,-100px,0)';}if(airPointerTarget){airPointerTarget.classList.remove('air-pointer-hover');airPointerTarget=null;}airPinchSince=0;airPinchTriggered=false;gestureSwipeSamples=[];}
+  const objectNames={person:'persona (non identificata)',bicycle:'bicicletta',car:'automobile',motorcycle:'moto',airplane:'aereo',bus:'autobus',train:'treno',truck:'camion',boat:'barca',traffic_light:'semaforo',fire_hydrant:'idrante',stop_sign:'segnale di stop',parking_meter:'parcometro',bench:'panchina',bird:'uccello',cat:'gatto',dog:'cane',horse:'cavallo',sheep:'pecora',cow:'mucca',elephant:'elefante',bear:'orso',zebra:'zebra',giraffe:'giraffa',backpack:'zaino',umbrella:'ombrello',handbag:'borsa',tie:'cravatta',suitcase:'valigia',frisbee:'frisbee',skis:'sci',snowboard:'snowboard',sports_ball:'palla',kite:'aquilone',baseball_bat:'mazza da baseball',baseball_glove:'guantone',skateboard:'skateboard',surfboard:'tavola da surf',tennis_racket:'racchetta da tennis',bottle:'bottiglia',wine_glass:'bicchiere',cup:'tazza',fork:'forchetta',knife:'coltello',spoon:'cucchiaio',bowl:'ciotola',banana:'banana',apple:'mela',sandwich:'panino',orange:'arancia',broccoli:'broccoli',carrot:'carota',hot_dog:'hot dog',pizza:'pizza',donut:'ciambella',cake:'torta',chair:'sedia',couch:'divano',potted_plant:'pianta in vaso',bed:'letto',dining_table:'tavolo',toilet:'sanitario',tv:'televisore',laptop:'computer portatile',mouse:'mouse',remote:'telecomando',keyboard:'tastiera',cell_phone:'telefono',microwave:'microonde',oven:'forno',toaster:'tostapane',sink:'lavandino',refrigerator:'frigorifero',book:'libro',clock:'orologio',vase:'vaso',scissors:'forbici',teddy_bear:'orsacchiotto',hair_drier:'asciugacapelli',toothbrush:'spazzolino'};
+  function setCameraStatus(text,isError=false){const value=String(text||'');const status=$('cameraStatus');if(status&&status.textContent!==value)status.textContent=value;if(status)status.style.borderLeftColor=isError?'#ff5c3a':'#ffad32';if(cameraBackgroundMode&&cameraStream){const badge=(isError?'ATTENZIONE · ':'')+'CAMERA ATTIVA · '+value.replace(/\s+/g,' ').slice(0,62);if(cameraPrivacyText?.textContent!==badge)updateCameraPrivacyIndicator(badge);}}
+  const visionScriptLoads=new Map();
+  function loadScriptOnce(src,id){
+    if((id==='aether-tfjs'&&window.tf)||(id==='aether-coco-ssd'&&window.cocoSsd))return Promise.resolve();
+    if(visionScriptLoads.has(id))return visionScriptLoads.get(id);
+    const existing=document.getElementById(id);if(existing)existing.remove();
+    const task=new Promise((resolve,reject)=>{
+      const script=document.createElement('script');script.src=src;script.id=id;script.async=true;
+      const timeout=setTimeout(()=>{script.remove();reject(new Error('Timeout durante il caricamento del modulo di visione. Controlla la connessione e riprova.'));},20000);
+      script.onload=()=>{clearTimeout(timeout);script.dataset.loaded='true';resolve();};
+      script.onerror=()=>{clearTimeout(timeout);script.remove();reject(new Error('Non riesco a caricare il modulo di visione. Controlla la connessione Internet e riprova.'));};
+      document.head.appendChild(script);
+    });
+    visionScriptLoads.set(id,task);
+    task.catch(()=>visionScriptLoads.delete(id));
+    return task;
+  }
+  async function getCocoModel(){
+    if(cocoModel)return cocoModel;
+    setCameraStatus('CARICAMENTO RICONOSCIMENTO OGGETTI · PRIMO AVVIO…');
+    await loadScriptOnce('https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js','aether-tfjs');
+    await loadScriptOnce('https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js','aether-coco-ssd');
+    if(!window.tf||!window.cocoSsd)throw new Error('Librerie di visione non disponibili. Verifica la connessione e riprova.');
+    let backendReady=false;let backendError=null;
+    for(const backend of ['webgl','cpu']){
+      try{const ok=await window.tf.setBackend(backend);await window.tf.ready();if(ok!==false&&window.tf.getBackend()===backend){backendReady=true;break;}}
+      catch(error){backendError=error;}
+    }
+    if(!backendReady)throw new Error('Motore di elaborazione non disponibile: '+(backendError?.message||'WebGL/CPU non inizializzati.'));
+    cocoModel=await window.cocoSsd.load({base:'lite_mobilenet_v2'});
+    setCameraStatus('RICONOSCIMENTO LOCALE PRONTO · COCO-SSD · NESSUN UPLOAD FOTO');
+    return cocoModel;
+  }
+  function prepareVisionOverlay(source){
+    const canvas=$('visionOverlay'),stage=$('visionStage'),video=$('visionVideo');
+    const w=source.videoWidth||source.naturalWidth||320,h=source.videoHeight||source.naturalHeight||180;
+    if(!w||!h)return null;
+    const stageRect=stage.getBoundingClientRect();
+    const boxRect=(source===video?video:stage).getBoundingClientRect();
+    const scale=Math.min(boxRect.width/w,boxRect.height/h);
+    const drawW=w*scale,drawH=h*scale;
+    const left=(boxRect.width-drawW)/2+(boxRect.left-stageRect.left);
+    const top=(boxRect.height-drawH)/2+(boxRect.top-stageRect.top);
+    if(canvas.width!==w)canvas.width=w;if(canvas.height!==h)canvas.height=h;
+    canvas.style.left=left+'px';canvas.style.top=top+'px';canvas.style.width=drawW+'px';canvas.style.height=drawH+'px';
+    const ctx=canvas.getContext('2d');if(!ctx)return null;
+    return {canvas,ctx,w,h};
+  }
+  const HAND_CONNECTIONS=[[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[0,17]];
+  const POSE_CONNECTIONS=[[0,1],[1,2],[2,3],[3,7],[0,4],[4,5],[5,6],[6,8],[9,10],[11,12],[11,13],[13,15],[15,17],[15,19],[15,21],[17,19],[12,14],[14,16],[16,18],[16,20],[16,22],[18,20],[11,23],[12,24],[23,24],[23,25],[25,27],[27,29],[27,31],[29,31],[24,26],[26,28],[28,30],[28,32],[30,32]];
+  function drawLandmarkSet(ctx,landmarks,connections,w,h,color,pointColor,visibilityGate=false){
+    if(!Array.isArray(landmarks)||!landmarks.length)return;
+    const visible=(index)=>{const lm=landmarks[index];return !!lm&&(!visibilityGate||Number(lm.visibility??1)>=.38)&&Number.isFinite(lm.x)&&Number.isFinite(lm.y);};
+    ctx.save();ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle=color;ctx.lineWidth=Math.max(2,w/620);ctx.shadowColor=color;ctx.shadowBlur=Math.max(3,w/300);
+    for(const [a,b] of connections){if(!visible(a)||!visible(b))continue;ctx.beginPath();ctx.moveTo(landmarks[a].x*w,landmarks[a].y*h);ctx.lineTo(landmarks[b].x*w,landmarks[b].y*h);ctx.stroke();}
+    ctx.shadowBlur=0;for(let i=0;i<landmarks.length;i++){if(!visible(i))continue;const lm=landmarks[i];ctx.beginPath();ctx.arc(lm.x*w,lm.y*h,Math.max(2.4,w/260),0,Math.PI*2);ctx.fillStyle=pointColor;ctx.fill();ctx.strokeStyle='rgba(5,9,12,.9)';ctx.lineWidth=Math.max(1,w/900);ctx.stroke();}
+    ctx.restore();
+  }
+  function resizeGlobalHandOverlay(){
+    if(!globalHandOverlay)return;
+    const w=Math.max(1,window.innerWidth||document.documentElement.clientWidth||1),h=Math.max(1,window.innerHeight||document.documentElement.clientHeight||1),dpr=Math.max(1,Math.min(2,window.devicePixelRatio||1));
+    if(globalHandOverlay.width!==Math.round(w*dpr)||globalHandOverlay.height!==Math.round(h*dpr)){
+      globalHandOverlay.width=Math.round(w*dpr);globalHandOverlay.height=Math.round(h*dpr);
+    }
+    globalHandOverlayCtx=globalHandOverlay.getContext('2d',{alpha:true});
+    if(globalHandOverlayCtx)globalHandOverlayCtx.setTransform(dpr,0,0,dpr,0,0);
+  }
+  function renderGlobalHandOverlay(hands){
+    const modalOpen=!!$('cameraModal')?.classList.contains('open');
+    const show=!!cameraStream&&cameraBackgroundMode&&!modalOpen&&Array.isArray(hands)&&hands.length>0;
+    if(!globalHandOverlay){if(!show) return;ensureBackgroundCameraElements();}
+    if(!globalHandOverlay)return;
+    if(!show){globalHandOverlay.style.display='none';if(globalHandOverlayCtx)globalHandOverlayCtx.clearRect(0,0,globalHandOverlay.width,globalHandOverlay.height);return;}
+    resizeGlobalHandOverlay();globalHandOverlay.style.display='block';
+    const ctx=globalHandOverlayCtx,w=window.innerWidth||1,h=window.innerHeight||1;
+    if(!ctx)return;ctx.clearRect(0,0,w,h);
+    // Keep the 4:3 (or device-native) camera geometry instead of stretching
+    // normalized landmarks across a 16:9 viewport. This prevents apparent drift.
+    const source=activeCameraVideo||backgroundGestureVideo;
+    const sourceW=source?.videoWidth||640,sourceH=source?.videoHeight||480;
+    const aspect=Math.max(.5,Math.min(3,sourceW/sourceH));
+    let drawW=w,drawH=h,offsetX=0,offsetY=0;
+    if(w/h>aspect){drawW=h*aspect;offsetX=(w-drawW)/2;}else{drawH=w/aspect;offsetY=(h-drawH)/2;}
+    const point=(landmark)=>({x:offsetX+((cameraFacing==='user'?1-Number(landmark.x):Number(landmark.x))*drawW),y:offsetY+Number(landmark.y)*drawH});
+    ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
+    for(const hand of hands){
+      if(!Array.isArray(hand)||hand.length<21)continue;
+      ctx.strokeStyle='rgba(104,229,199,.88)';ctx.lineWidth=2.1;ctx.shadowColor='rgba(83,235,199,.55)';ctx.shadowBlur=9;
+      for(const [a,b] of HAND_CONNECTIONS){const p=hand[a],q=hand[b];if(!p||!q||!Number.isFinite(p.x)||!Number.isFinite(q.x))continue;const A=point(p),B=point(q);ctx.beginPath();ctx.moveTo(A.x,A.y);ctx.lineTo(B.x,B.y);ctx.stroke();}
+      ctx.shadowBlur=5;for(let i=0;i<hand.length;i++){const p=hand[i];if(!p||!Number.isFinite(p.x)||!Number.isFinite(p.y))continue;const P=point(p),tip=[4,8,12,16,20].includes(i);ctx.beginPath();ctx.arc(P.x,P.y,tip?4.1:2.7,0,Math.PI*2);ctx.fillStyle=tip?'#ffd18b':'#e5fff7';ctx.fill();if(tip){ctx.strokeStyle='rgba(255,176,83,.92)';ctx.lineWidth=1.2;ctx.stroke();}}
+    }
+    ctx.restore();
+  }
+  function renderVisionOverlay(source){
+    const layout=prepareVisionOverlay(source);if(!layout)return;
+    const {ctx,w,h}=layout;ctx.clearRect(0,0,w,h);ctx.lineWidth=Math.max(2,w/500);ctx.font=`${Math.max(13,w/55)}px system-ui`;
+    for(const p of lastVisionPredictions){const [x,y,bw,bh]=p.bbox;ctx.strokeStyle='#ffad32';ctx.fillStyle='rgba(9,6,2,.82)';ctx.strokeRect(x,y,bw,bh);const label=(objectNames[p.class]||p.class)+' · '+Math.round(p.score*100)+'%';const tw=ctx.measureText(label).width+12;ctx.fillRect(x,Math.max(0,y-25),tw,23);ctx.fillStyle='#ffe1aa';ctx.fillText(label,x+6,Math.max(16,y-8));}
+    if($('visionTrackBody')?.checked){for(const pose of lastPoseLandmarks)drawLandmarkSet(ctx,pose,POSE_CONNECTIONS,w,h,'rgba(255,176,65,.92)','#ffe2ad',true);}
+    if($('visionTrackHands')?.checked){for(const hand of lastHandLandmarks)drawLandmarkSet(ctx,hand,HAND_CONNECTIONS,w,h,'rgba(92,226,194,.96)','#e1fff6',false);}
+  }
+  function drawVisionPredictions(source,predictions){
+    const usable=predictions.filter(p=>p.class!=='person'&&p.score>=.48).slice(0,12);
+    lastVisionPredictions=usable;
+    lastDetections=usable.map(p=>({class:p.class,label:objectNames[p.class]||p.class,score:p.score}));
+    renderVisionOverlay(source);renderVisionResults();
+  }
+  async function loadPoseHandModels(wantHands,wantBody){
+    if(!wantHands&&!wantBody)return false;
+    if((!wantHands||handLandmarker)&&(!wantBody||poseLandmarker))return true;
+    if(poseHandModelsPromise){try{await poseHandModelsPromise;}catch{} }
+    if((!wantHands||handLandmarker)&&(!wantBody||poseLandmarker))return true;
+    poseHandModelsPromise=(async()=>{
+      setCameraStatus('CARICAMENTO MODELLI MANI/CORPO · PRIMO AVVIO…');
+      // Use the official MediaPipe ESM bundle. The generic +esm transformer can
+      // rewrite the WASM loader in ways that break Tasks Vision in some browsers.
+      const module=await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.4.0/vision_bundle.mjs');
+      // Explicitly resolve the WASM files from the same pinned package version.
+      const vision=await module.FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.4.0/wasm');
+      const createWithFallback=async(factory)=>{try{return await factory('GPU');}catch(gpuError){try{return await factory('CPU');}catch(cpuError){throw new Error('GPU: '+(gpuError?.message||gpuError)+' · CPU: '+(cpuError?.message||cpuError));}}};
+      const errors=[];
+      if(wantHands&&!handLandmarker){try{handLandmarker=await createWithFallback(delegate=>module.HandLandmarker.createFromOptions(vision,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task',delegate},runningMode:'VIDEO',numHands:2,minHandDetectionConfidence:.5,minHandPresenceConfidence:.5,minTrackingConfidence:.5}));}catch(error){errors.push('mani: '+(error?.message||error));}}
+      if(wantBody&&!poseLandmarker){try{poseLandmarker=await createWithFallback(delegate=>module.PoseLandmarker.createFromOptions(vision,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task',delegate},runningMode:'VIDEO',numPoses:1,minPoseDetectionConfidence:.5,minPosePresenceConfidence:.5,minTrackingConfidence:.5,outputSegmentationMasks:false}));}catch(error){errors.push('corpo: '+(error?.message||error));}}
+      const handsReady=!wantHands||!!handLandmarker, bodyReady=!wantBody||!!poseLandmarker;
+      if(errors.length&&!((wantHands&&handLandmarker)||(wantBody&&poseLandmarker)))throw new Error(errors.join(' · '));
+      if(errors.length)setCameraStatus('TRACKING PARZIALE · '+errors.join(' · '),true);
+      if(!errors.length&&(!handsReady||!bodyReady))throw new Error('Uno dei modelli richiesti non è pronto.');
+    })();
+    try{await poseHandModelsPromise;return (!!handLandmarker&&wantHands)|| (!!poseLandmarker&&wantBody);}
+    finally{poseHandModelsPromise=null;}
+  }
+  const HAND_GESTURE_COMMANDS=Object.freeze({
+    openPalm:{label:'PALMO APERTO',module:'mission-control',title:'PRIME Mission Control'},
+    thumbsUp:{label:'POLLICE IN ALTO',module:'ai-core',title:'AI Core'},
+    victory:{label:'SEGNO V',module:'cad-lab',title:'Fog CAD Lab'},
+    pinch:{label:'PINZA POLLICE-INDICE',module:'memory',title:'Fog Memory'},
+    point:{label:'INDICE PUNTATO',module:'three-d',title:'Fog 3D Engine'},
+    fist:{label:'PUGNO CHIUSO',module:'fog-os',title:'Fog OS'},
+    threeFingers:{label:'TRE DITA',module:'agent-orchestrator',title:'Agent Orchestrator'},
+    fourFingers:{label:'QUATTRO DITA · POLLICE CHIUSO',module:'vision',title:'Fog Vision'},
+    shaka:{label:'POLLICE + MIGNOLO',module:'comms',title:'FogLabs Communications'},
+    horns:{label:'CORNA',module:'morsechat',title:'MorseChat Bridge'},
+    thumbsDown:{label:'POLLICE IN BASSO',module:'data-lab',title:'Fog Data Lab'},
+    ringOnly:{label:'SOLO ANULARE',module:'audio',title:'Fog Audio'},
+    pinkyOnly:{label:'SOLO MIGNOLO',module:'fog-mail-assistant',title:'Fog Mail Assistant'},
+    letterL:{label:'LETTERA L',module:'scanner',title:'Fog Scan Lab'}
+  });
+  let gestureCandidate='',gestureCandidateSince=0,gestureCandidateFrames=0,gestureReleasedSince=0,gestureArmed=true,gestureCommandBusy=false,gestureLastCommandAt=0;
+  let okGestureSince=0,okGestureFrames=0,okGestureArmed=true,okGestureReleasedSince=0,okGestureLastAt=0;
+  let smoothedHandLandmarks=[];
+  const gestureDistance=(a,b)=>Math.hypot(Number(a?.x||0)-Number(b?.x||0),Number(a?.y||0)-Number(b?.y||0));
+  function classifyHandGesture(landmarks){
+    if(!Array.isArray(landmarks)||landmarks.length<21)return '';
+    const wrist=landmarks[0],palmWidth=Math.max(.001,gestureDistance(landmarks[5],landmarks[17]));
+    const fingerExtended=(tip,pip)=>gestureDistance(landmarks[tip],wrist)>gestureDistance(landmarks[pip],wrist)*1.13;
+    const index=fingerExtended(8,6),middle=fingerExtended(12,10),ring=fingerExtended(16,14),pinky=fingerExtended(20,18);
+    const thumbAway=gestureDistance(landmarks[4],landmarks[5])>palmWidth*.43;
+    const thumbUp=thumbAway&&landmarks[4].y<landmarks[2].y-.055;
+    const thumbDown=thumbAway&&landmarks[4].y>wrist.y+.075;
+    const thumbIndexGap=gestureDistance(landmarks[4],landmarks[8]);
+    const okSign=thumbIndexGap<palmWidth*.30&&middle&&ring&&pinky;
+    const pinch=thumbIndexGap<palmWidth*.27&&(middle||ring||pinky);
+    const any=index||middle||ring||pinky;
+    if(okSign)return 'okSign';
+    if(pinch)return 'pinch';
+    if(index&&middle&&ring&&pinky&&thumbAway)return 'openPalm';
+    if(thumbAway&&pinky&&!index&&!middle&&!ring)return 'shaka';
+    if(index&&pinky&&!middle&&!ring&&!thumbAway)return 'horns';
+    if(index&&middle&&ring&&!pinky&&!thumbAway)return 'threeFingers';
+    if(index&&middle&&ring&&pinky&&!thumbAway)return 'fourFingers';
+    if(index&&middle&&!ring&&!pinky)return 'victory';
+    if(thumbUp&&!any)return 'thumbsUp';
+    if(thumbDown&&!any)return 'thumbsDown';
+    if(index&&!middle&&!ring&&!pinky&&thumbAway)return 'letterL';
+    if(index&&!middle&&!ring&&!pinky&&!thumbAway)return 'point';
+    if(ring&&!index&&!middle&&!pinky&&!thumbAway)return 'ringOnly';
+    if(pinky&&!index&&!middle&&!ring&&!thumbAway)return 'pinkyOnly';
+    if(!any&&!thumbAway)return 'fist';
+    return '';
+  }
+  function smoothHandLandmarkSets(rawHands,alpha=.88){
+    if(!Array.isArray(rawHands)||!rawHands.length){smoothedHandLandmarks=[];return smoothedHandLandmarks;}
+    smoothedHandLandmarks=rawHands.map((hand,handIndex)=>hand.map((point,index)=>{
+      const previous=smoothedHandLandmarks[handIndex]?.[index];
+      const x=Number(point.x)||0,y=Number(point.y)||0,z=Number(point.z)||0;
+      if(!previous)return {x,y,z};
+      const motion=Math.hypot(x-previous.x,y-previous.y);
+      const adaptiveAlpha=Math.max(.58,Math.min(.94,alpha+motion*3.2));
+      return {x:previous.x+(x-previous.x)*adaptiveAlpha,y:previous.y+(y-previous.y)*adaptiveAlpha,z:(previous.z||0)+(z-(previous.z||0))*adaptiveAlpha};
+    }));
+    return smoothedHandLandmarks;
+  }
+  function sendWithOkGesture(now,hand){
+    const isOk=!!hand&&classifyHandGesture(hand)==='okSign';
+    if(!isOk){okGestureSince=0;okGestureFrames=0;if(!okGestureArmed){if(!okGestureReleasedSince)okGestureReleasedSince=now;else if(now-okGestureReleasedSince>=620){okGestureArmed=true;okGestureReleasedSince=0;}}return false;}
+    okGestureReleasedSince=0;
+    if(!okGestureArmed||now-okGestureLastAt<2300)return false;
+    if(!okGestureSince){okGestureSince=now;okGestureFrames=1;updateCameraPrivacyIndicator('GESTO OK RILEVATO · MANTIENI PER INVIARE');return false;}
+    okGestureFrames++;
+    if(now-okGestureSince<680||okGestureFrames<7)return false;
+    okGestureSince=0;okGestureFrames=0;okGestureArmed=false;okGestureLastAt=now;
+    const input=$('messageInput'),draft=String(input?.value||'').trim();
+    if(!draft){if(cameraBackgroundMode)updateCameraPrivacyIndicator('GESTO OK RILEVATO · NESSUN TESTO DA INVIARE');else setGestureStatus('GESTO OK RILEVATO · NESSUN TESTO DA INVIARE');toast('Gesto OK riconosciuto, ma il campo messaggio è vuoto.');return true;}
+    const form=$('chatForm');if(form?.requestSubmit){if(cameraBackgroundMode)updateCameraPrivacyIndicator('GESTO OK · INVIO MESSAGGIO');else setGestureStatus('GESTO OK · INVIO MESSAGGIO');form.requestSubmit();toast('Messaggio inviato con il gesto OK.');}
+    else{updateCameraPrivacyIndicator('GESTO OK · INVIO NON DISPONIBILE');toast('Il modulo di invio non è disponibile.');}
+    return true;
+  }
+  function setGestureStatus(message,state='idle'){
+    const el=$('visionGestureStatus');if(el){el.textContent=message;el.dataset.state=state;}
+    if(cameraBackgroundMode)updateCameraPrivacyIndicator('CAMERA ATTIVA · '+String(message||'GESTI LOCALI').replace(/\s+/g,' ').slice(0,54));
+  }
+  function backgroundNavigableModules(){
+    return manifest.filter(module=>{
+      const key=module.action||module.id,action=actionButtons[key];
+      return module.status!=='planned'&&!['prime-emergency','professional-mode','mission-control','vision'].includes(module.id)&&!!module.workspace;
+    }).concat(manifest.filter(module=>{
+      const key=module.action||module.id,action=actionButtons[key];
+      return module.status==='ready'&&!['prime-emergency','professional-mode','mission-control','vision'].includes(module.id)&&!module.workspace&&!!action?.click&&!action?.href&&!action?.viewerTicket;
+    })).filter((module,index,all)=>all.findIndex(item=>item.id===module.id)===index);
+  }
+  async function navigateBackgroundPrimeModule(direction){
+    if(backgroundNavigationBusy)return;
+    backgroundNavigationBusy=true;
+    try{
+      const authorized=await window.aetherEnsurePrimeAccess?.();
+      if(!authorized)throw new Error('Profilo proprietario PRIME non verificato.');
+      const modules=backgroundNavigableModules();
+      if(!modules.length)throw new Error('Nessun modulo PRIME navigabile in questa versione.');
+      backgroundModuleIndex=backgroundModuleIndex<0?(direction>0?0:modules.length-1):(backgroundModuleIndex+direction+modules.length)%modules.length;
+      const target=modules[backgroundModuleIndex];
+      const result=await window.aetherOpenPrimeModule?.(target.id);
+      if(!result?.ok)throw new Error(result?.message||'Non riesco ad aprire il modulo successivo.');
+      updateCameraPrivacyIndicator('CAMERA ATTIVA · '+String(target.title||target.id).toUpperCase());
+      toast((direction>0?'PAGINA SUCCESSIVA · ':'PAGINA PRECEDENTE · ')+String(target.title||target.id));
+    }catch(error){updateCameraPrivacyIndicator('GESTO NON ESEGUITO · '+String(error?.message||error).slice(0,44));toast(String(error?.message||error));}
+    finally{backgroundNavigationBusy=false;gestureArmed=false;gestureReleasedSince=0;gestureLastCommandAt=performance.now();}
+  }
+  function detectOpenPalmSwipe(landmarks,now){
+    if(!Array.isArray(landmarks)||classifyHandGesture(landmarks)!=='openPalm'){gestureSwipeSamples=[];return '';}
+    const wrist=landmarks[0];gestureSwipeSamples.push({x:Number(wrist.x),y:Number(wrist.y),t:now});
+    gestureSwipeSamples=gestureSwipeSamples.filter(sample=>now-sample.t<=520);
+    if(gestureSwipeSamples.length<4)return '';
+    const first=gestureSwipeSamples[0],last=gestureSwipeSamples[gestureSwipeSamples.length-1];
+    const dx=last.x-first.x,dy=last.y-first.y;
+    if(Math.abs(dx)>=.24&&Math.abs(dy)<=.17&&now-first.t<=520){gestureSwipeSamples=[];return dx<0?'next':'previous';}
+    return '';
+  }
+  function updateAirPointer(handLandmarks,now){
+    if(!cameraBackgroundMode||!handLandmarks?.length){if(airPointerElement)airPointerElement.classList.remove('active','pinch');if(airPointerTarget){airPointerTarget.classList.remove('air-pointer-hover');airPointerTarget=null;}airPinchSince=0;airPinchTriggered=false;return false;}
+    const hand=handLandmarks[0],tip=hand?.[8];if(!tip||!Number.isFinite(tip.x)||!Number.isFinite(tip.y))return false;
+    ensureBackgroundCameraElements();
+    // Mirror horizontal movement for an intuitive front-camera air pointer.
+    const x=Math.max(2,Math.min(innerWidth-2,(1-Number(tip.x))*innerWidth)),y=Math.max(2,Math.min(innerHeight-2,Number(tip.y)*innerHeight));
+    airPointerElement.classList.add('active');airPointerElement.style.transform=`translate3d(${x}px,${y}px,0) translate(-50%,-50%)`;
+    const hit=document.elementFromPoint(x,y);const target=hit?.closest?.('.prime-card button:not(:disabled), .prime-card a[href^="/"], .prime-launch, #primeClose, .manual-nav-toolbar .subbtn');
+    if(target!==airPointerTarget){airPointerTarget?.classList.remove('air-pointer-hover');airPointerTarget=target||null;airPointerTarget?.classList.add('air-pointer-hover');}
+    const pinching=classifyHandGesture(hand)==='pinch';airPointerElement.classList.toggle('pinch',pinching);
+    if(!pinching){airPinchSince=0;airPinchTriggered=false;return false;}
+    if(!airPinchSince)airPinchSince=now;
+    if(!airPinchTriggered&&target&&now-airPinchSince>=320){airPinchTriggered=true;target.click();updateCameraPrivacyIndicator('AIR POINTER · SELEZIONE ESEGUITA');toast('Air Pointer · '+(target.textContent||'elemento PRIME').trim().slice(0,50));return true;}
+    return false;
+  }
+  async function executeHandGesture(gesture){
+    const command=HAND_GESTURE_COMMANDS[gesture];if(!command||gestureCommandBusy)return;
+    gestureCommandBusy=true;gestureArmed=false;gestureLastCommandAt=performance.now();
+    setGestureStatus('GESTO RICONOSCIUTO · '+command.label+' · APERTURA '+command.title.toUpperCase());
+    try{
+      const authorized=await window.aetherEnsurePrimeAccess?.();
+      if(!authorized)throw new Error('Profilo proprietario PRIME non verificato. Accedi con il profilo OWNER.');
+      if(command.module==='vision'){
+        $('cameraModal')?.classList.add('open');
+        const previewReady=cameraBackgroundMode?await showCameraPreview():!!cameraStream;
+        if(!previewReady)throw new Error('Non riesco a mostrare l’anteprima della videocamera.');
+        toast('Anteprima videocamera aperta. La sessione di tracking resta attiva.');return;
+      }
+      if(cameraStream&&!cameraBackgroundMode)await promoteCameraToBackground();
+      const result=command.module==='mission-control'
+        ? await window.aetherOpenPrimeConsole?.()
+        : await window.aetherOpenPrimeModule?.(command.module);
+      if(!result?.ok)throw new Error(result?.message||'Il modulo PRIME non è disponibile.');
+      if(cameraBackgroundMode){updateCameraPrivacyIndicator('CAMERA ATTIVA · '+command.title.toUpperCase());const navIndex=backgroundNavigableModules().findIndex(module=>module.id===command.module);if(navIndex>=0)backgroundModuleIndex=navIndex;}
+      toast('GESTO '+command.label+' · '+command.title+' aperto.');
+    }catch(error){
+      setGestureStatus('COMANDO NON ESEGUITO · '+String(error?.message||error).slice(0,170),'error');
+      toast(String(error?.message||error));
+      gestureArmed=true;
+    }finally{gestureCommandBusy=false;}
+  }
+  function updateHandGestureCommands(handLandmarks){
+    const enabled=$('visionGestureCommands')?.checked;
+    if(!enabled){gestureCandidate='';gestureCandidateSince=0;gestureCandidateFrames=0;gestureReleasedSince=0;gestureSwipeSamples=[];gestureArmed=true;if(airPointerElement)airPointerElement.classList.remove('active');return;}
+    if(gestureCommandBusy)return;
+    const now=performance.now();
+    const hand=handLandmarks?.[0];
+    if(cameraStream&&sendWithOkGesture(now,hand))return;
+    if(window.__jarvisCadHandControlActive===true){gestureSwipeSamples=[];return;}
+    if(cameraBackgroundMode){
+      const gesture=hand?classifyHandGesture(hand):'';
+      if(gesture==='okSign'){gestureSwipeSamples=[];return;}
+      if($('primeViewerShell')?.classList.contains('open')){gestureSwipeSamples=[];return;}
+      updateAirPointer(handLandmarks,now);
+      // In background mode, OK sends the current text draft, while swipes navigate.
+      // Other shortcut poses remain ignored to avoid accidental module launches.
+      if(gesture==='pinch'){
+        gestureSwipeSamples=[];
+        if(!gestureArmed){if(!gestureReleasedSince)gestureReleasedSince=now;else if(now-gestureReleasedSince>=550){gestureArmed=true;gestureReleasedSince=0;setGestureStatus('PRONTO · SCORRI CON IL PALMO APERTO PER CAMBIARE PAGINA');}}
+        return;
+      }
+      if(gesture!=='openPalm'){
+        gestureSwipeSamples=[];
+        if(!gestureArmed){if(!gestureReleasedSince)gestureReleasedSince=now;else if(now-gestureReleasedSince>=550){gestureArmed=true;gestureReleasedSince=0;setGestureStatus('PRONTO · SCORRI CON IL PALMO APERTO PER CAMBIARE PAGINA');}}
+        else if(!hand)setGestureStatus('IN ATTESA · PALMO APERTO PER SCORRERE · PINZA PER SELEZIONARE');
+        return;
+      }
+      gestureReleasedSince=0;
+      const swipe=detectOpenPalmSwipe(hand,now);
+      if(swipe&&gestureArmed&&now-gestureLastCommandAt>=900){gestureCandidate='';gestureCandidateSince=0;gestureCandidateFrames=0;void navigateBackgroundPrimeModule(swipe==='next'?1:-1);}
+      return;
+    }
+    if(airPointerElement)airPointerElement.classList.remove('active','pinch');
+    const gesture=handLandmarks?.length?classifyHandGesture(handLandmarks[0]):'';
+    if(!gesture){
+      gestureCandidate='';gestureCandidateSince=0;gestureCandidateFrames=0;
+      if(!gestureReleasedSince)gestureReleasedSince=now;
+      if(!gestureArmed&&now-gestureReleasedSince>=550){gestureArmed=true;setGestureStatus('PRONTO · MOSTRA UN GESTO E MANTIENILO PER 0,7 SECONDI');}
+      else if(gestureArmed)setGestureStatus('IN ATTESA DEL GESTO · MANO VISIBILE ALLA CAMERA');
+      return;
+    }
+    gestureReleasedSince=0;
+    const command=HAND_GESTURE_COMMANDS[gesture];
+    if(!gestureArmed){setGestureStatus('COMANDO ESEGUITO · ALLONTANA O RILASSA LA MANO PER RIARMARE');return;}
+    if(gestureCandidate!==gesture){gestureCandidate=gesture;gestureCandidateSince=now;gestureCandidateFrames=1;setGestureStatus('GESTO IN RILEVAMENTO · '+command.label+'…');return;}
+    gestureCandidateFrames++;
+    if(now-gestureCandidateSince>=700&&gestureCandidateFrames>=5&&now-gestureLastCommandAt>=1800){gestureCandidate='';gestureCandidateSince=0;gestureCandidateFrames=0;void executeHandGesture(gesture);}
+  }
+  function updatePoseHandTracking(video,timestamp){
+    if($('visionTrackBody')?.checked&&poseLandmarker){const result=poseLandmarker.detectForVideo(video,timestamp);lastPoseLandmarks=result.landmarks||[];}
+    else lastPoseLandmarks=[];
+    if($('visionTrackHands')?.checked&&handLandmarker){const result=handLandmarker.detectForVideo(video,timestamp);lastHandLandmarks=smoothHandLandmarkSets(result.landmarks||[],.88);lastHandedness=result.handednesses||[];}
+    else{lastHandLandmarks=[];lastHandedness=[];smoothedHandLandmarks=[];}
+    // Share only smoothed normalized hand landmarks with active PRIME modules; never send camera frames.
+    const handDetail={hands:lastHandLandmarks,cameraActive:!!cameraStream,timestamp};
+    try{window.dispatchEvent(new CustomEvent('jarvis:hand-landmarks',{detail:handDetail}));}catch{}
+    postHandLandmarksToPrimeViewer(handDetail);
+    renderGlobalHandOverlay(lastHandLandmarks);
+    updateHandGestureCommands(lastHandLandmarks);
+    if(!cameraBackgroundMode||$('cameraModal')?.classList.contains('open'))renderVisionOverlay($('visionVideo')?.srcObject===cameraStream?$('visionVideo'):video);
+    const labels=[];if($('visionTrackHands')?.checked)labels.push('MANI '+lastHandLandmarks.length);if($('visionTrackBody')?.checked)labels.push('CORPO '+lastPoseLandmarks.length);
+    if(labels.length)setCameraStatus('LIVE · TRACKING LOCALE · '+labels.join(' · ')+' · VIDEO NON INVIATO');
+  }
+  function renderVisionResults(){
+    const box=$('visionResults');box.innerHTML='';
+    if(!lastDetections.length){const span=document.createElement('span');span.className='muted';span.textContent='Nessun oggetto riconosciuto con confidenza sufficiente. Prova con più luce e inquadratura stabile.';box.appendChild(span);return;}
+    for(const item of lastDetections){const chip=document.createElement('span');chip.className='vision-chip';chip.textContent=item.label+' · '+Math.round(item.score*100)+'%';box.appendChild(chip);}
+  }
+  async function analyseVisionSource(source){
+    const model=await getCocoModel();
+    const detections=await model.detect(source,12,.48);
+    drawVisionPredictions(source,detections);
+    const visible=detections.filter(p=>p.class!=='person'&&p.score>=.48).length;
+    setCameraStatus('ANALISI COMPLETATA · '+visible+' CATEGORIE OGGETTO · ELABORAZIONE LOCALE');
+    return detections;
+  }
+  async function loadVisionModelChoices(force=false){
+    const select=$('visionAIModel');
+    if(select.dataset.loaded==='true'&&!force)return;
+    const old=select.value;
+    select.disabled=true;setCameraStatus('RICERCA MODELLI VISION AI HORDE…');
+    try{
+      const response=await fetch('/api/ai/vision-models',{method:'GET',credentials:'same-origin',cache:'no-store',headers:{Accept:'application/json'}});
+      const data=await response.json().catch(()=>({}));
+      if(!response.ok||!data.ok)throw new Error(data.error||'Elenco modelli visione non disponibile.');
+      select.replaceChildren(new Option('Seleziona modello visione…',''));
+      for(const model of data.models||[])select.append(new Option(`${model.id} · ${model.workers} worker · coda ${model.queued}`,model.id));
+      if(old&&[...select.options].some(option=>option.value===old))select.value=old;
+      select.dataset.loaded='true';
+      if(!data.models?.length)throw new Error('Al momento AI Horde non segnala worker visione online. Riprova più tardi.');
+      setCameraStatus('MODELLI VISIONE DISPONIBILI · '+data.models.length+' MODELLI');
+    }catch(error){setCameraStatus(String(error.message||error),true);throw error;}
+    finally{select.disabled=false;}
+  }
+  async function captureVisionSnapshot(){
+    const img=$('visionImage'),video=$('visionVideo');
+    let source=null;
+    if(!img.hidden&&img.complete&&img.naturalWidth>0)source=img;
+    else if(cameraStream&&((video.readyState>=2&&video.videoWidth>0)||(activeCameraVideo?.readyState>=2&&activeCameraVideo?.videoWidth>0)))source=video.readyState>=2&&video.videoWidth>0?video:activeCameraVideo;
+    if(!source)throw new Error('Prima avvia la videocamera oppure carica una foto.');
+    const width=source.videoWidth||source.naturalWidth, height=source.videoHeight||source.naturalHeight;
+    if(!width||!height)throw new Error('Immagine non pronta per l’analisi.');
+    const scale=Math.min(1,1024/Math.max(width,height));
+    const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(width*scale));canvas.height=Math.max(1,Math.round(height*scale));
+    const ctx=canvas.getContext('2d',{alpha:false});if(!ctx)throw new Error('Canvas immagine non disponibile.');
+    ctx.drawImage(source,0,0,canvas.width,canvas.height);
+    const dataUrl=canvas.toDataURL('image/jpeg',0.58);
+    if(dataUrl.length>650000)throw new Error('Immagine ancora troppo grande. Prova a ritagliare il soggetto o caricare una foto più piccola.');
+    return dataUrl;
+  }
+  async function analyzeCameraWithAI(){
+    const button=$('visionAnalyzeAI'), resultBox=$('visionAIResult');
+    button.disabled=true;resultBox.hidden=false;resultBox.textContent='Preparazione snapshot…';
+    try{
+      const profiles=readCloudAIProfiles();
+      const horde=profiles.aihorde||((remoteAIProfile?.provider==='aihorde')?remoteAIProfile:{});
+      const apiKey=String(horde.api_key||'').trim();
+      if(!apiKey)throw new Error('Configura e salva prima lo slot AI Horde in CONNESSIONE AI.');
+      await loadVisionModelChoices(false);
+      const model=String($('visionAIModel').value||'').trim();
+      if(!model)throw new Error('Seleziona un modello che supporti immagini e abbia worker online.');
+      const image_data_url=await captureVisionSnapshot();
+      const details=String($('visionDetails').value||'').trim().slice(0,1200);
+      const prompt='Analizza la foto in italiano. Descrivi soltanto elementi visibili: oggetti, componenti, testo leggibile se presente, stato apparente, colori e relazioni spaziali. Distingui osservazioni da ipotesi e indica incertezze. Non identificare persone, non dedurre identità o caratteristiche sensibili e non formulare diagnosi mediche. Non inventare marca, modello, prezzo o dettagli che non si vedono. Richiesta/dettagli dell’utente: '+(details||'Descrivi l’immagine con ordine e concisione.');
+      resultBox.textContent='Invio esplicito dello snapshot al modello vision AI Horde…';
+      const response=await fetch('/api/ai/vision',{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({provider:'aihorde',model,api_key:apiKey,image_data_url,prompt})});
+      const data=await response.json().catch(()=>({}));
+      if(!response.ok||!data.ok)throw new Error(data.error||`Analisi AI non riuscita (HTTP ${response.status}).`);
+      resultBox.textContent=String(data.content||'').trim()||'Il modello non ha restituito una descrizione.';
+      setCameraStatus('ANALISI AI COMPLETATA · '+model);
+    }catch(error){
+      const message=String(error?.message||error);
+      resultBox.textContent=message;
+      setCameraStatus(message,true);
+    }finally{button.disabled=false;}
+  }
+  function waitForCameraFrame(video,timeoutMs=7000){
+    if(video.readyState>=2&&video.videoWidth>0)return Promise.resolve();
+    return new Promise((resolve,reject)=>{
+      let timer;const clean=()=>{clearTimeout(timer);video.removeEventListener('loadeddata',ready);video.removeEventListener('loadedmetadata',ready);video.removeEventListener('error',failed);};

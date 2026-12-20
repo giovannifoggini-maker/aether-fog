@@ -1,0 +1,25 @@
+JARVIS PRIME 5.26.5 — AUTOMATED TEST REPORT
+
+Tracking fix:
+- Replaced cross-IIFE function invocation with a window-level CustomEvent bridge.
+- Keeps the latest hand-landmark snapshot available for the PRIME 3D viewer on iframe load.
+- Viewer event bridge is covered by dedicated Node tests.
+
+Background object analysis:
+- Optional COCO-SSD Lite detection runs locally on the active camera stream.
+- Background analysis can be enabled/disabled independently of camera/hand tracking.
+- One-shot background scan is available by voice command.
+- Object results have a separate HUD and overlay; the `person` class is filtered.
+- Background inference is throttled separately from hand tracking.
+
+Automated verification:
+- Python unittest suite: 319 tests passed.
+- Node test suite: 58 tests passed.
+- Inline JavaScript syntax: 4 scripts passed.
+- 3D viewer ES module syntax: passed.
+- Cloudflare Pages asset/build checks: passed (14 synced assets).
+
+Limitations:
+- No physical webcam session was available in this environment. Test results validate source structure, event wiring, command routing, detection configuration, and build integrity, not real-world camera accuracy.
+- COCO-SSD Lite recognizes common classes in its dataset; it cannot identify every object.
+- Local object analysis does not upload frames. The separate explicit AI-assisted snapshot action remains opt-in.

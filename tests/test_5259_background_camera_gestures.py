@@ -32,7 +32,7 @@ class BackgroundCameraGestures5259Tests(unittest.TestCase):
         end = self.html.index("document.addEventListener('visibilitychange',()=>{if(!document.hidden&&cameraStream&&cameraBackgroundMode)", start)
         block = self.html[start:end]
         self.assertIn("const wantHands=background||$('visionTrackHands').checked,wantBody=!background&&$('visionTrackBody').checked", block)
-        self.assertIn('if(previewRequested){void getCocoModel()', block)
+        self.assertIn('if(previewRequested||backgroundObjectAnalysisEnabled){void getCocoModel()', block)
         self.assertIn('cameraBackgroundMode', block)
 
     def test_page_navigation_swipes_and_air_pointer_are_enabled_only_in_background(self):
@@ -50,7 +50,7 @@ class BackgroundCameraGestures5259Tests(unittest.TestCase):
 
     def test_project_entrypoints_and_service_worker_versions_match(self):
         self.assertEqual(self.html, self.public_html)
-        self.assertIn('5.26.4', (ROOT/'sw.js').read_text(encoding='utf-8'))
+        self.assertIn('5.26.5', (ROOT/'sw.js').read_text(encoding='utf-8'))
         self.assertEqual((ROOT/'sw.js').read_text(encoding='utf-8'), (ROOT/'public/sw.js').read_text(encoding='utf-8'))
 
 if __name__ == '__main__':
