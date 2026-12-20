@@ -191,7 +191,7 @@ class IntegrationContractTests(unittest.TestCase):
         self.assertFalse((self.root / 'requirements-voice.txt').exists())
 
     def test_server_build_id_is_5251(self):
-        self.assertEqual(server.BUILD_ID, '5.25.3-ELEVENLABS-JARVIS')
+        self.assertEqual(server.BUILD_ID, '5.25.4-ELEVENLABS-JARVIS')
 
     def test_push_to_talk_keeps_interim_text_and_sends_to_ai(self):
         self.assertIn("captureInterim=text", self.html)

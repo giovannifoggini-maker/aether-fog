@@ -1,4 +1,4 @@
-JARVIS PRIME 5.25.3 — TEST REPORT
+JARVIS PRIME 5.25.4 — TEST REPORT
 ================================
 
 Verifiche completate:
@@ -17,4 +17,5 @@ Verifiche completate:
   - server desktop legge la chiave da variabile ambiente e usa il Voice ID previsto
 
 Limite della verifica:
-Non è stata eseguita una chiamata live a ElevenLabs perché non è stata fornita né memorizzata alcuna API key. La riproduzione effettiva richiede la configurazione di ELEVENLABS_API_KEY su Cloudflare Pages o nelle variabili ambiente Windows, secondo la guida README-5.25.3-ELEVENLABS-JARVIS.md.
+Non è stata eseguita una chiamata live a ElevenLabs perché non è stata fornita né memorizzata alcuna API key. La riproduzione effettiva richiede la configurazione di ELEVENLABS_API_KEY su Cloudflare Pages o nelle variabili ambiente Windows, secondo la guida README-5.25.4-ELEVENLABS-JARVIS.md.
+

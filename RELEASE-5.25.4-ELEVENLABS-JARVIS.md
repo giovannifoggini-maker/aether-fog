@@ -1,4 +1,4 @@
-# Release 5.25.3 — JARVIS 5.2 · ElevenLabs
+# Release 5.25.4 — JARVIS 5.2 · ElevenLabs (nuovo Voice ID)
 
 - Aggiunta la voce cloud personale JARVIS 5.2 tramite ElevenLabs.
 - Usato il Voice ID fornito dall'utente come identificativo predefinito sul backend.
@@ -10,3 +10,6 @@
 - Non sono state aggiunte dipendenze, migrazioni D1 o modifiche al riconoscimento del microfono.
 
 Nota: la verifica automatica copre il contratto della funzione e l'integrazione frontend; l'audio live richiede che il proprietario configuri un Secret API key valido su Cloudflare Pages.
+
+- Aggiornato il Voice ID predefinito al nuovo campione approvato.
+- Allineati i parametri iniziali di sintesi: stability 0.50, similarity 0.75, style 0.00.

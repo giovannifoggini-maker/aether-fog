@@ -1,4 +1,4 @@
-# JARVIS PRIME 5.25.3 — Voce personale ElevenLabs
+# JARVIS PRIME 5.25.4 — Voce personale ElevenLabs
 
 Questa release aggiunge il motore vocale ElevenLabs per usare la voce JARVIS 5.2 scelta dall'utente, lasciando intatti ingresso microfono, wake word, conversazione AI, interruzione vocale e le voci di sistema già disponibili.
 
@@ -31,7 +31,7 @@ setx ELEVENLABS_API_KEY "INCOLLA_LA_TUA_API_KEY"
 Facoltativamente puoi anche impostare un Voice ID diverso:
 
 ```bat
-setx ELEVENLABS_VOICE_ID "BwYPpCJInptx3FCkO4dI"
+setx ELEVENLABS_VOICE_ID "r8oz8HHD1IKAxRpCP7re"
 ```
 
 Chiudi tutte le finestre del Prompt dei comandi, riapri `AVVIA-JARVIS.bat`, accedi al profilo locale e seleziona JARVIS 5.2. La variabile viene letta dal processo del server all'avvio.
@@ -43,3 +43,8 @@ Mantieni `public` come directory di output e `functions/` alla radice del reposi
 ## Verifiche
 
 Esegui `npm test`, `npm run check:js` e `npm run check:pages`. I test della Pages Function simulano le risposte ElevenLabs: non effettuano chiamate reali e non possono verificare la validità della tua API key o la quota del tuo account.
+
+
+## Aggiornamento del Voice ID
+
+Questa versione usa come voce predefinita il nuovo Voice ID selezionato: `r8oz8HHD1IKAxRpCP7re`. Se avevi già impostato `ELEVENLABS_VOICE_ID` su Cloudflare o su Windows, aggiorna quel valore con il nuovo ID oppure rimuovi l'override per usare il valore predefinito incluso nel progetto.

@@ -1,6 +1,6 @@
 import { json, isSameOriginRequest, verifyOwnerSession } from '../_shared.js';
 
-const DEFAULT_VOICE_ID = 'BwYPpCJInptx3FCkO4dI';
+const DEFAULT_VOICE_ID = 'r8oz8HHD1IKAxRpCP7re';
 const MAX_TEXT_LENGTH = 3000;
 const MAX_AUDIO_BYTES = 18 * 1024 * 1024;
 
@@ -62,9 +62,9 @@ export async function onRequestPost({ request, env }) {
           text,
           model_id: 'eleven_multilingual_v2',
           voice_settings: {
-            stability: 0.58,
-            similarity_boost: 0.84,
-            style: 0.12,
+            stability: 0.50,
+            similarity_boost: 0.75,
+            style: 0.0,
             use_speaker_boost: true
           }
         }),

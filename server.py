@@ -68,7 +68,7 @@ OLLAMA_MODELS_ALLOWED = {"qwen3:4b", "qwen3:1.7b"}
 OLLAMA_PULL_LOCK = threading.Lock()
 OLLAMA_PULL_STATE = {"pulling": False, "model": "", "message": "", "progress": 0.0, "error": ""}
 OLLAMA_SERVER_PROCESS = None
-BUILD_ID = "5.25.3-ELEVENLABS-JARVIS"
+BUILD_ID = "5.25.4-ELEVENLABS-JARVIS"
 ESP32_DEVICE_FILE = APP_DATA_DIR / "esp32s3-devices.json"
 ESP32_DEVICE_SECRET_FILE = APP_DATA_DIR / "esp32s3-device-secrets.dpapi"
 ESP32_SECRET_ENTROPY = b"FogLabs-AETHER-ESP32S3-DeviceTokens-v1"
@@ -742,7 +742,7 @@ def _extract_nested_text(value) -> str:
     return "".join(chunks)
 
 
-DEFAULT_ELEVENLABS_VOICE_ID = "BwYPpCJInptx3FCkO4dI"
+DEFAULT_ELEVENLABS_VOICE_ID = "r8oz8HHD1IKAxRpCP7re"
 
 
 def _elevenlabs_tts_audio(text: str) -> bytes:
@@ -758,7 +758,7 @@ def _elevenlabs_tts_audio(text: str) -> bytes:
     payload = {
         "text": clean_text,
         "model_id": "eleven_multilingual_v2",
-        "voice_settings": {"stability": 0.58, "similarity_boost": 0.84, "style": 0.12, "use_speaker_boost": True},
+        "voice_settings": {"stability": 0.50, "similarity_boost": 0.75, "style": 0.0, "use_speaker_boost": True},
     }
     request = Request(
         f"https://api.elevenlabs.io/v1/text-to-speech/{voice_id}?output_format=mp3_44100_128",
@@ -2171,7 +2171,7 @@ try {
 
 
 class Handler(BaseHTTPRequestHandler):
-    server_version = "AETHER local/5.25.3"
+    server_version = "AETHER local/5.25.4"
 
     def log_message(self, fmt: str, *args: object) -> None:
         # No request body or API key logging.

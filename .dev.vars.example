@@ -10,4 +10,4 @@ AIHORDE_MODEL_ID=Qwen/Qwen3.8-Flash-Next
 # Personal Jarvis TTS. Use as a local Pages/Wrangler secret; never commit a real key.
 ELEVENLABS_API_KEY=replace-with-your-elevenlabs-api-key
 # Optional override; defaults to the Voice ID selected for Jarvis 5.2.
-# ELEVENLABS_VOICE_ID=BwYPpCJInptx3FCkO4dI
+# ELEVENLABS_VOICE_ID=r8oz8HHD1IKAxRpCP7re

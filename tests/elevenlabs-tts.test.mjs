@@ -42,7 +42,7 @@ test('ElevenLabs TTS sends text to the configured private provider and returns M
     assert.equal(response.status, 200);
     assert.match(response.headers.get('Content-Type'), /audio\/mpeg/);
     assert.equal((await response.arrayBuffer()).byteLength, 512);
-    assert.match(captured.url, /BwYPpCJInptx3FCkO4dI/);
+    assert.match(captured.url, /r8oz8HHD1IKAxRpCP7re/);
     assert.equal(captured.init.headers['xi-api-key'], env.ELEVENLABS_API_KEY);
     const payload = JSON.parse(captured.init.body);
     assert.equal(payload.text, 'Buongiorno, signore.');

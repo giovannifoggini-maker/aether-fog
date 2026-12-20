@@ -43,10 +43,10 @@ class ElevenLabsJarvisVoiceTests(unittest.TestCase):
             captured['timeout'] = timeout
             return FakeResponse()
 
-        with patch.dict(os.environ, {'ELEVENLABS_API_KEY': 'private-test-key', 'ELEVENLABS_VOICE_ID': 'BwYPpCJInptx3FCkO4dI'}), patch.object(server, 'urlopen', fake_urlopen):
+        with patch.dict(os.environ, {'ELEVENLABS_API_KEY': 'private-test-key', 'ELEVENLABS_VOICE_ID': 'r8oz8HHD1IKAxRpCP7re'}), patch.object(server, 'urlopen', fake_urlopen):
             audio = server._elevenlabs_tts_audio('Buongiorno, signore.')
         self.assertEqual(len(audio), 512)
-        self.assertIn('BwYPpCJInptx3FCkO4dI', captured['request'].full_url)
+        self.assertIn('r8oz8HHD1IKAxRpCP7re', captured['request'].full_url)
         self.assertEqual(captured['request'].get_header('Xi-api-key'), 'private-test-key')
         self.assertEqual(captured['timeout'], 55)
 

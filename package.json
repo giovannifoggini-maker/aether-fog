@@ -1,6 +1,6 @@
 {
   "name": "aether-jarvis-foglabs",
-  "version": "5.25.3",
+  "version": "5.25.4",
   "private": true,
   "type": "module",
   "description": "AETHER FogLabs — JARVIS PRIME with interactive voice, Fog Writer, MorseChat Bridge, AI vision, and restrained simple module icons.",
