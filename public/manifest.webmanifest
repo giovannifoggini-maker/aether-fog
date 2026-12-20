@@ -1,8 +1,8 @@
 {
   "id": "/",
-  "name": "AETHER // JARVIS PRIME 5.25.8",
+  "name": "AETHER // JARVIS PRIME 5.26.1",
   "short_name": "AETHER",
-  "description": "AETHER by FogLabs — assistente AI con 14 14 comandi gestuali locali, tracciamento mani/corpo, voci, radio, camera, tool PRIME e integrazioni.",
+  "description": "AETHER by FogLabs — assistente AI con 14 comandi gestuali locali, tracciamento mani/corpo, voci, radio, camera, tool PRIME e integrazioni.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
@@ -22,5 +22,5 @@
       "purpose": "any maskable"
     }
   ],
-  "version": "5.25.8"
+  "version": "5.26.1"
 }

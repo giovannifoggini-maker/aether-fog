@@ -7,7 +7,7 @@
 <meta name="description" content="AETHER // JARVIS HUD — interfaccia vocale AI">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/favicon.ico">
-<title>AETHER // JARVIS PRIME · FogLabs · 5.26.0</title>
+<title>AETHER // JARVIS PRIME · FogLabs · 5.26.1</title>
 <style>
 :root{color-scheme:dark;--bg:#080603;--cyan:#ffad32;--cyan2:#d97718;--green:#00ff9d;--purple:#ff7a1a;--gold:#ffae39;--muted:#b08b5b;--line:rgba(255,164,35,.21);--glass:rgba(25,14,5,.78)}
 *{box-sizing:border-box}html,body{margin:0;width:100%;min-height:100%;background:var(--bg);color:#fff3df;font-family:Inter,ui-sans-serif,system-ui,Segoe UI,Arial,sans-serif;overflow-x:hidden}
@@ -3230,7 +3230,8 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
     if(/\b(?:attiva|avvia|accendi)\s+(?:la\s+)?(?:webcam|videocamera|fotocamera|camera)\b/i.test(text)){
       $('visionTrackHands').checked=true;$('visionTrackBody').checked=false;$('visionGestureCommands').checked=true;
       const started=await startCamera({background:true,facingMode:'user'});
-      return actionReply(text,started&&cameraStream?'Videocamera attiva in background, signore. Non apro il pannello video: traccio localmente la mano e può navigare con i gesti. Dica “Jarvis, spegni la camera” per interrompere il flusso.':'Non sono riuscito ad attivare la videocamera in background. Verifichi il permesso della fotocamera e riprovi.');
+      if(started&&cameraStream){toast('Camera in background attiva. Non apro il pannello video.');return actionReply(text,'Videocamera attivata.');}
+      return actionReply(text,'Non sono riuscito ad attivare la videocamera. Verifichi il permesso della fotocamera e riprovi.');
     }
     if(/\b(?:apri|mostra)\s+(?:la\s+)?(?:webcam|videocamera|fotocamera|camera)\b/i.test(text)){
       $('cameraModal').classList.add('open');
@@ -5131,6 +5132,7 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
     if(!enabled){gestureCandidate='';gestureCandidateSince=0;gestureCandidateFrames=0;gestureReleasedSince=0;gestureSwipeSamples=[];gestureArmed=true;if(airPointerElement)airPointerElement.classList.remove('active');return;}
     if(gestureCommandBusy)return;
     const now=performance.now();
+    if(window.__jarvisCadHandControlActive===true){gestureSwipeSamples=[];return;}
     if(cameraBackgroundMode){
       updateAirPointer(handLandmarks,now);
       const hand=handLandmarks?.[0],gesture=hand?classifyHandGesture(hand):'';
@@ -5173,6 +5175,8 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
     else lastPoseLandmarks=[];
     if($('visionTrackHands')?.checked&&handLandmarker){const result=handLandmarker.detectForVideo(video,timestamp);lastHandLandmarks=result.landmarks||[];lastHandedness=result.handednesses||[];}
     else{lastHandLandmarks=[];lastHandedness=[];}
+    // Share only normalized hand landmarks with active PRIME modules; never send camera frames.
+    try{window.dispatchEvent(new CustomEvent('jarvis:hand-landmarks',{detail:{hands:lastHandLandmarks,cameraActive:!!cameraStream,timestamp}}));}catch{}
     updateHandGestureCommands(lastHandLandmarks);
     if(!cameraBackgroundMode)renderVisionOverlay(video);
     const labels=[];if($('visionTrackHands')?.checked)labels.push('MANI '+lastHandLandmarks.length);if($('visionTrackBody')?.checked)labels.push('CORPO '+lastPoseLandmarks.length);
@@ -5278,7 +5282,7 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
       try{stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:preferred},width:{ideal:background?640:1280},height:{ideal:background?480:720},frameRate:{ideal:background?24:30,max:30}}});}
       catch(firstError){const alternate=preferred==='environment'?'user':'environment';try{stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:alternate},width:{ideal:background?640:1280},height:{ideal:background?480:720},frameRate:{ideal:background?24:30,max:30}}});cameraFacing=alternate;}catch{throw firstError;}}
       if(token!==visionLoop){stream.getTracks().forEach(track=>track.stop());return false;}
-      cameraStream=stream;const video=background?ensureBackgroundCameraElements().video:$('visionVideo');activeCameraVideo=video;
+      cameraStream=stream;window.__jarvisCameraActive=true;const video=background?ensureBackgroundCameraElements().video:$('visionVideo');activeCameraVideo=video;
       if(background){$('visionImage').hidden=true;$('visionEmpty').hidden=true;video.hidden=false;}
       else{$('visionImage').hidden=true;video.hidden=false;$('visionEmpty').hidden=true;hideCameraPrivacyIndicator();}
       video.muted=true;video.playsInline=true;video.autoplay=true;video.srcObject=stream;
@@ -5315,7 +5319,7 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
   let visionFrame=0;
   function stopCamera(showStatus=true){
     visionLoop++;if(visionFrame){cancelAnimationFrame(visionFrame);visionFrame=0;}
-    const active=cameraStream;cameraStream=null;cameraBackgroundMode=false;activeCameraVideo=null;
+    const active=cameraStream;cameraStream=null;window.__jarvisCameraActive=false;try{window.dispatchEvent(new CustomEvent('jarvis:hand-landmarks',{detail:{hands:[],cameraActive:false,timestamp:performance.now()}}));}catch{}cameraBackgroundMode=false;activeCameraVideo=null;
     if(active)active.getTracks().forEach(track=>{try{track.stop();}catch{}});
     const overlay=$('visionOverlay');if(overlay){const ctx=overlay.getContext('2d');ctx?.clearRect(0,0,overlay.width,overlay.height);overlay.style.width='0px';overlay.style.height='0px';}
     lastPoseLandmarks=[];lastHandLandmarks=[];lastHandedness=[];lastVisionPredictions=[];gestureCandidate='';gestureCandidateSince=0;gestureCandidateFrames=0;gestureReleasedSince=0;gestureSwipeSamples=[];gestureArmed=true;

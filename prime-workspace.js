@@ -756,7 +756,7 @@
   }
   async function renderCadLab(body) {
     const help = box(body, 'FOG CAD LAB · MODELLAZIONE PARAMETRICA');
-    help.append(el('p', {}, 'Crea solidi parametrici, selezionali, modifica dimensioni e trasformazioni, salva il progetto su D1 ed esporta STL o GLB. Unità di lavoro: millimetri. Non include ancora vincoli di schizzo, operazioni booleane o assiemi cinematici.'));
+    help.append(el('p', {}, 'Crea solidi parametrici, selezionali, modifica dimensioni e trasformazioni, salva il progetto su D1 ed esporta STL o GLB. Unità di lavoro: millimetri. Non include ancora vincoli di schizzo, operazioni booleane o assiemi cinematici. Con la videocamera attiva puoi spostare, ruotare e scalare il solido selezionato con le mani.'));
     const layout = el('div', { class: 'prime-cad-layout' }); body.append(layout);
     const stageBox = box(layout, 'SCENA 3D');
     const stage = el('div', { class: 'prime-cad-stage' }); stageBox.append(stage);
@@ -785,12 +785,16 @@
     transformRow.append(button('APPLICA MODIFICHE', applySelected), button('DUPLICA', duplicateSelected), button('ELIMINA', deleteSelected));
     const viewRow = el('div', { class: 'prime-cad-toolbar' }); tools.append(viewRow);
     viewRow.append(button('CENTRA SCENA', frameScene), button('GRIGLIA ON/OFF', toggleGrid), button('WIRE ON/OFF', toggleWire), button('SCREENSHOT', screenshot));
+    const handRow = el('div', { class: 'prime-cad-toolbar' }); tools.append(handRow);
+    const handControlButton = button('CONTROLLO MANI · OFF', toggleHandControl); handRow.append(handControlButton);
+    const handHelp = el('p', { class: 'prime-cad-hand-hint' }, 'CAMERA: in attesa · PINZA = SPOSTA · PALMO = RUOTA · DUE MANI APERTE = SCALA'); tools.append(handHelp);
     const projectBox = box(body, 'PROGETTI CAD SALVATI');
     const projectSelect = el('select', { class: 'prime-workspace-input' }); projectSelect.append(el('option', { value:'' }, 'Seleziona un progetto salvato…')); projectBox.append(projectSelect);
     const projectRow = el('div', { class: 'prime-cad-toolbar' }); projectBox.append(projectRow);
     const exportRow = el('div', { class: 'prime-cad-toolbar' }); projectBox.append(exportRow);
     let THREE, OrbitControls, STLExporter, GLTFExporter, renderer, controls, scene, camera, modelRoot, grid, axes, observer;
     let parts = [], selectedId = '', serial = 0, wire = false, disposed = false, savedId = '';
+    let cameraLive=!!window.__jarvisCameraActive,handControlEnabled=cameraLive,handControlManuallyDisabled=false,handMode='',handAnchor=null,lastHandUiUpdate=0,lastHandStatusUpdate=0;
     const makeId = () => 'cad-' + crypto.randomUUID();
     const selected = () => parts.find(item => item.userData.cadId === selectedId) || null;
     const geometryFor = (type, p) => {
@@ -853,9 +857,17 @@
     }
     function serializePart(part) { return {id:part.userData.cadId,name:part.userData.cadName,type:part.userData.cadType,params:{...part.userData.cadParams},color:part.userData.cadColor,transform:{position:part.position.toArray(),rotation:part.rotation.toArray().slice(0,3),scale:part.scale.x}}; }
     function frameScene() {
-      if(!parts.length){camera.position.set(260,220,320);controls.target.set(0,0,0);controls.update();return;}
-      const bounds=new THREE.Box3().setFromObject(modelRoot);const size=bounds.getSize(new THREE.Vector3()),center=bounds.getCenter(new THREE.Vector3());const max=Math.max(size.x,size.y,size.z,30);const distance=max*1.9;
-      camera.position.copy(center).add(new THREE.Vector3(distance*.9,distance*.7,distance));camera.near=Math.max(.1,max/1000);camera.far=Math.max(10000,max*100);camera.updateProjectionMatrix();controls.target.copy(center);controls.update();
+      if(!parts.length){camera.position.set(260,220,320);camera.near=.1;camera.far=10000;camera.updateProjectionMatrix();controls.target.set(0,0,0);controls.update();return;}
+      modelRoot.updateMatrixWorld(true);
+      const bounds=new THREE.Box3().setFromObject(modelRoot);if(bounds.isEmpty())return;
+      const sphere=bounds.getBoundingSphere(new THREE.Sphere()),center=sphere.center,radius=Math.max(sphere.radius,15);
+      const verticalFov=THREE.MathUtils.degToRad(camera.fov),horizontalFov=2*Math.atan(Math.tan(verticalFov/2)*Math.max(camera.aspect,.1));
+      const limitingFov=Math.max(.1,Math.min(verticalFov,horizontalFov));
+      const distance=(radius/Math.sin(limitingFov/2))*1.28;
+      camera.position.copy(center).add(new THREE.Vector3(distance*.78,distance*.62,distance));
+      camera.near=Math.max(.01,distance/10000);camera.far=Math.max(10000,distance*25);camera.updateProjectionMatrix();
+      controls.target.copy(center);controls.minDistance=Math.max(.1,radius*.08);controls.maxDistance=Math.max(1000,distance*12);controls.update();
+      grid.position.y=bounds.min.y-.25;
     }
     function toggleGrid(){grid.visible=!grid.visible;stageStatus.textContent='Griglia '+(grid.visible?'attiva':'nascosta');}
     function toggleWire(){wire=!wire;for(const part of parts)part.material.wireframe=wire;stageStatus.textContent='Wireframe '+(wire?'attivo':'disattivato');}
@@ -896,7 +908,57 @@
       color.value=hex;part.material.color.set(hex);part.userData.cadColor=hex;renderer.render(scene,camera);stageStatus.textContent='Materiale '+name+' applicato a '+part.name;
     }
     function exportSTL(){if(!parts.length)throw new Error('La scena è vuota.');const data=new STLExporter().parse(modelRoot,{binary:true});downloadBlob((projectName.value.trim()||'foglabs-model').replace(/[^a-z0-9_-]+/gi,'-')+'.stl',new Blob([data],{type:'model/stl'}));notice('Esportazione STL completata.');}
-    async function exportGLB(){if(!parts.length)throw new Error('La scena è vuota.');const exporter=new GLTFExporter();const result=await new Promise((resolve,reject)=>exporter.parse(modelRoot,resolve,reject,{binary:true,onlyVisible:true}));const blob=new Blob([result],{type:'model/gltf-binary'});downloadBlob((projectName.value.trim()||'foglabs-model').replace(/[^a-z0-9_-]+/gi,'-')+'.glb',blob);notice('Esportazione GLB completata.');}
+    async function exportGLB(){if(!parts.length)throw new Error('La scena è vuota.');const exporter=new GLTFExporter();const result=await new Promise((resolve,reject)=>exporter.parse(modelRoot,resolve,reject,{binary:true,onlyVisible:true}));const blob=new Blob([result],{type:'model/gltf-binary'});downloadBlob((projectName.value.trim()||'foglabs-model').replace(/[^a-z0-9_-]+/gi,'-')+'.glb',blob);notice('Modello GLB esportato.');}
+    function updateHandButton(){
+      const buttonText='CONTROLLO MANI · '+(handControlEnabled?'ATTIVO':'OFF');
+      if(handControlButton.textContent!==buttonText)handControlButton.textContent=buttonText;
+      handControlButton.dataset.state=handControlEnabled?'active':'idle';
+      const hintText=!cameraLive?'CAMERA SPENTA · DI’ “JARVIS, ATTIVA LA CAMERA” · PINZA = SPOSTA · PALMO = RUOTA · DUE MANI = SCALA':handControlEnabled?'CAMERA ATTIVA · PINZA = SPOSTA · PALMO APERTO = RUOTA · DUE MANI APERTE = SCALA':'CAMERA ATTIVA · CONTROLLO MANI IN PAUSA · PREMI PER RIATTIVARE';
+      if(handHelp.textContent!==hintText)handHelp.textContent=hintText;
+      window.__jarvisCadHandControlActive=!!(cameraLive&&handControlEnabled);
+    }
+    function toggleHandControl(){
+      if(!cameraLive){notice('Prima attiva la videocamera dicendo «Jarvis, attiva la camera».',true);return;}
+      handControlEnabled=!handControlEnabled;handControlManuallyDisabled=!handControlEnabled;handMode='';handAnchor=null;updateHandButton();
+      stageStatus.textContent=handControlEnabled?'CONTROLLO MANI ATTIVO · PINZA SPOSTA · PALMO RUOTA · DUE MANI SCALA':'CONTROLLO MANI IN PAUSA';
+    }
+    const handPointDistance=(a,b)=>Math.hypot(Number(a?.x||0)-Number(b?.x||0),Number(a?.y||0)-Number(b?.y||0));
+    function cadHandCenter(hand){const ids=[0,5,9,13,17];let x=0,y=0;for(const id of ids){x+=Number(hand[id]?.x||0);y+=Number(hand[id]?.y||0);}return{x:1-x/ids.length,y:y/ids.length};}
+    function cadHandOpen(hand){if(!Array.isArray(hand)||hand.length<21)return false;const wrist=hand[0];let extended=0;for(const [tip,pip] of [[8,6],[12,10],[16,14],[20,18]])if(handPointDistance(hand[tip],wrist)>handPointDistance(hand[pip],wrist)*1.12)extended++;return extended>=3;}
+    function cadHandPinch(hand){return Array.isArray(hand)&&hand.length>=21&&handPointDistance(hand[4],hand[8])<.065;}
+    function updateCadHandControl(event){
+      if(disposed)return;
+      const detail=event?.detail||{},wasLive=cameraLive;cameraLive=detail.cameraActive===true;
+      if(!cameraLive){handControlEnabled=false;handControlManuallyDisabled=false;handMode='';handAnchor=null;updateHandButton();return;}
+      if(!wasLive&&!handControlManuallyDisabled)handControlEnabled=true;
+      updateHandButton();
+      if(!handControlEnabled)return;
+      const hands=(Array.isArray(detail.hands)?detail.hands:[]).filter(hand=>Array.isArray(hand)&&hand.length>=21),part=selected();
+      if(!part){handMode='';handAnchor=null;return;}
+      const now=performance.now();
+      // Two open hands: change uniform scale using the distance between palms.
+      if(hands.length>=2&&cadHandOpen(hands[0])&&cadHandOpen(hands[1])&&!cadHandPinch(hands[0])&&!cadHandPinch(hands[1])){
+        const a=cadHandCenter(hands[0]),b=cadHandCenter(hands[1]),distance=Math.max(.08,Math.hypot(a.x-b.x,a.y-b.y));
+        if(handMode!=='scale'||handAnchor?.part!==part){handMode='scale';handAnchor={part,startDistance:distance,startScale:part.scale.x};}
+        else{const next=THREE.MathUtils.clamp(handAnchor.startScale*(distance/handAnchor.startDistance),.15,8);part.scale.setScalar(part.scale.x+(next-part.scale.x)*.38);}
+      }else if(hands.length){
+        const hand=hands[0],center=cadHandCenter(hand);
+        if(cadHandPinch(hand)){
+          if(handMode!=='move'||handAnchor?.part!==part){handMode='move';handAnchor={part,center,position:part.position.clone(),span:Math.max(part.userData.cadParams.a,part.userData.cadParams.b,part.userData.cadParams.c,20)};}
+          else{const factor=handAnchor.span*4.2,targetX=THREE.MathUtils.clamp(handAnchor.position.x+(center.x-handAnchor.center.x)*factor,-100000,100000),targetY=THREE.MathUtils.clamp(handAnchor.position.y-(center.y-handAnchor.center.y)*factor,-100000,100000);part.position.x+=(targetX-part.position.x)*.42;part.position.y+=(targetY-part.position.y)*.42;}
+        }else if(cadHandOpen(hand)){
+          if(handMode!=='rotate'||handAnchor?.part!==part){handMode='rotate';handAnchor={part,center,rotation:part.rotation.clone()};}
+          else{const targetY=handAnchor.rotation.y+(center.x-handAnchor.center.x)*Math.PI*2.2,targetX=THREE.MathUtils.clamp(handAnchor.rotation.x+(center.y-handAnchor.center.y)*Math.PI*1.7,-Math.PI*2,Math.PI*2);part.rotation.y+=(targetY-part.rotation.y)*.38;part.rotation.x+=(targetX-part.rotation.x)*.38;}
+        }else{handMode='';handAnchor=null;}
+      }else{handMode='';handAnchor=null;}
+      if(handMode){
+        if(now-lastHandUiUpdate>90){syncFields(part);lastHandUiUpdate=now;}
+        if(now-lastHandStatusUpdate>350){const label=handMode==='move'?'PINZA · SPOSTAMENTO':handMode==='rotate'?'PALMO APERTO · ROTAZIONE':'DUE MANI · SCALA';stageStatus.textContent='GESTIONE MANI · '+label+' · '+part.name;lastHandStatusUpdate=now;}
+      }
+    }
+    const cadHandListener=event=>updateCadHandControl(event);
+    window.addEventListener('jarvis:hand-landmarks',cadHandListener);
+    function disposeCadHandControl(){window.removeEventListener('jarvis:hand-landmarks',cadHandListener);window.__jarvisCadHandControlActive=false;handControlEnabled=false;handMode='';handAnchor=null;}
     try {
       [THREE,{OrbitControls},{STLExporter},{GLTFExporter}]=await Promise.all([
         import('three'),import('three/addons/controls/OrbitControls.js'),import('three/addons/exporters/STLExporter.js'),import('three/addons/exporters/GLTFExporter.js')
@@ -908,16 +970,16 @@
       controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.dampingFactor=.075;
       scene.add(new THREE.HemisphereLight(0xffe6c1,0x263344,2.1));const key=new THREE.DirectionalLight(0xffffff,2.4);key.position.set(250,400,300);scene.add(key);const fill=new THREE.DirectionalLight(0xd38c42,1.1);fill.position.set(-280,160,-260);scene.add(fill);
       grid=new THREE.GridHelper(500,50,0x805b30,0x33302a);grid.position.y=-.2;scene.add(grid);axes=new THREE.AxesHelper(90);scene.add(axes);modelRoot=new THREE.Group();scene.add(modelRoot);
-      observer=new ResizeObserver(()=>{if(disposed)return;const w=Math.max(1,stage.clientWidth),h=Math.max(1,stage.clientHeight);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();});observer.observe(stage);
+      observer=new ResizeObserver(()=>{if(disposed)return;const w=Math.max(1,stage.clientWidth),h=Math.max(1,stage.clientHeight);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();if(parts.length)frameScene();});observer.observe(stage);
       const animate=()=>{if(disposed)return;controls.update();renderer.render(scene,camera);state.cadFrame=requestAnimationFrame(animate);};state.cadFrame=requestAnimationFrame(animate);
-      addPrimitive('box',{a:30,b:30,c:30});frameScene();
+      addPrimitive('box',{a:30,b:30,c:30});frameScene();updateHandButton();
       partSelect.addEventListener('change',()=>{selectedId=partSelect.value;syncFields(selected());});
       const updateOnPrimitive=()=>{if(primitive.value==='sphere'){dimB.disabled=true;dimC.disabled=true;}else{dimB.disabled=false;dimC.disabled=false;}};primitive.addEventListener('change',updateOnPrimitive);updateOnPrimitive();
       projectRow.append(button('SALVA PROGETTO D1',saveProject),button('CARICA PROGETTO',loadProject));
       exportRow.append(button('ESPORTA STL',exportSTL),button('ESPORTA GLB',exportGLB));
       exportRow.append(button('ESPORTA JSON',()=>downloadText('foglabs-cad-project.json',JSON.stringify({format:'FOGLABS-CAD-PROJECT',version:1,units:'mm',objects:parts.map(serializePart)},null,2),'application/json')));
       try{await refreshProjects();}catch(error){notice('D1 non disponibile: puoi comunque modellare ed esportare; per salvare online configura AETHER_DB. '+error.message,true);}
-      state.cad={addPrimitive,deleteSelected,duplicateSelected,saveProject,exportSTL,exportGLB,moveSelected,setDimensions,setMaterial,frameScene,dispose(){disposed=true;cancelAnimationFrame(state.cadFrame);observer?.disconnect();controls?.dispose();renderer?.dispose();for(const part of parts){part.geometry.dispose();part.material.dispose();}grid?.geometry?.dispose();if(Array.isArray(grid?.material))grid.material.forEach(m=>m.dispose());else grid?.material?.dispose();axes?.geometry?.dispose();renderer?.forceContextLoss?.();renderer?.domElement?.remove();}};
+      state.cad={addPrimitive,deleteSelected,duplicateSelected,saveProject,exportSTL,exportGLB,moveSelected,setDimensions,setMaterial,frameScene,setHandControlEnabled(value){handControlEnabled=!!value;handControlManuallyDisabled=!handControlEnabled;updateHandButton();},dispose(){disposed=true;disposeCadHandControl();cancelAnimationFrame(state.cadFrame);observer?.disconnect();controls?.dispose();renderer?.dispose();for(const part of parts){part.geometry.dispose();part.material.dispose();}grid?.geometry?.dispose();if(Array.isArray(grid?.material))grid.material.forEach(m=>m.dispose());else grid?.material?.dispose();axes?.geometry?.dispose();renderer?.forceContextLoss?.();renderer?.domElement?.remove();}};
       stageStatus.textContent='CAD READY · primitive parametriche · '+parts.length+' solido';
     } catch(error) {stageStatus.textContent='ERRORE INIZIALIZZAZIONE CAD';notice('Inizializzazione CAD non riuscita: '+String(error?.message||error).slice(0,240),true);}
   }
