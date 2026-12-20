@@ -1,8 +1,8 @@
 {
   "id": "/",
-  "name": "AETHER // JARVIS PRIME 5.25.2",
+  "name": "AETHER // JARVIS PRIME 5.25.7",
   "short_name": "AETHER",
-  "description": "AETHER by FogLabs — assistente AI con WebGPU, voci di sistema/browser, radio, camera, flash USB ESP32-S3/LILYGO T-Embed e pannello locale.",
+  "description": "AETHER by FogLabs — assistente AI con comandi gestuali locali, tracciamento mani/corpo, voci, radio, camera, tool PRIME e integrazioni.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
@@ -22,5 +22,5 @@
       "purpose": "any maskable"
     }
   ],
-  "version": "5.25.2"
+  "version": "5.25.7"
 }
