@@ -30,3 +30,9 @@
 
 /morse-worklet.js
   Cache-Control: no-store
+
+/prime-professional-tools.js
+  Cache-Control: no-store
+
+/prime-project-studio.js
+  Cache-Control: no-store

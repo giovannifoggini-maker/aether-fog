@@ -17,15 +17,15 @@ class ProfessionalSuite5230Tests(unittest.TestCase):
         self.assertIn('Accesso PRIME negato', MANIFEST)
         self.assertIn('return json({ ok: true, edition: \'JARVIS PRIME\'', MANIFEST)
 
-    def test_catalogue_contains_the_complete_141_module_suite(self):
+    def test_catalogue_contains_the_complete_151_module_suite(self):
         entries = re.findall(r"\{\s*id:\s*['\"]([^'\"]+)['\"]([\s\S]*?)\}", MANIFEST)
         unique = {}
         for module_id, body in entries:
             unique.setdefault(module_id, body)
-        self.assertEqual(len(unique), 141)
-        self.assertEqual(len(re.findall(r"voice:\s*['\"]", ''.join(unique.values()))), 141)
+        self.assertEqual(len(unique), 151)
+        self.assertEqual(len(re.findall(r"voice:\s*['\"]", ''.join(unique.values()))), 151)
         statuses = collections.Counter(re.findall(r"status:\s*['\"]([^'\"]+)['\"]", ''.join(unique.values())))
-        self.assertEqual(statuses, {'ready': 30, 'limited': 99, 'foundation': 3, 'planned': 9})
+        self.assertEqual(statuses, {'ready': 39, 'limited': 100, 'foundation': 3, 'planned': 9})
 
     def test_every_prime_catalogue_item_has_a_manual_entry_point(self):
         entries = re.findall(r"\{\s*id:\s*['\"]([^'\"]+)['\"]([\s\S]*?)\}", MANIFEST)
@@ -49,8 +49,8 @@ class ProfessionalSuite5230Tests(unittest.TestCase):
         self.assertIn('module.voice ||', WORKSPACE)
 
     def test_browser_toolbench_is_loaded_and_published(self):
-        self.assertIn('/prime-professional-tools.js?v=5252', INDEX)
-        self.assertIn('/prime-professional-tools.js?v=5252', PUBLIC_INDEX)
+        self.assertIn('/prime-professional-tools.js?v=5264', INDEX)
+        self.assertIn('/prime-professional-tools.js?v=5264', PUBLIC_INDEX)
         self.assertEqual((ROOT/'prime-professional-tools.js').read_bytes(), (ROOT/'public/prime-professional-tools.js').read_bytes())
 
     def test_real_local_workbenches_are_available(self):

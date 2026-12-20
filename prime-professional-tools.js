@@ -125,7 +125,17 @@
     'fog-3d-animation': ['FOG 3D ANIMATION', 'Apre il 3D Viewer; editing timeline animazioni avanzato ancora da integrare.'],
     'fog-render-farm': ['FOG RENDER FARM', 'Pannello prerequisiti per nodi di rendering autorizzati.'],
     'fog-command-wall': ['FOG COMMAND WALL', 'Apre Fog OS / panoramica PRIME.'],
-    'fog-visual-desktop': ['FOG VISUAL DESKTOP', 'Analisi di screenshot caricati; acquisizione schermo continuo richiede app locale.']
+    'fog-visual-desktop': ['FOG VISUAL DESKTOP', 'Analisi di screenshot caricati; acquisizione schermo continuo richiede app locale.'],
+    'fog-project-blueprint': ['FOG PROJECT BLUEPRINT', 'Brief tecnico con obiettivi, ambito, vincoli e criteri di accettazione.'],
+    'fog-state-machine-lab': ['FOG STATE MACHINE LAB', 'Definisce e valida macchine a stati finiti con esportazione Mermaid e JSON.'],
+    'fog-power-budget-lab': ['FOG POWER BUDGET LAB', 'Calcola carichi, duty-cycle, energia disponibile e autonomia teorica.'],
+    'fog-data-contract-studio': ['FOG DATA CONTRACT STUDIO', 'Progetta e valida contratti dati JSON Schema.'],
+    'fog-ui-prototyper': ['FOG UI PROTOTYPER', 'Genera wireframe multi-schermata navigabili ed esportabili in HTML.'],
+    'fog-localization-studio': ['FOG LOCALIZATION STUDIO', 'Misura la copertura dei dizionari JSON e trova chiavi mancanti.'],
+    'fog-accessibility-auditor': ['FOG ACCESSIBILITY AUDITOR', 'Audit statico HTML per nomi accessibili, alt, label e gerarchia titoli.'],
+    'fog-sensor-calibration-lab': ['FOG SENSOR CALIBRATION LAB', 'Calibrazione lineare dei sensori tramite gain, offset e residui.'],
+    'fog-requirements-traceability': ['FOG REQUIREMENTS TRACEABILITY', 'Matrice requisiti, test, evidenze e copertura di verifica.'],
+    'fog-compatibility-matrix': ['FOG COMPATIBILITY MATRIX', 'Matrice di test tra piattaforme, browser, dispositivi e funzioni.']
   };
   const titles = id => cfg[id] || [String(id).replace(/^fog-/,'FOG ').replace(/-/g,' ').toUpperCase(), 'Strumento professionale PRIME.'];
   const node = (tag, cls, text) => { const n=document.createElement(tag); if(cls)n.className=cls; if(text!==undefined)n.textContent=String(text); return n; };
@@ -282,6 +292,7 @@
     c.append(node('div','fog-pro-result',text));const req=node('ul','fog-pro-muted');['Autenticazione PRIME valida','Permessi del browser o dispositivo richiesti','Collegamento esterno o motore specifico, se indicato','Test su ambiente reale prima di considerare il modulo operativo'].forEach(s=>req.append(node('li','',s)));c.append(req);
   }
   async function render(root,id,ctx){
+    if(window.JarvisPrimeProjectStudio?.handles(id))return window.JarvisPrimeProjectStudio.render(root,id,ctx);
     const meta=titles(id);const rootGrid=node('div','fog-pro-grid');root.append(rootGrid);
     const aliases={
       'fog-macro-studio':'macro','fog-agent-marketplace':'agent','fog-ai-council-pro':'ai','fog-memory-graph-pro':'memorygraph',

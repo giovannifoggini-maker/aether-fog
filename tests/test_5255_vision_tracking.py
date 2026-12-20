@@ -23,7 +23,7 @@ class VisionTracking5255Tests(unittest.TestCase):
         self.assertIn('@mediapipe/tasks-vision@1.4.0/vision_bundle.mjs', self.html)
         camera_start = self.html[self.html.index('async function startCamera(options={})'):self.html.index('let visionFrame=0;', self.html.index('async function startCamera(options={})'))]
         self.assertIn('PREPARAZIONE TRACKING MANI/CORPO', camera_start)
-        self.assertIn('if(!background){void getCocoModel()', camera_start)
+        self.assertIn('if(previewRequested){void getCocoModel()', camera_start)
         self.assertNotIn('await getCocoModel()', camera_start)
 
     def test_landmark_topologies_and_live_overlay_are_present(self):
