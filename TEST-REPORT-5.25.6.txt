@@ -1,0 +1,17 @@
+JARVIS PRIME 5.25.6 — TEST REPORT
+
+Fix coverage:
+- official MediaPipe vision_bundle.mjs import
+- version-matched WASM resolver
+- object detector decoupled from hand/body model initialization
+- live tracking uses new decoded video frames and monotonic timestamps
+- local-only camera processing retained
+
+Results:
+- Python unit tests: 275 passed.
+- Node tests: 34 passed.
+- Inline JavaScript syntax: OK (4 inline scripts) + 3D ES module.
+- Pages build contract: OK (13 synchronized assets and required Pages Functions).
+- Python compilation: OK.
+
+Manual webcam verification: not run in this environment; must be checked on the target browser/device with camera permission and network access.

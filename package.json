@@ -1,9 +1,9 @@
 {
   "name": "aether-jarvis-foglabs",
-  "version": "5.25.5",
+  "version": "5.25.6",
   "private": true,
   "type": "module",
-  "description": "AETHER FogLabs — JARVIS PRIME with interactive voice, local hand/body landmark tracking, Fog Writer, MorseChat Bridge, AI vision, and restrained simple module icons.",
+  "description": "AETHER FogLabs — JARVIS PRIME with interactive voice, repaired MediaPipe hand/body landmark tracking, Fog Writer, MorseChat Bridge, AI vision, and restrained simple module icons.",
   "scripts": {
     "check:python": "python -m py_compile server.py launcher.py stop.py morsechat_bridge.py",
     "test": "python -m unittest discover -s tests -v && node --test tests/*.test.mjs",

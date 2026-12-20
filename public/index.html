@@ -7,7 +7,7 @@
 <meta name="description" content="AETHER // JARVIS HUD — interfaccia vocale AI">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/favicon.ico">
-<title>AETHER // JARVIS PRIME · FogLabs · 5.25.5</title>
+<title>AETHER // JARVIS PRIME · FogLabs · 5.25.6</title>
 <style>
 :root{color-scheme:dark;--bg:#080603;--cyan:#ffad32;--cyan2:#d97718;--green:#00ff9d;--purple:#ff7a1a;--gold:#ffae39;--muted:#b08b5b;--line:rgba(255,164,35,.21);--glass:rgba(25,14,5,.78)}
 *{box-sizing:border-box}html,body{margin:0;width:100%;min-height:100%;background:var(--bg);color:#fff3df;font-family:Inter,ui-sans-serif,system-ui,Segoe UI,Arial,sans-serif;overflow-x:hidden}
@@ -4923,16 +4923,21 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
     if((!wantHands||handLandmarker)&&(!wantBody||poseLandmarker))return true;
     poseHandModelsPromise=(async()=>{
       setCameraStatus('CARICAMENTO MODELLI MANI/CORPO · PRIMO AVVIO…');
-      const module=await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.4.0/+esm');
+      // Use the official MediaPipe ESM bundle. The generic +esm transformer can
+      // rewrite the WASM loader in ways that break Tasks Vision in some browsers.
+      const module=await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.4.0/vision_bundle.mjs');
+      // Explicitly resolve the WASM files from the same pinned package version.
       const vision=await module.FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.4.0/wasm');
       const createWithFallback=async(factory)=>{try{return await factory('GPU');}catch(gpuError){try{return await factory('CPU');}catch(cpuError){throw new Error('GPU: '+(gpuError?.message||gpuError)+' · CPU: '+(cpuError?.message||cpuError));}}};
       const errors=[];
       if(wantHands&&!handLandmarker){try{handLandmarker=await createWithFallback(delegate=>module.HandLandmarker.createFromOptions(vision,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task',delegate},runningMode:'VIDEO',numHands:2,minHandDetectionConfidence:.5,minHandPresenceConfidence:.5,minTrackingConfidence:.5}));}catch(error){errors.push('mani: '+(error?.message||error));}}
       if(wantBody&&!poseLandmarker){try{poseLandmarker=await createWithFallback(delegate=>module.PoseLandmarker.createFromOptions(vision,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task',delegate},runningMode:'VIDEO',numPoses:1,minPoseDetectionConfidence:.5,minPosePresenceConfidence:.5,minTrackingConfidence:.5,outputSegmentationMasks:false}));}catch(error){errors.push('corpo: '+(error?.message||error));}}
-      if(errors.length&&!(handLandmarker||poseLandmarker))throw new Error(errors.join(' · '));
+      const handsReady=!wantHands||!!handLandmarker, bodyReady=!wantBody||!!poseLandmarker;
+      if(errors.length&&!((wantHands&&handLandmarker)||(wantBody&&poseLandmarker)))throw new Error(errors.join(' · '));
       if(errors.length)setCameraStatus('TRACKING PARZIALE · '+errors.join(' · '),true);
+      if(!errors.length&&(!handsReady||!bodyReady))throw new Error('Uno dei modelli richiesti non è pronto.');
     })();
-    try{await poseHandModelsPromise;return (!!handLandmarker||!!poseLandmarker);}
+    try{await poseHandModelsPromise;return (!!handLandmarker&&wantHands)|| (!!poseLandmarker&&wantBody);}
     finally{poseHandModelsPromise=null;}
   }
   function updatePoseHandTracking(video,timestamp){
@@ -5041,19 +5046,30 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
       await video.play();await waitForCameraFrame(video);
       for(const track of stream.getVideoTracks())track.addEventListener('ended',()=>{if(cameraStream===stream){stopCamera();setCameraStatus('VIDEOCAMERA DISCONNESSA · PREMI AVVIA CAMERA PER RIPROVARE.',true);}},{once:true});
       let model=null,trackingReady=false;const wantHands=$('visionTrackHands').checked,wantBody=$('visionTrackBody').checked;
-      try{model=await getCocoModel();}catch(modelError){setCameraStatus('CAMERA ATTIVA · RICONOSCIMENTO OGGETTI NON DISPONIBILE: '+modelError.message,true);}
+      // Load hand/body landmarks first: object detection is optional and must not
+      // block the skeleton overlay from starting or slow down first camera feedback.
+      if(wantHands||wantBody){
+        setCameraStatus('CAMERA ATTIVA · PREPARAZIONE TRACKING MANI/CORPO…');
+        try{trackingReady=await loadPoseHandModels(wantHands,wantBody);if(!trackingReady)throw new Error('Nessun modello richiesto è pronto.');}
+        catch(trackingError){setCameraStatus('TRACKING NON CARICATO · '+(trackingError?.message||trackingError),true);}
+      }
       if(token!==visionLoop||cameraStream!==stream)return false;
-      if(wantHands||wantBody){try{trackingReady=await loadPoseHandModels(wantHands,wantBody);if(!trackingReady)throw new Error('Uno o più modelli non sono disponibili.');}catch(trackingError){setCameraStatus('CAMERA ATTIVA · TRACKING NON CARICATO: '+(trackingError?.message||trackingError),true);}}
-      if(token!==visionLoop||cameraStream!==stream)return false;
-      if(!model&&!trackingReady){toast('Video disponibile; i modelli di visione non sono stati caricati.');return true;}
-      let objectBusy=false,lastObject=0,lastTrack=0;visionLastRun=0;
+      let objectBusy=false,lastObject=0,lastTrack=0,lastTrackVideoTime=-1,lastTrackTimestamp=0;visionLastRun=0;
       const tick=now=>{
         if(token!==visionLoop||cameraStream!==stream)return;
-        if(((poseLandmarker&&$('visionTrackBody').checked)||(handLandmarker&&$('visionTrackHands').checked))&&now-lastTrack>=100){lastTrack=now;try{updatePoseHandTracking(video,now);}catch(error){setCameraStatus('TRACKING NON RIUSCITO: '+String(error?.message||error),true);trackingReady=false;}}
+        // Detect once per decoded camera frame, not once per animation repaint.
+        if(video.readyState>=2&&video.currentTime!==lastTrackVideoTime&&now-lastTrack>=55&&((poseLandmarker&&$('visionTrackBody').checked)||(handLandmarker&&$('visionTrackHands').checked))){
+          lastTrack=now;lastTrackVideoTime=video.currentTime;const timestamp=Math.max(now,lastTrackTimestamp+1);lastTrackTimestamp=timestamp;
+          try{updatePoseHandTracking(video,timestamp);}
+          catch(error){setCameraStatus('ERRORE TRACKING · '+String(error?.message||error),true);}
+        }
         if(model&&!objectBusy&&now-lastObject>=1200&&video.readyState>=2){objectBusy=true;lastObject=now;model.detect(video,12,.48).then(predictions=>{if(token===visionLoop&&cameraStream===stream)drawVisionPredictions(video,predictions);}).catch(error=>{if(token===visionLoop)setCameraStatus('RILEVAMENTO OGGETTI NON RIUSCITO: '+String(error?.message||error),true);}).finally(()=>{objectBusy=false;});}
         visionFrame=requestAnimationFrame(tick);
       };
       visionFrame=requestAnimationFrame(tick);
+      // Object detector is an independent optional feature. It loads in the
+      // background and cannot prevent hand/body tracking from running.
+      void getCocoModel().then(loaded=>{if(token===visionLoop&&cameraStream===stream)model=loaded;}).catch(modelError=>{if(token===visionLoop&&cameraStream===stream&&!trackingReady)setCameraStatus('CAMERA ATTIVA · MODELLI OGGETTI NON DISPONIBILI: '+(modelError?.message||modelError),true);});
       const activeLabels=[];if(wantHands)activeLabels.push('MANI');if(wantBody)activeLabels.push('CORPO');
       toast('Camera pronta'+(trackingReady?' · tracking '+activeLabels.join(' + ').toLowerCase():'')+'. Elaborazione sul dispositivo.');return true;
     }catch(error){
