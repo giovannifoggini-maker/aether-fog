@@ -52,7 +52,7 @@ class Release5261CameraAndCadTests(unittest.TestCase):
     def test_public_build_copies_match(self):
         self.assertEqual(self.html, self.public_html)
         self.assertEqual(self.workspace, self.public_workspace)
-        self.assertIn("5.26.1", (ROOT / "sw.js").read_text(encoding="utf-8"))
+        self.assertIn("5.26.3", (ROOT / "sw.js").read_text(encoding="utf-8"))
 
 if __name__ == "__main__":
     unittest.main()

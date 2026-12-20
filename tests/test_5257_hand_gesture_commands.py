@@ -41,7 +41,8 @@ class HandGestureCommands5257Tests(unittest.TestCase):
         self.assertNotIn('fetch(', block)
         self.assertNotIn('googleChat', block)
         self.assertNotIn('gmail', block)
-        self.assertIn('stopCamera(false)', block)
+        self.assertIn('promoteCameraToBackground()', block)
+        self.assertNotIn('stopCamera(false)', block)
 
     def test_root_and_public_entrypoints_are_identical(self):
         self.assertEqual(self.html, self.public_html)

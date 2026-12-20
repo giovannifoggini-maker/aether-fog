@@ -39,7 +39,7 @@ class VisionTracking5255Tests(unittest.TestCase):
         self.assertNotIn("fetch('/api/ai/vision-tracking'", self.html)
 
     def test_camera_stop_clears_tracking_state(self):
-        self.assertIn('lastPoseLandmarks=[];lastHandLandmarks=[];lastHandedness=[];lastVisionPredictions=[];', self.html)
+        self.assertIn('lastPoseLandmarks=[];lastHandLandmarks=[];lastHandedness=[];smoothedHandLandmarks=[];lastVisionPredictions=[];', self.html)
 
 if __name__ == '__main__':
     unittest.main()

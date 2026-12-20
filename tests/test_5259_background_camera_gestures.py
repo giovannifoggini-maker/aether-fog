@@ -14,7 +14,7 @@ class BackgroundCameraGestures5259Tests(unittest.TestCase):
         self.assertIn("startCamera({background:true,facingMode:'user'})", route)
         self.assertNotIn("$('cameraModal').classList.add('open')", route)
         self.assertIn("$('visionGestureCommands').checked=true", route)
-        self.assertIn('Non apro il pannello video', route)
+        self.assertIn('Videocamera attivata.', route)
 
     def test_voice_stop_and_visible_camera_privacy_indicator_exist(self):
         self.assertIn('spegni|disattiva|ferma|arresta', self.html)
@@ -29,7 +29,7 @@ class BackgroundCameraGestures5259Tests(unittest.TestCase):
 
     def test_background_camera_uses_hands_only_and_skips_object_model(self):
         start = self.html.index('async function startCamera(options={}')
-        end = self.html.index("document.addEventListener('visibilitychange',()=>{if(document.hidden&&cameraBackgroundMode)", start)
+        end = self.html.index("document.addEventListener('visibilitychange',()=>{if(!document.hidden&&cameraStream&&cameraBackgroundMode)", start)
         block = self.html[start:end]
         self.assertIn("const wantHands=background||$('visionTrackHands').checked,wantBody=!background&&$('visionTrackBody').checked", block)
         self.assertIn('if(!background){void getCocoModel()', block)
@@ -43,13 +43,14 @@ class BackgroundCameraGestures5259Tests(unittest.TestCase):
         self.assertIn(".prime-card button:not(:disabled)", self.html)
         self.assertIn("target.click()", self.html)
 
-    def test_page_visibility_and_pagehide_stop_background_camera(self):
-        self.assertIn("document.addEventListener('visibilitychange',()=>{if(document.hidden&&cameraBackgroundMode){stopCamera(false)", self.html)
+    def test_background_camera_persists_when_switching_tabs_and_stops_on_page_unload(self):
+        self.assertIn("document.addEventListener('visibilitychange',()=>{if(!document.hidden&&cameraStream&&cameraBackgroundMode)", self.html)
+        self.assertNotIn("if(document.hidden&&cameraBackgroundMode){stopCamera(false)", self.html)
         self.assertIn("window.addEventListener('pagehide',()=>{if(cameraStream)stopCamera(false);})", self.html)
 
     def test_project_entrypoints_and_service_worker_versions_match(self):
         self.assertEqual(self.html, self.public_html)
-        self.assertIn('5.26.1', (ROOT/'sw.js').read_text(encoding='utf-8'))
+        self.assertIn('5.26.3', (ROOT/'sw.js').read_text(encoding='utf-8'))
         self.assertEqual((ROOT/'sw.js').read_text(encoding='utf-8'), (ROOT/'public/sw.js').read_text(encoding='utf-8'))
 
 if __name__ == '__main__':

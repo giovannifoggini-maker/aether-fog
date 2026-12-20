@@ -5,15 +5,15 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>AETHER · 3D Preview</title>
 <style>
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#06101b;color:#dffaff;font:12px/1.4 'Segoe UI',Arial,sans-serif}#stage{position:absolute;inset:0}canvas{display:block;width:100%;height:100%}#hud{position:absolute;inset:12px 12px auto;display:flex;justify-content:space-between;gap:10px;pointer-events:none;align-items:flex-start}#title{background:#03111ddd;border:1px solid #0c7990aa;border-radius:8px;padding:9px 12px;max-width:75%;box-shadow:0 0 25px #00cfe322}#name{font-weight:700;letter-spacing:.12em;color:#9cf5ff;overflow-wrap:anywhere}#status{margin-top:4px;color:#8baeba;font-size:11px}#help{background:#03111dcc;border:1px solid #0c799088;border-radius:8px;padding:8px 10px;color:#91b7c4;text-align:right;font-size:10px}#error{display:none;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(88%,560px);background:#170a12;border:1px solid #a44b65;border-radius:10px;padding:16px;color:#ffd7df;white-space:pre-wrap;box-shadow:0 12px 40px #0009}#badge{position:absolute;bottom:12px;left:12px;background:#03111dcc;border:1px solid #0c799088;border-radius:7px;padding:7px 10px;color:#80aeba;font-size:10px;pointer-events:none}#fileControls{position:absolute;right:12px;bottom:62px;z-index:3;display:flex;gap:8px;align-items:center;pointer-events:auto}#fileControls label{display:inline-block;background:#14212a;border:1px solid #0c7990aa;border-radius:7px;padding:9px 12px;color:#bcebf2;font:10px ui-monospace,monospace;cursor:pointer}#modelFile{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}#dropHint{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);border:1px dashed #28758a;border-radius:9px;background:#03111dcc;padding:18px 22px;color:#8fb4c0;text-align:center;font:11px ui-monospace,monospace;pointer-events:none}body.drag-over #dropHint{border-color:#ffb13b;color:#ffd69c;background:#211606e8}#viewerTools{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);z-index:4;display:flex;flex-wrap:wrap;gap:6px;max-width:min(90vw,760px);justify-content:center}#viewerTools button{background:#10212acc;border:1px solid #0c7990aa;color:#bcebf2;padding:8px 10px;border-radius:6px;font:10px ui-monospace,monospace;cursor:pointer}#viewerTools button:hover{border-color:#ffb13b;color:#ffd69c}#viewerInfo{position:absolute;right:12px;top:82px;max-width:260px;max-height:40vh;overflow:auto;background:#03111ddd;border:1px solid #0c799088;padding:10px;border-radius:7px;color:#a8cbd3;font:10px/1.5 ui-monospace,monospace;white-space:pre-wrap;display:none}body:not(.owner-viewer-ready) #viewerTools,body:not(.owner-viewer-ready) #viewerInfo{visibility:hidden}@media(max-width:700px){#viewerTools{bottom:62px}#viewerTools button{font-size:9px;padding:7px 8px}#fileControls{left:10px;right:10px;justify-content:center}}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#06101b;color:#dffaff;font:12px/1.4 'Segoe UI',Arial,sans-serif}#stage{position:absolute;inset:0}canvas{display:block;width:100%;height:100%}#hud{position:absolute;inset:12px 12px auto;display:flex;justify-content:space-between;gap:10px;pointer-events:none;align-items:flex-start}#title{background:#03111ddd;border:1px solid #0c7990aa;border-radius:8px;padding:9px 12px;max-width:75%;box-shadow:0 0 25px #00cfe322}#name{font-weight:700;letter-spacing:.12em;color:#9cf5ff;overflow-wrap:anywhere}#status{margin-top:4px;color:#8baeba;font-size:11px}#help{background:#03111dcc;border:1px solid #0c799088;border-radius:8px;padding:8px 10px;color:#91b7c4;text-align:right;font-size:10px}#handControlState{position:absolute;left:12px;top:82px;z-index:2;background:#03111ddd;border:1px solid #b77c33aa;border-radius:7px;padding:8px 10px;color:#f2c37f;font:10px ui-monospace,monospace;max-width:min(70vw,340px)}#handControlState[data-active="true"]{border-color:#5cd9b5;color:#c8fff0;box-shadow:0 0 18px #42cfa51c}#error{display:none;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(88%,560px);background:#170a12;border:1px solid #a44b65;border-radius:10px;padding:16px;color:#ffd7df;white-space:pre-wrap;box-shadow:0 12px 40px #0009}#badge{position:absolute;bottom:12px;left:12px;background:#03111dcc;border:1px solid #0c799088;border-radius:7px;padding:7px 10px;color:#80aeba;font-size:10px;pointer-events:none}#fileControls{position:absolute;right:12px;bottom:62px;z-index:3;display:flex;gap:8px;align-items:center;pointer-events:auto}#fileControls label{display:inline-block;background:#14212a;border:1px solid #0c7990aa;border-radius:7px;padding:9px 12px;color:#bcebf2;font:10px ui-monospace,monospace;cursor:pointer}#modelFile{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}#dropHint{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);border:1px dashed #28758a;border-radius:9px;background:#03111dcc;padding:18px 22px;color:#8fb4c0;text-align:center;font:11px ui-monospace,monospace;pointer-events:none}body.drag-over #dropHint{border-color:#ffb13b;color:#ffd69c;background:#211606e8}#viewerTools{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);z-index:4;display:flex;flex-wrap:wrap;gap:6px;max-width:min(90vw,760px);justify-content:center}#viewerTools button{background:#10212acc;border:1px solid #0c7990aa;color:#bcebf2;padding:8px 10px;border-radius:6px;font:10px ui-monospace,monospace;cursor:pointer}#viewerTools button:hover{border-color:#ffb13b;color:#ffd69c}#viewerInfo{position:absolute;right:12px;top:82px;max-width:260px;max-height:40vh;overflow:auto;background:#03111ddd;border:1px solid #0c799088;padding:10px;border-radius:7px;color:#a8cbd3;font:10px/1.5 ui-monospace,monospace;white-space:pre-wrap;display:none}body:not(.owner-viewer-ready) #viewerTools,body:not(.owner-viewer-ready) #viewerInfo{visibility:hidden}@media(max-width:700px){#viewerTools{bottom:62px}#viewerTools button{font-size:9px;padding:7px 8px}#fileControls{left:10px;right:10px;justify-content:center}}
 #ownerGate{position:absolute;inset:0;display:grid;place-items:center;padding:24px;background:radial-gradient(ellipse at center,#1d1308,#030405);z-index:10;text-align:center;color:#f2d6a5}#ownerGate>div{max-width:520px;border:1px solid rgba(255,177,59,.35);padding:28px;background:rgba(10,9,7,.94)}#ownerGate h1{font:18px ui-monospace,monospace;letter-spacing:.16em;color:#ffca78}#ownerGate p{font:12px/1.6 ui-monospace,monospace;color:#ae9a7a}body:not(.owner-viewer-ready) #stage,body:not(.owner-viewer-ready) #hud,body:not(.owner-viewer-ready) #badge,body:not(.owner-viewer-ready) #error{visibility:hidden}
 </style>
 </head>
 <body>
 <div id="ownerGate"><div><h1>FOGLABS · JARVIS PRIME</h1><p>VISUALIZZATORE 3D RISERVATO AL PROFILO PROPRIETARIO.</p><p>Apri JARVIS PRIME e seleziona APRI 3D VIEWER. Il collegamento è temporaneo e viene verificato dal server.</p></div></div>
 <div id="stage"></div>
-<div id="hud"><div id="title"><div id="name">AETHER // MODEL VIEWER</div><div id="status">Caricamento modello…</div></div><div id="help">TRASCINA · ORBITA<br>ROTELLINA · ZOOM<br>TASTO DESTRO · PAN</div></div>
-<div id="badge">3D LOCAL PREVIEW · WEBGL</div><div id="viewerTools"><button type="button" data-action="home">CENTRA</button><button type="button" data-action="grid">GRIGLIA</button><button type="button" data-action="axes">ASSI</button><button type="button" data-action="wire">WIREFRAME</button><button type="button" data-action="rotate">AUTO-ROTATE</button><button type="button" data-action="info">INFO MODELLO</button><button type="button" data-action="shot">SCREENSHOT</button><button type="button" data-action="full">SCHERMO INTERO</button></div><div id="viewerInfo"></div><div id="error"></div><div id="dropHint">TRASCINA QUI UN MODELLO 3D<br>GLTF: AGGIUNGI ANCHE .BIN / TEXTURE<br>OBJ: AGGIUNGI .MTL / TEXTURE SE PRESENTI</div><div id="fileControls"><label for="modelFile">CARICA MODELLO 3D<input id="modelFile" type="file" multiple accept=".glb,.gltf,.bin,.obj,.mtl,.stl,.ply,.fbx,.dae,.3ds,.png,.jpg,.jpeg,.webp"></label></div>
+<div id="hud"><div id="title"><div id="name">AETHER // MODEL VIEWER</div><div id="status">Caricamento modello…</div></div><div id="help">MANI: PALMO = RUOTA<br>PINZA = SPOSTA<br>DUE MANI = SCALA</div></div>
+<div id="badge">3D LOCAL PREVIEW · WEBGL</div><div id="handControlState" data-active="false">CAMERA JARVIS · IN ATTESA</div><div id="viewerTools"><button type="button" data-action="home">CENTRA</button><button type="button" data-action="grid">GRIGLIA</button><button type="button" data-action="axes">ASSI</button><button type="button" data-action="wire">WIREFRAME</button><button type="button" data-action="rotate">AUTO-ROTATE</button><button type="button" data-action="info">INFO MODELLO</button><button type="button" data-action="shot">SCREENSHOT</button><button type="button" data-action="full">SCHERMO INTERO</button></div><div id="viewerInfo"></div><div id="error"></div><div id="dropHint">TRASCINA QUI UN MODELLO 3D<br>GLTF: AGGIUNGI ANCHE .BIN / TEXTURE<br>OBJ: AGGIUNGI .MTL / TEXTURE SE PRESENTI</div><div id="fileControls"><label for="modelFile">CARICA MODELLO 3D<input id="modelFile" type="file" multiple accept=".glb,.gltf,.bin,.obj,.mtl,.stl,.ply,.fbx,.dae,.3ds,.png,.jpg,.jpeg,.webp"></label></div>
 <script>setTimeout(()=>{const s=document.querySelector('#status');if(s&&s.textContent.includes('Caricamento modello')){s.textContent='Il viewer 3D non si è caricato. Verifica la connessione Internet e ricarica la preview.';}},12000);</script>
 <script src="/viewer3d-auth.js?v=5.22.1"></script>
 <script type="importmap">
@@ -75,6 +75,58 @@ function frameCurrentModel(){
   const distance=max/(2*Math.tan(THREE.MathUtils.degToRad(camera.fov*.5)))*1.7;
   camera.position.copy(center).add(new THREE.Vector3(distance*.9,distance*.65,distance));camera.near=Math.max(max/1000,.001);camera.far=Math.max(max*100,100);camera.updateProjectionMatrix();controls.target.copy(center);controls.minDistance=max*.025;controls.maxDistance=max*100;controls.update();
 }
+// Receive only normalized landmarks from the same-origin parent page. The camera stream itself stays in index.html.
+let jarvisCameraActive=false,jarvisHandMode='',jarvisHandStart=null,jarvisLastHands=[];
+const handStateEl=document.querySelector('#handControlState');
+const handDistance=(a,b)=>Math.hypot((Number(a?.x)||0)-(Number(b?.x)||0),(Number(a?.y)||0)-(Number(b?.y)||0));
+function isHandPinch(hand){return Array.isArray(hand)&&hand.length>=21&&handDistance(hand[4],hand[8])<Math.max(.018,handDistance(hand[5],hand[17])*.30);}
+function isHandOpenPalm(hand){
+  if(!Array.isArray(hand)||hand.length<21)return false;
+  const wrist=hand[0];
+  const extended=(tip,pip)=>handDistance(hand[tip],wrist)>handDistance(hand[pip],wrist)*1.12;
+  return extended(8,6)&&extended(12,10)&&extended(16,14)&&extended(20,18);
+}
+function updateJarvisHandControl(payload){
+  jarvisCameraActive=payload.cameraActive===true;jarvisLastHands=Array.isArray(payload.hands)?payload.hands:[];
+  handStateEl.dataset.active=jarvisCameraActive?'true':'false';
+  if(!jarvisCameraActive||!jarvisLastHands.length){jarvisHandMode='';jarvisHandStart=null;handStateEl.textContent=jarvisCameraActive?'CAMERA ATTIVA · MOSTRA LE MANI':'CAMERA JARVIS · IN ATTESA';return;}
+  if(!currentModel){jarvisHandMode='';jarvisHandStart=null;handStateEl.textContent='CAMERA ATTIVA · CARICA UN MODELLO 3D';return;}
+  const hands=jarvisLastHands.slice(0,2),now=Number(payload.timestamp)||performance.now();
+  if(hands.length>=2&&isHandOpenPalm(hands[0])&&isHandOpenPalm(hands[1])){
+    const distance=Math.max(.04,handDistance(hands[0][0],hands[1][0]));
+    if(jarvisHandMode!=='scale'){jarvisHandMode='scale';jarvisHandStart={distance,scale:currentModel.scale.clone()};}
+    const ratio=THREE.MathUtils.clamp(distance/jarvisHandStart.distance,.35,3.2);
+    currentModel.scale.copy(jarvisHandStart.scale).multiplyScalar(ratio);
+    handStateEl.textContent='CAMERA ATTIVA · SCALA MODELLO';return;
+  }
+  const hand=hands[0],wrist=hand?.[0];if(!wrist)return;
+  if(isHandPinch(hand)){
+    const point=hand[8]||wrist;
+    if(jarvisHandMode!=='move'){
+      const radius=new THREE.Box3().setFromObject(currentModel).getBoundingSphere(new THREE.Sphere()).radius||1;
+      jarvisHandMode='move';jarvisHandStart={x:1-Number(point.x),y:Number(point.y),position:currentModel.position.clone(),radius};
+    }
+    const dx=((1-Number(point.x))-jarvisHandStart.x)*jarvisHandStart.radius*3.1;
+    const dy=(Number(point.y)-jarvisHandStart.y)*jarvisHandStart.radius*3.1;
+    currentModel.position.set(jarvisHandStart.position.x+dx,jarvisHandStart.position.y-dy,jarvisHandStart.position.z);
+    handStateEl.textContent='CAMERA ATTIVA · PINZA: SPOSTAMENTO';return;
+  }
+  if(isHandOpenPalm(hand)){
+    const point=hand[9]||wrist;
+    if(jarvisHandMode!=='rotate')jarvisHandStart={x:Number(point.x),y:Number(point.y),rotation:currentModel.rotation.clone()};
+    jarvisHandMode='rotate';
+    const dx=Number(point.x)-jarvisHandStart.x,dy=Number(point.y)-jarvisHandStart.y;
+    currentModel.rotation.y=jarvisHandStart.rotation.y+dx*5.2;
+    currentModel.rotation.x=THREE.MathUtils.clamp(jarvisHandStart.rotation.x+dy*3.2,-Math.PI*.48,Math.PI*.48);
+    handStateEl.textContent='CAMERA ATTIVA · PALMO: ROTAZIONE';return;
+  }
+  jarvisHandMode='';jarvisHandStart=null;handStateEl.textContent='CAMERA ATTIVA · PALMO RUOTA · PINZA SPOSTA';
+}
+window.addEventListener('message',event=>{
+  if(event.origin!==location.origin||event.source!==window.parent||!event.data||event.data.type!=='jarvis:hand-landmarks')return;
+  if(typeof event.data.timestamp==='number'&&performance.now()-event.data.timestamp>1500)return;
+  updateJarvisHandControl(event.data);
+});
 function toggleWireframe(){wireEnabled=!wireEnabled;if(currentModel)currentModel.traverse(node=>{if(node.material){for(const mat of (Array.isArray(node.material)?node.material:[node.material]))if('wireframe' in mat)mat.wireframe=wireEnabled;}});statusEl.textContent='WIREFRAME '+(wireEnabled?'ATTIVO':'DISATTIVATO');}
 function takeScreenshot(){renderer.domElement.toBlob(blob=>{if(!blob){setError('Screenshot non disponibile.');return;}const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='foglabs-3d-preview.png';a.click();setTimeout(()=>URL.revokeObjectURL(url),1200);},'image/png');}
 document.querySelector('#viewerTools').addEventListener('click',event=>{

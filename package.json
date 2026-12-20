@@ -1,9 +1,9 @@
 {
   "name": "aether-jarvis-foglabs",
-  "version": "5.26.1",
+  "version": "5.26.3",
   "private": true,
   "type": "module",
-  "description": "AETHER FogLabs — JARVIS PRIME with explicit voice-activated background hand tracking, swipe-only page navigation, air-pointer navigation, 14 opt-in camera-panel hand gesture commands, unique PRIME module icons, Fog Memory, Fog CAD, 3D viewer, Fog Writer, MorseChat Bridge, AI vision, and ElevenLabs TTS.",
+  "description": "JARVIS PRIME with persistent camera hand tracking, OK-gesture message send, integrated 3D viewer hand manipulation, PRIME modules and ElevenLabs TTS.",
   "scripts": {
     "check:python": "python -m py_compile server.py launcher.py stop.py morsechat_bridge.py",
     "test": "python -m unittest discover -s tests -v && node --test tests/*.test.mjs",

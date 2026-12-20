@@ -48,7 +48,8 @@ function makeHand({ extended = [], thumb = 'folded', pinch = false } = {}) {
 test('open palm is recognized', () => assert.equal(classifyHandGesture(makeHand({ extended: [0,1,2,3], thumb: 'away' })), 'openPalm'));
 test('thumbs up is recognized', () => assert.equal(classifyHandGesture(makeHand({ thumb: 'up' })), 'thumbsUp'));
 test('victory sign is recognized', () => assert.equal(classifyHandGesture(makeHand({ extended: [0,1] })), 'victory'));
-test('thumb-index pinch is recognized when other fingers are relaxed', () => assert.equal(classifyHandGesture(makeHand({ extended: [1,2,3], pinch: true })), 'pinch'));
+test('thumb-index pinch is recognized when the remaining fingers are not all extended', () => assert.equal(classifyHandGesture(makeHand({ extended: [1,2], pinch: true })), 'pinch'));
+test('OK sign is recognized with thumb and index touching and three fingers extended', () => assert.equal(classifyHandGesture(makeHand({ extended: [1,2,3], pinch: true })), 'okSign'));
 test('index pointing is recognized', () => assert.equal(classifyHandGesture(makeHand({ extended: [0] })), 'point'));
 test('closed fist is recognized', () => assert.equal(classifyHandGesture(makeHand()), 'fist'));
 
