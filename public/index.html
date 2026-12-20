@@ -7,7 +7,7 @@
 <meta name="description" content="AETHER // JARVIS HUD — interfaccia vocale AI">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/favicon.ico">
-<title>AETHER // JARVIS PRIME · FogLabs · 5.25.8</title>
+<title>AETHER // JARVIS PRIME · FogLabs · 5.26.0</title>
 <style>
 :root{color-scheme:dark;--bg:#080603;--cyan:#ffad32;--cyan2:#d97718;--green:#00ff9d;--purple:#ff7a1a;--gold:#ffae39;--muted:#b08b5b;--line:rgba(255,164,35,.21);--glass:rgba(25,14,5,.78)}
 *{box-sizing:border-box}html,body{margin:0;width:100%;min-height:100%;background:var(--bg);color:#fff3df;font-family:Inter,ui-sans-serif,system-ui,Segoe UI,Arial,sans-serif;overflow-x:hidden}
@@ -76,6 +76,7 @@ button,input{font:inherit}button{cursor:pointer}.mono{font-family:ui-monospace,S
 .vision-gesture-copy span{font:10px Segoe UI,Arial,sans-serif;color:#b9aa91}
 .vision-gesture-status{padding:8px 10px;border-left:2px solid #65d6b7;background:rgba(61,190,154,.06);color:#c8f4e7;font:9px ui-monospace,monospace;letter-spacing:.06em}
 .vision-gesture-status[data-state="error"]{border-left-color:#ff654d;color:#ffc0b4;background:rgba(255,72,48,.06)}
+.camera-privacy-indicator{position:fixed;right:14px;bottom:14px;z-index:20010;display:flex;align-items:center;gap:10px;padding:8px 11px;border:1px solid rgba(255,177,59,.55);border-radius:999px;background:rgba(8,12,16,.94);box-shadow:0 6px 24px rgba(0,0,0,.4),0 0 16px rgba(255,177,59,.12);backdrop-filter:blur(12px);color:#ffe0ad;font:9px ui-monospace,monospace;letter-spacing:.08em}.camera-privacy-indicator[hidden]{display:none!important}.camera-privacy-led{width:7px;height:7px;flex:0 0 7px;border-radius:50%;background:#71dfad;box-shadow:0 0 10px #71dfad;animation:camera-led-pulse 1.8s ease-in-out infinite}.camera-privacy-text{max-width:min(48vw,260px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.camera-privacy-stop{border:1px solid rgba(255,177,59,.4);border-radius:999px;background:rgba(255,177,59,.1);color:#ffe0ad;padding:5px 8px;font:8px ui-monospace,monospace;cursor:pointer}.camera-privacy-stop:hover{background:rgba(255,177,59,.22)}@keyframes camera-led-pulse{50%{opacity:.42;box-shadow:0 0 3px #71dfad}}.air-pointer{position:fixed;left:0;top:0;width:30px;height:30px;border:2px solid #6be4c0;border-radius:50%;box-shadow:0 0 0 5px rgba(107,228,192,.12),0 0 18px rgba(107,228,192,.48);background:rgba(107,228,192,.08);z-index:20009;pointer-events:none;display:none;transform:translate3d(-100px,-100px,0);transition:width .08s,height .08s,border-color .08s,box-shadow .08s}.air-pointer::after{content:"";position:absolute;inset:8px;border-radius:50%;background:#d9fff4;box-shadow:0 0 8px #d9fff4}.air-pointer.active{display:block}.air-pointer.pinch{width:40px;height:40px;border-color:#ffba5d;box-shadow:0 0 0 7px rgba(255,186,93,.14),0 0 20px rgba(255,186,93,.6)}.air-pointer-hover{outline:2px solid rgba(107,228,192,.78)!important;outline-offset:3px!important}
 
 
 .unit-grid{display:grid;grid-template-columns:120px minmax(180px,1fr);gap:8px}.unit-grid .tool-result{grid-column:1/-1}.tool-result{color:#ffbf70;font:12px ui-monospace,monospace}.muted{color:#a88960;font:10px ui-monospace,monospace}.feature-dialog small{color:#9b8057;font-size:10px;line-height:1.5}
@@ -1217,6 +1218,7 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
     <div class="feature-actions"><button class="primary" id="cameraStart">AVVIA CAMERA</button><button class="subbtn" id="cameraSwitch">CAMBIA CAMERA</button><button class="subbtn" id="cameraStop">FERMA</button><label class="file-button subbtn" for="visionFile">CARICA FOTO</label><input id="visionFile" type="file" accept="image/*" capture="environment" hidden></div>
     <div class="vision-tracking-options" aria-label="Opzioni di tracciamento locale"><label><input id="visionTrackHands" type="checkbox" checked> TRACCIAMENTO MANI · 21 PUNTI</label><label><input id="visionTrackBody" type="checkbox" checked> TRACCIAMENTO CORPO · 33 PUNTI</label></div>
     <p class="vision-tracking-note">I punti e i collegamenti vengono elaborati sul dispositivo. I modelli MediaPipe vengono scaricati al primo utilizzo; nessun video viene inviato automaticamente.</p>
+    <p class="vision-tracking-note">Controllo in background: pronuncia «Jarvis, attiva la camera» per avviare il tracking senza aprire questa schermata; palmo aperto con scorrimento a sinistra/destra cambia modulo PRIME, punta l’indice per guidare l’Air Pointer e fai pinza per selezionare una scheda PRIME. «Jarvis, spegni la camera» interrompe subito la videocamera. Un indicatore resta sempre visibile mentre la camera è attiva.</p>
     <section class="vision-gesture-panel" aria-labelledby="visionGestureTitle">
       <label class="vision-gesture-toggle"><input id="visionGestureCommands" type="checkbox"> <span id="visionGestureTitle">ATTIVA COMANDI CON LE MANI</span></label>
       <p class="vision-tracking-note">Mostra un gesto alla videocamera e mantienilo per circa 0,7 secondi. Dopo il comando, riporta la mano in posizione neutra per riarmare il riconoscimento. Le gesture aprono soltanto moduli PRIME: non inviano messaggi e non comandano dispositivi.</p>
@@ -3220,13 +3222,20 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
     const voiceTarget=text.match(/^(?:traduci|passa\s+(?:alla\s+)?traduzione(?:\s+vocale)?|imposta\s+(?:la\s+)?lingua\s+di\s+arrivo|(?:avvia|inizia)\s+(?:la\s+)?traduzione(?:\s+vocale)?)\s+(?:in\s+)?(inglese|english|spagnolo|espanol|francese|français|tedesco|deutsch|portoghese|portuguese|giapponese|japanese|cinese|chinese|arabo|arabic)[.!?]*$/i);
     if(voiceTarget){const key=voiceTarget[1].normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();const langMap={'inglese':'en-US','english':'en-US','spagnolo':'es-ES','espanol':'es-ES','francese':'fr-FR','francais':'fr-FR','tedesco':'de-DE','deutsch':'de-DE','portoghese':'pt-PT','portuguese':'pt-PT','giapponese':'ja-JP','japanese':'ja-JP','cinese':'zh-CN','chinese':'zh-CN','arabo':'ar-SA','arabic':'ar-SA'};$('translateTarget').value=langMap[key]||'en-US';$('translateModal').classList.add('open');if(voiceInitiated)return actionReply(text,'Lingua di arrivo impostata. Avvio la traduzione vocale. Parla dopo il segnale e di’ «ferma traduzione» per terminare.',()=>startTranslation());return actionReply(text,'Lingua di arrivo impostata. Premi AVVIA ASCOLTO per iniziare.');}
     if(/^(?:avvia|inizia)\s+(?:la\s+)?traduzione(?:\s+vocale)?(?:\s+in\s+(?:inglese|spagnolo|francese|tedesco|portoghese|giapponese|cinese|arabo))?[.!?]*$/i.test(text)){$('translateModal').classList.add('open');if(voiceInitiated)return actionReply(text,'Avvio la traduzione vocale. Parla dopo il segnale e di’ «ferma traduzione» per terminare.',()=>startTranslation());return actionReply(text,'Ho aperto il pannello di traduzione. Premi AVVIA ASCOLTO per concedere il microfono.');}
-    // Browser modules are opened, but camera capture still requires the browser's explicit permission.
+    // Background gesture camera: starts only after an explicit spoken command.
+    if(/\b(?:spegni|disattiva|ferma|arresta)\s+(?:la\s+)?(?:webcam|videocamera|fotocamera|camera)\b|^stop\s+(?:camera|webcam)[.!?]*$/i.test(text)){
+      const wasActive=!!cameraStream;stopCamera();
+      return actionReply(text,wasActive?'Videocamera disattivata. Il flusso video e il tracciamento sono stati interrotti.':'La videocamera era già spenta.');
+    }
     if(/\b(?:attiva|avvia|accendi)\s+(?:la\s+)?(?:webcam|videocamera|fotocamera|camera)\b/i.test(text)){
-      $('cameraModal').classList.add('open');await startCamera();
-      return actionReply(text,cameraStream?'Videocamera attiva. L’analisi degli oggetti viene eseguita localmente.':'Ho aperto il pannello videocamera. Se il browser non ha mostrato il permesso, avviala dal pulsante e autorizza l’accesso.');
+      $('visionTrackHands').checked=true;$('visionTrackBody').checked=false;$('visionGestureCommands').checked=true;
+      const started=await startCamera({background:true,facingMode:'user'});
+      return actionReply(text,started&&cameraStream?'Videocamera attiva in background, signore. Non apro il pannello video: traccio localmente la mano e può navigare con i gesti. Dica “Jarvis, spegni la camera” per interrompere il flusso.':'Non sono riuscito ad attivare la videocamera in background. Verifichi il permesso della fotocamera e riprovi.');
     }
     if(/\b(?:apri|mostra)\s+(?:la\s+)?(?:webcam|videocamera|fotocamera|camera)\b/i.test(text)){
-      $('cameraModal').classList.add('open');return actionReply(text,'Ho aperto il pannello videocamera. Quando desidera, dica «attiva videocamera» e il browser richiederà il permesso.');
+      $('cameraModal').classList.add('open');
+      if(cameraBackgroundMode&&cameraStream){const previewReady=await startCamera({background:false,facingMode:'user'});return actionReply(text,previewReady?'Anteprima della videocamera aperta. Il tracciamento continua in questa schermata.':'Non sono riuscito ad aprire l’anteprima della videocamera.');}
+      return actionReply(text,'Ho aperto il pannello videocamera. Per avviarla in background dica «Jarvis, attiva la camera».');
     }
     if(/\b(?:apri|avvia|mostra)\s+(?:il\s+)?(?:player|lettore|musica|lettore\s+musicale)\b/i.test(text)){
       $('mediaModal').classList.add('open');return actionReply(text,'Ho aperto il lettore musicale. Seleziona i tuoi file audio e potrò gestire la coda.');
@@ -4876,9 +4885,28 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
   // ---------------- LOCAL OBJECT DETECTION ----------------
   let cocoModel=null, cameraStream=null, cameraFacing='environment', visionLoop=0, visionLastRun=0, lastDetections=[];
   let poseLandmarker=null, handLandmarker=null, poseHandModelsPromise=null, lastPoseLandmarks=[], lastHandLandmarks=[], lastHandedness=[], lastVisionPredictions=[];
-  let visionObjectUrl='';
+  let visionObjectUrl='',cameraBackgroundMode=false,activeCameraVideo=null,backgroundGestureVideo=null,cameraPrivacyIndicator=null,cameraPrivacyText=null,airPointerElement=null,airPointerTarget=null,airPinchSince=0,airPinchTriggered=false;
+  let gestureSwipeSamples=[],backgroundModuleIndex=-1,backgroundNavigationBusy=false;
+  function ensureBackgroundCameraElements(){
+    if(!backgroundGestureVideo){backgroundGestureVideo=document.createElement('video');backgroundGestureVideo.id='jarvisBackgroundGestureVideo';backgroundGestureVideo.autoplay=true;backgroundGestureVideo.muted=true;backgroundGestureVideo.playsInline=true;backgroundGestureVideo.setAttribute('aria-hidden','true');backgroundGestureVideo.tabIndex=-1;backgroundGestureVideo.style.cssText='position:fixed;right:1px;bottom:1px;width:2px;height:2px;opacity:.01;pointer-events:none;z-index:-1;object-fit:cover;';document.body.appendChild(backgroundGestureVideo);}
+    if(!cameraPrivacyIndicator){
+      cameraPrivacyIndicator=document.createElement('div');cameraPrivacyIndicator.id='jarvisCameraPrivacyIndicator';cameraPrivacyIndicator.className='camera-privacy-indicator';cameraPrivacyIndicator.hidden=true;cameraPrivacyIndicator.setAttribute('role','status');cameraPrivacyIndicator.setAttribute('aria-live','polite');
+      const led=document.createElement('span');led.className='camera-privacy-led';led.setAttribute('aria-hidden','true');
+      cameraPrivacyText=document.createElement('span');cameraPrivacyText.className='camera-privacy-text';cameraPrivacyText.textContent='CAMERA ATTIVA · GESTI LOCALI';
+      const stop=document.createElement('button');stop.type='button';stop.className='camera-privacy-stop';stop.textContent='SPEGNI';stop.setAttribute('aria-label','Spegni videocamera e tracciamento');stop.addEventListener('click',()=>{stopCamera();toast('Videocamera disattivata.');});
+      cameraPrivacyIndicator.append(led,cameraPrivacyText,stop);document.body.appendChild(cameraPrivacyIndicator);
+    }
+    if(!airPointerElement){airPointerElement=document.createElement('div');airPointerElement.id='jarvisAirPointer';airPointerElement.className='air-pointer';airPointerElement.setAttribute('aria-hidden','true');document.body.appendChild(airPointerElement);}
+    return {video:backgroundGestureVideo,indicator:cameraPrivacyIndicator,pointer:airPointerElement};
+  }
+  function updateCameraPrivacyIndicator(message='CAMERA ATTIVA · GESTI LOCALI'){
+    if(!cameraBackgroundMode)return;ensureBackgroundCameraElements();cameraPrivacyIndicator.hidden=false;
+    const next=String(message||'CAMERA ATTIVA · GESTI LOCALI').slice(0,90);
+    if(cameraPrivacyText.textContent!==next)cameraPrivacyText.textContent=next;
+  }
+  function hideCameraPrivacyIndicator(){if(cameraPrivacyIndicator)cameraPrivacyIndicator.hidden=true;if(airPointerElement){airPointerElement.classList.remove('active','pinch');airPointerElement.style.transform='translate3d(-100px,-100px,0)';}if(airPointerTarget){airPointerTarget.classList.remove('air-pointer-hover');airPointerTarget=null;}airPinchSince=0;airPinchTriggered=false;gestureSwipeSamples=[];}
   const objectNames={person:'persona (non identificata)',bicycle:'bicicletta',car:'automobile',motorcycle:'moto',airplane:'aereo',bus:'autobus',train:'treno',truck:'camion',boat:'barca',traffic_light:'semaforo',fire_hydrant:'idrante',stop_sign:'segnale di stop',parking_meter:'parcometro',bench:'panchina',bird:'uccello',cat:'gatto',dog:'cane',horse:'cavallo',sheep:'pecora',cow:'mucca',elephant:'elefante',bear:'orso',zebra:'zebra',giraffe:'giraffa',backpack:'zaino',umbrella:'ombrello',handbag:'borsa',tie:'cravatta',suitcase:'valigia',frisbee:'frisbee',skis:'sci',snowboard:'snowboard',sports_ball:'palla',kite:'aquilone',baseball_bat:'mazza da baseball',baseball_glove:'guantone',skateboard:'skateboard',surfboard:'tavola da surf',tennis_racket:'racchetta da tennis',bottle:'bottiglia',wine_glass:'bicchiere',cup:'tazza',fork:'forchetta',knife:'coltello',spoon:'cucchiaio',bowl:'ciotola',banana:'banana',apple:'mela',sandwich:'panino',orange:'arancia',broccoli:'broccoli',carrot:'carota',hot_dog:'hot dog',pizza:'pizza',donut:'ciambella',cake:'torta',chair:'sedia',couch:'divano',potted_plant:'pianta in vaso',bed:'letto',dining_table:'tavolo',toilet:'sanitario',tv:'televisore',laptop:'computer portatile',mouse:'mouse',remote:'telecomando',keyboard:'tastiera',cell_phone:'telefono',microwave:'microonde',oven:'forno',toaster:'tostapane',sink:'lavandino',refrigerator:'frigorifero',book:'libro',clock:'orologio',vase:'vaso',scissors:'forbici',teddy_bear:'orsacchiotto',hair_drier:'asciugacapelli',toothbrush:'spazzolino'};
-  function setCameraStatus(text,isError=false){$('cameraStatus').textContent=text;$('cameraStatus').style.borderLeftColor=isError?'#ff5c3a':'#ffad32';}
+  function setCameraStatus(text,isError=false){const value=String(text||'');const status=$('cameraStatus');if(status&&status.textContent!==value)status.textContent=value;if(status)status.style.borderLeftColor=isError?'#ff5c3a':'#ffad32';if(cameraBackgroundMode&&cameraStream){const badge=(isError?'ATTENZIONE · ':'')+'CAMERA ATTIVA · '+value.replace(/\s+/g,' ').slice(0,62);if(cameraPrivacyText?.textContent!==badge)updateCameraPrivacyIndicator(badge);}}
   const visionScriptLoads=new Map();
   function loadScriptOnce(src,id){
     if((id==='aether-tfjs'&&window.tf)||(id==='aether-coco-ssd'&&window.cocoSsd))return Promise.resolve();
@@ -5018,7 +5046,59 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
     return '';
   }
   function setGestureStatus(message,state='idle'){
-    const el=$('visionGestureStatus');if(!el)return;el.textContent=message;el.dataset.state=state;
+    const el=$('visionGestureStatus');if(el){el.textContent=message;el.dataset.state=state;}
+    if(cameraBackgroundMode)updateCameraPrivacyIndicator('CAMERA ATTIVA · '+String(message||'GESTI LOCALI').replace(/\s+/g,' ').slice(0,54));
+  }
+  function backgroundNavigableModules(){
+    return manifest.filter(module=>{
+      const key=module.action||module.id,action=actionButtons[key];
+      return module.status!=='planned'&&!['prime-emergency','professional-mode','mission-control','vision'].includes(module.id)&&!!module.workspace;
+    }).concat(manifest.filter(module=>{
+      const key=module.action||module.id,action=actionButtons[key];
+      return module.status==='ready'&&!['prime-emergency','professional-mode','mission-control','vision'].includes(module.id)&&!module.workspace&&!!action?.click&&!action?.href&&!action?.viewerTicket;
+    })).filter((module,index,all)=>all.findIndex(item=>item.id===module.id)===index);
+  }
+  async function navigateBackgroundPrimeModule(direction){
+    if(backgroundNavigationBusy)return;
+    backgroundNavigationBusy=true;
+    try{
+      const authorized=await window.aetherEnsurePrimeAccess?.();
+      if(!authorized)throw new Error('Profilo proprietario PRIME non verificato.');
+      const modules=backgroundNavigableModules();
+      if(!modules.length)throw new Error('Nessun modulo PRIME navigabile in questa versione.');
+      backgroundModuleIndex=backgroundModuleIndex<0?(direction>0?0:modules.length-1):(backgroundModuleIndex+direction+modules.length)%modules.length;
+      const target=modules[backgroundModuleIndex];
+      const result=await window.aetherOpenPrimeModule?.(target.id);
+      if(!result?.ok)throw new Error(result?.message||'Non riesco ad aprire il modulo successivo.');
+      updateCameraPrivacyIndicator('CAMERA ATTIVA · '+String(target.title||target.id).toUpperCase());
+      toast((direction>0?'PAGINA SUCCESSIVA · ':'PAGINA PRECEDENTE · ')+String(target.title||target.id));
+    }catch(error){updateCameraPrivacyIndicator('GESTO NON ESEGUITO · '+String(error?.message||error).slice(0,44));toast(String(error?.message||error));}
+    finally{backgroundNavigationBusy=false;gestureArmed=false;gestureReleasedSince=0;gestureLastCommandAt=performance.now();}
+  }
+  function detectOpenPalmSwipe(landmarks,now){
+    if(!Array.isArray(landmarks)||classifyHandGesture(landmarks)!=='openPalm'){gestureSwipeSamples=[];return '';}
+    const wrist=landmarks[0];gestureSwipeSamples.push({x:Number(wrist.x),y:Number(wrist.y),t:now});
+    gestureSwipeSamples=gestureSwipeSamples.filter(sample=>now-sample.t<=520);
+    if(gestureSwipeSamples.length<4)return '';
+    const first=gestureSwipeSamples[0],last=gestureSwipeSamples[gestureSwipeSamples.length-1];
+    const dx=last.x-first.x,dy=last.y-first.y;
+    if(Math.abs(dx)>=.24&&Math.abs(dy)<=.17&&now-first.t<=520){gestureSwipeSamples=[];return dx<0?'next':'previous';}
+    return '';
+  }
+  function updateAirPointer(handLandmarks,now){
+    if(!cameraBackgroundMode||!handLandmarks?.length){if(airPointerElement)airPointerElement.classList.remove('active','pinch');if(airPointerTarget){airPointerTarget.classList.remove('air-pointer-hover');airPointerTarget=null;}airPinchSince=0;airPinchTriggered=false;return false;}
+    const hand=handLandmarks[0],tip=hand?.[8];if(!tip||!Number.isFinite(tip.x)||!Number.isFinite(tip.y))return false;
+    ensureBackgroundCameraElements();
+    // Mirror horizontal movement for an intuitive front-camera air pointer.
+    const x=Math.max(2,Math.min(innerWidth-2,(1-Number(tip.x))*innerWidth)),y=Math.max(2,Math.min(innerHeight-2,Number(tip.y)*innerHeight));
+    airPointerElement.classList.add('active');airPointerElement.style.transform=`translate3d(${x}px,${y}px,0) translate(-50%,-50%)`;
+    const hit=document.elementFromPoint(x,y);const target=hit?.closest?.('.prime-card button:not(:disabled), .prime-card a[href^="/"], .prime-launch, #primeClose, .manual-nav-toolbar .subbtn');
+    if(target!==airPointerTarget){airPointerTarget?.classList.remove('air-pointer-hover');airPointerTarget=target||null;airPointerTarget?.classList.add('air-pointer-hover');}
+    const pinching=classifyHandGesture(hand)==='pinch';airPointerElement.classList.toggle('pinch',pinching);
+    if(!pinching){airPinchSince=0;airPinchTriggered=false;return false;}
+    if(!airPinchSince)airPinchSince=now;
+    if(!airPinchTriggered&&target&&now-airPinchSince>=320){airPinchTriggered=true;target.click();updateCameraPrivacyIndicator('AIR POINTER · SELEZIONE ESEGUITA');toast('Air Pointer · '+(target.textContent||'elemento PRIME').trim().slice(0,50));return true;}
+    return false;
   }
   async function executeHandGesture(gesture){
     const command=HAND_GESTURE_COMMANDS[gesture];if(!command||gestureCommandBusy)return;
@@ -5027,12 +5107,18 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
     try{
       const authorized=await window.aetherEnsurePrimeAccess?.();
       if(!authorized)throw new Error('Profilo proprietario PRIME non verificato. Accedi con il profilo OWNER.');
-      $('cameraModal')?.classList.remove('open');stopCamera(false);
-      await new Promise(resolve=>window.setTimeout(resolve,140));
+      if(cameraBackgroundMode&&command.module==='vision'){
+        $('cameraModal')?.classList.add('open');
+        await startCamera({background:false,facingMode:'user'});
+        if(!cameraStream)throw new Error('Non riesco a mostrare l’anteprima della videocamera.');
+        toast('Anteprima videocamera aperta.');return;
+      }
+      if(!cameraBackgroundMode){$('cameraModal')?.classList.remove('open');stopCamera(false);await new Promise(resolve=>window.setTimeout(resolve,140));}
       const result=command.module==='mission-control'
         ? await window.aetherOpenPrimeConsole?.()
         : await window.aetherOpenPrimeModule?.(command.module);
       if(!result?.ok)throw new Error(result?.message||'Il modulo PRIME non è disponibile.');
+      if(cameraBackgroundMode){updateCameraPrivacyIndicator('CAMERA ATTIVA · '+command.title.toUpperCase());const navIndex=backgroundNavigableModules().findIndex(module=>module.id===command.module);if(navIndex>=0)backgroundModuleIndex=navIndex;}
       toast('GESTO '+command.label+' · '+command.title+' aperto.');
     }catch(error){
       setGestureStatus('COMANDO NON ESEGUITO · '+String(error?.message||error).slice(0,170),'error');
@@ -5042,9 +5128,31 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
   }
   function updateHandGestureCommands(handLandmarks){
     const enabled=$('visionGestureCommands')?.checked;
-    if(!enabled){gestureCandidate='';gestureCandidateSince=0;gestureCandidateFrames=0;gestureReleasedSince=0;gestureArmed=true;return;}
+    if(!enabled){gestureCandidate='';gestureCandidateSince=0;gestureCandidateFrames=0;gestureReleasedSince=0;gestureSwipeSamples=[];gestureArmed=true;if(airPointerElement)airPointerElement.classList.remove('active');return;}
     if(gestureCommandBusy)return;
     const now=performance.now();
+    if(cameraBackgroundMode){
+      updateAirPointer(handLandmarks,now);
+      const hand=handLandmarks?.[0],gesture=hand?classifyHandGesture(hand):'';
+      // In background mode only page swipes and air-pointer pinches are active.
+      // The other 14 shortcut poses are deliberately ignored to prevent accidental module launches.
+      if(gesture==='pinch'){
+        gestureSwipeSamples=[];
+        if(!gestureArmed){if(!gestureReleasedSince)gestureReleasedSince=now;else if(now-gestureReleasedSince>=550){gestureArmed=true;gestureReleasedSince=0;setGestureStatus('PRONTO · SCORRI CON IL PALMO APERTO PER CAMBIARE PAGINA');}}
+        return;
+      }
+      if(gesture!=='openPalm'){
+        gestureSwipeSamples=[];
+        if(!gestureArmed){if(!gestureReleasedSince)gestureReleasedSince=now;else if(now-gestureReleasedSince>=550){gestureArmed=true;gestureReleasedSince=0;setGestureStatus('PRONTO · SCORRI CON IL PALMO APERTO PER CAMBIARE PAGINA');}}
+        else if(!hand)setGestureStatus('IN ATTESA · PALMO APERTO PER SCORRERE · PINZA PER SELEZIONARE');
+        return;
+      }
+      gestureReleasedSince=0;
+      const swipe=detectOpenPalmSwipe(hand,now);
+      if(swipe&&gestureArmed&&now-gestureLastCommandAt>=900){gestureCandidate='';gestureCandidateSince=0;gestureCandidateFrames=0;void navigateBackgroundPrimeModule(swipe==='next'?1:-1);}
+      return;
+    }
+    if(airPointerElement)airPointerElement.classList.remove('active','pinch');
     const gesture=handLandmarks?.length?classifyHandGesture(handLandmarks[0]):'';
     if(!gesture){
       gestureCandidate='';gestureCandidateSince=0;gestureCandidateFrames=0;
@@ -5066,7 +5174,7 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
     if($('visionTrackHands')?.checked&&handLandmarker){const result=handLandmarker.detectForVideo(video,timestamp);lastHandLandmarks=result.landmarks||[];lastHandedness=result.handednesses||[];}
     else{lastHandLandmarks=[];lastHandedness=[];}
     updateHandGestureCommands(lastHandLandmarks);
-    renderVisionOverlay(video);
+    if(!cameraBackgroundMode)renderVisionOverlay(video);
     const labels=[];if($('visionTrackHands')?.checked)labels.push('MANI '+lastHandLandmarks.length);if($('visionTrackBody')?.checked)labels.push('CORPO '+lastPoseLandmarks.length);
     if(labels.length)setCameraStatus('LIVE · TRACKING LOCALE · '+labels.join(' · ')+' · VIDEO NON INVIATO');
   }
@@ -5153,62 +5261,70 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
       video.addEventListener('loadeddata',ready);video.addEventListener('error',failed);video.addEventListener('loadedmetadata',ready);
     });
   }
-  async function startCamera(){
+  async function startCamera(options={}){
+    const background=!!options.background;
+    if(cameraStream&&cameraBackgroundMode===background&&activeCameraVideo?.srcObject===cameraStream)return true;
     if(!navigator.mediaDevices?.getUserMedia){setCameraStatus('CAMERA NON DISPONIBILE: SERVE HTTPS O LOCALHOST E UN BROWSER COMPATIBILE.',true);return false;}
     if(!window.isSecureContext&&!['localhost','127.0.0.1'].includes(location.hostname)){setCameraStatus('CONNESSIONE NON SICURA · APRI AETHER SU HTTPS O LOCALHOST PER ABILITARE LA CAMERA.',true);return false;}
-    stopCamera(false);const token=visionLoop;const startButton=$('cameraStart');startButton.disabled=true;startButton.textContent='AVVIO…';
+    if(cameraStream)stopCamera(false);else{visionLoop++;}
+    cameraBackgroundMode=background;const token=visionLoop;const startButton=$('cameraStart');if(startButton){startButton.disabled=true;startButton.textContent='AVVIO…';}
     try{
+      if(background){
+        ensureBackgroundCameraElements();$('cameraModal')?.classList.remove('open');$('visionTrackHands').checked=true;$('visionGestureCommands').checked=true;$('visionTrackBody').checked=false;
+        updateCameraPrivacyIndicator('RICHIESTA PERMESSO CAMERA · SOLO TRACCIAMENTO LOCALE');
+      }
       setCameraStatus('RICHIESTA ACCESSO ALLA VIDEOCAMERA…');
-      const preferred=cameraFacing;let stream;
-      try{stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:preferred},width:{ideal:1280},height:{ideal:720}}});}
-      catch(firstError){const alternate=preferred==='environment'?'user':'environment';try{stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:alternate},width:{ideal:1280},height:{ideal:720}}});cameraFacing=alternate;}catch{throw firstError;}}
+      const preferred=options.facingMode||cameraFacing;let stream;
+      try{stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:preferred},width:{ideal:background?640:1280},height:{ideal:background?480:720},frameRate:{ideal:background?24:30,max:30}}});}
+      catch(firstError){const alternate=preferred==='environment'?'user':'environment';try{stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:alternate},width:{ideal:background?640:1280},height:{ideal:background?480:720},frameRate:{ideal:background?24:30,max:30}}});cameraFacing=alternate;}catch{throw firstError;}}
       if(token!==visionLoop){stream.getTracks().forEach(track=>track.stop());return false;}
-      cameraStream=stream;const video=$('visionVideo');$('visionImage').hidden=true;video.hidden=false;$('visionEmpty').hidden=true;video.muted=true;video.playsInline=true;video.srcObject=stream;
+      cameraStream=stream;const video=background?ensureBackgroundCameraElements().video:$('visionVideo');activeCameraVideo=video;
+      if(background){$('visionImage').hidden=true;$('visionEmpty').hidden=true;video.hidden=false;}
+      else{$('visionImage').hidden=true;video.hidden=false;$('visionEmpty').hidden=true;hideCameraPrivacyIndicator();}
+      video.muted=true;video.playsInline=true;video.autoplay=true;video.srcObject=stream;
       await video.play();await waitForCameraFrame(video);
-      for(const track of stream.getVideoTracks())track.addEventListener('ended',()=>{if(cameraStream===stream){stopCamera();setCameraStatus('VIDEOCAMERA DISCONNESSA · PREMI AVVIA CAMERA PER RIPROVARE.',true);}},{once:true});
-      let model=null,trackingReady=false;const wantHands=$('visionTrackHands').checked,wantBody=$('visionTrackBody').checked;
-      // Load hand/body landmarks first: object detection is optional and must not
-      // block the skeleton overlay from starting or slow down first camera feedback.
+      for(const track of stream.getVideoTracks())track.addEventListener('ended',()=>{if(cameraStream===stream){stopCamera();setCameraStatus('VIDEOCAMERA DISCONNESSA · RIAVVIA CON IL COMANDO VOCALE.',true);}},{once:true});
+      let model=null,trackingReady=false;const wantHands=background||$('visionTrackHands').checked,wantBody=!background&&$('visionTrackBody').checked;
       if(wantHands||wantBody){
         setCameraStatus('CAMERA ATTIVA · PREPARAZIONE TRACKING MANI/CORPO…');
         try{trackingReady=await loadPoseHandModels(wantHands,wantBody);if(!trackingReady)throw new Error('Nessun modello richiesto è pronto.');}
-        catch(trackingError){setCameraStatus('TRACKING NON CARICATO · '+(trackingError?.message||trackingError),true);}
+        catch(trackingError){if(background)throw trackingError;setCameraStatus('TRACKING NON CARICATO · '+(trackingError?.message||trackingError),true);}
       }
       if(token!==visionLoop||cameraStream!==stream)return false;
       let objectBusy=false,lastObject=0,lastTrack=0,lastTrackVideoTime=-1,lastTrackTimestamp=0;visionLastRun=0;
       const tick=now=>{
         if(token!==visionLoop||cameraStream!==stream)return;
-        // Detect once per decoded camera frame, not once per animation repaint.
-        if(video.readyState>=2&&video.currentTime!==lastTrackVideoTime&&now-lastTrack>=55&&((poseLandmarker&&$('visionTrackBody').checked)||(handLandmarker&&$('visionTrackHands').checked))){
+        if(video.readyState>=2&&video.currentTime!==lastTrackVideoTime&&now-lastTrack>=(background?75:55)&&((poseLandmarker&&$('visionTrackBody').checked)||(handLandmarker&&$('visionTrackHands').checked))){
           lastTrack=now;lastTrackVideoTime=video.currentTime;const timestamp=Math.max(now,lastTrackTimestamp+1);lastTrackTimestamp=timestamp;
-          try{updatePoseHandTracking(video,timestamp);}
-          catch(error){setCameraStatus('ERRORE TRACKING · '+String(error?.message||error),true);}
+          try{updatePoseHandTracking(video,timestamp);}catch(error){setCameraStatus('ERRORE TRACKING · '+String(error?.message||error),true);}
         }
-        if(model&&!objectBusy&&now-lastObject>=1200&&video.readyState>=2){objectBusy=true;lastObject=now;model.detect(video,12,.48).then(predictions=>{if(token===visionLoop&&cameraStream===stream)drawVisionPredictions(video,predictions);}).catch(error=>{if(token===visionLoop)setCameraStatus('RILEVAMENTO OGGETTI NON RIUSCITO: '+String(error?.message||error),true);}).finally(()=>{objectBusy=false;});}
+        if(!background&&model&&!objectBusy&&now-lastObject>=1200&&video.readyState>=2){objectBusy=true;lastObject=now;model.detect(video,12,.48).then(predictions=>{if(token===visionLoop&&cameraStream===stream)drawVisionPredictions(video,predictions);}).catch(error=>{if(token===visionLoop)setCameraStatus('RILEVAMENTO OGGETTI NON RIUSCITO: '+String(error?.message||error),true);}).finally(()=>{objectBusy=false;});}
         visionFrame=requestAnimationFrame(tick);
       };
       visionFrame=requestAnimationFrame(tick);
-      // Object detector is an independent optional feature. It loads in the
-      // background and cannot prevent hand/body tracking from running.
-      void getCocoModel().then(loaded=>{if(token===visionLoop&&cameraStream===stream)model=loaded;}).catch(modelError=>{if(token===visionLoop&&cameraStream===stream&&!trackingReady)setCameraStatus('CAMERA ATTIVA · MODELLI OGGETTI NON DISPONIBILI: '+(modelError?.message||modelError),true);});
-      const activeLabels=[];if(wantHands)activeLabels.push('MANI');if(wantBody)activeLabels.push('CORPO');
-      toast('Camera pronta'+(trackingReady?' · tracking '+activeLabels.join(' + ').toLowerCase():'')+'. Elaborazione sul dispositivo.');return true;
+      if(!background){void getCocoModel().then(loaded=>{if(token===visionLoop&&cameraStream===stream)model=loaded;}).catch(modelError=>{if(token===visionLoop&&cameraStream===stream&&!trackingReady)setCameraStatus('CAMERA ATTIVA · MODELLI OGGETTI NON DISPONIBILI: '+(modelError?.message||modelError),true);});}
+      if(background){updateCameraPrivacyIndicator('CAMERA ATTIVA · GESTI LOCALI · AIR POINTER PRONTO');setGestureStatus('PRONTO · PALMO APERTO E SCORRIMENTO PER CAMBIARE PAGINA · PINZA AIR POINTER PER SELEZIONARE');toast('Camera in background attiva. Nessuna anteprima viene aperta; gesto e air pointer elaborati sul dispositivo.');}
+      else{const activeLabels=[];if(wantHands)activeLabels.push('MANI');if(wantBody)activeLabels.push('CORPO');toast('Camera pronta'+(trackingReady?' · tracking '+activeLabels.join(' + ').toLowerCase():'')+'. Elaborazione sul dispositivo.');}
+      return true;
     }catch(error){
       if(token!==visionLoop)return false;stopCamera(false);
       const name=error?.name||'';const message=name==='NotAllowedError'?'PERMESSO CAMERA NEGATO · ABILITALO NELLE IMPOSTAZIONI DEL BROWSER':name==='NotFoundError'?'NESSUNA VIDEOCAMERA TROVATA SUL DISPOSITIVO':name==='NotReadableError'?'VIDEOCAMERA OCCUPATA DA UN’ALTRA APPLICAZIONE':String(error?.message||error);
       setCameraStatus(message,true);toast('Videocamera non disponibile: '+message);return false;
-    }finally{if(token===visionLoop){startButton.disabled=false;startButton.textContent='AVVIA CAMERA';}}
+    }finally{if(token===visionLoop&&startButton){startButton.disabled=false;startButton.textContent='AVVIA CAMERA';}}
   }
   let visionFrame=0;
   function stopCamera(showStatus=true){
     visionLoop++;if(visionFrame){cancelAnimationFrame(visionFrame);visionFrame=0;}
-    const active=cameraStream;cameraStream=null;
+    const active=cameraStream;cameraStream=null;cameraBackgroundMode=false;activeCameraVideo=null;
     if(active)active.getTracks().forEach(track=>{try{track.stop();}catch{}});
     const overlay=$('visionOverlay');if(overlay){const ctx=overlay.getContext('2d');ctx?.clearRect(0,0,overlay.width,overlay.height);overlay.style.width='0px';overlay.style.height='0px';}
-    lastPoseLandmarks=[];lastHandLandmarks=[];lastHandedness=[];lastVisionPredictions=[];
-    const video=$('visionVideo');if(video){video.pause();video.srcObject=null;}
+    lastPoseLandmarks=[];lastHandLandmarks=[];lastHandedness=[];lastVisionPredictions=[];gestureCandidate='';gestureCandidateSince=0;gestureCandidateFrames=0;gestureReleasedSince=0;gestureSwipeSamples=[];gestureArmed=true;
+    for(const video of [$('visionVideo'),backgroundGestureVideo])if(video){try{video.pause();video.srcObject=null;}catch{}}
+    hideCameraPrivacyIndicator();
     if(showStatus)setCameraStatus('CAMERA FERMA · TRACKING E VIDEO INTERROTTI · ELABORAZIONE LOCALE');
   }
+  document.addEventListener('visibilitychange',()=>{if(document.hidden&&cameraBackgroundMode){stopCamera(false);toast('Videocamera sospesa perché la pagina è uscita in secondo piano. Riattivala con il comando vocale.');}});
+  window.addEventListener('pagehide',()=>{if(cameraStream)stopCamera(false);});
   // ---------------- LIVE VOICE TRANSLATION ----------------
   let translationRecognition=null,translationActive=false,translationBusy=false,translationPending=0,translationQueue=Promise.resolve(),translationSequence=0;
   const translationLanguageNames={'it-IT':'Italian','en-US':'English','es-ES':'Spanish','fr-FR':'French','de-DE':'German','pt-PT':'Portuguese','ja-JP':'Japanese','zh-CN':'Chinese (Mandarin)','ar-SA':'Arabic'};
@@ -5270,7 +5386,7 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
     if(resumeAssistant&&enabled){pausedForReply=false;resumeWake();}
   }
 
-  $('cameraBtn').addEventListener('click',()=>$('cameraModal').classList.add('open'));
+  $('cameraBtn').addEventListener('click',()=>{$('cameraModal').classList.add('open');if(cameraBackgroundMode&&cameraStream)void startCamera({background:false,facingMode:'user'});});
   $('translateBtn').addEventListener('click',()=>$('translateModal').classList.add('open'));
   $('translateClose').addEventListener('click',stopTranslation);
   $('translateModal').addEventListener('click',e=>{if(e.target===$('translateModal'))stopTranslation();});
@@ -5673,7 +5789,7 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
     showError('PRIME EMERGENCY STOP: audio e player arrestati.');
     return { ok:true, message:'Arresto di emergenza completato.' };
   }
-  const PRIME_MODULE_ICON_VERSION='5.25.8';
+  const PRIME_MODULE_ICON_VERSION='5.26.0';
   function primeModuleVisual(module){
     const id=String(module?.id||'module').replace(/[^a-z0-9-]/gi,'');
     return '/assets/prime/icons/modules/'+encodeURIComponent(id)+'.svg?v='+PRIME_MODULE_ICON_VERSION;
