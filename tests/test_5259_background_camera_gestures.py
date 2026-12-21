@@ -46,11 +46,11 @@ class BackgroundCameraGestures5259Tests(unittest.TestCase):
     def test_background_camera_persists_when_switching_tabs_and_stops_on_page_unload(self):
         self.assertIn("document.addEventListener('visibilitychange',()=>{if(!document.hidden&&cameraStream&&cameraBackgroundMode)", self.html)
         self.assertNotIn("if(document.hidden&&cameraBackgroundMode){stopCamera(false)", self.html)
-        self.assertIn("window.addEventListener('pagehide',()=>{if(cameraStream)stopCamera(false);})", self.html)
+        self.assertRegex(self.html, r"window\.addEventListener\('pagehide',\(\)=>\{clearTimeout\(remotePhonePollTimer\);if\(cameraStream\)stopCamera\(false\);\}\)")
 
     def test_project_entrypoints_and_service_worker_versions_match(self):
         self.assertEqual(self.html, self.public_html)
-        self.assertIn('5.26.5', (ROOT/'sw.js').read_text(encoding='utf-8'))
+        self.assertIn('5.26.6', (ROOT/'sw.js').read_text(encoding='utf-8'))
         self.assertEqual((ROOT/'sw.js').read_text(encoding='utf-8'), (ROOT/'public/sw.js').read_text(encoding='utf-8'))
 
 if __name__ == '__main__':

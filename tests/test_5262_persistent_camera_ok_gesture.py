@@ -23,7 +23,7 @@ class Release5262PersistentCameraTests(unittest.TestCase):
         self.assertIn('const adaptiveAlpha=Math.max(.58,Math.min(.94,alpha+motion*3.2))',self.html)
         self.assertIn('smoothHandLandmarkSets(result.landmarks||[],.88)',self.html)
         self.assertIn('now-lastTrack>=40',self.html)
-        self.assertIn('frameRate:{ideal:30,max:30}',self.html)
+        self.assertIn('frameRate:{ideal:24,max:24}',self.html)
     def test_3d_viewer_is_embedded_so_parent_camera_context_survives(self):
         self.assertIn('function ensurePrimeViewerShell()',self.html)
         self.assertIn("frame.src=next",self.html)
@@ -37,5 +37,5 @@ class Release5262PersistentCameraTests(unittest.TestCase):
     def test_public_sources_match_release_sources(self):
         self.assertEqual(self.html,self.public)
         self.assertEqual(self.viewer,self.public_viewer)
-        self.assertIn('5.26.5',(ROOT/'sw.js').read_text(encoding='utf-8'))
+        self.assertIn('5.26.6',(ROOT/'sw.js').read_text(encoding='utf-8'))
 if __name__=='__main__': unittest.main()

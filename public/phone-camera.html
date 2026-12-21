@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080b0f">
+<meta name="robots" content="noindex,nofollow">
+<title>FOGLABS · Remote Scanner</title>
+<style>
+:root{color-scheme:dark;--amber:#f0b45d;--amber2:#ffdb9c;--line:rgba(240,180,93,.25);--muted:#a5afb5;--bg:#080b0f;--panel:#11161c;--green:#57dfb1;--red:#ff715c}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -10%,rgba(184,115,35,.17),transparent 45%),var(--bg);color:#eaf0f3;font:14px/1.45 system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh;padding:env(safe-area-inset-top) 14px env(safe-area-inset-bottom)}main{width:min(720px,100%);margin:0 auto;padding:24px 0 34px}.brand{display:flex;align-items:center;gap:12px;margin-bottom:20px}.brand-mark{width:42px;height:42px;border:1px solid var(--line);border-radius:12px;display:grid;place-items:center;color:var(--amber);font-size:22px;background:#14191e}.eyebrow{font:10px ui-monospace,monospace;letter-spacing:.18em;color:var(--amber)}h1{font-size:24px;line-height:1.15;margin:3px 0 0;letter-spacing:.04em}.sub{color:var(--muted);font-size:13px;margin:0 0 18px}.panel{background:linear-gradient(145deg,rgba(19,24,30,.98),rgba(10,13,17,.98));border:1px solid var(--line);border-radius:16px;padding:15px;margin:12px 0;box-shadow:0 16px 45px rgba(0,0,0,.2)}label{display:block;color:#b9c3c9;font:10px ui-monospace,monospace;letter-spacing:.12em;margin:0 0 7px}.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.code{width:100%;border:1px solid rgba(240,180,93,.35);background:#080b0f;color:var(--amber2);border-radius:10px;padding:13px;font:700 18px ui-monospace,monospace;letter-spacing:.22em;text-align:center;text-transform:uppercase}.btn{border:1px solid var(--line);border-radius:10px;background:#181f26;color:#e8edf0;padding:12px 14px;min-height:44px;font-weight:650;letter-spacing:.04em;cursor:pointer;flex:1}.btn.primary{background:linear-gradient(135deg,#d8943e,#a96222);border-color:#e4ad62;color:#17100a}.btn:disabled{opacity:.42;cursor:not-allowed}.status{border-left:3px solid var(--amber);background:rgba(240,180,93,.06);color:#c6d0d5;padding:10px 12px;border-radius:4px 9px 9px 4px;font:11px/1.5 ui-monospace,monospace;margin-top:12px;overflow-wrap:anywhere}.status.ok{border-color:var(--green)}.status.error{border-color:var(--red)}.preview-wrap{position:relative;background:#030405;border:1px solid rgba(255,255,255,.09);border-radius:13px;overflow:hidden;aspect-ratio:4/3;display:grid;place-items:center}.preview-wrap video{width:100%;height:100%;object-fit:cover}.preview-placeholder{position:absolute;color:#72808a;font:11px ui-monospace,monospace;letter-spacing:.1em;text-align:center;padding:20px}.preview-wrap video:not([srcObject])+.preview-placeholder{display:block}.toolbar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:11px}.toolbar .wide{grid-column:1/-1}.toggle{display:flex;align-items:center;gap:9px;font-size:12px;color:#cad2d7;margin:12px 0}.toggle input{accent-color:#e7ad5b;width:18px;height:18px}.hint{font-size:11px;color:#8f9ba2;line-height:1.6;margin:11px 0 0}.hidden{display:none!important}.pill{display:inline-flex;border:1px solid var(--line);color:var(--amber2);padding:4px 8px;border-radius:999px;font:9px ui-monospace,monospace;letter-spacing:.1em}.foot{color:#697780;font-size:10px;text-align:center;margin:20px 0}
+@media(max-width:420px){main{padding-top:17px}h1{font-size:21px}.btn{padding:11px 9px;font-size:12px}.panel{padding:12px}}
+</style>
+</head>
+<body>
+<main>
+  <header class="brand"><div class="brand-mark">◈</div><div><div class="eyebrow">FOGLABS / JARVIS PRIME</div><h1>REMOTE SCANNER</h1></div></header>
+  <p class="sub">Usa questo telefono come fotocamera secondaria. Gli scatti vengono inviati solo quando premi il pulsante oppure abiliti la scansione automatica.</p>
+  <section class="panel" id="pairPanel">
+    <div class="row" style="justify-content:space-between;margin-bottom:12px"><strong>ABBINAMENTO TEMPORANEO</strong><span class="pill">OWNER SESSION</span></div>
+    <label for="pairCode">CODICE MOSTRATO DA JARVIS</label>
+    <input id="pairCode" class="code" inputmode="latin" autocomplete="one-time-code" maxlength="12" placeholder="CODICE QR" aria-label="Codice di abbinamento">
+    <div class="toolbar"><button class="btn primary wide" id="connectBtn">COLLEGA E ATTIVA FOTOCAMERA</button></div>
+    <div class="status" id="status" role="status" aria-live="polite">Apri il QR generato da Jarvis oppure inserisci il codice e premi COLLEGA.</div>
+    <p class="hint">Il codice è monouso e scade dopo pochi minuti. Non condividere il codice con altre persone.</p>
+  </section>
+  <section class="panel hidden" id="cameraPanel">
+    <div class="row" style="justify-content:space-between;margin-bottom:10px"><strong>CAMERA SECONDARIA</strong><span class="pill" id="connectionPill">COLLEGATO</span></div>
+    <div class="preview-wrap"><video id="phoneVideo" autoplay muted playsinline></video><div class="preview-placeholder" id="previewPlaceholder">FOTOCAMERA IN ATTESA</div></div>
+    <div class="toolbar">
+      <button class="btn primary" id="captureBtn">SCATTA E INVIA</button>
+      <button class="btn" id="switchBtn">CAMBIA CAMERA</button>
+      <button class="btn" id="galleryBtn">INVIA FOTO</button>
+      <button class="btn" id="torchBtn" disabled>TORCIA NON DISPONIBILE</button>
+      <button class="btn wide" id="disconnectBtn">DISCONNETTI E SPEGNI</button>
+    </div>
+    <input id="galleryInput" type="file" accept="image/*" hidden>
+    <label class="toggle"><input id="autoScan" type="checkbox"> SCANSIONE AUTOMATICA · UNO SCATTO OGNI 4 SECONDI</label>
+    <div class="status ok" id="cameraStatus" role="status" aria-live="polite">COLLEGAMENTO ATTIVO · INQUADRA UN OGGETTO O UNA SCENA.</div>
+    <p class="hint">Per ridurre il consumo di dati, il telefono comprime ogni foto prima dell’invio. La scansione automatica è disattivata finché non la abiliti.</p>
+  </section>
+  <p class="foot">FOGLABS · JARVIS PRIME · CONNESSIONE CRITTOGRAFATA HTTPS · SCATTI SU RICHIESTA</p>
+</main>
+<script>
+(()=>{
+  'use strict';
+  const $=id=>document.getElementById(id);
+  const API='/api/owner/remote-camera';
+  let stream=null,sessionId='',phoneToken='',facing='environment',captureBusy=false,autoTimer=0,statusTimer=0,torchOn=false;
+  const initialCode=new URLSearchParams(location.search).get('code')||'';
+  $('pairCode').value=initialCode.replace(/[^23456789ABCDEFGHJKLMNPQRSTUVWXYZ]/gi,'').toUpperCase().slice(0,12);
+  function status(message,type=''){const el=$('status');el.textContent=message;el.className='status'+(type?' '+type:'');}
+  function cameraStatus(message,type='ok'){$('cameraStatus').textContent=message;$('cameraStatus').className='status '+type;}
+  async function api(url,body,token=''){
+    const options=body?{method:'POST',headers:{'Content-Type':'application/json',...(token?{'X-Remote-Camera-Token':token}:{})},body:JSON.stringify(body)}:{method:'GET',headers:token?{'X-Remote-Camera-Token':token}:{}};
+    const response=await fetch(url,{...options,credentials:'same-origin',cache:'no-store'});
+    const data=await response.json().catch(()=>({}));if(!response.ok||data.ok===false)throw new Error(data.error||`Richiesta non riuscita (HTTP ${response.status}).`);return data;
+  }
+  async function openCamera(){
+    if(!navigator.mediaDevices?.getUserMedia)throw new Error('Fotocamera non disponibile. Apri questa pagina in HTTPS con un browser aggiornato.');
+    const constraints={audio:false,video:{facingMode:{ideal:facing},width:{ideal:1280},height:{ideal:720},frameRate:{ideal:24,max:30}}};
+    const next=await navigator.mediaDevices.getUserMedia(constraints);
+    const video=$('phoneVideo');video.srcObject=next;await video.play();
+    const previous=stream;stream=next;if(previous)previous.getTracks().forEach(track=>track.stop());
+    $('previewPlaceholder').classList.add('hidden');
+    refreshTorchAvailability();
+  }
+  function refreshTorchAvailability(){
+    const track=stream?.getVideoTracks?.()[0];let available=false;
+    try{available=!!track?.getCapabilities?.().torch;}catch{}
+    $('torchBtn').disabled=!available;$('torchBtn').textContent=available?(torchOn?'SPEGNI TORCIA':'ACCENDI TORCIA'):'TORCIA NON DISPONIBILE';
+  }
+  async function connect(){
+    const code=$('pairCode').value.replace(/\s+/g,'').toUpperCase();
+    if(!/^[23456789ABCDEFGHJKLMNPQRSTUVWXYZ]{12}$/.test(code)){status('INSERISCI IL CODICE DI 12 CARATTERI MOSTRATO DA JARVIS.','error');return;}
+    $('connectBtn').disabled=true;status('RICHIESTA PERMESSO FOTOCAMERA…');
+    try{
+      // Request the camera directly from the user click before consuming the one-time pairing code.
+      await openCamera();status('FOTOCAMERA PRONTA · COMPLETO ABBINAMENTO…');
+      const joined=await api(API,{action:'join',code});sessionId=joined.sessionId;phoneToken=joined.phoneToken;
+      $('pairPanel').classList.add('hidden');$('cameraPanel').classList.remove('hidden');$('connectionPill').textContent='COLLEGATO';
+      history.replaceState(null,'',location.pathname);
+      cameraStatus('TELEFONO COLLEGATO A JARVIS · PREMI SCATTA E INVIA PER TRASMETTERE UNA FOTO.','ok');
+      statusTimer=setInterval(checkSession,10000);
+    }catch(error){if(stream){stream.getTracks().forEach(track=>track.stop());stream=null;}$('phoneVideo').srcObject=null;status(String(error.message||error),'error');}
+    finally{$('connectBtn').disabled=false;}
+  }
+  async function compressSource(source,width,height){
+    let scale=Math.min(1,960/Math.max(width,height)),quality=.68,dataUrl='';
+    const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d',{alpha:false});if(!ctx)throw new Error('Canvas non disponibile.');
+    for(let attempt=0;attempt<7;attempt++){
+      canvas.width=Math.max(1,Math.round(width*scale));canvas.height=Math.max(1,Math.round(height*scale));
+      ctx.drawImage(source,0,0,canvas.width,canvas.height);dataUrl=canvas.toDataURL('image/jpeg',quality);
+      if(dataUrl.length<=340000)break;
+      if(quality>.48)quality-=.08;else scale*=.78;
+    }
+    if(dataUrl.length>370000)throw new Error('Foto troppo grande: avvicinati al soggetto e riprova.');
+    return dataUrl;
+  }
+  async function sendSource(source,width,height,label='SCATTO'){
+    if(!sessionId||!phoneToken)throw new Error('Telefono non collegato.');
+    if(captureBusy)throw new Error('Invio già in corso. Attendi lo scatto precedente.');
+    captureBusy=true;$('captureBtn').disabled=true;cameraStatus('COMPRESSIONE E INVIO '+label+'…','');
+    try{
+      const imageDataUrl=await compressSource(source,width,height);
+      const data=await api(API,{action:'frame',sessionId,imageDataUrl,capturedAt:Date.now()},phoneToken);
+      cameraStatus('SCATTO INVIATO A JARVIS · '+new Date().toLocaleTimeString()+' · '+Math.round(imageDataUrl.length/1024)+' KB.','ok');return data;
+    }finally{captureBusy=false;$('captureBtn').disabled=false;}
+  }
+  async function capture(){
+    const video=$('phoneVideo');if(!stream||video.readyState<2||!video.videoWidth)throw new Error('Fotocamera non ancora pronta.');
+    return sendSource(video,video.videoWidth,video.videoHeight,'SCATTO');
+  }
+  async function sendGallery(file){
+    if(!file||!file.type.startsWith('image/'))throw new Error('Seleziona un file immagine.');
+    const bitmap=await createImageBitmap(file);try{return await sendSource(bitmap,bitmap.width,bitmap.height,'FOTO');}finally{bitmap.close?.();}
+  }
+  async function switchCamera(){
+    facing=facing==='environment'?'user':'environment';cameraStatus('CAMBIO FOTOCAMERA…','');
+    try{await openCamera();cameraStatus('FOTOCAMERA '+(facing==='environment'?'POSTERIORE':'ANTERIORE')+' PRONTA.','ok');}
+    catch(error){facing=facing==='environment'?'user':'environment';cameraStatus(String(error.message||error),'error');}
+  }
+  async function toggleTorch(){
+    const track=stream?.getVideoTracks?.()[0];if(!track)return;
+    try{torchOn=!torchOn;await track.applyConstraints({advanced:[{torch:torchOn}]});refreshTorchAvailability();cameraStatus(torchOn?'TORCIA ATTIVA.':'TORCIA DISATTIVATA.','ok');}
+    catch(error){torchOn=false;refreshTorchAvailability();cameraStatus('TORCIA NON DISPONIBILE SU QUESTA FOTOCAMERA.','error');}
+  }
+  function stopAuto(){clearInterval(autoTimer);autoTimer=0;$('autoScan').checked=false;}
+  function toggleAuto(enabled){stopAuto();if(!enabled)return;autoTimer=setInterval(()=>{if(!captureBusy)capture().catch(error=>cameraStatus(String(error.message||error),'error'));},4000);cameraStatus('SCANSIONE AUTOMATICA ATTIVA · UNO SCATTO OGNI 4 SECONDI.','ok');}
+  async function checkSession(){
+    if(!sessionId||!phoneToken)return;
+    try{const data=await api(API+'?action=phone-status&sessionId='+encodeURIComponent(sessionId),null,phoneToken);if(data.state!=='paired'){cameraStatus('SESSIONE '+String(data.state||'TERMINATA').toUpperCase()+' · RICOLLEGA IL TELEFONO DA JARVIS.','error');await disconnect(false);}}
+    catch(error){cameraStatus('CONTROLLO SESSIONE NON DISPONIBILE · '+String(error.message||error),'error');}
+  }
+  async function disconnect(notify=true){
+    stopAuto();clearInterval(statusTimer);statusTimer=0;
+    const oldSession=sessionId,oldToken=phoneToken;sessionId='';phoneToken='';
+    if(notify&&oldSession&&oldToken){try{await api(API,{action:'phone-close',sessionId:oldSession},oldToken);}catch{}}
+    if(stream){stream.getTracks().forEach(track=>track.stop());stream=null;}$('phoneVideo').srcObject=null;$('previewPlaceholder').classList.remove('hidden');
+    $('cameraPanel').classList.add('hidden');$('pairPanel').classList.remove('hidden');$('pairCode').value='';status('TELEFONO DISCONNESSO. CREA UN NUOVO QR DA JARVIS.');torchOn=false;
+  }
+  $('connectBtn').addEventListener('click',connect);
+  $('captureBtn').addEventListener('click',()=>capture().catch(error=>cameraStatus(String(error.message||error),'error')));
+  $('switchBtn').addEventListener('click',switchCamera);
+  $('torchBtn').addEventListener('click',toggleTorch);
+  $('disconnectBtn').addEventListener('click',()=>disconnect(true));
+  $('autoScan').addEventListener('change',event=>toggleAuto(event.target.checked));
+  $('galleryBtn').addEventListener('click',()=>$('galleryInput').click());
+  $('galleryInput').addEventListener('change',event=>{const file=event.target.files?.[0];if(file)sendGallery(file).catch(error=>cameraStatus(String(error.message||error),'error'));event.target.value='';});
+  $('pairCode').addEventListener('input',event=>{event.target.value=event.target.value.replace(/[^23456789ABCDEFGHJKLMNPQRSTUVWXYZ]/gi,'').toUpperCase().slice(0,12);});
+  window.addEventListener('pagehide',()=>{stopAuto();clearInterval(statusTimer);if(sessionId&&phoneToken){try{navigator.sendBeacon(API,new Blob([JSON.stringify({action:'phone-close',sessionId,phoneToken})],{type:'application/json'}));}catch{}}if(stream)stream.getTracks().forEach(track=>track.stop());});
+})();
+</script>
+</body>
+</html>

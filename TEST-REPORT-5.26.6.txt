@@ -1,0 +1,19 @@
+JARVIS PRIME 5.26.6 — TEST REPORT
+Date: 2026-12-21
+
+Automated checks:
+- Python compile check: PASS
+- JavaScript syntax check (including inline page scripts, 3D module, Pages Functions and project tools): PASS
+- Cloudflare Pages build/layout check: PASS (15 synchronized static assets; Pages Functions and Remote Phone Scanner present)
+- Python unittest suite: PASS (325 tests)
+- Node test suite: PASS (61 tests)
+- SQLite migration smoke check for migrations/0006_remote_camera.sql: PASS (table and indexes created)
+- Phone camera page inline JavaScript syntax: PASS
+- Root/public synchronization checks for index.html, phone-camera.html and _headers: PASS
+
+Feature scope / limitations:
+- Remote phone scanner transfers compressed still images, manually or optionally every 4 seconds. It does NOT stream continuous video.
+- Desktop local object detection runs on received images; detailed AI vision analysis requires an explicit user action and configured provider.
+- Recording analysis samples frames locally in the browser (up to 120 frames, about 1.5 seconds apart); recordings are not automatically uploaded.
+- Physical webcam/mobile-device testing has not been performed in this environment. Automated checks do not establish device-specific camera compatibility or performance.
+- Cloudflare setup requires applying migrations/0006_remote_camera.sql once to the exact D1 database bound as AETHER_DB. Do not apply it to GOOGLE_DB.

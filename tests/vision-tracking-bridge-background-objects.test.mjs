@@ -31,7 +31,8 @@ test('background object analysis is opt-in, local and independent from hand trac
   assert.match(html, /id="visionBackgroundObjects"/);
   assert.match(html, /async function setBackgroundObjectAnalysis\(enabled/);
   assert.match(html, /backgroundObjectAnalysisEnabled\s*\|\|\s*\$\('cameraModal'\)/);
-  assert.match(html, /cocoModel\.detect\(source,12,backgroundObjectAnalysisEnabled \? 0\.40 : 0\.48\)/);
+  assert.match(html, /detectObjectsInSource\(source,24,backgroundObjectAnalysisEnabled \? 0\.24 : 0\.30,640\)/);
+  assert.match(html, /async function detectObjectsInSource\(source,maxObjects=24,minScore=\.26,maxDimension=640\)/);
   assert.match(html, /p\.class!==\s*'person'/);
   assert.match(html, /jarvisBackgroundObjectHud/);
   assert.match(html, /attiva\|avvia\|inizia/);

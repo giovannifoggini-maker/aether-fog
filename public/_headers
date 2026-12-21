@@ -36,3 +36,6 @@
 
 /prime-project-studio.js
   Cache-Control: no-store
+
+/phone-camera.html
+  Cache-Control: no-cache

@@ -3,7 +3,7 @@ import path from 'node:path';
 
 const root = process.cwd();
 const publicDir = path.join(root, 'public');
-const required = ['index.html', 'sw.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'favicon.ico', 'viewer3d.html', 'viewer3d-auth.js', 'prime-workspace.js', 'prime-professional-tools.js', 'prime-project-studio.js', 'decoder-core.js', 'morse-worklet.js', '_headers'];
+const required = ['index.html', 'sw.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'favicon.ico', 'viewer3d.html', 'viewer3d-auth.js', 'prime-workspace.js', 'prime-professional-tools.js', 'prime-project-studio.js', 'phone-camera.html', 'decoder-core.js', 'morse-worklet.js', '_headers'];
 const failures = [];
 
 for (const name of required) {
@@ -18,7 +18,7 @@ for (const name of required) {
   }
 }
 
-for (const name of ['_middleware.js', 'api/ai/prompts.js', 'api/ai/chat.js', 'api/ai/transcribe.js', 'api/memory.js', 'api/research.js', 'api/radio/search.js', 'api/radio/click.js', 'api/radio/stream.js', 'api/profile/register.js', 'api/gmail/status.js', 'api/gmail/send.js', 'api/gmail/_oauth.js', 'api/gmail/oauth/start.js', 'api/gmail/oauth/callback.js', 'api/gmail/oauth/status.js', 'api/gmail/messages.js', 'api/gmail/drafts.js', 'api/gmail/send-api.js', 'api/google-chat/status.js', 'api/google-chat/send.js', 'api/google-chat/events.js', 'api/ai/vision.js', 'api/ai/vision-models.js', 'api/ai/elevenlabs.js', 'api/owner/status.js', 'api/owner/manifest.js', 'api/owner/health.js', 'api/owner/viewer-ticket.js', 'api/owner/workspace.js', 'api/owner/workspace.js']) {
+for (const name of ['_middleware.js', 'api/ai/prompts.js', 'api/ai/chat.js', 'api/ai/transcribe.js', 'api/memory.js', 'api/research.js', 'api/radio/search.js', 'api/radio/click.js', 'api/radio/stream.js', 'api/profile/register.js', 'api/gmail/status.js', 'api/gmail/send.js', 'api/gmail/_oauth.js', 'api/gmail/oauth/start.js', 'api/gmail/oauth/callback.js', 'api/gmail/oauth/status.js', 'api/gmail/messages.js', 'api/gmail/drafts.js', 'api/gmail/send-api.js', 'api/google-chat/status.js', 'api/google-chat/send.js', 'api/google-chat/events.js', 'api/ai/vision.js', 'api/ai/vision-models.js', 'api/ai/elevenlabs.js', 'api/owner/status.js', 'api/owner/manifest.js', 'api/owner/health.js', 'api/owner/viewer-ticket.js', 'api/owner/workspace.js', 'api/owner/remote-camera.js']) {
   try { await stat(path.join(root, 'functions', name)); }
   catch { failures.push(`Pages Function mancante: functions/${name}`); }
 }
@@ -34,6 +34,7 @@ try {
 
 try { await stat(path.join(root, 'migrations/0003_google_integrations.sql')); } catch { failures.push('Migrazione D1 mancante: migrations/0003_google_integrations.sql'); }
 try { await stat(path.join(root, 'migrations/0004_google_chat_ai_profile.sql')); } catch { failures.push('Migrazione D1 mancante: migrations/0004_google_chat_ai_profile.sql'); }
+try { await stat(path.join(root, 'migrations/0006_remote_camera.sql')); } catch { failures.push('Migrazione D1 mancante: migrations/0006_remote_camera.sql'); }
 
 const html = await readFile(path.join(root, 'index.html'), 'utf8').catch(() => '');
 const usbBlock = html.slice(html.indexOf("$('espUsbFlash').addEventListener"), html.indexOf("function ensureSignoreVocative"));
@@ -45,4 +46,4 @@ if (failures.length) {
   console.error('CHECK PAGES FALLITO:\n- ' + failures.join('\n- '));
   process.exit(1);
 }
-console.log(`CHECK PAGES OK: ${required.length} asset sincronizzati, Pages Functions AI/Gmail OAuth/Google Chat/AI Vision/ElevenLabs TTS/Owner Prime, workspace D1, Fog Writer, MorseChat assets, PRIME Project Studio e toolbench PRIME presenti.`);
+console.log(`CHECK PAGES OK: ${required.length} asset sincronizzati, Pages Functions AI/Gmail OAuth/Google Chat/AI Vision/ElevenLabs TTS/Owner Prime, workspace D1, Fog Writer, MorseChat assets, PRIME Project Studio, Remote Phone Scanner e toolbench PRIME presenti.`);
