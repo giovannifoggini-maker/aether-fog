@@ -1,0 +1,24 @@
+JARVIS PRIME 5.26.7 — TEST REPORT
+
+Full test suite: PASS
+Python unittest: 338 passed
+Node test runner: 61 passed
+Python syntax compile: PASS
+JavaScript syntax / inline script checks: PASS
+Cloudflare Pages asset and function check: PASS (15 synchronized assets)
+
+Local desktop agent HTTP integration checks:
+- allowed Jarvis Pages origin can check /health
+- one-time PIN pairing works
+- paired token can read /status
+- unapproved origin receives HTTP 403
+- PIN cannot be reused
+- calendar draft validation rejects malformed email and invalid dates
+- unapproved actions are rejected
+
+Limitations not covered by automated tests:
+- not tested on the user's actual Windows PC
+- no physical app launching test on user's PC
+- Google Calendar draft flow not confirmed against user's signed-in Google account
+- not a full remote desktop agent; no arbitrary shell, mouse or keyboard control
+- Google Meet is opened as a Calendar draft; user must add video meeting and save manually

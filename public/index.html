@@ -7,7 +7,7 @@
 <meta name="description" content="AETHER // JARVIS HUD — interfaccia vocale AI">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/favicon.ico">
-<title>AETHER // JARVIS PRIME · FogLabs · 5.26.6</title>
+<title>AETHER // JARVIS PRIME · FogLabs · 5.26.7</title>
 <style>
 :root{color-scheme:dark;--bg:#080603;--cyan:#ffad32;--cyan2:#d97718;--green:#00ff9d;--purple:#ff7a1a;--gold:#ffae39;--muted:#b08b5b;--line:rgba(255,164,35,.21);--glass:rgba(25,14,5,.78)}
 *{box-sizing:border-box}html,body{margin:0;width:100%;min-height:100%;background:var(--bg);color:#fff3df;font-family:Inter,ui-sans-serif,system-ui,Segoe UI,Arial,sans-serif;overflow-x:hidden}
@@ -710,6 +710,13 @@ body:before,body:after{display:none!important;content:none!important}
   .advanced-panel,.modal-dialog,.settings-dialog{max-width:100%;min-width:0}
   select,input,textarea{max-width:100%;font-size:16px}
 }
+
+  .desktop-agent-section { border-top: 1px solid rgba(220,165,94,.22); margin-top: 22px; padding-top: 18px; }
+  .desktop-agent-section h4 { margin: 18px 0 10px; color: #e8bd83; letter-spacing: .12em; font-size: .78rem; }
+  .desktop-agent-meet-form { margin-top: 16px; padding: 14px; border: 1px solid rgba(220,165,94,.20); border-radius: 12px; background: rgba(15,18,22,.58); }
+  .desktop-agent-section input, .desktop-agent-section textarea { width: 100%; box-sizing: border-box; }
+  .desktop-agent-quick-actions { flex-wrap: wrap; }
+  #desktopAgentLog { white-space: pre-wrap; overflow-wrap: anywhere; margin-top: 12px; }
 </style>
 <style>
 /* 5.7: neural voice switch */
@@ -1317,6 +1324,39 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
       <div class="metric"><span>AGENTE LOCALE</span><strong id="hardwareStatus">VERIFICA…</strong></div>
       <div class="feature-actions"><button class="primary" id="hardwareEnable" type="button">ABILITA CONTROLLO LOCALE</button><button class="subbtn" id="hardwareDisable" type="button">DISATTIVA</button></div>
       <small id="hardwareHelp">Il controllo è disattivato finché non lo abiliti esplicitamente. La videocamera richiede sempre il suo permesso separato.</small>
+    </div>
+    <div class="feature-section desktop-agent-section" id="desktopAgentSection">
+      <h3>06 / FOG DESKTOP PILOT · AGENTE LOCALE WINDOWS</h3>
+      <p class="gmail-help">Collega Jarvis al servizio installato su questo PC. L'agente può aprire applicazioni consentite, siti e preparare bozze Google Calendar. Non esegue shell, script arbitrari o controllo remoto illimitato. Il servizio resta sul PC e richiede un PIN mostrato nella sua finestra.</p>
+      <div class="metric"><span>STATO AGENTE DESKTOP</span><strong id="desktopAgentStatus">NON COLLEGATO</strong></div>
+      <div class="provider-grid">
+        <div><label for="desktopAgentPin">PIN LOCALE · DALLA FINESTRA AGENTE</label><input id="desktopAgentPin" type="password" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="PIN a 6 cifre"></div>
+      </div>
+      <div class="feature-actions">
+        <button class="primary" id="desktopAgentConnect" type="button">COLLEGA AGENTE</button>
+        <button class="subbtn" id="desktopAgentRefresh" type="button">VERIFICA STATO</button>
+        <button class="subbtn" id="desktopAgentDisconnect" type="button">SCOLLEGA</button>
+      </div>
+      <div class="feature-actions desktop-agent-quick-actions">
+        <button class="subbtn" id="desktopAgentChrome" type="button">APRI CHROME</button>
+        <button class="subbtn" id="desktopAgentExplorer" type="button">APRI ESPLORA FILE</button>
+        <button class="subbtn" id="desktopAgentCalendar" type="button">GOOGLE CALENDAR</button>
+        <button class="subbtn" id="desktopAgentMeet" type="button">NUOVO MEET</button>
+      </div>
+      <div class="desktop-agent-meet-form">
+        <h4>PREPARA UNA RIUNIONE GOOGLE MEET</h4>
+        <div class="provider-grid">
+          <div><label for="desktopMeetTitle">TITOLO RIUNIONE</label><input id="desktopMeetTitle" maxlength="120" value="Riunione JARVIS"></div>
+          <div><label for="desktopMeetStart">INIZIO · ORA LOCALE</label><input id="desktopMeetStart" type="datetime-local"></div>
+          <div><label for="desktopMeetEnd">FINE · ORA LOCALE</label><input id="desktopMeetEnd" type="datetime-local"></div>
+          <div><label for="desktopMeetAttendees">EMAIL PARTECIPANTI · SEPARATE DA VIRGOLA</label><input id="desktopMeetAttendees" maxlength="1200" placeholder="michele@example.com, lorenzo@example.com"></div>
+        </div>
+        <label for="desktopMeetDetails">DETTAGLI / ORDINE DEL GIORNO</label>
+        <textarea id="desktopMeetDetails" rows="3" maxlength="2000" placeholder="Argomenti da discutere…"></textarea>
+        <div class="feature-actions"><button class="primary" id="desktopAgentMeetDraft" type="button">APRI BOZZA IN GOOGLE CALENDAR</button></div>
+        <small id="desktopAgentHelp">Per iniziare: avvia AVVIA-AGENTE-DESKTOP.bat sul PC, consenti a Jarvis l'accesso a loopback nella finestra del browser e inserisci il PIN mostrato. La bozza non invia inviti: controlla i dati, aggiungi Google Meet e premi Salva in Calendar.</small>
+      </div>
+      <div class="provider-status" id="desktopAgentLog" aria-live="polite">AGENTE NON ASSOCIATO · Nessuna azione viene eseguita finché non colleghi il servizio.</div>
     </div>
   </div>
 </div>
@@ -2901,8 +2941,62 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
     catch{toast('Impossibile salvare il consenso in questo browser.');}
   });
   $('hardwareDisable').addEventListener('click',()=>{try{localStorage.removeItem(HARDWARE_CONSENT_KEY);}catch{}refreshHardwareStatus();toast('Controllo dispositivo disattivato.');});
+  const DESKTOP_AGENT_URL='http://127.0.0.1:8765';
+  const DESKTOP_AGENT_TOKEN_KEY='jarvis.desktopAgent.token.v1';
+  function desktopAgentToken(){try{return localStorage.getItem(DESKTOP_AGENT_TOKEN_KEY)||'';}catch{return '';}}
+  function desktopAgentStatus(message,kind=''){const node=$('desktopAgentStatus');if(node){node.textContent=String(message||'');node.style.color=kind==='ok'?'#9bd8a2':kind==='err'?'#e79b8f':'';}const log=$('desktopAgentLog');if(log)log.textContent=String(message||'');}
+  async function desktopAgentFetch(path,options={}){
+    const headers={...(options.headers||{})};
+    if(options.token){headers.Authorization='Bearer '+options.token;delete options.token;}
+    const init={...options,headers,mode:'cors',credentials:'omit',cache:'no-store',targetAddressSpace:'loopback'};
+    delete init.token;
+    let response;try{response=await fetch(DESKTOP_AGENT_URL+path,init);}catch(error){throw new Error('Non riesco a raggiungere l’agente locale. Avvia AVVIA-AGENTE-DESKTOP.bat e consenti a Jarvis l’accesso alla rete locale/loopback nelle impostazioni del sito. '+(error?.message||''));}
+    let data={};try{data=await response.json();}catch{}
+    if(!response.ok)throw new Error(data.error||('Agente locale: HTTP '+response.status));
+    return data;
+  }
+  async function desktopAgentConnect(){
+    const pin=String($('desktopAgentPin')?.value||'').trim();
+    if(!/^\d{6}$/.test(pin)){desktopAgentStatus('INSERISCI IL PIN A 6 CIFRE MOSTRATO NELLA FINESTRA AGENTE.','err');return false;}
+    desktopAgentStatus('RICHIESTA ACCESSO AL SERVIZIO LOCALE…');
+    try{
+      if(navigator.permissions?.query){try{const permission=await navigator.permissions.query({name:'loopback-network'});if(permission.state==='denied')throw new Error('Accesso loopback negato. Apri le impostazioni del sito Jarvis in Chrome e consenti Rete locale / Loopback.');}catch(error){if(String(error?.message||'').includes('Accesso loopback negato'))throw error;}}
+      await desktopAgentFetch('/health');
+      const paired=await desktopAgentFetch('/pair',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pin})});
+      if(!paired.token)throw new Error('L’agente non ha restituito un token di associazione.');
+      localStorage.setItem(DESKTOP_AGENT_TOKEN_KEY,paired.token);$('desktopAgentPin').value='';
+      const status=await desktopAgentFetch('/status',{token:paired.token});
+      desktopAgentStatus('COLLEGATO · '+status.platform+' · BUILD '+status.build,'ok');
+      toast('FOG DESKTOP PILOT collegato al PC.');return true;
+    }catch(error){desktopAgentStatus(error.message||String(error),'err');return false;}
+  }
+  async function desktopAgentRefresh(){
+    const token=desktopAgentToken();if(!token){desktopAgentStatus('NON COLLEGATO · inserisci il PIN e premi COLLEGA AGENTE.','err');return null;}
+    try{const status=await desktopAgentFetch('/status',{token});desktopAgentStatus('COLLEGATO · '+status.platform+' · '+status.actions.length+' AZIONI CONSENTITE','ok');return status;}
+    catch(error){desktopAgentStatus(error.message||String(error),'err');return null;}
+  }
+  async function desktopAgentAction(action,extra={},label='azione sul PC'){
+    const token=desktopAgentToken();if(!token)throw new Error('Agente locale non collegato. Apri STRUMENTI → FOG DESKTOP PILOT e associalo con il PIN.');
+    const result=await desktopAgentFetch('/action',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify({action,...extra,confirmed:true})});
+    if(result.ok)desktopAgentStatus(result.message||('Azione completata: '+label),'ok');
+    return result;
+  }
+  $('desktopAgentConnect')?.addEventListener('click',()=>{void desktopAgentConnect();});
+  $('desktopAgentRefresh')?.addEventListener('click',()=>{void desktopAgentRefresh();});
+  $('desktopAgentDisconnect')?.addEventListener('click',()=>{try{localStorage.removeItem(DESKTOP_AGENT_TOKEN_KEY);}catch{}desktopAgentStatus('AGENTE SCOLLEGATO DA QUESTO BROWSER. Il servizio Windows resta attivo.');toast('Associazione locale rimossa.');});
+  $('desktopAgentChrome')?.addEventListener('click',async()=>{try{const result=await desktopAgentAction('open_app',{app:'chrome'},'apertura Chrome');toast(result.message);}catch(error){desktopAgentStatus(error.message,'err');}});
+  $('desktopAgentExplorer')?.addEventListener('click',async()=>{try{const result=await desktopAgentAction('open_app',{app:'explorer'},'apertura Esplora file');toast(result.message);}catch(error){desktopAgentStatus(error.message,'err');}});
+  $('desktopAgentCalendar')?.addEventListener('click',async()=>{try{const result=await desktopAgentAction('open_calendar',{},'apertura Google Calendar');toast(result.message);}catch(error){desktopAgentStatus(error.message,'err');}});
+  $('desktopAgentMeet')?.addEventListener('click',async()=>{try{const result=await desktopAgentAction('open_meet',{},'apertura Google Meet');toast(result.message);}catch(error){desktopAgentStatus(error.message,'err');}});
+  $('desktopAgentMeetDraft')?.addEventListener('click',async()=>{
+    const title=$('desktopMeetTitle')?.value.trim()||'';const start=$('desktopMeetStart')?.value||'';const end=$('desktopMeetEnd')?.value||'';const attendees=$('desktopMeetAttendees')?.value||'';const details=$('desktopMeetDetails')?.value||'';
+    if(!start||!end||!attendees.trim()){desktopAgentStatus('INSERISCI ORARIO DI INIZIO, FINE E EMAIL DEI PARTECIPANTI.','err');return;}
+    const accepted=confirm('Jarvis aprirà una bozza Google Calendar con titolo, orario e invitati. Nessun invito verrà inviato ora. In Google Calendar dovrai controllare i dati, aggiungere Google Meet e premere Salva. Continuare?');if(!accepted)return;
+    try{const result=await desktopAgentAction('create_meet_draft',{title,start,end,attendees,details},'preparazione bozza Meet');desktopAgentStatus(result.message||'Bozza evento aperta in Google Calendar.','ok');}
+    catch(error){desktopAgentStatus(error.message||String(error),'err');}
+  });
   async function callLocalDevice(action,extra={}){
-    if(!localDesktopHost())throw new Error('Il controllo del sistema operativo è disponibile solo nella versione desktop locale.');
+    if(!localDesktopHost())return desktopAgentAction(action,extra,'comando desktop');
     if(!hardwareConsent())throw new Error('Controllo dispositivo disattivato. Apri STRUMENTI e abilitalo.');
     return apiRequest('/api/device/action',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,...extra,confirmed:true})});
   }
@@ -3259,6 +3353,16 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
     const voiceTarget=text.match(/^(?:traduci|passa\s+(?:alla\s+)?traduzione(?:\s+vocale)?|imposta\s+(?:la\s+)?lingua\s+di\s+arrivo|(?:avvia|inizia)\s+(?:la\s+)?traduzione(?:\s+vocale)?)\s+(?:in\s+)?(inglese|english|spagnolo|espanol|francese|français|tedesco|deutsch|portoghese|portuguese|giapponese|japanese|cinese|chinese|arabo|arabic)[.!?]*$/i);
     if(voiceTarget){const key=voiceTarget[1].normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();const langMap={'inglese':'en-US','english':'en-US','spagnolo':'es-ES','espanol':'es-ES','francese':'fr-FR','francais':'fr-FR','tedesco':'de-DE','deutsch':'de-DE','portoghese':'pt-PT','portuguese':'pt-PT','giapponese':'ja-JP','japanese':'ja-JP','cinese':'zh-CN','chinese':'zh-CN','arabo':'ar-SA','arabic':'ar-SA'};$('translateTarget').value=langMap[key]||'en-US';$('translateModal').classList.add('open');if(voiceInitiated)return actionReply(text,'Lingua di arrivo impostata. Avvio la traduzione vocale. Parla dopo il segnale e di’ «ferma traduzione» per terminare.',()=>startTranslation());return actionReply(text,'Lingua di arrivo impostata. Premi AVVIA ASCOLTO per iniziare.');}
     if(/^(?:avvia|inizia)\s+(?:la\s+)?traduzione(?:\s+vocale)?(?:\s+in\s+(?:inglese|spagnolo|francese|tedesco|portoghese|giapponese|cinese|arabo))?[.!?]*$/i.test(text)){$('translateModal').classList.add('open');if(voiceInitiated)return actionReply(text,'Avvio la traduzione vocale. Parla dopo il segnale e di’ «ferma traduzione» per terminare.',()=>startTranslation());return actionReply(text,'Ho aperto il pannello di traduzione. Premi AVVIA ASCOLTO per concedere il microfono.');}
+    if(/\b(?:organizza|crea|prepara|programma|fissa|fammi|fai)\b/i.test(text)&&/\b(?:meet|riunione|videoriunione|videochiamata)\b/i.test(text)){
+      if(!(await window.aetherEnsurePrimeAccess?.()))return actionReply(text,'Per usare il controllo del PC serve il profilo proprietario verificato.');
+      $('toolsModal').classList.add('open');$('desktopAgentSection')?.scrollIntoView({behavior:'smooth',block:'start'});
+      return actionReply(text,'Apro FOG DESKTOP PILOT. Inserisci gli indirizzi email dei partecipanti e l’orario: preparerò una bozza in Google Calendar. Prima dell’invio potrai controllare gli invitati e aggiungere il collegamento Meet.');
+    }
+    if(/^(?:jarvis[, :.!-]*\s*)?(?:apri|mostra|attiva|entra in|vai in)\s+(?:fog\s+)?desktop\s+pilot[.!?]*$/i.test(text)){
+      if(!(await window.aetherEnsurePrimeAccess?.()))return actionReply(text,'FOG DESKTOP PILOT è riservato al profilo proprietario verificato.');
+      $('toolsModal').classList.add('open');$('desktopAgentSection')?.scrollIntoView({behavior:'smooth',block:'start'});
+      return actionReply(text,'FOG DESKTOP PILOT pronto. Collega l’agente locale per controllare le applicazioni consentite sul PC.');
+    }
     if(/\b(?:analizza|esegui|avvia|inizia)\s+(?:l['’]?)?analisi\s+(?:della\s+)?registrazione\b/i.test(text)){
       $('cameraModal').classList.add('open');
       if(!selectedVisionRecording)return actionReply(text,'Seleziona prima un file video con il pulsante SELEZIONA VIDEO. Poi ripeti «Jarvis, avvia analisi della registrazione».');

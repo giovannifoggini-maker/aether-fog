@@ -12,7 +12,7 @@ import webbrowser
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-BUILD_ID = "5.25.4-ELEVENLABS-JARVIS"
+BUILD_ID = "5.26.7-LOCAL-DESKTOP-AGENT"
 PORT_FILE = ROOT / "aether.port"
 SERVER_LOG = ROOT / "aether-server.log"
 

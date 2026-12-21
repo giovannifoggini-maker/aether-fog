@@ -25,7 +25,7 @@ class ProfessionalSuite5230Tests(unittest.TestCase):
         self.assertEqual(len(unique), 151)
         self.assertEqual(len(re.findall(r"voice:\s*['\"]", ''.join(unique.values()))), 151)
         statuses = collections.Counter(re.findall(r"status:\s*['\"]([^'\"]+)['\"]", ''.join(unique.values())))
-        self.assertEqual(statuses, {'ready': 39, 'limited': 100, 'foundation': 3, 'planned': 9})
+        self.assertEqual(statuses, {'ready': 39, 'limited': 100, 'foundation': 4, 'planned': 8})
 
     def test_every_prime_catalogue_item_has_a_manual_entry_point(self):
         entries = re.findall(r"\{\s*id:\s*['\"]([^'\"]+)['\"]([\s\S]*?)\}", MANIFEST)
