@@ -25,8 +25,8 @@ from urllib.parse import urlencode, urlsplit
 from zoneinfo import ZoneInfo
 
 HOST = "127.0.0.1"
-PORT = 8765
-BUILD = "1.0.0"
+PORT = 18765
+BUILD = "1.0.1"
 MAX_BODY = 64 * 1024
 APP_DATA = Path(os.environ.get("LOCALAPPDATA", str(Path.home() / ".local" / "share"))) / "FogLabs" / "JARVISDesktopAgent"
 TOKEN_FILE = APP_DATA / "agent-token.txt"

@@ -1,6 +1,6 @@
 {
   "name": "aether-jarvis-foglabs",
-  "version": "5.26.7",
+  "version": "5.26.8",
   "private": true,
   "type": "module",
   "description": "JARVIS PRIME with lower-latency multi-object camera analysis, remote phone scanner pairing and multi-frame video recording analysis.",

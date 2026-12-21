@@ -7,7 +7,7 @@
 <meta name="description" content="AETHER // JARVIS HUD — interfaccia vocale AI">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/favicon.ico">
-<title>AETHER // JARVIS PRIME · FogLabs · 5.26.7</title>
+<title>AETHER // JARVIS PRIME · FogLabs · 5.26.8</title>
 <style>
 :root{color-scheme:dark;--bg:#080603;--cyan:#ffad32;--cyan2:#d97718;--green:#00ff9d;--purple:#ff7a1a;--gold:#ffae39;--muted:#b08b5b;--line:rgba(255,164,35,.21);--glass:rgba(25,14,5,.78)}
 *{box-sizing:border-box}html,body{margin:0;width:100%;min-height:100%;background:var(--bg);color:#fff3df;font-family:Inter,ui-sans-serif,system-ui,Segoe UI,Arial,sans-serif;overflow-x:hidden}
@@ -2941,7 +2941,7 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
     catch{toast('Impossibile salvare il consenso in questo browser.');}
   });
   $('hardwareDisable').addEventListener('click',()=>{try{localStorage.removeItem(HARDWARE_CONSENT_KEY);}catch{}refreshHardwareStatus();toast('Controllo dispositivo disattivato.');});
-  const DESKTOP_AGENT_URL='http://127.0.0.1:8765';
+  const DESKTOP_AGENT_URL='http://127.0.0.1:18765';
   const DESKTOP_AGENT_TOKEN_KEY='jarvis.desktopAgent.token.v1';
   function desktopAgentToken(){try{return localStorage.getItem(DESKTOP_AGENT_TOKEN_KEY)||'';}catch{return '';}}
   function desktopAgentStatus(message,kind=''){const node=$('desktopAgentStatus');if(node){node.textContent=String(message||'');node.style.color=kind==='ok'?'#9bd8a2':kind==='err'?'#e79b8f':'';}const log=$('desktopAgentLog');if(log)log.textContent=String(message||'');}

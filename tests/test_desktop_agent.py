@@ -14,6 +14,19 @@ import desktop_agent
 
 
 class DesktopAgentValidationTests(unittest.TestCase):
+    def test_agent_uses_jarvis_dedicated_loopback_port(self):
+        from pathlib import Path
+        root = Path(__file__).resolve().parents[1]
+        self.assertEqual(desktop_agent.HOST, "127.0.0.1")
+        self.assertEqual(desktop_agent.PORT, 18765)
+        html = (root / "public/index.html").read_text(encoding="utf-8")
+        self.assertIn("http://127.0.0.1:18765", html)
+        self.assertNotIn("http://127.0.0.1:8765", html)
+        headers = (root / "public/_headers").read_text(encoding="utf-8")
+        self.assertIn("http://127.0.0.1:18765", headers)
+        server = (root / "server.py").read_text(encoding="utf-8")
+        self.assertIn("http://127.0.0.1:18765", server)
+
     def test_calendar_draft_url_includes_time_title_attendees_and_timezone(self):
         url = desktop_agent.build_calendar_draft_url({
             "title": "Meet progetto Jarvis",

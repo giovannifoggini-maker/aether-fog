@@ -8,3 +8,8 @@
 6. Se Chrome mostra la richiesta Loopback / Rete locale per `jarvis-6c5.pages.dev`, premi Consenti.
 
 L'agente si arresta chiudendo la finestra o premendo CTRL+C. È accessibile soltanto sul PC stesso (127.0.0.1). Non aprire porte del router e non esporre il servizio su Internet.
+
+
+## Indirizzo locale dedicato in JARVIS PRIME 5.26.8
+
+Il companion FOG DESKTOP PILOT ascolta su `http://127.0.0.1:18765`. Jarvis lo contatta automaticamente: non devi aprire l'indirizzo per usare il modulo. Per il controllo diagnostico, mentre l'agente è avviato, puoi aprire `http://127.0.0.1:18765/health` sullo stesso PC. La porta 18765 è dedicata al companion Jarvis e non modifica il server principale AETHER (porte 8787–8792).

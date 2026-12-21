@@ -37,5 +37,5 @@ class Release5262PersistentCameraTests(unittest.TestCase):
     def test_public_sources_match_release_sources(self):
         self.assertEqual(self.html,self.public)
         self.assertEqual(self.viewer,self.public_viewer)
-        self.assertIn('5.26.7',(ROOT/'sw.js').read_text(encoding='utf-8'))
+        self.assertIn('5.26.8',(ROOT/'sw.js').read_text(encoding='utf-8'))
 if __name__=='__main__': unittest.main()

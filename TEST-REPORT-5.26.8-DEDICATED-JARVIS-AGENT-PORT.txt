@@ -1,0 +1,21 @@
+JARVIS PRIME 5.26.8 — TEST REPORT
+=================================
+
+Change verified:
+- FOG DESKTOP PILOT binds to 127.0.0.1:18765.
+- Browser client requests 127.0.0.1:18765.
+- Cloudflare Pages root/public CSP and local AETHER CSP allow the new endpoint.
+- The previous desktop-agent endpoint 127.0.0.1:8765 is no longer referenced by the active agent implementation.
+- Existing AETHER dev-server port range 8787–8792 remains unchanged.
+- Root/public HTML, headers, PWA manifest and service worker files are synchronized.
+
+Checks executed:
+- Python compile: passed.
+- Python unittest discovery: 339 tests passed.
+- Node test suite: 61 tests passed.
+- JavaScript syntax / inline script checks: passed.
+- Cloudflare Pages build check: passed.
+
+Not performed:
+- No physical Windows desktop is available in this environment, so binding and opening the endpoint on the user's actual PC were not tested.
+- No external/public network access is exposed; the agent remains loopback-only.
