@@ -43,12 +43,12 @@ class FogLabStandalone5271Tests(unittest.TestCase):
         self.assertIn("open('fog-lab', { surface: 'foglab' })", self.workspace)
         self.assertIn("window.aetherOpenFogLab==='function'?await window.aetherOpenFogLab()", self.html)
 
-    def test_release_metadata_is_5272(self):
+    def test_release_metadata_is_5273(self):
         package = json.loads((ROOT / 'package.json').read_text(encoding='utf-8'))
         manifest = json.loads((ROOT / 'manifest.webmanifest').read_text(encoding='utf-8'))
-        self.assertEqual(package['version'], '5.27.2')
-        self.assertEqual(manifest['version'], '5.27.2')
-        self.assertIn('/prime-workspace.js?v=5272', self.html)
+        self.assertEqual(package['version'], '5.27.3')
+        self.assertEqual(manifest['version'], '5.27.3')
+        self.assertIn('/prime-workspace.js?v=5273', self.html)
 
     def test_public_assets_are_synchronized(self):
         self.assertEqual((ROOT / 'index.html').read_bytes(), (ROOT / 'public/index.html').read_bytes())
@@ -75,17 +75,17 @@ class FogLabStandalone5271Tests(unittest.TestCase):
         self.assertIn('drawMaintenance()', self.workspace)
 
     def test_d1_titles_are_normalized_and_empty_tasks_have_content(self):
-        self.assertIn("replace(/^\\[FOG LAB\\]\\s*(?:PROGETTO|ESPERIMENTO|COMPONENTE|ATTREZZATURA|ATTIVITÀ|MISURAZIONE)", self.workspace)
+        self.assertIn("replace(/^\\[FOG LAB\\]\\s*(?:PROGETTO|ESPERIMENTO|COMPONENTE|ATTREZZATURA|ATTIVITÀ|MISURAZIONE|DISTINTA BASE|VERIFICA TEST|MAPPA CABLAGGI)", self.workspace)
         self.assertIn("taskNotes.value.trim()||'Attività registrata nel workshop board.'", self.workspace)
 
     def test_recent_records_use_a_child_mount_and_filter(self):
         self.assertIn("id:'fogLabRecent',class:'prime-workspace-list'", self.workspace)
-        self.assertIn('Cerca progetti, componenti, misure, note', self.workspace)
+        self.assertIn('Cerca progetti, componenti, pin, misure, note', self.workspace)
 
-    def test_workspace_version_and_public_assets_are_5272(self):
-        self.assertIn('/prime-workspace.js?v=5272', self.html)
+    def test_workspace_version_and_public_assets_are_5273(self):
+        self.assertIn('/prime-workspace.js?v=5273', self.html)
         package = json.loads((ROOT / 'package.json').read_text(encoding='utf-8'))
-        self.assertEqual(package['version'], '5.27.2')
+        self.assertEqual(package['version'], '5.27.3')
 
 
 if __name__ == '__main__':

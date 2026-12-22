@@ -1,0 +1,26 @@
+JARVIS / FOG LAB 5.27.3 — TEST REPORT
+
+AUTOMATED TEST RESULTS
+- Python unittest: 367 passed, 0 failed.
+- Node test suite: 61 passed, 0 failed.
+- Python compile check: passed.
+- JavaScript syntax and inline-script checks: passed.
+- Cloudflare Pages asset/function synchronization: passed (15 assets synchronized).
+- Root/public copies for index, prime-workspace, manifest and service worker: synchronized.
+- ZIP integrity: checked after packaging.
+
+NEW CONTRACTS COVERED
+- Desktop Agent build 1.3.0.
+- Dedicated Chrome app window invocation with --new-window and --app URL.
+- Existing MorseChat window reactivation and foreground checks.
+- Send action always runs the open/focus lifecycle before the Morse key sequence.
+- Send is blocked if the page window is not ready and foreground.
+- Voice command bridge uses the same open/send path.
+- FOG LAB Wiring Map save, project association and CSV export hooks.
+- Wiring Map explicitly scoped to low-voltage DC prototype records.
+
+NOT CLAIMED AS PHYSICALLY VERIFIED
+- No physical Windows desktop was available for acceptance testing.
+- The 1.8-second page-settle delay plus visible window/title check is not a direct WebSocket handshake test.
+- The bridge does not choose a MorseChat room/account; any initial site selection remains user-controlled.
+- No physical ESP32, T-Embed, robot, meter or lab equipment was attached.

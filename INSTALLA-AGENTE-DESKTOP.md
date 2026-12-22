@@ -23,3 +23,11 @@ Dopo il primo PIN, JARVIS salva il token di associazione e una piccola scheda de
 - Il PIN temporaneo non viene salvato.
 - Usa **SCOLLEGA** per rimuovere volontariamente l'associazione da quel browser.
 - La memoria è specifica del browser/profilo e dell'indirizzo del sito. Cancellare i dati del sito, usare un altro browser/profilo o cambiare dominio può richiedere un nuovo pairing.
+
+## MorseChat dedicato · Desktop Agent 1.3.0 (JARVIS 5.27.3)
+
+Questa build apre `https://morse.halb.it/` come finestra app separata di Chrome (`--new-window --app=...`), con Edge come fallback. Se la finestra esiste già la riporta in primo piano. Ogni azione di invio esegue lo stesso controllo prima di inviare gli impulsi Space e si ferma se la finestra perde il focus.
+
+Per aggiornare: chiudi il vecchio agente con `CTRL+C`, avvia `AVVIA-AGENTE-DESKTOP.bat` dalla nuova release e verifica `http://127.0.0.1:18765/health` → build `1.3.0`. Il token in `%LOCALAPPDATA%\FogLabs\JARVISDesktopAgent` non viene sostituito: non cancellare quella cartella e non scollegare il dispositivo. Non serve un nuovo pairing sullo stesso browser e dominio.
+
+La verifica `pageReady` conferma che la finestra è stata identificata dopo l'attesa iniziale ed è in primo piano; non legge lo stato interno del WebSocket e non seleziona la stanza. Controlla in MorseChat la stanza desiderata prima di inviare.

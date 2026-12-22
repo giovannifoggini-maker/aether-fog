@@ -7,7 +7,7 @@
 <meta name="description" content="AETHER // JARVIS HUD — interfaccia vocale AI">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/favicon.ico">
-<title>AETHER // JARVIS + FOG LAB · FogLabs · 5.27.2</title>
+<title>AETHER // JARVIS + FOG LAB · FogLabs · 5.27.3</title>
 <style>
 :root{color-scheme:dark;--bg:#080603;--cyan:#ffad32;--cyan2:#d97718;--green:#00ff9d;--purple:#ff7a1a;--gold:#ffae39;--muted:#b08b5b;--line:rgba(255,164,35,.21);--glass:rgba(25,14,5,.78)}
 *{box-sizing:border-box}html,body{margin:0;width:100%;min-height:100%;background:var(--bg);color:#fff3df;font-family:Inter,ui-sans-serif,system-ui,Segoe UI,Arial,sans-serif;overflow-x:hidden}
@@ -1342,6 +1342,7 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
         <button class="subbtn" id="desktopAgentExplorer" type="button">APRI ESPLORA FILE</button>
         <button class="subbtn" id="desktopAgentCalendar" type="button">GOOGLE CALENDAR</button>
         <button class="subbtn" id="desktopAgentMeet" type="button">NUOVO MEET</button>
+        <button class="subbtn" id="desktopAgentMorseChat" type="button">APRI MORSECHAT · FINESTRA CHROME</button>
       </div>
       <div class="desktop-agent-meet-form">
         <h4>PREPARA UNA RIUNIONE GOOGLE MEET</h4>
@@ -3010,6 +3011,7 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
   window.JarvisDesktopAgent={
     isPaired:()=>Boolean(desktopAgentToken()),
     async status(){return desktopAgentRefresh({quiet:true});},
+    async morsechatOpen(){return desktopAgentAction('morsechat_open',{},'apertura finestra Chrome MorseChat');},
     async morsechatStatus(){
       const token=desktopAgentToken();
       if(!token){
@@ -3030,6 +3032,7 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
   $('desktopAgentExplorer')?.addEventListener('click',async()=>{try{const result=await desktopAgentAction('open_app',{app:'explorer'},'apertura Esplora file');toast(result.message);}catch(error){desktopAgentStatus(error.message,'err');}});
   $('desktopAgentCalendar')?.addEventListener('click',async()=>{try{const result=await desktopAgentAction('open_calendar',{},'apertura Google Calendar');toast(result.message);}catch(error){desktopAgentStatus(error.message,'err');}});
   $('desktopAgentMeet')?.addEventListener('click',async()=>{try{const result=await desktopAgentAction('open_meet',{},'apertura Google Meet');toast(result.message);}catch(error){desktopAgentStatus(error.message,'err');}});
+  $('desktopAgentMorseChat')?.addEventListener('click',async()=>{try{const result=await window.JarvisDesktopAgent.morsechatOpen();desktopAgentStatus(result.message||'Finestra MorseChat aperta in primo piano.','ok');toast(result.message||'MorseChat aperto in Chrome.');}catch(error){desktopAgentStatus(error.message||String(error),'err');}});
   $('desktopAgentMeetDraft')?.addEventListener('click',async()=>{
     const title=$('desktopMeetTitle')?.value.trim()||'';const start=$('desktopMeetStart')?.value||'';const end=$('desktopMeetEnd')?.value||'';const attendees=$('desktopMeetAttendees')?.value||'';const details=$('desktopMeetDetails')?.value||'';
     if(!start||!end||!attendees.trim()){desktopAgentStatus('INSERISCI ORARIO DI INIZIO, FINE E EMAIL DEI PARTECIPANTI.','err');return;}
@@ -6179,7 +6182,7 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
 }
 </script>
 <script src="/decoder-core.js?v=5252"></script>
-<script src="/prime-workspace.js?v=5272"></script>
+<script src="/prime-workspace.js?v=5273"></script>
 <script src="/prime-professional-tools.js?v=5264"></script>
 <script src="/prime-project-studio.js?v=5264"></script>
 <script>
@@ -6409,7 +6412,7 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
     showError('PRIME EMERGENCY STOP: audio e player arrestati.');
     return { ok:true, message:'Arresto di emergenza completato.' };
   }
-  const PRIME_MODULE_ICON_VERSION='5.27.1';
+  const PRIME_MODULE_ICON_VERSION='5.27.3';
   function primeModuleVisual(module){
     const id=String(module?.id||'module').replace(/[^a-z0-9-]/gi,'');
     return '/assets/prime/icons/modules/'+encodeURIComponent(id)+'.svg?v='+PRIME_MODULE_ICON_VERSION;

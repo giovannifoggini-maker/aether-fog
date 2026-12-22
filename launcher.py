@@ -12,7 +12,7 @@ import webbrowser
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-BUILD_ID = "5.27.1-FOGLAB-STANDALONE-CATEGORY"
+BUILD_ID = "5.27.3-MORSECHAT-DEDICATED-WINDOW"
 PORT_FILE = ROOT / "aether.port"
 SERVER_LOG = ROOT / "aether-server.log"
 

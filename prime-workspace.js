@@ -28,7 +28,7 @@
     'memory-graph': ['FOG MEMORY GRAPH', 'Visualizzazione dei collegamenti lessicali tra memorie e documenti archiviati.'],
     'reasoning-lab': ['FOG REASONING LAB', 'Analisi strutturata con il provider AI selezionato.'],
     'writer-bot': ['FOG WRITER BOT', 'Assistente di scrittura per email, messaggi, relazioni, post e revisioni. Salva le bozze nel workspace PRIME.'],
-    'morsechat': ['FOG MORSECHAT BRIDGE', 'Ponte MorseChat via Desktop Agent associato: trasmissione Morse controllata e ricezione audio condiviso.'],
+    'morsechat': ['FOG MORSECHAT BRIDGE', 'Apre MorseChat in una finestra Chrome dedicata e riporta automaticamente la pagina in primo piano prima di ogni invio.'] ,
     'fog-lab': ['FOG LAB', 'Centro operativo FogLabs: progetti, esperimenti, inventario, attrezzature e accesso rapido agli strumenti tecnici.'],
     'agent-factory': ['FOG AGENT FACTORY', 'Catalogo privato di profili e istruzioni per agenti specializzati.'],
     'personal-manager': ['FOG PERSONAL MANAGER', 'Attività, priorità e scadenze personali salvate in D1.'],
@@ -147,7 +147,7 @@
       @media(max-width:850px){.prime-cad-layout{grid-template-columns:1fr}.prime-cad-tools{max-height:none}}
       .prime-workspace-chart{width:100%;height:auto;background:#080a0d;border:1px solid rgba(255,177,59,.12)}.prime-workspace-step{display:flex;align-items:flex-start;gap:8px;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.06);color:#cbbda7;font:11px/1.4 Segoe UI,Arial,sans-serif}.prime-workspace-step input{margin-top:2px}
       @media(max-width:600px){.prime-workspace-panel{padding:12px}.prime-workspace-head{flex-direction:column}}
-      /* FOG LAB 5.27.2: dedicated, responsive laboratory layout. */
+      /* FOG LAB 5.27.3: dedicated, responsive laboratory layout. */
       .prime-workspace-panel.foglab-panel{padding:clamp(12px,2vw,24px);border:1px solid rgba(115,190,139,.32);background:radial-gradient(ellipse at 12% 0,rgba(56,130,86,.12),transparent 42%),#080e0c;box-shadow:inset 0 1px 0 rgba(206,245,218,.035),0 18px 55px rgba(0,0,0,.24);overflow:hidden}
       .foglab-workspace{display:grid;gap:15px;min-width:0;color:#dce9df;}
       .foglab-workspace>*{min-width:0;max-width:100%}
@@ -159,7 +159,7 @@
       .foglab-hero .prime-tool-note{position:relative;z-index:1;max-width:900px;margin:0;color:#b8cdbd;font:12px/1.7 Segoe UI,Arial,sans-serif}
       .foglab-hero-badges{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px;position:relative;z-index:1}
       .foglab-chip{display:inline-flex;align-items:center;gap:6px;max-width:100%;padding:6px 9px;border:1px solid rgba(146,211,162,.2);border-radius:999px;background:rgba(5,15,9,.45);color:#b9dfc2;font:9px ui-monospace,Consolas,monospace;letter-spacing:.07em;overflow-wrap:anywhere}
-      .foglab-stats{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+      .foglab-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,138px),1fr));gap:10px}
       .foglab-stats .prime-workspace-item{min-width:0;min-height:76px;padding:13px;border-color:rgba(135,197,151,.2);background:linear-gradient(145deg,rgba(21,39,28,.76),rgba(10,18,13,.85));border-radius:10px}
       .foglab-stats .prime-workspace-item b{color:#9ed3aa;font-size:9px;letter-spacing:.08em;overflow-wrap:anywhere}
       .foglab-stats .prime-workspace-item p{margin-top:7px;color:#e0eee3;font:600 16px/1.3 Segoe UI,Arial,sans-serif;overflow-wrap:anywhere}.foglab-stats .prime-workspace-item:last-child p{font-size:10px;line-height:1.45}
@@ -602,8 +602,16 @@
     const status = el('p', { class: 'prime-tool-note' }, 'Verifica del servizio locale in corso…');
     statusBox.append(status);
     const statusActions = el('div', { class: 'prime-workspace-actions' });
+    async function openDedicatedMorseChat(){
+      if(!window.JarvisDesktopAgent?.isPaired?.())throw new Error('Associa prima il PC in STRUMENTI → FOG DESKTOP PILOT. Serve il Desktop Agent per aprire una finestra Chrome dedicata.');
+      status.textContent='Apro MorseChat in una finestra Chrome dedicata…';
+      const data=await window.JarvisDesktopAgent.morsechatOpen();
+      if(!data?.ok)throw new Error(data?.message||'Apertura MorseChat non riuscita.');
+      status.textContent=data.message||'MorseChat aperto in primo piano. Seleziona o verifica la stanza e l’account.';
+      notice('MorseChat è in una finestra Chrome dedicata.');return data;
+    }
     statusActions.append(
-      button('APRI MORSECHAT', () => { window.open('https://morse.halb.it/', '_blank', 'noopener'); notice('MorseChat aperto in una nuova scheda. Seleziona manualmente stanza e account.'); }),
+      button('APRI MORSECHAT IN FINESTRA CHROME', openDedicatedMorseChat, 'subbtn primary'),
       button('VERIFICA FINESTRA DESKTOP', async () => { await checkBridge(); })
     );
     statusBox.append(statusActions);
@@ -617,7 +625,7 @@
     const preview = el('pre', { class: 'prime-workspace-item', 'aria-live': 'polite' }, 'Anteprima Morse…'); sendBox.append(preview);
     const consentWrap = el('label', { class: 'prime-workspace-step' });
     const consent = el('input', { type: 'checkbox' });
-    consentWrap.append(consent, el('span', {}, 'Confermo l’invio nella finestra MorseChat dedicata che ho aperto. L’invio usa impulsi della barra spaziatrice: resterà fermo se la finestra perde il focus.'));
+    consentWrap.append(consent, el('span', {}, 'Autorizzo JARVIS a riportare in primo piano la finestra Chrome MorseChat e inviare nella stanza/account già selezionati. Se la pagina non è aperta, JARVIS proverà ad aprirla prima dell’invio; la trasmissione si ferma se la finestra perde il focus.'));
     sendBox.append(consentWrap);
     const sendActions = el('div', { class: 'prime-workspace-actions' });
     const updatePreview = () => {
@@ -627,23 +635,27 @@
       preview.textContent = !normalized ? 'Anteprima Morse…' : unsupported.length ? ('Caratteri non supportati: ' + unsupported.join(' ')) : normalized.split(' ').map(word => [...word].map(ch => map[ch]).join(' ')).join(' / ');
     };
     message.addEventListener('input', updatePreview); updatePreview();
+    async function sendCurrentMorseMessage(options={}){
+      const voiceConfirmed=options.voiceConfirmed===true;
+      if (!message.value.trim()) throw new Error('Scrivi o detta prima il messaggio da inviare.');
+      if (!consent.checked && !voiceConfirmed) throw new Error('Conferma l’invio nella stanza MorseChat selezionata.');
+      if(voiceConfirmed)consent.checked=true;
+      status.textContent='JARVIS sta aprendo o riportando in primo piano MorseChat. Invio solo dopo aver verificato la finestra…';
+      let data;
+      if (window.JarvisDesktopAgent?.isPaired?.()) {
+        data = await window.JarvisDesktopAgent.morsechatSend({ message:message.value, wpm:Number(speed.value), confirmed:true });
+      } else if (['127.0.0.1','localhost'].includes(location.hostname)) {
+        const response = await fetch('/api/morsechat/send', { method:'POST', credentials:'same-origin', cache:'no-store', headers:{'Content-Type':'application/json','Accept':'application/json'}, body:JSON.stringify({ message:message.value, wpm:Number(speed.value), confirmed:true }) });
+        data = await response.json().catch(()=>({}));
+        if (!response.ok || !data.ok) throw new Error(data.message || data.error || ('MorseChat HTTP ' + response.status) + '. Associa il Desktop Agent in STRUMENTI → FOG DESKTOP PILOT.');
+      } else throw new Error('Per inviare da JARVIS su Cloudflare Pages serve il Desktop Agent Windows associato in STRUMENTI → FOG DESKTOP PILOT.');
+      if (!data.ok) throw new Error(data.message || data.error || 'Trasmissione MorseChat non riuscita.');
+      status.textContent = 'Invio completato · pagina in primo piano · ' + data.symbols + ' impulsi · ' + data.wpm + ' WPM.';
+      notice('Messaggio MorseChat trasmesso.');return data;
+    }
+    window.JarvisMorseChat={open:openDedicatedMorseChat,sendDraft:()=>sendCurrentMorseMessage({voiceConfirmed:true}),sendText:async text=>{message.value=String(text||'').trim().slice(0,160);updatePreview();return sendCurrentMorseMessage({voiceConfirmed:true});}};
     sendActions.append(
-      button('INVIA IN MORSECHAT', async () => {
-        if (!consent.checked) throw new Error('Conferma prima la stanza e la finestra MorseChat.');
-        if (!message.value.trim()) throw new Error('Scrivi prima un messaggio.');
-        status.textContent = 'Trasmissione avviata. Non spostare il focus dalla finestra MorseChat.';
-        let data;
-        if (window.JarvisDesktopAgent?.isPaired?.()) {
-          data = await window.JarvisDesktopAgent.morsechatSend({ message:message.value, wpm:Number(speed.value), confirmed:true });
-        } else {
-          const response = await fetch('/api/morsechat/send', { method:'POST', credentials:'same-origin', cache:'no-store', headers:{'Content-Type':'application/json','Accept':'application/json'}, body:JSON.stringify({ message:message.value, wpm:Number(speed.value), confirmed:true }) });
-          data = await response.json().catch(()=>({}));
-          if (!response.ok || !data.ok) throw new Error(data.message || data.error || ('MorseChat HTTP ' + response.status) + '. Associa il Desktop Agent in STRUMENTI → FOG DESKTOP PILOT.');
-        }
-        if (!data.ok) throw new Error(data.message || data.error || 'Trasmissione MorseChat non riuscita.');
-        status.textContent = 'Invio completato · ' + data.symbols + ' impulsi · ' + data.wpm + ' WPM.';
-        notice('Messaggio MorseChat trasmesso.');
-      }),
+      button('INVIA IN MORSECHAT', () => sendCurrentMorseMessage()),
       button('INTERROMPI INVIO', async () => { let data; if(window.JarvisDesktopAgent?.isPaired?.()){data=await window.JarvisDesktopAgent.morsechatStop();}else{const response=await fetch('/api/morsechat/stop',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({cancel:true})});data=await response.json().catch(()=>({}));if(!response.ok||!data.ok)throw new Error(data.error||'Interruzione non riuscita.');}if(!data.ok)throw new Error(data.error||'Interruzione non riuscita.');status.textContent='Interruzione richiesta.'; })
     );
     sendBox.append(sendActions);
@@ -700,7 +712,7 @@
       button('TRASFERISCI TESTO AL COMPOSITORE', () => { if(!decoded.value.trim())throw new Error('Non c’è ancora testo decodificato.');message.value=decoded.value.trim();updatePreview();notice('Testo trasferito al compositore MorseChat.'); })
     );
     receiveBox.append(rxActions);
-    const caveat=el('p',{class:'prime-tool-note'},'La trasmissione diretta funziona anche da JARVIS su Cloudflare Pages tramite il Desktop Agent Windows già associato in STRUMENTI → FOG DESKTOP PILOT. Apri una sola finestra MorseChat e conferma l’invio: il bridge invia soltanto sequenze Space alla finestra identificata; interrompe la trasmissione se perde il focus. La ricezione audio richiede la condivisione esplicita della scheda e dell’audio.');
+    const caveat=el('p',{class:'prime-tool-note'},'La trasmissione da Cloudflare Pages passa dal Desktop Agent Windows associato. APRI MORSECHAT crea una finestra Chrome dedicata; INVIA riporta automaticamente quella finestra in primo piano, verifica che sia identificata e solo allora invia le sequenze Space. Se la finestra perde il focus, la trasmissione si interrompe. La ricezione audio richiede la condivisione esplicita della scheda e dell’audio.');
     body.append(caveat);
     const checkBridge = async () => {
       try {
@@ -722,7 +734,7 @@
         return data;
       } catch(error) { status.textContent='Ponte desktop non collegato. Avvia AVVIA-AGENTE-DESKTOP.bat e verifica l’associazione in FOG DESKTOP PILOT. ('+String(error.message||error).slice(0,140)+')'; return null; }
     };
-    state.morsechat={dispose:()=>{void stopRx();}};
+    state.morsechat={dispose:()=>{void stopRx();if(window.JarvisMorseChat)window.JarvisMorseChat=null;}};
     await checkBridge();
   }
 
@@ -1359,17 +1371,17 @@
     panel.append(button('APRI FOG MEMORY', () => open('memory')), button('APRI AGENT ORCHESTRATOR', () => open('agent-orchestrator')), button('APRI WATCH', () => open('watch')));
   }
   const FOG_LAB_LOCAL_KEY = 'foglabs.fogLab.records.v1';
-  const FOG_LAB_TYPES = { project:'PROGETTO', experiment:'ESPERIMENTO', inventory:'COMPONENTE', equipment:'ATTREZZATURA', task:'ATTIVITÀ', measurement:'MISURAZIONE' };
+  const FOG_LAB_TYPES = { project:'PROGETTO', experiment:'ESPERIMENTO', inventory:'COMPONENTE', equipment:'ATTREZZATURA', task:'ATTIVITÀ', measurement:'MISURAZIONE', bom:'DISTINTA BASE', test:'VERIFICA TEST', wiring:'MAPPA CABLAGGI' };
   function readFogLabLocal(){try{const data=JSON.parse(localStorage.getItem(FOG_LAB_LOCAL_KEY)||'[]');return Array.isArray(data)?data:[];}catch{return [];}}
   function writeFogLabLocal(items){try{localStorage.setItem(FOG_LAB_LOCAL_KEY,JSON.stringify(items.slice(-300)));return true;}catch{return false;}}
-  function fogLabRecordFromItem(item){const meta=item?.meta||{};if(!meta.labType||!FOG_LAB_TYPES[meta.labType])return null;const title=String(item.title||'').replace(/^\[FOG LAB\]\s*(?:PROGETTO|ESPERIMENTO|COMPONENTE|ATTREZZATURA|ATTIVITÀ|MISURAZIONE)\s*·\s*/i,'').replace(/^\[FOG LAB\]\s*/,'').slice(0,180);return {id:String(item.id),kind:'knowledge',title,content:String(item.content||''),meta,createdAt:item.createdAt||new Date().toISOString(),updatedAt:item.updatedAt||item.createdAt||new Date().toISOString(),storage:'D1'};}
+  function fogLabRecordFromItem(item){const meta=item?.meta||{};if(!meta.labType||!FOG_LAB_TYPES[meta.labType])return null;const title=String(item.title||'').replace(/^\[FOG LAB\]\s*(?:PROGETTO|ESPERIMENTO|COMPONENTE|ATTREZZATURA|ATTIVITÀ|MISURAZIONE|DISTINTA BASE|VERIFICA TEST|MAPPA CABLAGGI)\s*·\s*/i,'').replace(/^\[FOG LAB\]\s*/,'').slice(0,180);return {id:String(item.id),kind:'knowledge',title,content:String(item.content||''),meta,createdAt:item.createdAt||new Date().toISOString(),updatedAt:item.updatedAt||item.createdAt||new Date().toISOString(),storage:'D1'};}
   async function renderFogLab(body){
     let records=[], storageMode='LOCAL BROWSER', recordsQuery='', recordsType='all';
     const hero=box(body,'FOGLABS LABORATORY CONTROL SYSTEM');
     hero.classList.add('foglab-hero');
     hero.append(el('p',{class:'prime-tool-note'},'Il centro operativo del laboratorio: progetti, prove, componenti, attrezzature, misure e attività. Gli archivi usano PRIME D1 quando disponibile; in assenza di D1 i nuovi dati vengono conservati soltanto nel browser corrente.'));
     const heroBadges=el('div',{class:'foglab-hero-badges'});
-    ['PROJECT MANAGEMENT','BENCH LOG','INVENTORY','MAINTENANCE','ENGINEERING TOOLS'].forEach(label=>heroBadges.append(el('span',{class:'foglab-chip'},label)));
+    ['PROJECT MANAGEMENT','BENCH LOG','INVENTORY','BILL OF MATERIALS','TEST PROTOCOLS','PINOUT & WIRING','MAINTENANCE','ENGINEERING TOOLS'].forEach(label=>heroBadges.append(el('span',{class:'foglab-chip'},label)));
     const storageChip=el('span',{class:'foglab-chip'},'ARCHIVIO · '+storageMode);heroBadges.append(storageChip);
     hero.append(heroBadges);
 
@@ -1382,7 +1394,8 @@
       button('DATA LAB',()=>open('data-lab')),
       button('VISUALIZZATORE 3D',()=>window.aetherOpenPrimeModule?.('three-d')),
       button('DISPOSITIVI ESP32',()=>window.aetherOpenPrimeModule?.('control-room')),
-      button('MORSECHAT BRIDGE',()=>open('morsechat')),
+      button('MORSECHAT BRIDGE · PANNELLO',()=>open('morsechat')),
+      button('APRI MORSECHAT SU CHROME',async()=>{const panelResult=await open('morsechat');if(!panelResult?.ok)throw new Error(panelResult?.message||'Pannello MorseChat non disponibile.');if(!window.JarvisDesktopAgent?.isPaired?.())throw new Error('Associa prima FOG DESKTOP PILOT in STRUMENTI.');const result=await window.JarvisDesktopAgent.morsechatOpen();if(!result?.ok)throw new Error(result?.message||'Apertura Chrome MorseChat non riuscita.');notice(result.message||'Finestra MorseChat in primo piano.');}),
       button('DESKTOP PILOT',()=>{window.aetherCloseFogLab?.();document.getElementById('toolsBtn')?.click();document.getElementById('desktopAgentSection')?.scrollIntoView({behavior:'smooth',block:'start'});})
     );quick.append(quickActions);
 
@@ -1394,7 +1407,7 @@
     const formGrid=el('div',{class:'prime-workspace-grid foglab-form-grid'});body.append(formGrid);
     const recent=box(body,'REGISTRO LABORATORIO · RICERCA E CRONOLOGIA');recent.classList.add('foglab-recent');
     const filterBar=el('div',{class:'foglab-filterbar'});
-    const searchInput=nodeInput('Cerca progetti, componenti, misure, note…','');searchInput.type='search';
+    const searchInput=nodeInput('Cerca progetti, componenti, pin, misure, note…','');searchInput.type='search';
     const typeFilter=el('select',{class:'prime-workspace-input'});
     typeFilter.append(el('option',{value:'all'},'Tutte le categorie'));
     for(const [key,label] of Object.entries(FOG_LAB_TYPES))typeFilter.append(el('option',{value:key},label));
@@ -1418,7 +1431,7 @@
         if(!desktop)addResult('Desktop Agent','NON DISPONIBILE','Facciata locale non caricata: aggiorna la pagina e verifica la versione pubblicata.');
         else if(desktop.paired===false)addResult('Desktop Agent','RAGGIUNGIBILE · DA ASSOCIARE',desktop.message||'Il servizio locale risponde ma questo browser non ha un token di associazione.');
         else if(desktop.supported===false)addResult('Desktop Agent','LIMITATO',desktop.message||'Bridge MorseChat non supportato su questo sistema.');
-        else{addResult('Desktop Agent','COLLEGATO','Build '+String(desktop.build||'1.1.0')+' · dispositivo già associato.');addResult('MorseChat window',desktop.windowFound?'PRONTA':'DA APRIRE',desktop.message||'Apri una sola finestra MorseChat dedicata.');}
+        else{addResult('Desktop Agent','COLLEGATO','Build '+String(desktop.build||'1.3.0')+' · dispositivo già associato.');addResult('MorseChat window',desktop.windowFound?'PRONTA':'DA APRIRE',desktop.message||'Apri una sola finestra Chrome MorseChat dedicata: prima dell’invio JARVIS la riporta in primo piano e attende il caricamento.');}
       }catch(error){addResult('Desktop Agent / MorseChat','NON RAGGIUNGIBILE',String(error.message||error));}
       addResult('Hardware laboratorio','NON TESTATO','Per verificare sensori, ESP32, robot o strumenti di misura serve un test specifico con il dispositivo collegato.');
     }
@@ -1432,7 +1445,10 @@
         ['COMPONENTI',records.filter(r=>r.meta?.labType==='inventory').length],
         ['ATTREZZATURE',records.filter(r=>r.meta?.labType==='equipment').length],
         ['ATTIVITÀ APERTE',records.filter(r=>r.meta?.labType==='task'&&r.meta?.taskStatus!=='done').length],
-        ['MISURAZIONI',records.filter(r=>r.meta?.labType==='measurement').length]
+        ['MISURAZIONI',records.filter(r=>r.meta?.labType==='measurement').length],
+        ['RIGHE DISTINTA BASE',records.filter(r=>r.meta?.labType==='bom').length],
+        ['TEST REGISTRATI',records.filter(r=>r.meta?.labType==='test').length],
+        ['COLLEGAMENTI PIN',records.filter(r=>r.meta?.labType==='wiring').length]
       ];
       storageChip.textContent='ARCHIVIO · '+storageMode;
       for(const [label,value] of entries){const tile=el('article',{class:'prime-workspace-item'});tile.append(el('b',{},label),el('p',{},String(value)));statGrid.append(tile);}
@@ -1480,7 +1496,7 @@
       const filtered=records.filter(record=>{
         if(recordsType!=='all'&&record.meta?.labType!==recordsType)return false;
         if(!q)return true;
-        return [record.title,record.content,record.meta?.category,record.meta?.area,record.meta?.location,record.meta?.instrument,record.meta?.projectName].some(value=>String(value||'').toLocaleLowerCase('it-IT').includes(q));
+        return [record.title,record.content,record.meta?.category,record.meta?.area,record.meta?.location,record.meta?.instrument,record.meta?.projectName,record.meta?.reference,record.meta?.result].some(value=>String(value||'').toLocaleLowerCase('it-IT').includes(q));
       });
       if(!filtered.length){recentList.append(el('p',{class:'prime-tool-note'},records.length?'Nessun risultato per i filtri selezionati.':'Nessun elemento registrato. Crea il primo progetto, task, esperimento o elemento di inventario.'));return;}
       for(const record of filtered.slice(0,30)){
@@ -1489,6 +1505,8 @@
         const meta=el('div',{class:'foglab-record-meta'});
         meta.append(el('span',{},record.storage||'LOCAL'),el('span',{},new Date(record.updatedAt||Date.now()).toLocaleString('it-IT')));
         if(record.meta?.state)meta.append(el('span',{},String(record.meta.state).toUpperCase()));
+        if(record.meta?.status)meta.append(el('span',{},String(record.meta.status).replace(/-/g,' ').toUpperCase()));
+        if(record.meta?.result)meta.append(el('span',{},'ESITO '+String(record.meta.result).toUpperCase()));
         row.append(meta);
         row.append(button('ELIMINA',async()=>{if(!confirm('Eliminare questo elemento dal registro FOG LAB?'))return;await deleteRecord(record);drawStats();drawRecent();drawTaskBoard();drawMaintenance();notice('Elemento eliminato.');}));
         recentList.append(row);
@@ -1575,6 +1593,35 @@
     const measurementNotes=addField(measurement,'CONDIZIONI / NOTE',nodeArea('Punti di misura, condizioni ambientali, tolleranza…'));
     measurement.append(button('REGISTRA MISURAZIONE',async()=>{const title=measurementName.value.trim();const value=Number(measurementValue.value);if(title.length<2)throw new Error('Inserisci la grandezza o il nome della prova.');if(measurementValue.value.trim()===''||!Number.isFinite(value))throw new Error('Inserisci un valore numerico valido.');const linked=records.find(r=>r.id===measurementProject.value);const measuredAt=new Date().toISOString();await persistRecord('measurement',title,`Valore: ${value} ${measurementUnit.value.trim()}\nStrumento: ${measurementInstrument.value.trim()||'Non indicato'}\nData: ${new Date(measuredAt).toLocaleString('it-IT')}\nNote: ${measurementNotes.value.trim()}`,{value,unit:measurementUnit.value.trim(),instrument:measurementInstrument.value.trim(),measuredAt,projectId:measurementProject.value,projectName:linked?.title||''});measurementName.value='';measurementValue.value='';measurementNotes.value='';}));
 
+    const bom=box(formGrid,'DISTINTA BASE · BILL OF MATERIALS');
+    const bomName=addField(bom,'COMPONENTE / RICAMBIO',nodeInput('Es. Resistenza 220 Ω / sensore',''));
+    const bomProject=el('select',{class:'prime-workspace-input'});bomProject.append(el('option',{value:''},'Nessun progetto collegato'));addField(bom,'PROGETTO',bomProject);
+    const bomQuantity=addField(bom,'QUANTITÀ NECESSARIA',nodeInput('1','', 'number'));bomQuantity.min='1';bomQuantity.step='1';
+    const bomUnit=addField(bom,'UNITÀ',nodeInput('pezzi',''));
+    const bomReference=addField(bom,'CODICE / RIFERIMENTO',nodeInput('Es. R12 · BOM-001',''));
+    const bomStatus=el('select',{class:'prime-workspace-input'});for(const [v,t] of [['needed','Da reperire'],['ordered','Ordinato'],['available','Disponibile']])bomStatus.append(el('option',{value:v},t));addField(bom,'DISPONIBILITÀ',bomStatus);
+    const bomNotes=addField(bom,'NOTE',nodeArea('Fornitore, specifiche, tolleranza o alternative…'));
+    bom.append(button('AGGIUNGI ALLA DISTINTA BASE',async()=>{const title=bomName.value.trim();const quantity=Number(bomQuantity.value);if(title.length<2)throw new Error('Inserisci il nome del componente.');if(!Number.isInteger(quantity)||quantity<1||quantity>100000)throw new Error('La quantità deve essere un numero intero positivo.');const linked=records.find(r=>r.id===bomProject.value);await persistRecord('bom',title,bomNotes.value.trim()||'Componente aggiunto alla distinta base.',{quantity,unit:bomUnit.value.trim()||'pezzi',reference:bomReference.value.trim(),status:bomStatus.value,projectId:bomProject.value,projectName:linked?.title||''});bomName.value='';bomQuantity.value='1';bomReference.value='';bomNotes.value='';}));
+
+    const test=box(formGrid,'PROTOCOLLO DI TEST · VERIFICA PROTOTIPO');
+    const testName=addField(test,'PROVA / PROCEDURA',nodeInput('Es. Verifica continuità cablaggio',''));
+    const testProject=el('select',{class:'prime-workspace-input'});testProject.append(el('option',{value:''},'Nessun progetto collegato'));addField(test,'PROGETTO',testProject);
+    const testCriteria=addField(test,'CRITERIO DI ACCETTAZIONE',nodeArea('Descrivi il risultato atteso…'));
+    const testResult=el('select',{class:'prime-workspace-input'});for(const [v,t] of [['planned','Pianificato'],['passed','Superato'],['failed','Non superato'],['blocked','Bloccato']])testResult.append(el('option',{value:v},t));addField(test,'ESITO',testResult);
+    const testNotes=addField(test,'RISULTATO / OSSERVAZIONI',nodeArea('Valore osservato, differenze e prossimi passi…'));
+    test.append(button('REGISTRA ESITO TEST',async()=>{const title=testName.value.trim();if(title.length<3)throw new Error('Inserisci il nome della prova.');if(!testCriteria.value.trim())throw new Error('Descrivi il criterio di accettazione.');const linked=records.find(r=>r.id===testProject.value);await persistRecord('test',title,'Criterio: '+testCriteria.value.trim()+'\nEsito: '+testResult.value+'\nRisultato: '+testNotes.value.trim(),{result:testResult.value,criteria:testCriteria.value.trim(),projectId:testProject.value,projectName:linked?.title||''});testName.value='';testCriteria.value='';testNotes.value='';}));
+
+    const wiring=box(formGrid,'WIRING MAP · MAPPATURA PIN E COLLEGAMENTI');
+    wiring.append(el('p',{class:'prime-tool-note'},'Registra cablaggi di sviluppo a bassissima tensione DC per ESP32, T-Embed e prototipi. Non usare questa scheda per lavori sulla rete elettrica o su tensioni di rete.'));
+    const wiringBoard=addField(wiring,'SCHEDA / DISPOSITIVO',nodeInput('Es. ESP32-S3 / T-Embed',''));
+    const wiringProject=el('select',{class:'prime-workspace-input'});wiringProject.append(el('option',{value:''},'Nessun progetto collegato'));addField(wiring,'PROGETTO',wiringProject);
+    const wiringPin=addField(wiring,'PIN / MORSETTO',nodeInput('Es. GPIO 4 / SDA',''));
+    const wiringSignal=addField(wiring,'SEGNALE / COMPONENTE',nodeInput('Es. Sensore I2C · SDA',''));
+    const wiringVoltage=el('select',{class:'prime-workspace-input'});for(const v of ['3.3 V DC','5 V DC','Altro / da verificare','Non applicabile'])wiringVoltage.append(el('option',{value:v},v));addField(wiring,'LIVELLO LOGICO / ALIMENTAZIONE',wiringVoltage);
+    const wiringDirection=el('select',{class:'prime-workspace-input'});for(const v of ['Input','Output','Bidirezionale','Alimentazione','Massa / GND','Non definito'])wiringDirection.append(el('option',{value:v},v));addField(wiring,'DIREZIONE',wiringDirection);
+    const wiringNotes=addField(wiring,'NOTE / COLORE CAVO',nodeArea('Annota collegamenti, riferimenti e controlli da eseguire…'));
+    wiring.append(button('REGISTRA COLLEGAMENTO',async()=>{const board=wiringBoard.value.trim(),pin=wiringPin.value.trim(),signal=wiringSignal.value.trim();if(board.length<2||pin.length<1||signal.length<2)throw new Error('Compila scheda, pin e segnale prima di registrare.');const linked=records.find(r=>r.id===wiringProject.value);const title=board+' · '+pin+' → '+signal;await persistRecord('wiring',title,'Scheda: '+board+'\nPin: '+pin+'\nSegnale: '+signal+'\nLivello: '+wiringVoltage.value+'\nDirezione: '+wiringDirection.value+'\nNote: '+wiringNotes.value.trim(),{board,pin,signal,voltage:wiringVoltage.value,direction:wiringDirection.value,projectId:wiringProject.value,projectName:linked?.title||''});wiringBoard.value='';wiringPin.value='';wiringSignal.value='';wiringNotes.value='';}));
+
     const equipment=box(formGrid,'REGISTRO ATTREZZATURE');
     const equipmentName=addField(equipment,'STRUMENTO / DISPOSITIVO',nodeInput('Es. Multimetro digitale',''));
     const equipmentType=el('select',{class:'prime-workspace-input'});for(const v of ['Misura','Saldatura','Alimentazione','Robotica','Stampa 3D','Computer / Rete','Altro'])equipmentType.append(el('option',{value:v},v));addField(equipment,'TIPO',equipmentType);
@@ -1591,6 +1638,9 @@
     exportBox.append(button('ESPORTA INVENTARIO CSV',()=>{const items=records.filter(r=>r.meta?.labType==='inventory');if(!items.length)throw new Error('Inventario vuoto.');const rows=[['Componente','Categoria','Quantita','Unita','Posizione','Note'],...items.map(r=>[r.title,r.meta.category,r.meta.quantity,r.meta.unit,r.meta.location,r.content])];downloadText('FOGLABS-INVENTARIO.csv',rows.map(row=>row.map(csvQuote).join(';')).join('\r\n'),'text/csv');}));
     exportBox.append(button('ESPORTA MISURAZIONI CSV',()=>{const items=records.filter(r=>r.meta?.labType==='measurement');if(!items.length)throw new Error('Non ci sono misurazioni registrate.');const rows=[['Prova','Valore','Unita','Strumento','Progetto','Data','Note'],...items.map(r=>[r.title,r.meta.value,r.meta.unit,r.meta.instrument,r.meta.projectName,r.meta.measuredAt,r.content])];downloadText('FOGLABS-MISURAZIONI.csv',rows.map(row=>row.map(csvQuote).join(';')).join('\r\n'),'text/csv');}));
     exportBox.append(button('ESPORTA ATTIVITÀ CSV',()=>{const items=records.filter(r=>r.meta?.labType==='task');if(!items.length)throw new Error('Non ci sono attività registrate.');const rows=[['Attivita','Stato','Priorita','Scadenza','Progetto','Note'],...items.map(r=>[r.title,r.meta.taskStatus,r.meta.priority,r.meta.dueDate,r.meta.projectName,r.content])];downloadText('FOGLABS-ATTIVITA.csv',rows.map(row=>row.map(csvQuote).join(';')).join('\r\n'),'text/csv');}));
+    exportBox.append(button('ESPORTA DISTINTA BASE CSV',()=>{const items=records.filter(r=>r.meta?.labType==='bom');if(!items.length)throw new Error('La distinta base è vuota.');const rows=[['Componente','Quantita','Unita','Riferimento','Disponibilita','Progetto','Note'],...items.map(r=>[r.title,r.meta.quantity,r.meta.unit,r.meta.reference,r.meta.status,r.meta.projectName,r.content])];downloadText('FOGLABS-BOM.csv',rows.map(row=>row.map(csvQuote).join(';')).join('\r\n'),'text/csv');}));
+    exportBox.append(button('ESPORTA VERIFICHE TEST CSV',()=>{const items=records.filter(r=>r.meta?.labType==='test');if(!items.length)throw new Error('Non ci sono test registrati.');const rows=[['Prova','Esito','Criterio','Progetto','Osservazioni'],...items.map(r=>[r.title,r.meta.result,r.meta.criteria,r.meta.projectName,r.content])];downloadText('FOGLABS-TEST-REPORT.csv',rows.map(row=>row.map(csvQuote).join(';')).join('\r\n'),'text/csv');}));
+    exportBox.append(button('ESPORTA MAPPA CABLAGGI CSV',()=>{const items=records.filter(r=>r.meta?.labType==='wiring');if(!items.length)throw new Error('Non ci sono collegamenti registrati.');const rows=[['Scheda','Pin','Segnale','Livello','Direzione','Progetto','Note'],...items.map(r=>[r.meta.board,r.meta.pin,r.meta.signal,r.meta.voltage,r.meta.direction,r.meta.projectName,r.content])];downloadText('FOGLABS-WIRING-MAP.csv',rows.map(row=>row.map(csvQuote).join(';')).join('\r\n'),'text/csv');}));
     const importInput=el('input',{type:'file',accept:'application/json,.json',class:'prime-workspace-input'});importInput.hidden=true;exportBox.append(importInput);
     exportBox.append(button('IMPORTA BACKUP JSON',()=>importInput.click()));
     importInput.addEventListener('change',async()=>{
@@ -1610,7 +1660,7 @@
     await refreshRecords();
     const projects=records.filter(r=>r.meta?.labType==='project');
     const projectOptions=()=>[el('option',{value:''},'Nessun progetto collegato'),...projects.map(item=>el('option',{value:item.id},item.title))];
-    experimentProject.replaceChildren(...projectOptions());taskProject.replaceChildren(...projectOptions());measurementProject.replaceChildren(...projectOptions());
+    experimentProject.replaceChildren(...projectOptions());taskProject.replaceChildren(...projectOptions());measurementProject.replaceChildren(...projectOptions());bomProject.replaceChildren(...projectOptions());testProject.replaceChildren(...projectOptions());wiringProject.replaceChildren(...projectOptions());
   }
 
   async function executeAutomation(item) {
@@ -1701,6 +1751,24 @@
   }
   async function handleVoiceCommand(text) {
     const value = String(text || '').trim(); let match;
+    if (/^(?:jarvis[, :.!-]*\s*)?(?:apri|mostra|visualizza|vai (?:a|alla))\s+(?:(?:la|il)\s+)?(?:(?:pagina|sito)\s+(?:di\s+)?)?morse\s*chat(?:\s+bridge)?[.!?]*$/i.test(value)) {
+      const panelResult=await open('morsechat');
+      if(!panelResult?.ok)return {handled:true,reply:panelResult?.message||'Non riesco ad aprire il Bridge MorseChat.'};
+      if(!window.JarvisDesktopAgent?.isPaired?.())return {handled:true,reply:'Ho aperto il Bridge MorseChat. Per aprire la finestra Chrome dedicata, collega prima FOG DESKTOP PILOT in STRUMENTI.'};
+      const result=await window.JarvisDesktopAgent.morsechatOpen();
+      return {handled:true,reply:result?.message||'MorseChat è aperto in una finestra Chrome dedicata e in primo piano.'};
+    }
+    if ((match=value.match(/^(?:jarvis[, :.!-]*\s*)?(?:invia|trasmetti|manda)\s+(.+?)\s+(?:su|in)\s+morse\s*chat[.!?]*$/i))) {
+      const panelResult=await open('morsechat');
+      if(!panelResult?.ok)return {handled:true,reply:panelResult?.message||'Non riesco ad aprire il Bridge MorseChat.'};
+      try{const result=await window.JarvisMorseChat?.sendText?.(match[1]);return {handled:true,reply:result?.message||('Messaggio inviato a MorseChat: '+match[1].slice(0,90))};}
+      catch(error){return {handled:true,reply:'Invio MorseChat non riuscito: '+String(error.message||error)};}
+    }
+    if (/^(?:jarvis[, :.!-]*\s*)?(?:invia|trasmetti|manda)(?:\s+il)?\s+messaggio(?:\s+(?:su|in)\s+morse\s*chat)?[.!?]*$/i.test(value)) {
+      if(state.active!=='morsechat')return {handled:true,reply:'Apri il Bridge MorseChat e prepara il testo da inviare, poi dimmi “invia messaggio su MorseChat”.'};
+      try{const result=await window.JarvisMorseChat?.sendDraft?.();return {handled:true,reply:result?.message||'Messaggio trasmesso su MorseChat.'};}
+      catch(error){return {handled:true,reply:'Invio MorseChat non riuscito: '+String(error.message||error)};}
+    }
     if (/^(?:jarvis[, :.!-]*\s*)?(?:apri|mostra|attiva|entra in|vai in)\s+(?:il\s+)?(?:fog\s*labs?|laboratorio\s+foglabs?)[.!?]*$/i.test(value)) {
       const result = await open('fog-lab', { surface: 'foglab' });
       return { handled: true, reply: result?.ok ? 'Apro FOG LAB, il centro operativo del laboratorio FogLabs.' : (result?.message || 'Non riesco ad aprire FOG LAB.') };
@@ -1997,7 +2065,9 @@
     state.active = '';
   }
   function isPrimeVoiceIntent(text) {
-    const m = String(text || '').trim().match(/^(?:jarvis[, :.!-]*\s*)?(?:apri|mostra|attiva|avvia|esegui|entra in|vai in) (?:il |la |lo )?(.+?)[.!?]*$/i);
+    const raw=String(text||'').trim();
+    if(/^(?:jarvis[, :.!-]*\s*)?(?:(?:apri|mostra|visualizza|vai (?:a|alla))\s+(?:(?:la|il)\s+)?(?:(?:pagina|sito)\s+(?:di\s+)?)?morse\s*chat(?:\s+bridge)?|(?:invia|trasmetti|manda)\s+.+?\s+(?:su|in)\s+morse\s*chat|(?:invia|trasmetti|manda)(?:\s+il)?\s+messaggio(?:\s+(?:su|in)\s+morse\s*chat)?)[.!?]*$/i.test(raw))return true;
+    const m = raw.match(/^(?:jarvis[, :.!-]*\s*)?(?:apri|mostra|attiva|avvia|esegui|entra in|vai in) (?:il |la |lo )?(.+?)[.!?]*$/i);
     if (!m) return false;
     const alias = normalize(m[1]);
     if ((window.JarvisPrimeManifest || []).some(module => {

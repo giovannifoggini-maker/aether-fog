@@ -25,15 +25,19 @@ from urllib.parse import urlencode, urlsplit
 from zoneinfo import ZoneInfo
 
 try:
-    from morsechat_bridge import _find_morsechat_window, _morse_send_cancel, transmit_morsechat_message
+    from morsechat_bridge import _activate_window, _find_morsechat_window, _is_foreground_window, _morse_send_cancel, transmit_morsechat_message
 except Exception:  # MorseChat remains optional; the rest of the agent must still start.
+    _activate_window = None
     _find_morsechat_window = None
+    _is_foreground_window = None
     _morse_send_cancel = None
     transmit_morsechat_message = None
 
 HOST = "127.0.0.1"
 PORT = 18765
-BUILD = "1.1.0"
+BUILD = "1.3.0"
+MORSECHAT_URL = "https://morse.halb.it/"
+MORSECHAT_PAGE_SETTLE_SECONDS = 1.8
 MAX_BODY = 64 * 1024
 APP_DATA = Path(os.environ.get("LOCALAPPDATA", str(Path.home() / ".local" / "share"))) / "FogLabs" / "JARVISDesktopAgent"
 TOKEN_FILE = APP_DATA / "agent-token.txt"
@@ -193,6 +197,84 @@ def _open_url(raw_url: str) -> str:
     return f"Ho aperto {parsed.hostname} nel browser predefinito."
 
 
+def _resolve_morsechat_browser() -> tuple[str | None, str | None]:
+    """Find Chrome first, then Edge; both support a dedicated --app window."""
+    browser_candidates = (
+        ("Chrome", ("chrome.exe", "chrome"), "Google/Chrome/Application/chrome.exe"),
+        ("Edge", ("msedge.exe", "msedge"), "Microsoft/Edge/Application/msedge.exe"),
+    )
+    local = Path(os.environ.get("LOCALAPPDATA", str(Path.home() / "AppData/Local")))
+    program_roots = [
+        Path(os.environ.get("ProgramFiles", r"C:\Program Files")),
+        Path(os.environ.get("ProgramFiles(x86)", r"C:\Program Files (x86)")),
+        local,
+    ]
+    for label, commands, relative_path in browser_candidates:
+        resolved = next((shutil.which(command) for command in commands if shutil.which(command)), None)
+        if resolved:
+            return resolved, label
+        for root in program_roots:
+            candidate = root / relative_path
+            if candidate.is_file():
+                return str(candidate), label
+    return None, None
+
+
+def _open_morsechat_window(wait_seconds: float = 22.0) -> dict:
+    """Open or focus MorseChat in its own Chrome/Edge app window and wait for its title."""
+    if os.name != "nt":
+        raise RuntimeError("La finestra MorseChat dedicata è disponibile tramite il Desktop Agent Windows.")
+    if _find_morsechat_window is None or _activate_window is None:
+        raise RuntimeError("Il bridge MorseChat non è caricato. Reinstalla/aggiorna il Desktop Agent.")
+
+    hwnd, matched = _find_morsechat_window()
+    if matched and hwnd is None:
+        raise RuntimeError("Ci sono più finestre MorseChat. Lasciane aperta una sola per evitare invii alla finestra sbagliata.")
+    if hwnd is not None:
+        if not _activate_window(hwnd):
+            raise RuntimeError("Ho trovato la finestra MorseChat ma Windows non mi permette di portarla in primo piano. Cliccala una volta e riprova.")
+        time.sleep(0.35)
+        if _is_foreground_window is not None and not _is_foreground_window(hwnd):
+            raise RuntimeError("La finestra MorseChat non è rimasta in primo piano. Non invio caratteri: riprova senza cambiare finestra.")
+        return {"ok": True, "windowFound": True, "windowForeground": True, "windowOpened": False, "browser": "Chrome/Edge", "url": MORSECHAT_URL, "pageReady": True, "message": "Finestra MorseChat già aperta, pagina riattivata e pronta in primo piano."}
+
+    executable, browser = _resolve_morsechat_browser()
+    if not executable:
+        raise RuntimeError("Non trovo Google Chrome o Microsoft Edge. Installa o avvia uno dei due browser e riprova.")
+    try:
+        subprocess.Popen(
+            [executable, "--new-window", f"--app={MORSECHAT_URL}"],
+            shell=False,
+            close_fds=True,
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+        )
+    except OSError as exc:
+        raise RuntimeError(f"Non riesco ad avviare la finestra MorseChat in {browser}: {exc}") from exc
+
+    deadline = time.monotonic() + max(3.0, float(wait_seconds))
+    while time.monotonic() < deadline:
+        hwnd, matched = _find_morsechat_window()
+        if matched and hwnd is None:
+            raise RuntimeError("Sono state rilevate più finestre MorseChat. Chiudi i duplicati e riprova.")
+        if hwnd is not None:
+            # The page title appears before the application finishes initializing its chat UI.
+            # Give the page/WebSocket a short settling window before declaring it ready.
+            time.sleep(MORSECHAT_PAGE_SETTLE_SECONDS)
+            current_hwnd, current_matched = _find_morsechat_window()
+            if current_matched and current_hwnd is None:
+                raise RuntimeError("Sono state rilevate più finestre MorseChat. Chiudi i duplicati e riprova.")
+            if current_hwnd != hwnd:
+                continue
+            for _ in range(3):
+                if _activate_window(hwnd) and (_is_foreground_window is None or _is_foreground_window(hwnd)):
+                    return {"ok": True, "windowFound": True, "windowForeground": True, "windowOpened": True, "browser": browser, "url": MORSECHAT_URL, "pageReady": True, "message": f"MorseChat aperto in una finestra dedicata di {browser}; pagina caricata e riportata in primo piano."}
+                time.sleep(0.25)
+        time.sleep(0.35)
+    raise RuntimeError("Ho avviato la finestra MorseChat, ma non riesco ancora a identificarla. Attendi che la pagina termini il caricamento e premi APRI MORSECHAT; non è stato inviato alcun carattere.")
+
+
 def _media_action(action: str) -> str:
     if os.name != "nt":
         raise RuntimeError("I tasti multimediali sono disponibili soltanto su Windows.")
@@ -246,22 +328,31 @@ def execute_action(payload: dict) -> dict:
         return {"ok": True, "action": action, "message": f"Ho aperto {folder_id}."}
     if action in MEDIA_KEYS:
         return {"ok": True, "action": action, "message": _media_action(action)}
+    if action == "morsechat_open":
+        return {**_open_morsechat_window(), "action": action, "code": "window_focused"}
     if action == "morsechat_status":
         if os.name != "nt" or _find_morsechat_window is None:
             return {"ok": True, "supported": False, "paired": True, "windowFound": False, "code": "windows_only", "message": "Il ponte MorseChat diretto è disponibile soltanto su Windows."}
         hwnd, matched = _find_morsechat_window()
         if hwnd is not None:
-            return {"ok": True, "supported": True, "paired": True, "windowFound": True, "code": "window_ready", "message": "Finestra MorseChat identificata. Pronta per la trasmissione confermata."}
+            foreground = bool(_is_foreground_window and _is_foreground_window(hwnd))
+            detail = "Finestra MorseChat identificata e in primo piano." if foreground else "Finestra MorseChat identificata. JARVIS la porterà in primo piano automaticamente prima dell'invio."
+            return {"ok": True, "supported": True, "paired": True, "windowFound": True, "windowForeground": foreground, "pageReady": True, "code": "window_ready", "message": detail}
         if matched:
-            return {"ok": True, "supported": True, "paired": True, "windowFound": False, "code": "window_ambiguous", "message": "Sono presenti più finestre MorseChat: lasciane aperta una sola."}
-        return {"ok": True, "supported": True, "paired": True, "windowFound": False, "code": "window_not_found", "message": "Apri una sola finestra dedicata a MorseChat."}
+            return {"ok": True, "supported": True, "paired": True, "windowFound": False, "code": "window_ambiguous", "message": "Sono presenti più finestre MorseChat: chiudi i duplicati e lascia aperta una sola finestra."}
+        return {"ok": True, "supported": True, "paired": True, "windowFound": False, "code": "window_not_found", "message": "La pagina non è aperta. Premi APRI MORSECHAT: verrà creata una finestra Chrome dedicata."}
     if action == "morsechat_send":
         if transmit_morsechat_message is None:
             return {"ok": False, "code": "bridge_unavailable", "message": "Modulo MorseChat non disponibile in questa installazione."}
+        # An explicit send request always opens/focuses the MorseChat page first.
+        # _open_morsechat_window waits for the dedicated app window and page startup.
+        window = _open_morsechat_window()
+        if not window.get("windowForeground") or not window.get("pageReady"):
+            raise RuntimeError("MorseChat non è pronto in primo piano. Nessun carattere è stato inviato.")
         result = transmit_morsechat_message(payload.get("message", ""), payload.get("wpm", 12), payload.get("confirmed", False))
         if not result.get("ok"):
             raise RuntimeError(str(result.get("message") or result.get("code") or "Trasmissione MorseChat non riuscita."))
-        return {**result, "action": action}
+        return {**result, "action": action, "windowOpened": window.get("windowOpened", False), "browser": window.get("browser", "Chrome/Edge"), "windowForeground": True, "message": "Pagina MorseChat in primo piano. " + str(result.get("message") or "Trasmissione completata.")}
     if action == "morsechat_stop":
         if _morse_send_cancel is not None:
             _morse_send_cancel.set()
@@ -370,7 +461,7 @@ class AgentHandler(BaseHTTPRequestHandler):
                 "service": "JARVIS Desktop Agent",
                 "build": BUILD,
                 "platform": platform.platform(),
-                "actions": ["open_app", "open_url", "open_calendar", "open_meet", "create_meet_draft", "open_folder", "morsechat_status", "morsechat_send", "morsechat_stop", *MEDIA_KEYS],
+                "actions": ["open_app", "open_url", "open_calendar", "open_meet", "create_meet_draft", "open_folder", "morsechat_open", "morsechat_status", "morsechat_send", "morsechat_stop", *MEDIA_KEYS],
                 "apps": sorted([*APP_COMMANDS, "settings"]),
                 "networkScope": "127.0.0.1 only",
             })
@@ -419,7 +510,7 @@ class AgentHandler(BaseHTTPRequestHandler):
 
 def main() -> None:
     if os.name != "nt":
-        print("JARVIS Desktop Agent 1.1.0 è destinato a Windows.")
+        print("JARVIS Desktop Agent 1.2.0 è destinato a Windows.")
     server = ThreadingHTTPServer((HOST, PORT), AgentHandler)
     server.daemon_threads = True
     print("=" * 64)
