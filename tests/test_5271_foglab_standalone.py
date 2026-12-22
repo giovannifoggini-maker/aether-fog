@@ -43,18 +43,49 @@ class FogLabStandalone5271Tests(unittest.TestCase):
         self.assertIn("open('fog-lab', { surface: 'foglab' })", self.workspace)
         self.assertIn("window.aetherOpenFogLab==='function'?await window.aetherOpenFogLab()", self.html)
 
-    def test_release_metadata_is_5271(self):
+    def test_release_metadata_is_5272(self):
         package = json.loads((ROOT / 'package.json').read_text(encoding='utf-8'))
         manifest = json.loads((ROOT / 'manifest.webmanifest').read_text(encoding='utf-8'))
-        self.assertEqual(package['version'], '5.27.1')
-        self.assertEqual(manifest['version'], '5.27.1')
-        self.assertIn('/prime-workspace.js?v=5271', self.html)
+        self.assertEqual(package['version'], '5.27.2')
+        self.assertEqual(manifest['version'], '5.27.2')
+        self.assertIn('/prime-workspace.js?v=5272', self.html)
 
     def test_public_assets_are_synchronized(self):
         self.assertEqual((ROOT / 'index.html').read_bytes(), (ROOT / 'public/index.html').read_bytes())
         self.assertEqual((ROOT / 'prime-workspace.js').read_bytes(), (ROOT / 'public/prime-workspace.js').read_bytes())
         self.assertEqual((ROOT / 'manifest.webmanifest').read_bytes(), (ROOT / 'public/manifest.webmanifest').read_bytes())
         self.assertEqual((ROOT / 'sw.js').read_bytes(), (ROOT / 'public/sw.js').read_bytes())
+
+    def test_fog_lab_has_scoped_responsive_design(self):
+        self.assertIn('foglab-workspace', self.workspace)
+        self.assertIn('foglab-form-grid', self.workspace)
+        self.assertIn('.prime-workspace-panel.foglab-panel', self.workspace)
+        self.assertIn('@media(max-width:760px)', self.workspace)
+
+    def test_task_board_and_measurement_log_are_real_records(self):
+        self.assertIn("task:'ATTIVITÀ'", self.workspace)
+        self.assertIn("measurement:'MISURAZIONE'", self.workspace)
+        self.assertIn('WORKSHOP BOARD', self.workspace)
+        self.assertIn('REGISTRA MISURAZIONE', self.workspace)
+        self.assertIn('taskStatus', self.workspace)
+
+    def test_equipment_maintenance_reminders_are_present(self):
+        self.assertIn('PROSSIMO CONTROLLO / CALIBRAZIONE', self.workspace)
+        self.assertIn('MANUTENZIONE E CALIBRAZIONE', self.workspace)
+        self.assertIn('drawMaintenance()', self.workspace)
+
+    def test_d1_titles_are_normalized_and_empty_tasks_have_content(self):
+        self.assertIn("replace(/^\\[FOG LAB\\]\\s*(?:PROGETTO|ESPERIMENTO|COMPONENTE|ATTREZZATURA|ATTIVITÀ|MISURAZIONE)", self.workspace)
+        self.assertIn("taskNotes.value.trim()||'Attività registrata nel workshop board.'", self.workspace)
+
+    def test_recent_records_use_a_child_mount_and_filter(self):
+        self.assertIn("id:'fogLabRecent',class:'prime-workspace-list'", self.workspace)
+        self.assertIn('Cerca progetti, componenti, misure, note', self.workspace)
+
+    def test_workspace_version_and_public_assets_are_5272(self):
+        self.assertIn('/prime-workspace.js?v=5272', self.html)
+        package = json.loads((ROOT / 'package.json').read_text(encoding='utf-8'))
+        self.assertEqual(package['version'], '5.27.2')
 
 
 if __name__ == '__main__':

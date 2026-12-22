@@ -46,7 +46,7 @@ class WorkspaceButtonRegistry5201Tests(unittest.TestCase):
     def test_deployed_workspace_script_has_cache_busting_and_no_store(self):
         html = (ROOT / 'public/index.html').read_text(encoding='utf-8')
         headers = (ROOT / 'public/_headers').read_text(encoding='utf-8')
-        self.assertIn('/prime-workspace.js?v=5271', html)
+        self.assertIn('/prime-workspace.js?v=5272', html)
         self.assertIn('/prime-professional-tools.js?v=5264', html)
         self.assertRegex(headers, r'/prime-workspace\.js\s+Cache-Control: no-store')
 

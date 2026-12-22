@@ -1,8 +1,8 @@
 {
   "id": "/",
-  "name": "AETHER // JARVIS + FOG LAB 5.27.1",
+  "name": "AETHER // JARVIS + FOG LAB 5.27.2",
   "short_name": "AETHER",
-  "description": "AETHER by FogLabs — JARVIS con categoria FOG LAB autonoma, laboratorio multidisciplinare e moduli operativi. Aggiornamento dalla release 5.27.0.",
+  "description": "AETHER by FogLabs — JARVIS con categoria FOG LAB autonoma, laboratorio multidisciplinare e moduli operativi. Aggiornamento dalla release 5.27.0/5.27.1 con restyling e nuovi strumenti FOG LAB 5.27.2.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
@@ -22,5 +22,5 @@
       "purpose": "any maskable"
     }
   ],
-  "version": "5.27.1"
+  "version": "5.27.2"
 }

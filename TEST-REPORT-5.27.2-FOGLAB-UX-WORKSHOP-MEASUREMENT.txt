@@ -1,0 +1,26 @@
+JARVIS PRIME 5.27.2 — FOG LAB UX / WORKSHOP / MEASUREMENT
+
+AUTOMATED TEST RESULTS
+- Python unittest: 362 passed, 0 failed.
+- Node test suite: 61 passed, 0 failed.
+- Python compile check: passed.
+- JavaScript syntax / inline script checks: passed.
+- Cloudflare Pages asset/function synchronization: passed (15 assets synchronized).
+- Public/root copies for index, workspace script, manifest, and service worker: synchronized.
+- ZIP integrity: checked after packaging.
+
+CHANGES VALIDATED BY CONTRACT TESTS
+- FOG LAB scoped responsive CSS and panel classes.
+- FOG LAB task board and status persistence wiring.
+- Bench Log numeric measurement records and export.
+- Equipment maintenance / calibration reminder fields and display.
+- Recent register search/filter with independent child list mount.
+- D1 title normalization for the existing FOG LAB records.
+- App version 5.27.2 and workspace cache-busting URL v=5272.
+
+LIMITS / NOT CLAIMED AS TESTED
+- No physical Windows browser session was available for acceptance testing.
+- No ESP32, mBot, multimeter, oscilloscope, 3D printer or other lab hardware was attached.
+- Maintenance dates are user-entered reminders, not automated hardware calibration.
+- Measurements are manual records, not acquired from test instruments.
+- MorseChat and Desktop Agent from prior release were not modified in this release.

@@ -1,6 +1,6 @@
 {
   "name": "aether-jarvis-foglabs",
-  "version": "5.27.1",
+  "version": "5.27.2",
   "private": true,
   "type": "module",
   "description": "JARVIS and standalone FOG LAB laboratory control system with persistent local Desktop Agent, MorseChat bridge integration, project logs, experiments, inventory and equipment registry.",

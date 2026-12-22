@@ -147,6 +147,49 @@
       @media(max-width:850px){.prime-cad-layout{grid-template-columns:1fr}.prime-cad-tools{max-height:none}}
       .prime-workspace-chart{width:100%;height:auto;background:#080a0d;border:1px solid rgba(255,177,59,.12)}.prime-workspace-step{display:flex;align-items:flex-start;gap:8px;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.06);color:#cbbda7;font:11px/1.4 Segoe UI,Arial,sans-serif}.prime-workspace-step input{margin-top:2px}
       @media(max-width:600px){.prime-workspace-panel{padding:12px}.prime-workspace-head{flex-direction:column}}
+      /* FOG LAB 5.27.2: dedicated, responsive laboratory layout. */
+      .prime-workspace-panel.foglab-panel{padding:clamp(12px,2vw,24px);border:1px solid rgba(115,190,139,.32);background:radial-gradient(ellipse at 12% 0,rgba(56,130,86,.12),transparent 42%),#080e0c;box-shadow:inset 0 1px 0 rgba(206,245,218,.035),0 18px 55px rgba(0,0,0,.24);overflow:hidden}
+      .foglab-workspace{display:grid;gap:15px;min-width:0;color:#dce9df;}
+      .foglab-workspace>*{min-width:0;max-width:100%}
+      .foglab-workspace .prime-workspace-box{box-sizing:border-box;min-width:0;padding:clamp(13px,1.7vw,19px);border:1px solid rgba(125,190,145,.17);border-radius:12px;background:linear-gradient(145deg,rgba(18,31,24,.82),rgba(8,15,12,.94));box-shadow:inset 0 1px 0 rgba(211,246,221,.025)}
+      .foglab-workspace .prime-workspace-box h4{margin:0 0 13px;color:#a8d7b4;font:600 10px/1.45 ui-monospace,Consolas,monospace;letter-spacing:.15em;overflow-wrap:anywhere}
+      .foglab-hero{position:relative;overflow:hidden;padding:clamp(17px,2.4vw,27px)!important;border-color:rgba(132,207,155,.34)!important;background:radial-gradient(ellipse at 88% 0,rgba(94,177,119,.18),transparent 42%),linear-gradient(130deg,rgba(20,49,32,.82),rgba(7,15,11,.98))!important}
+      .foglab-hero:after{content:"";position:absolute;right:-65px;top:-100px;width:230px;height:230px;border:1px solid rgba(142,213,160,.12);border-radius:50%;box-shadow:0 0 0 24px rgba(142,213,160,.025),0 0 0 49px rgba(142,213,160,.018);pointer-events:none}
+      .foglab-hero h4{position:relative;z-index:1;margin-bottom:10px!important;color:#d8f6df!important;font-size:clamp(15px,2vw,21px)!important;letter-spacing:.13em!important}
+      .foglab-hero .prime-tool-note{position:relative;z-index:1;max-width:900px;margin:0;color:#b8cdbd;font:12px/1.7 Segoe UI,Arial,sans-serif}
+      .foglab-hero-badges{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px;position:relative;z-index:1}
+      .foglab-chip{display:inline-flex;align-items:center;gap:6px;max-width:100%;padding:6px 9px;border:1px solid rgba(146,211,162,.2);border-radius:999px;background:rgba(5,15,9,.45);color:#b9dfc2;font:9px ui-monospace,Consolas,monospace;letter-spacing:.07em;overflow-wrap:anywhere}
+      .foglab-stats{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+      .foglab-stats .prime-workspace-item{min-width:0;min-height:76px;padding:13px;border-color:rgba(135,197,151,.2);background:linear-gradient(145deg,rgba(21,39,28,.76),rgba(10,18,13,.85));border-radius:10px}
+      .foglab-stats .prime-workspace-item b{color:#9ed3aa;font-size:9px;letter-spacing:.08em;overflow-wrap:anywhere}
+      .foglab-stats .prime-workspace-item p{margin-top:7px;color:#e0eee3;font:600 16px/1.3 Segoe UI,Arial,sans-serif;overflow-wrap:anywhere}.foglab-stats .prime-workspace-item:last-child p{font-size:10px;line-height:1.45}
+      .foglab-quick-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,185px),1fr));gap:9px;margin-top:4px}
+      .foglab-quick-grid button{box-sizing:border-box;min-width:0;min-height:48px;width:100%;margin:0;padding:11px 13px!important;border:1px solid rgba(133,194,149,.24)!important;border-radius:9px!important;background:linear-gradient(135deg,rgba(25,49,33,.7),rgba(10,17,13,.96))!important;color:#cce8d1!important;text-align:left!important;font:600 10px/1.35 ui-monospace,Consolas,monospace!important;letter-spacing:.035em;white-space:normal;overflow-wrap:anywhere;transition:transform .16s ease,border-color .16s ease,background .16s ease}
+      .foglab-quick-grid button:hover{transform:translateY(-1px);border-color:rgba(151,220,168,.55)!important;background:linear-gradient(135deg,rgba(32,68,43,.78),rgba(10,17,13,.96))!important}
+      .foglab-form-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:13px}
+      .foglab-form-grid>.prime-workspace-box{grid-column:span 6;align-self:start}
+      .foglab-workspace .prime-workspace-field{display:block;min-width:0;margin:9px 0;color:#a9c5af;font:9px/1.4 ui-monospace,Consolas,monospace;letter-spacing:.085em}
+      .foglab-workspace .prime-workspace-input{box-sizing:border-box;display:block;width:100%;max-width:100%;min-width:0;min-height:40px;margin:6px 0 3px;padding:10px 11px;border:1px solid rgba(137,194,150,.22);border-radius:7px;background:#07100b;color:#e3efe5;font:12px Segoe UI,Arial,sans-serif;outline:none}
+      .foglab-workspace .prime-workspace-input:focus{border-color:rgba(142,218,162,.68);box-shadow:0 0 0 3px rgba(90,168,111,.12)}
+      .foglab-workspace .prime-workspace-area{min-height:94px;resize:vertical;line-height:1.55}
+      .foglab-workspace .prime-workspace-box button{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+      .foglab-filterbar{display:grid;grid-template-columns:minmax(0,1fr) minmax(150px,.32fr);gap:9px;margin:0 0 12px}
+      .foglab-filterbar .prime-workspace-input{margin:0}
+      .foglab-task-board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+      .foglab-task-lane{min-width:0;padding:11px;border:1px solid rgba(135,197,151,.16);border-radius:10px;background:rgba(4,13,8,.52)}
+      .foglab-task-lane h5{margin:0 0 9px;color:#a9d8b3;font:600 9px ui-monospace,Consolas,monospace;letter-spacing:.13em}
+      .foglab-task-lane .prime-workspace-item{margin:0 0 8px;padding:10px;border-color:rgba(135,197,151,.14);background:rgba(24,38,28,.66)}
+      .foglab-task-lane .prime-workspace-item b{color:#d8eadd;font-size:10px}
+      .foglab-task-lane .prime-workspace-item p{font-size:10px}
+      .foglab-task-lane .prime-workspace-actions{gap:5px}
+      .foglab-task-lane .prime-workspace-actions button{min-width:0;padding:6px 8px;font-size:9px}
+      .foglab-maintenance-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:9px}
+      .foglab-record-meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px;color:#93ac99;font:9px ui-monospace,Consolas,monospace}
+      .foglab-record-meta span{padding:4px 7px;border:1px solid rgba(135,197,151,.14);border-radius:999px;background:rgba(4,13,8,.45)}
+      .foglab-diagnostics{border-style:dashed!important;background:rgba(7,14,10,.6)!important}
+      @media(max-width:1050px){.foglab-stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
+      @media(max-width:760px){.foglab-form-grid>.prime-workspace-box{grid-column:span 12}.foglab-task-board{grid-template-columns:1fr}.foglab-filterbar{grid-template-columns:1fr}.prime-workspace-panel.foglab-panel{padding:12px}}
+      @media(max-width:480px){.foglab-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.foglab-quick-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.foglab-quick-grid button{min-height:54px;padding:9px!important;font-size:9px!important}.foglab-hero:after{right:-135px}.foglab-workspace .prime-workspace-box{padding:12px}}
     `;
       document.head.append(style); state.panel = panel;
     }
@@ -158,12 +201,12 @@
     if (state.cad?.dispose) { try { state.cad.dispose(); } catch {} state.cad = null; }
     if (state.morsechat?.dispose) { try { state.morsechat.dispose(); } catch {} state.morsechat = null; }
     for (const key of ['scanner','qr','imageLab','pdfLab']) { try { state[key]?.dispose?.(); } catch {} state[key] = null; }
-    const panel = addPanel(); panel.replaceChildren(); panel.hidden = false; state.active = id;
+    const panel = addPanel(); panel.classList.toggle('foglab-panel', state.surface === 'foglab'); panel.replaceChildren(); panel.hidden = false; state.active = id;
     const head = el('header', { class: 'prime-workspace-head' });
     const title = el('div'); title.append(el('h3', {}, MODULES[id][0]), el('p', {}, MODULES[id][1]));
     head.append(title, button('CHIUDI MODULO', () => { if (state.cad?.dispose) { try { state.cad.dispose(); } catch {} state.cad = null; } if (state.morsechat?.dispose) { try { state.morsechat.dispose(); } catch {} state.morsechat = null; } for (const key of ['scanner','qr','imageLab','pdfLab']) { try { state[key]?.dispose?.(); } catch {} state[key] = null; } panel.hidden = true; state.active = ''; })); panel.append(head);
     const noticeBox = el('div', { id: 'primeWorkspaceNotice', class: 'prime-workspace-notice', hidden: true }); panel.append(noticeBox);
-    const body = el('div', { id: 'primeWorkspaceBody' }); panel.append(body);
+    const body = el('div', { id: 'primeWorkspaceBody', class: state.surface === 'foglab' ? 'foglab-workspace' : '' }); panel.append(body);
     panel.scrollIntoView({ behavior: 'smooth', block: 'start' }); return body;
   }
   function box(parent, title) { const b = el('section', { class: 'prime-workspace-box' }); b.append(el('h4', {}, title)); parent.append(b); return b; }
@@ -1316,36 +1359,23 @@
     panel.append(button('APRI FOG MEMORY', () => open('memory')), button('APRI AGENT ORCHESTRATOR', () => open('agent-orchestrator')), button('APRI WATCH', () => open('watch')));
   }
   const FOG_LAB_LOCAL_KEY = 'foglabs.fogLab.records.v1';
-  const FOG_LAB_TYPES = { project:'PROGETTO', experiment:'ESPERIMENTO', inventory:'COMPONENTE', equipment:'ATTREZZATURA' };
+  const FOG_LAB_TYPES = { project:'PROGETTO', experiment:'ESPERIMENTO', inventory:'COMPONENTE', equipment:'ATTREZZATURA', task:'ATTIVITÀ', measurement:'MISURAZIONE' };
   function readFogLabLocal(){try{const data=JSON.parse(localStorage.getItem(FOG_LAB_LOCAL_KEY)||'[]');return Array.isArray(data)?data:[];}catch{return [];}}
   function writeFogLabLocal(items){try{localStorage.setItem(FOG_LAB_LOCAL_KEY,JSON.stringify(items.slice(-300)));return true;}catch{return false;}}
-  function fogLabRecordFromItem(item){const meta=item?.meta||{};if(!meta.labType||!FOG_LAB_TYPES[meta.labType])return null;return {id:String(item.id),kind:'knowledge',title:String(item.title||'').replace(/^\[FOG LAB\]\s*/,'').slice(0,180),content:String(item.content||''),meta,updatedAt:item.updatedAt||item.createdAt||new Date().toISOString(),storage:'D1'};}
+  function fogLabRecordFromItem(item){const meta=item?.meta||{};if(!meta.labType||!FOG_LAB_TYPES[meta.labType])return null;const title=String(item.title||'').replace(/^\[FOG LAB\]\s*(?:PROGETTO|ESPERIMENTO|COMPONENTE|ATTREZZATURA|ATTIVITÀ|MISURAZIONE)\s*·\s*/i,'').replace(/^\[FOG LAB\]\s*/,'').slice(0,180);return {id:String(item.id),kind:'knowledge',title,content:String(item.content||''),meta,createdAt:item.createdAt||new Date().toISOString(),updatedAt:item.updatedAt||item.createdAt||new Date().toISOString(),storage:'D1'};}
   async function renderFogLab(body){
+    let records=[], storageMode='LOCAL BROWSER', recordsQuery='', recordsType='all';
     const hero=box(body,'FOGLABS LABORATORY CONTROL SYSTEM');
-    hero.append(el('p',{class:'prime-tool-note'},'Un unico registro operativo per progetti, esperimenti, componenti e attrezzature. I record vengono salvati nell’archivio workspace D1 dell’account proprietario quando disponibile; in caso contrario restano nel browser di questo dispositivo. I dati locali non si sincronizzano automaticamente tra browser.'));
-    const diagnostics=box(body,'DIAGNOSTICA CONNESSIONI E MODULI');
-    diagnostics.append(el('p',{class:'prime-tool-note'},'Controllo non distruttivo della sessione proprietaria, dei servizi cloud, dell’archivio workspace e del Desktop Agent. Non invia messaggi, non modifica dispositivi e non esegue test hardware.'));
-    const diagnosticResults=el('div',{class:'prime-workspace-list','aria-live':'polite'},'Diagnostica non ancora eseguita.');diagnostics.append(diagnosticResults);
-    async function runFogLabDiagnostics(){
-      diagnosticResults.replaceChildren(el('p',{class:'prime-tool-note'},'Verifica in corso…'));
-      const addResult=(label,state,detail)=>{const row=el('article',{class:'prime-workspace-item'});row.append(el('b',{},label+' · '+state),el('p',{},detail));diagnosticResults.append(row);};
-      try{
-        const health=await ownerFetch('/api/owner/health');
-        for(const item of health.checks||[])addResult(item.label,String(item.state||'unknown').toUpperCase(),item.detail||'');
-      }catch(error){addResult('Cloudflare / sessione PRIME','ERRORE',String(error.message||error));}
-      try{
-        const desktop=await window.JarvisDesktopAgent?.morsechatStatus?.();
-        if(!desktop){addResult('Desktop Agent','NON DISPONIBILE','Facciata locale non caricata: aggiorna la pagina e verifica la versione pubblicata.');}
-        else if(desktop.paired===false){addResult('Desktop Agent','RAGGIUNGIBILE · DA ASSOCIARE',desktop.message||'Il servizio locale risponde ma questo browser non ha un token di associazione.');}
-        else if(desktop.supported===false){addResult('Desktop Agent','LIMITATO',desktop.message||'Bridge MorseChat non supportato su questo sistema.');}
-        else {addResult('Desktop Agent','COLLEGATO','Build '+String(desktop.build||'1.1.0')+' · dispositivo già associato.');addResult('MorseChat window',desktop.windowFound?'PRONTA':'DA APRIRE',desktop.message||'Apri una sola finestra MorseChat dedicata.');}
-      }catch(error){addResult('Desktop Agent / MorseChat','NON RAGGIUNGIBILE',String(error.message||error));}
-      addResult('Hardware laboratorio','NON TESTATO','Per verificare sensori, ESP32, robot o strumenti di misura serve un test specifico con il dispositivo collegato.');
-    }
-    diagnostics.append(button('ESEGUI DIAGNOSTICA',runFogLabDiagnostics,'subbtn primary'));
-    const statGrid=el('div',{class:'prime-workspace-grid'});body.append(statGrid);
-    const quick=box(body,'STRUMENTI DEL LABORATORIO');
-    const quickActions=el('div',{class:'prime-workspace-actions'});
+    hero.classList.add('foglab-hero');
+    hero.append(el('p',{class:'prime-tool-note'},'Il centro operativo del laboratorio: progetti, prove, componenti, attrezzature, misure e attività. Gli archivi usano PRIME D1 quando disponibile; in assenza di D1 i nuovi dati vengono conservati soltanto nel browser corrente.'));
+    const heroBadges=el('div',{class:'foglab-hero-badges'});
+    ['PROJECT MANAGEMENT','BENCH LOG','INVENTORY','MAINTENANCE','ENGINEERING TOOLS'].forEach(label=>heroBadges.append(el('span',{class:'foglab-chip'},label)));
+    const storageChip=el('span',{class:'foglab-chip'},'ARCHIVIO · '+storageMode);heroBadges.append(storageChip);
+    hero.append(heroBadges);
+
+    const statGrid=el('div',{class:'prime-workspace-grid foglab-stats','aria-label':'Riepilogo laboratorio'});body.append(statGrid);
+    const quick=box(body,'ACCESSO RAPIDO · STRUMENTI DEL LABORATORIO');
+    const quickActions=el('div',{class:'prime-workspace-actions foglab-quick-grid'});
     quickActions.append(
       button('CAD / MODELLAZIONE',()=>open('cad-lab'),'subbtn primary'),
       button('CIRCUITI ELETTRONICI',()=>open('circuits')),
@@ -1355,45 +1385,156 @@
       button('MORSECHAT BRIDGE',()=>open('morsechat')),
       button('DESKTOP PILOT',()=>{window.aetherCloseFogLab?.();document.getElementById('toolsBtn')?.click();document.getElementById('desktopAgentSection')?.scrollIntoView({behavior:'smooth',block:'start'});})
     );quick.append(quickActions);
-    const formGrid=el('div',{class:'prime-workspace-grid'});body.append(formGrid);
-    let records=[], storageMode='LOCAL BROWSER';
+
+    const taskSection=box(body,'WORKSHOP BOARD · ATTIVITÀ E SCADENZE');
+    taskSection.classList.add('foglab-task-section');
+    taskSection.append(el('p',{class:'prime-tool-note'},'Organizza il lavoro in Da fare, In corso e Completato. Le modifiche di stato vengono salvate nell’archivio del laboratorio.'));
+    const taskBoard=el('div',{class:'foglab-task-board','aria-live':'polite'});taskSection.append(taskBoard);
+
+    const formGrid=el('div',{class:'prime-workspace-grid foglab-form-grid'});body.append(formGrid);
+    const recent=box(body,'REGISTRO LABORATORIO · RICERCA E CRONOLOGIA');recent.classList.add('foglab-recent');
+    const filterBar=el('div',{class:'foglab-filterbar'});
+    const searchInput=nodeInput('Cerca progetti, componenti, misure, note…','');searchInput.type='search';
+    const typeFilter=el('select',{class:'prime-workspace-input'});
+    typeFilter.append(el('option',{value:'all'},'Tutte le categorie'));
+    for(const [key,label] of Object.entries(FOG_LAB_TYPES))typeFilter.append(el('option',{value:key},label));
+    filterBar.append(searchInput,typeFilter);recent.append(filterBar);
+    const recentList=el('div',{id:'fogLabRecent',class:'prime-workspace-list','aria-live':'polite'});recent.append(recentList);
+
+    const maintenance=box(body,'MANUTENZIONE E CALIBRAZIONE · PROMEMORIA');
+    maintenance.append(el('p',{class:'prime-tool-note'},'Le attrezzature con una data di controllo entro 30 giorni o con stato “Da verificare” compaiono qui. È un promemoria di registro, non una verifica automatica dello strumento.'));
+    const maintenanceList=el('div',{class:'foglab-maintenance-list','aria-live':'polite'});maintenance.append(maintenanceList);
+
+    const diagnostics=box(body,'DIAGNOSTICA CONNESSIONI E MODULI');diagnostics.classList.add('foglab-diagnostics');
+    diagnostics.append(el('p',{class:'prime-tool-note'},'Controllo non distruttivo della sessione proprietaria, dei servizi cloud, dell’archivio workspace e del Desktop Agent. Non invia messaggi, non modifica dispositivi e non esegue test hardware.'));
+    const diagnosticResults=el('div',{class:'prime-workspace-list','aria-live':'polite'},'Diagnostica non ancora eseguita.');diagnostics.append(diagnosticResults);
+    async function runFogLabDiagnostics(){
+      diagnosticResults.replaceChildren(el('p',{class:'prime-tool-note'},'Verifica in corso…'));
+      const addResult=(label,state,detail)=>{const row=el('article',{class:'prime-workspace-item'});row.append(el('b',{},label+' · '+state),el('p',{},detail));diagnosticResults.append(row);};
+      try{const health=await ownerFetch('/api/owner/health');for(const item of health.checks||[])addResult(item.label,String(item.state||'unknown').toUpperCase(),item.detail||'');}
+      catch(error){addResult('Cloudflare / sessione PRIME','ERRORE',String(error.message||error));}
+      try{
+        const desktop=await window.JarvisDesktopAgent?.morsechatStatus?.();
+        if(!desktop)addResult('Desktop Agent','NON DISPONIBILE','Facciata locale non caricata: aggiorna la pagina e verifica la versione pubblicata.');
+        else if(desktop.paired===false)addResult('Desktop Agent','RAGGIUNGIBILE · DA ASSOCIARE',desktop.message||'Il servizio locale risponde ma questo browser non ha un token di associazione.');
+        else if(desktop.supported===false)addResult('Desktop Agent','LIMITATO',desktop.message||'Bridge MorseChat non supportato su questo sistema.');
+        else{addResult('Desktop Agent','COLLEGATO','Build '+String(desktop.build||'1.1.0')+' · dispositivo già associato.');addResult('MorseChat window',desktop.windowFound?'PRONTA':'DA APRIRE',desktop.message||'Apri una sola finestra MorseChat dedicata.');}
+      }catch(error){addResult('Desktop Agent / MorseChat','NON RAGGIUNGIBILE',String(error.message||error));}
+      addResult('Hardware laboratorio','NON TESTATO','Per verificare sensori, ESP32, robot o strumenti di misura serve un test specifico con il dispositivo collegato.');
+    }
+    diagnostics.append(button('ESEGUI DIAGNOSTICA',runFogLabDiagnostics,'subbtn primary'));
+
+    function drawStats(){
+      statGrid.replaceChildren();
+      const entries=[
+        ['PROGETTI',records.filter(r=>r.meta?.labType==='project').length],
+        ['ESPERIMENTI',records.filter(r=>r.meta?.labType==='experiment').length],
+        ['COMPONENTI',records.filter(r=>r.meta?.labType==='inventory').length],
+        ['ATTREZZATURE',records.filter(r=>r.meta?.labType==='equipment').length],
+        ['ATTIVITÀ APERTE',records.filter(r=>r.meta?.labType==='task'&&r.meta?.taskStatus!=='done').length],
+        ['MISURAZIONI',records.filter(r=>r.meta?.labType==='measurement').length]
+      ];
+      storageChip.textContent='ARCHIVIO · '+storageMode;
+      for(const [label,value] of entries){const tile=el('article',{class:'prime-workspace-item'});tile.append(el('b',{},label),el('p',{},String(value)));statGrid.append(tile);}
+    }
+    function drawTaskBoard(){
+      taskBoard.replaceChildren();
+      const lanes=[['open','DA FARE'],['in-progress','IN CORSO'],['done','COMPLETATO']];
+      for(const [status,label] of lanes){
+        const lane=el('section',{class:'foglab-task-lane'});lane.append(el('h5',{},label));
+        const tasks=records.filter(r=>r.meta?.labType==='task'&&(r.meta?.taskStatus||'open')===status);
+        if(!tasks.length)lane.append(el('p',{class:'prime-tool-note'},'Nessuna attività.'));
+        for(const task of tasks.slice(0,12)){
+          const card=el('article',{class:'prime-workspace-item'});
+          card.append(el('b',{},task.title));
+          const details=[task.meta?.priority?'Priorità '+task.meta.priority.toUpperCase():'',task.meta?.dueDate?'Scadenza '+task.meta.dueDate:'',task.meta?.projectName||''].filter(Boolean).join(' · ');
+          if(details)card.append(el('p',{},details));
+          if(task.content)card.append(el('p',{},String(task.content).slice(0,180)));
+          const actions=el('div',{class:'prime-workspace-actions'});
+          if(status!=='open')actions.append(button('DA FARE',()=>updateRecord(task,{taskStatus:'open'})));
+          if(status!=='in-progress')actions.append(button('IN CORSO',()=>updateRecord(task,{taskStatus:'in-progress'})));
+          if(status!=='done')actions.append(button('COMPLETA',()=>updateRecord(task,{taskStatus:'done'})));
+          card.append(actions);lane.append(card);
+        }
+        taskBoard.append(lane);
+      }
+    }
+    function drawMaintenance(){
+      maintenanceList.replaceChildren();
+      const now=new Date();const limit=new Date(now.getTime()+30*86400000);
+      const rows=records.filter(r=>r.meta?.labType==='equipment'&&(r.meta?.condition==='maintenance'||r.meta?.condition==='out-of-service'||(r.meta?.nextService&&new Date(r.meta.nextService+'T23:59:59')<=limit)))
+        .sort((a,b)=>String(a.meta?.nextService||'9999').localeCompare(String(b.meta?.nextService||'9999')));
+      if(!rows.length){maintenanceList.append(el('p',{class:'prime-tool-note'},'Nessuna scadenza imminente registrata. Aggiungi una data di controllo nella scheda dell’attrezzatura.'));return;}
+      for(const item of rows){
+        const card=el('article',{class:'prime-workspace-item'});card.append(el('b',{},item.title));
+        const date=item.meta?.nextService?new Date(item.meta.nextService+'T12:00:00').toLocaleDateString('it-IT'):'Data non impostata';
+        const overdue=item.meta?.nextService&&new Date(item.meta.nextService+'T23:59:59')<now;
+        card.append(el('p',{},'Controllo: '+date+' · Stato: '+(item.meta?.condition||'non specificato')));
+        card.append(el('p',{class:'prime-tool-note'},overdue?'SCADUTO':(item.meta?.condition==='out-of-service'?'FUORI SERVIZIO':item.meta?.condition==='maintenance'?'DA VERIFICARE':'ENTRO 30 GIORNI')));
+        maintenanceList.append(card);
+      }
+    }
+    function drawRecent(){
+      recentList.replaceChildren();
+      const q=recordsQuery.trim().toLocaleLowerCase('it-IT');
+      const filtered=records.filter(record=>{
+        if(recordsType!=='all'&&record.meta?.labType!==recordsType)return false;
+        if(!q)return true;
+        return [record.title,record.content,record.meta?.category,record.meta?.area,record.meta?.location,record.meta?.instrument,record.meta?.projectName].some(value=>String(value||'').toLocaleLowerCase('it-IT').includes(q));
+      });
+      if(!filtered.length){recentList.append(el('p',{class:'prime-tool-note'},records.length?'Nessun risultato per i filtri selezionati.':'Nessun elemento registrato. Crea il primo progetto, task, esperimento o elemento di inventario.'));return;}
+      for(const record of filtered.slice(0,30)){
+        const row=el('article',{class:'prime-workspace-item'});const type=FOG_LAB_TYPES[record.meta?.labType]||'RECORD';
+        row.append(el('b',{},type+' · '+record.title),el('p',{},String(record.content||'').slice(0,650)));
+        const meta=el('div',{class:'foglab-record-meta'});
+        meta.append(el('span',{},record.storage||'LOCAL'),el('span',{},new Date(record.updatedAt||Date.now()).toLocaleString('it-IT')));
+        if(record.meta?.state)meta.append(el('span',{},String(record.meta.state).toUpperCase()));
+        row.append(meta);
+        row.append(button('ELIMINA',async()=>{if(!confirm('Eliminare questo elemento dal registro FOG LAB?'))return;await deleteRecord(record);drawStats();drawRecent();drawTaskBoard();drawMaintenance();notice('Elemento eliminato.');}));
+        recentList.append(row);
+      }
+      if(filtered.length>30)recentList.append(el('p',{class:'prime-tool-note'},'Visualizzati 30 di '+filtered.length+' record. Restringi la ricerca per trovare gli altri.'));
+    }
+    searchInput.addEventListener('input',()=>{recordsQuery=searchInput.value;drawRecent();});
+    typeFilter.addEventListener('change',()=>{recordsType=typeFilter.value;drawRecent();});
+
     async function refreshRecords(){
       const local=readFogLabLocal();let remote=[];
       try{remote=(await list('knowledge')).map(fogLabRecordFromItem).filter(Boolean);storageMode='WORKSPACE D1 + LOCALE';}
       catch{storageMode='SOLO BROWSER (D1 non disponibile)';}
       const merged=new Map();for(const item of local)if(item?.id)merged.set(String(item.id),{...item,storage:'LOCAL'});for(const item of remote)if(item?.id)merged.set(String(item.id),{...item,storage:'D1'});
       records=[...merged.values()].sort((a,b)=>String(b.updatedAt||'').localeCompare(String(a.updatedAt||'')));
-      drawStats();drawRecent();
-    }
-    function drawStats(){
-      statGrid.replaceChildren();
-      const counts=Object.keys(FOG_LAB_TYPES).map(type=>[FOG_LAB_TYPES[type],records.filter(r=>r.meta?.labType===type).length]);
-      for(const [label,value] of counts){const tile=el('article',{class:'prime-workspace-item'});tile.append(el('b',{},label),el('p',{},String(value)+' REGISTRATI'));statGrid.append(tile);}
-      const sync=el('article',{class:'prime-workspace-item'});sync.append(el('b',{},'ARCHIVIO'),el('p',{},storageMode));statGrid.append(sync);
-    }
-    function drawRecent(){
-      const host=document.getElementById('fogLabRecent');if(!host)return;host.replaceChildren();
-      if(!records.length){host.append(el('p',{class:'prime-tool-note'},'Nessun elemento registrato. Crea il primo progetto, esperimento o elemento di inventario.'));return;}
-      for(const record of records.slice(0,16)){
-        const row=el('article',{class:'prime-workspace-item'});const type=FOG_LAB_TYPES[record.meta?.labType]||'RECORD';
-        row.append(el('b',{},type+' · '+record.title),el('p',{},String(record.content||'').slice(0,900)));
-        const meta=el('p',{class:'prime-tool-note'},(record.storage||'LOCAL')+' · '+new Date(record.updatedAt||Date.now()).toLocaleString('it-IT'));row.append(meta);
-        row.append(button('ELIMINA',async()=>{if(!confirm('Eliminare questo elemento dal registro FOG LAB?'))return;await deleteRecord(record);await refreshRecords();notice('Elemento eliminato.');}));host.append(row);
-      }
+      drawStats();drawRecent();drawTaskBoard();drawMaintenance();
     }
     async function persistRecord(type,title,content,meta={}){
       const id='foglab-'+(crypto.randomUUID?.()||Date.now().toString(36)+'-'+Math.random().toString(36).slice(2));
-      const now=new Date().toISOString();const item={id,kind:'knowledge',title:'[FOG LAB] '+FOG_LAB_TYPES[type]+' · '+title,content,meta:{...meta,labType:type,labVersion:1},createdAt:now,updatedAt:now};
+      const now=new Date().toISOString();const item={id,kind:'knowledge',title:'[FOG LAB] '+FOG_LAB_TYPES[type]+' · '+title,content,meta:{...meta,labType:type,labVersion:2},createdAt:now,updatedAt:now};
       try{const saved=await save(item);const record=fogLabRecordFromItem(saved);records=[record,...records.filter(r=>r.id!==id)];storageMode='WORKSPACE D1 + LOCALE';notice('Salvato nell’archivio workspace D1.');}
-      catch(error){const local=readFogLabLocal();local.push({...item,title:title,storage:'LOCAL',createdAt:now,updatedAt:now});if(!writeFogLabLocal(local))throw new Error('Archivio D1 non disponibile e memoria browser piena: esporta i dati o libera spazio.');records=[{...item,title,storage:'LOCAL',updatedAt:now},...records.filter(r=>r.id!==id)];storageMode='SOLO BROWSER (D1 non disponibile)';notice('Salvato localmente. D1 non disponibile: '+String(error.message||error).slice(0,120),true);}
-      drawStats();drawRecent();
+      catch(error){const local=readFogLabLocal();local.push({...item,title,storage:'LOCAL',createdAt:now,updatedAt:now});if(!writeFogLabLocal(local))throw new Error('Archivio D1 non disponibile e memoria browser piena: esporta i dati o libera spazio.');records=[{...item,title,storage:'LOCAL',updatedAt:now},...records.filter(r=>r.id!==id)];storageMode='SOLO BROWSER (D1 non disponibile)';notice('Salvato localmente. D1 non disponibile: '+String(error.message||error).slice(0,120),true);}
+      drawStats();drawRecent();drawTaskBoard();drawMaintenance();
+    }
+    async function updateRecord(record,patch){
+      const now=new Date().toISOString();const meta={...record.meta,...patch};
+      const item={id:record.id,kind:'knowledge',title:'[FOG LAB] '+FOG_LAB_TYPES[meta.labType]+' · '+record.title,content:record.content||'',meta,createdAt:record.createdAt||now,updatedAt:now};
+      if(record.storage==='D1'){
+        const saved=await save(item);const updated=fogLabRecordFromItem(saved);records=records.map(r=>r.id===record.id?updated:r);
+      }else{
+        const local=readFogLabLocal();const index=local.findIndex(r=>String(r.id)===String(record.id));
+        const localItem={...item,title:record.title,storage:'LOCAL'};
+        if(index>=0)local[index]={...local[index],...localItem};else local.push(localItem);
+        if(!writeFogLabLocal(local))throw new Error('Impossibile aggiornare il registro locale: spazio browser insufficiente.');
+        records=records.map(r=>r.id===record.id?{...record,meta,updatedAt:now}:r);
+      }
+      records.sort((a,b)=>String(b.updatedAt||'').localeCompare(String(a.updatedAt||'')));
+      drawStats();drawRecent();drawTaskBoard();drawMaintenance();notice('Attività aggiornata.');
     }
     async function deleteRecord(record){
       if(record.storage==='D1'){try{await remove(record.id);}catch(error){throw new Error('Eliminazione D1 non riuscita: '+error.message);}}
       writeFogLabLocal(readFogLabLocal().filter(item=>String(item.id)!==String(record.id)));
       records=records.filter(item=>item.id!==record.id);
     }
-    const project=box(formGrid,'NUOVO PROGETTO');
+
+    const project=box(formGrid,'NUOVO PROGETTO');project.classList.add('foglab-form-project');
     const projectName=addField(project,'NOME PROGETTO',nodeInput('Es. FogLabs OS',''));
     const projectArea=el('select',{class:'prime-workspace-input'});for(const value of ['Elettronica','Robotica','Software / AI','CAD / Stampa 3D','Automazione','Ricerca / Prototipazione'])projectArea.append(el('option',{value},value));addField(project,'AREA',projectArea);
     const projectState=el('select',{class:'prime-workspace-input'});for(const [v,t] of [['idea','IDEA'],['active','IN SVILUPPO'],['paused','IN PAUSA'],['completed','COMPLETATO']])projectState.append(el('option',{value:v},t));addField(project,'STATO',projectState);
@@ -1417,19 +1558,39 @@
     const componentNotes=addField(inventory,'NOTE / VALORI',nodeArea('Valore, tolleranza, codice o note…'));
     inventory.append(button('AGGIUNGI INVENTARIO',async()=>{const title=componentName.value.trim();const qty=Number(componentQty.value);if(title.length<2)throw new Error('Inserisci il nome del componente.');if(!Number.isFinite(qty)||qty<0||qty>1000000)throw new Error('Quantità non valida.');await persistRecord('inventory',title,`Quantità: ${qty} ${componentUnit.value.trim()||'pezzi'}\nPosizione: ${componentLocation.value.trim()||'Non indicata'}\nNote: ${componentNotes.value.trim()}`,{category:componentCategory.value,quantity:qty,unit:componentUnit.value.trim()||'pezzi',location:componentLocation.value.trim()});componentName.value='';componentQty.value='1';componentLocation.value='';componentNotes.value='';}));
 
+    const task=box(formGrid,'NUOVA ATTIVITÀ / TASK');
+    const taskName=addField(task,'ATTIVITÀ',nodeInput('Es. Completare cablaggio prototipo',''));
+    const taskProject=el('select',{class:'prime-workspace-input'});taskProject.append(el('option',{value:''},'Nessun progetto collegato'));addField(task,'PROGETTO',taskProject);
+    const taskPriority=el('select',{class:'prime-workspace-input'});for(const [v,t] of [['low','Bassa'],['normal','Normale'],['high','Alta'],['urgent','Urgente']])taskPriority.append(el('option',{value:v},t));addField(task,'PRIORITÀ',taskPriority);
+    const taskDue=addField(task,'SCADENZA',nodeInput('','', 'date'));
+    const taskNotes=addField(task,'NOTE',nodeArea('Descrizione, materiali o dipendenze…'));
+    task.append(button('AGGIUNGI AL WORKSHOP BOARD',async()=>{const title=taskName.value.trim();if(title.length<3)throw new Error('Inserisci una descrizione di almeno 3 caratteri.');const linked=records.find(r=>r.id===taskProject.value);await persistRecord('task',title,taskNotes.value.trim()||'Attività registrata nel workshop board.',{taskStatus:'open',priority:taskPriority.value,dueDate:taskDue.value,projectId:taskProject.value,projectName:linked?.title||''});taskName.value='';taskDue.value='';taskNotes.value='';}));
+
+    const measurement=box(formGrid,'NUOVA MISURAZIONE / BENCH LOG');
+    const measurementName=addField(measurement,'PROVA / GRANDEZZA',nodeInput('Es. Tensione alimentazione',''));
+    const measurementProject=el('select',{class:'prime-workspace-input'});measurementProject.append(el('option',{value:''},'Nessun progetto collegato'));addField(measurement,'PROGETTO',measurementProject);
+    const measurementValue=addField(measurement,'VALORE MISURATO',nodeInput('0','', 'number'));
+    const measurementUnit=addField(measurement,'UNITÀ',nodeInput('Es. V, A, Ω, °C',''));
+    const measurementInstrument=addField(measurement,'STRUMENTO',nodeInput('Es. Multimetro digitale',''));
+    const measurementNotes=addField(measurement,'CONDIZIONI / NOTE',nodeArea('Punti di misura, condizioni ambientali, tolleranza…'));
+    measurement.append(button('REGISTRA MISURAZIONE',async()=>{const title=measurementName.value.trim();const value=Number(measurementValue.value);if(title.length<2)throw new Error('Inserisci la grandezza o il nome della prova.');if(measurementValue.value.trim()===''||!Number.isFinite(value))throw new Error('Inserisci un valore numerico valido.');const linked=records.find(r=>r.id===measurementProject.value);const measuredAt=new Date().toISOString();await persistRecord('measurement',title,`Valore: ${value} ${measurementUnit.value.trim()}\nStrumento: ${measurementInstrument.value.trim()||'Non indicato'}\nData: ${new Date(measuredAt).toLocaleString('it-IT')}\nNote: ${measurementNotes.value.trim()}`,{value,unit:measurementUnit.value.trim(),instrument:measurementInstrument.value.trim(),measuredAt,projectId:measurementProject.value,projectName:linked?.title||''});measurementName.value='';measurementValue.value='';measurementNotes.value='';}));
+
     const equipment=box(formGrid,'REGISTRO ATTREZZATURE');
     const equipmentName=addField(equipment,'STRUMENTO / DISPOSITIVO',nodeInput('Es. Multimetro digitale',''));
     const equipmentType=el('select',{class:'prime-workspace-input'});for(const v of ['Misura','Saldatura','Alimentazione','Robotica','Stampa 3D','Computer / Rete','Altro'])equipmentType.append(el('option',{value:v},v));addField(equipment,'TIPO',equipmentType);
     const equipmentLocation=addField(equipment,'POSIZIONE',nodeInput('Banco 1 / Armadio B',''));
     const equipmentCondition=el('select',{class:'prime-workspace-input'});for(const [v,t] of [['available','Disponibile'],['in-use','In uso'],['maintenance','Da verificare'],['out-of-service','Fuori servizio']])equipmentCondition.append(el('option',{value:v},t));addField(equipment,'STATO',equipmentCondition);
-    const equipmentNotes=addField(equipment,'NOTE / CONTROLLO',nodeArea('Modello, matricola interna non sensibile, manutenzione o note…'));
-    equipment.append(button('REGISTRA ATTREZZATURA',async()=>{const title=equipmentName.value.trim();if(title.length<2)throw new Error('Inserisci il nome dello strumento.');await persistRecord('equipment',title,equipmentNotes.value.trim()||'Attrezzatura registrata.',{category:equipmentType.value,location:equipmentLocation.value.trim(),condition:equipmentCondition.value});equipmentName.value='';equipmentLocation.value='';equipmentNotes.value='';}));
+    const equipmentNextService=addField(equipment,'PROSSIMO CONTROLLO / CALIBRAZIONE',nodeInput('','', 'date'));
+    const equipmentNotes=addField(equipment,'NOTE / CONTROLLO',nodeArea('Modello, controllo eseguito, manutenzione o note…'));
+    equipment.append(button('REGISTRA ATTREZZATURA',async()=>{const title=equipmentName.value.trim();if(title.length<2)throw new Error('Inserisci il nome dello strumento.');await persistRecord('equipment',title,equipmentNotes.value.trim()||'Attrezzatura registrata.',{category:equipmentType.value,location:equipmentLocation.value.trim(),condition:equipmentCondition.value,nextService:equipmentNextService.value});equipmentName.value='';equipmentLocation.value='';equipmentNextService.value='';equipmentNotes.value='';}));
 
-    const recent=box(body,'REGISTRO ATTIVITÀ / ELEMENTI RECENTI');recent.id='fogLabRecent';
-    const exportBox=box(body,'BACKUP LABORATORIO');
-    exportBox.append(el('p',{class:'prime-tool-note'},'Esporta i record FOG LAB in JSON per avere una copia trasferibile. Il file non contiene credenziali API o password.'));
-    exportBox.append(button('ESPORTA BACKUP JSON',()=>{if(!records.length)throw new Error('Non ci sono record da esportare.');downloadText('FOGLABS-LAB-BACKUP-'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify({format:'foglabs-lab-v1',exportedAt:new Date().toISOString(),records},null,2),'application/json');}));
-    exportBox.append(button('ESPORTA INVENTARIO CSV',()=>{const items=records.filter(r=>r.meta?.labType==='inventory');if(!items.length)throw new Error('Inventario vuoto.');const quoteCsv=v=>'"'+String(v??'').replace(/"/g,'""')+'"';const rows=[['Componente','Categoria','Quantita','Unita','Posizione','Note'],...items.map(r=>[r.title,r.meta.category,r.meta.quantity,r.meta.unit,r.meta.location,r.content])];downloadText('FOGLABS-INVENTARIO.csv',rows.map(row=>row.map(quoteCsv).join(';')).join('\r\n'),'text/csv');}));
+    const exportBox=box(body,'BACKUP E REPORT DEL LABORATORIO');
+    exportBox.append(el('p',{class:'prime-tool-note'},'Esporta i record FOG LAB per archiviarli o trasferirli. I backup non includono credenziali API o password.'));
+    exportBox.append(button('ESPORTA BACKUP JSON',()=>{if(!records.length)throw new Error('Non ci sono record da esportare.');downloadText('FOGLABS-LAB-BACKUP-'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify({format:'foglabs-lab-v2',exportedAt:new Date().toISOString(),records},null,2),'application/json');}));
+    const csvQuote=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+    exportBox.append(button('ESPORTA INVENTARIO CSV',()=>{const items=records.filter(r=>r.meta?.labType==='inventory');if(!items.length)throw new Error('Inventario vuoto.');const rows=[['Componente','Categoria','Quantita','Unita','Posizione','Note'],...items.map(r=>[r.title,r.meta.category,r.meta.quantity,r.meta.unit,r.meta.location,r.content])];downloadText('FOGLABS-INVENTARIO.csv',rows.map(row=>row.map(csvQuote).join(';')).join('\r\n'),'text/csv');}));
+    exportBox.append(button('ESPORTA MISURAZIONI CSV',()=>{const items=records.filter(r=>r.meta?.labType==='measurement');if(!items.length)throw new Error('Non ci sono misurazioni registrate.');const rows=[['Prova','Valore','Unita','Strumento','Progetto','Data','Note'],...items.map(r=>[r.title,r.meta.value,r.meta.unit,r.meta.instrument,r.meta.projectName,r.meta.measuredAt,r.content])];downloadText('FOGLABS-MISURAZIONI.csv',rows.map(row=>row.map(csvQuote).join(';')).join('\r\n'),'text/csv');}));
+    exportBox.append(button('ESPORTA ATTIVITÀ CSV',()=>{const items=records.filter(r=>r.meta?.labType==='task');if(!items.length)throw new Error('Non ci sono attività registrate.');const rows=[['Attivita','Stato','Priorita','Scadenza','Progetto','Note'],...items.map(r=>[r.title,r.meta.taskStatus,r.meta.priority,r.meta.dueDate,r.meta.projectName,r.content])];downloadText('FOGLABS-ATTIVITA.csv',rows.map(row=>row.map(csvQuote).join(';')).join('\r\n'),'text/csv');}));
     const importInput=el('input',{type:'file',accept:'application/json,.json',class:'prime-workspace-input'});importInput.hidden=true;exportBox.append(importInput);
     exportBox.append(button('IMPORTA BACKUP JSON',()=>importInput.click()));
     importInput.addEventListener('change',async()=>{
@@ -1439,15 +1600,17 @@
         const parsed=JSON.parse(await file.text());const incoming=Array.isArray(parsed.records)?parsed.records:[];
         const valid=incoming.filter(item=>item&&item.meta&&FOG_LAB_TYPES[item.meta.labType]&&String(item.title||'').trim()&&String(item.id||'').length>=8).slice(0,100);
         if(!valid.length)throw new Error('Il file non contiene record FOG LAB validi.');
-        const normalized=valid.map(item=>({id:String(item.id),kind:'knowledge',title:String(item.title).replace(/^\[FOG LAB\]\s*/,'').slice(0,180),content:String(item.content||'').slice(0,80000),meta:item.meta,createdAt:item.createdAt||new Date().toISOString()}));
+        const normalized=valid.map(item=>({id:String(item.id),kind:'knowledge',title:String(item.title).replace(/^\[FOG LAB\]\s*/,'').slice(0,180),content:String(item.content||'').slice(0,80000),meta:item.meta,createdAt:item.createdAt||new Date().toISOString(),updatedAt:item.updatedAt||new Date().toISOString()}));
         try{for(let offset=0;offset<normalized.length;offset+=8){await ownerFetch('/api/owner/workspace',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'import',items:normalized.slice(offset,offset+8)})});}notice('Importati '+normalized.length+' record nel workspace D1.');}
-        catch(error){const local=readFogLabLocal();if(!writeFogLabLocal([...local,...normalized.map(item=>({...item,storage:'LOCAL',updatedAt:new Date().toISOString()}))]))throw new Error('D1 non disponibile e memoria browser piena: '+String(error.message||error));notice('Importati '+normalized.length+' record nel browser; alcuni potrebbero essere già stati copiati in D1: '+String(error.message||error).slice(0,100),true);}
+        catch(error){const local=readFogLabLocal();if(!writeFogLabLocal([...local,...normalized.map(item=>({...item,title:item.title.replace(/^\[FOG LAB\]\s*/,''),storage:'LOCAL',updatedAt:new Date().toISOString()}))]))throw new Error('D1 non disponibile e memoria browser piena: '+String(error.message||error));notice('Importati '+normalized.length+' record nel browser; alcuni potrebbero essere già stati copiati in D1: '+String(error.message||error).slice(0,100),true);}
         await refreshRecords();
       }catch(error){notice('Importazione non riuscita: '+String(error.message||error),true);}
       finally{importInput.value='';}
     });
     await refreshRecords();
-    const projects=records.filter(r=>r.meta?.labType==='project');experimentProject.replaceChildren(el('option',{value:''},'Nessun progetto collegato'));for(const item of projects)experimentProject.append(el('option',{value:item.id},item.title));
+    const projects=records.filter(r=>r.meta?.labType==='project');
+    const projectOptions=()=>[el('option',{value:''},'Nessun progetto collegato'),...projects.map(item=>el('option',{value:item.id},item.title))];
+    experimentProject.replaceChildren(...projectOptions());taskProject.replaceChildren(...projectOptions());measurementProject.replaceChildren(...projectOptions());
   }
 
   async function executeAutomation(item) {
