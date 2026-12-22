@@ -17,12 +17,12 @@ class PrimeSimpleIconsTests(unittest.TestCase):
         import re
         ids = list(dict.fromkeys(re.findall(r"""id:\s*['"]([^'"]+)['"]""", MANIFEST)))
         icon_dir = ROOT / "public/assets/prime/icons/modules"
-        self.assertEqual(len(ids), 152)
+        self.assertEqual(len(ids), 151)
         for module_id in ids:
             self.assertTrue((icon_dir / f"{module_id}.svg").is_file(), module_id)
             self.assertTrue((ROOT / "assets/prime/icons/modules" / f"{module_id}.svg").is_file(), module_id)
         self.assertIn("/assets/prime/icons/modules/", INDEX)
-        self.assertIn("PRIME_MODULE_ICON_VERSION='5.27.0'", INDEX)
+        self.assertIn("PRIME_MODULE_ICON_VERSION='5.27.1'", INDEX)
 
     def test_large_generated_banner_is_removed(self):
         self.assertNotIn("prime-overview-banner", INDEX)

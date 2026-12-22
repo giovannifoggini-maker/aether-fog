@@ -4,7 +4,7 @@
   const AI_PROFILES_KEY = 'aether.cloud.ai.profiles.v2';
   const AI_ACTIVE_KEY = 'aether.cloud.ai.active.v2';
   const $ = (id) => document.getElementById(id);
-  const state = { active: '', items: [], panel: null, working: false, pendingRadarQuery: '', pendingMemoryQuery: '', pendingKnowledgeQuery: '', pendingDesignTitle: '', pendingUniversalQuery: '', automationCache: [], automationCacheUntil: 0, scanner: null, qr: null, imageLab: null, pdfLab: null, converter: null, morsechat: null };
+  const state = { surface: 'prime', active: '', items: [], panel: null, working: false, pendingRadarQuery: '', pendingMemoryQuery: '', pendingKnowledgeQuery: '', pendingDesignTitle: '', pendingUniversalQuery: '', automationCache: [], automationCacheUntil: 0, scanner: null, qr: null, imageLab: null, pdfLab: null, converter: null, morsechat: null };
   const MODULES = {
     'agent-orchestrator': ['AGENT ORCHESTRATOR', 'Pianifica attività in passi verificabili. Le azioni esterne richiedono un modulo autorizzato.'],
     'cad-lab': ['FOG CAD LAB', 'Modellazione parametrica di solidi, trasformazioni, salvataggio D1 ed esportazione STL/GLB.'],
@@ -114,10 +114,12 @@
   function nodeArea(placeholder, value = '') { return el('textarea', { placeholder, value, class: 'prime-workspace-input prime-workspace-area', rows: 4 }); }
   function addField(parent, labelText, input) { const wrap = el('label', { class: 'prime-workspace-field' }); wrap.append(el('span', {}, labelText), input); parent.append(wrap); return input; }
   function addPanel() {
-    let panel = $('primeWorkspacePanel'); if (panel) return panel;
-    const host = $('primeModuleGroups'); if (!host) throw new Error('Pannello PRIME non disponibile.');
-    panel = el('section', { id: 'primeWorkspacePanel', class: 'prime-workspace-panel', hidden: true });
-    const style = el('style', { id: 'primeWorkspaceStyles' });
+    const host = state.surface === 'foglab' ? $('fogLabWorkspaceHost') : $('primeModuleGroups');
+    if (!host) throw new Error(state.surface === 'foglab' ? 'Pannello FOG LAB non disponibile.' : 'Pannello PRIME non disponibile.');
+    let panel = $('primeWorkspacePanel');
+    if (!panel) {
+      panel = el('section', { id: 'primeWorkspacePanel', class: 'prime-workspace-panel', hidden: true });
+      const style = el('style', { id: 'primeWorkspaceStyles' });
     style.textContent = `
       .prime-workspace-panel{margin:24px 0 12px;padding:18px;border:1px solid rgba(255,177,59,.3);background:rgba(11,12,15,.98);border-radius:8px;scroll-margin:20px}
       .prime-workspace-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;border-bottom:1px solid rgba(255,177,59,.18);padding-bottom:12px;margin-bottom:15px}
@@ -146,7 +148,10 @@
       .prime-workspace-chart{width:100%;height:auto;background:#080a0d;border:1px solid rgba(255,177,59,.12)}.prime-workspace-step{display:flex;align-items:flex-start;gap:8px;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.06);color:#cbbda7;font:11px/1.4 Segoe UI,Arial,sans-serif}.prime-workspace-step input{margin-top:2px}
       @media(max-width:600px){.prime-workspace-panel{padding:12px}.prime-workspace-head{flex-direction:column}}
     `;
-    document.head.append(style); host.after(panel); state.panel = panel; return panel;
+      document.head.append(style); state.panel = panel;
+    }
+    if (panel.parentElement !== host) host.append(panel);
+    return panel;
   }
   function beginPanel(id) {
     if (!MODULES[id]) throw new Error('Modulo PRIME non riconosciuto.');
@@ -1317,9 +1322,9 @@
   function fogLabRecordFromItem(item){const meta=item?.meta||{};if(!meta.labType||!FOG_LAB_TYPES[meta.labType])return null;return {id:String(item.id),kind:'knowledge',title:String(item.title||'').replace(/^\[FOG LAB\]\s*/,'').slice(0,180),content:String(item.content||''),meta,updatedAt:item.updatedAt||item.createdAt||new Date().toISOString(),storage:'D1'};}
   async function renderFogLab(body){
     const hero=box(body,'FOGLABS LABORATORY CONTROL SYSTEM');
-    hero.append(el('p',{class:'prime-tool-note'},'Un unico registro operativo per progetti, esperimenti, componenti e attrezzature. I record vengono salvati in PRIME D1 quando disponibile; in caso contrario restano nel browser di questo dispositivo. I dati locali non si sincronizzano automaticamente tra browser.'));
+    hero.append(el('p',{class:'prime-tool-note'},'Un unico registro operativo per progetti, esperimenti, componenti e attrezzature. I record vengono salvati nell’archivio workspace D1 dell’account proprietario quando disponibile; in caso contrario restano nel browser di questo dispositivo. I dati locali non si sincronizzano automaticamente tra browser.'));
     const diagnostics=box(body,'DIAGNOSTICA CONNESSIONI E MODULI');
-    diagnostics.append(el('p',{class:'prime-tool-note'},'Controllo non distruttivo di sessione PRIME, servizi cloud, archivio e Desktop Agent. Non invia messaggi, non modifica dispositivi e non esegue test hardware.'));
+    diagnostics.append(el('p',{class:'prime-tool-note'},'Controllo non distruttivo della sessione proprietaria, dei servizi cloud, dell’archivio workspace e del Desktop Agent. Non invia messaggi, non modifica dispositivi e non esegue test hardware.'));
     const diagnosticResults=el('div',{class:'prime-workspace-list','aria-live':'polite'},'Diagnostica non ancora eseguita.');diagnostics.append(diagnosticResults);
     async function runFogLabDiagnostics(){
       diagnosticResults.replaceChildren(el('p',{class:'prime-tool-note'},'Verifica in corso…'));
@@ -1348,13 +1353,13 @@
       button('VISUALIZZATORE 3D',()=>window.aetherOpenPrimeModule?.('three-d')),
       button('DISPOSITIVI ESP32',()=>window.aetherOpenPrimeModule?.('control-room')),
       button('MORSECHAT BRIDGE',()=>open('morsechat')),
-      button('DESKTOP PILOT',()=>{document.getElementById('toolsBtn')?.click();document.getElementById('desktopAgentSection')?.scrollIntoView({behavior:'smooth',block:'start'});})
+      button('DESKTOP PILOT',()=>{window.aetherCloseFogLab?.();document.getElementById('toolsBtn')?.click();document.getElementById('desktopAgentSection')?.scrollIntoView({behavior:'smooth',block:'start'});})
     );quick.append(quickActions);
     const formGrid=el('div',{class:'prime-workspace-grid'});body.append(formGrid);
     let records=[], storageMode='LOCAL BROWSER';
     async function refreshRecords(){
       const local=readFogLabLocal();let remote=[];
-      try{remote=(await list('knowledge')).map(fogLabRecordFromItem).filter(Boolean);storageMode='PRIME D1 + LOCALE';}
+      try{remote=(await list('knowledge')).map(fogLabRecordFromItem).filter(Boolean);storageMode='WORKSPACE D1 + LOCALE';}
       catch{storageMode='SOLO BROWSER (D1 non disponibile)';}
       const merged=new Map();for(const item of local)if(item?.id)merged.set(String(item.id),{...item,storage:'LOCAL'});for(const item of remote)if(item?.id)merged.set(String(item.id),{...item,storage:'D1'});
       records=[...merged.values()].sort((a,b)=>String(b.updatedAt||'').localeCompare(String(a.updatedAt||'')));
@@ -1379,7 +1384,7 @@
     async function persistRecord(type,title,content,meta={}){
       const id='foglab-'+(crypto.randomUUID?.()||Date.now().toString(36)+'-'+Math.random().toString(36).slice(2));
       const now=new Date().toISOString();const item={id,kind:'knowledge',title:'[FOG LAB] '+FOG_LAB_TYPES[type]+' · '+title,content,meta:{...meta,labType:type,labVersion:1},createdAt:now,updatedAt:now};
-      try{const saved=await save(item);const record=fogLabRecordFromItem(saved);records=[record,...records.filter(r=>r.id!==id)];storageMode='PRIME D1 + LOCALE';notice('Salvato nell’archivio PRIME D1.');}
+      try{const saved=await save(item);const record=fogLabRecordFromItem(saved);records=[record,...records.filter(r=>r.id!==id)];storageMode='WORKSPACE D1 + LOCALE';notice('Salvato nell’archivio workspace D1.');}
       catch(error){const local=readFogLabLocal();local.push({...item,title:title,storage:'LOCAL',createdAt:now,updatedAt:now});if(!writeFogLabLocal(local))throw new Error('Archivio D1 non disponibile e memoria browser piena: esporta i dati o libera spazio.');records=[{...item,title,storage:'LOCAL',updatedAt:now},...records.filter(r=>r.id!==id)];storageMode='SOLO BROWSER (D1 non disponibile)';notice('Salvato localmente. D1 non disponibile: '+String(error.message||error).slice(0,120),true);}
       drawStats();drawRecent();
     }
@@ -1435,7 +1440,7 @@
         const valid=incoming.filter(item=>item&&item.meta&&FOG_LAB_TYPES[item.meta.labType]&&String(item.title||'').trim()&&String(item.id||'').length>=8).slice(0,100);
         if(!valid.length)throw new Error('Il file non contiene record FOG LAB validi.');
         const normalized=valid.map(item=>({id:String(item.id),kind:'knowledge',title:String(item.title).replace(/^\[FOG LAB\]\s*/,'').slice(0,180),content:String(item.content||'').slice(0,80000),meta:item.meta,createdAt:item.createdAt||new Date().toISOString()}));
-        try{for(let offset=0;offset<normalized.length;offset+=8){await ownerFetch('/api/owner/workspace',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'import',items:normalized.slice(offset,offset+8)})});}notice('Importati '+normalized.length+' record nel PRIME D1.');}
+        try{for(let offset=0;offset<normalized.length;offset+=8){await ownerFetch('/api/owner/workspace',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'import',items:normalized.slice(offset,offset+8)})});}notice('Importati '+normalized.length+' record nel workspace D1.');}
         catch(error){const local=readFogLabLocal();if(!writeFogLabLocal([...local,...normalized.map(item=>({...item,storage:'LOCAL',updatedAt:new Date().toISOString()}))]))throw new Error('D1 non disponibile e memoria browser piena: '+String(error.message||error));notice('Importati '+normalized.length+' record nel browser; alcuni potrebbero essere già stati copiati in D1: '+String(error.message||error).slice(0,100),true);}
         await refreshRecords();
       }catch(error){notice('Importazione non riuscita: '+String(error.message||error),true);}
@@ -1452,7 +1457,9 @@
     if (target === 'mission-control') return window.aetherOpenPrimeConsole?.();
     return window.aetherOpenPrimeModule?.(target);
   }
-  async function open(id) {
+  async function open(id, options = {}) {
+    if (options.surface === 'foglab' || id === 'fog-lab') state.surface = 'foglab';
+    else if (options.surface === 'prime') state.surface = 'prime';
     const p = profile(); if (!p || p.role !== 'owner' || !p.sessionToken) return { ok: false, message: 'JARVIS PRIME è riservato al proprietario.' };
     const proToolId = String(id).startsWith('pro-tool:') ? String(id).slice(9) : '';
     if (proToolId) {
@@ -1505,6 +1512,7 @@
   }
   function normalize(value) { return String(value || '').toLocaleLowerCase('it-IT').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim(); }
   async function runVoiceAutomation(text) {
+    state.surface = 'prime';
     const p = profile();
     if (!p || p.role !== 'owner' || !p.sessionToken) return null;
     const now = Date.now();
@@ -1530,6 +1538,11 @@
   }
   async function handleVoiceCommand(text) {
     const value = String(text || '').trim(); let match;
+    if (/^(?:jarvis[, :.!-]*\s*)?(?:apri|mostra|attiva|entra in|vai in)\s+(?:il\s+)?(?:fog\s*labs?|laboratorio\s+foglabs?)[.!?]*$/i.test(value)) {
+      const result = await open('fog-lab', { surface: 'foglab' });
+      return { handled: true, reply: result?.ok ? 'Apro FOG LAB, il centro operativo del laboratorio FogLabs.' : (result?.message || 'Non riesco ad aprire FOG LAB.') };
+    }
+    state.surface = 'prime';
     if (/^(?:jarvis[, :.!-]*\s*)?(?:attiva|avvia|entra in) (?:la )?modalit[aà] professionista[.!?]*$/i.test(value)) {
       const result = await window.aetherSetProfessionalMode?.(true, { deferMusic:true });
       return { handled:true, reply:result?.ok ? 'Modalità professionista attivata.' : (result?.message || 'Non è stato possibile attivare la modalità professionista.') };
@@ -1811,6 +1824,15 @@
     if (/^(?:jarvis[, :.!-]*\s*)?(?:apri|mostra)\s+fog knowledge$/i.test(value)) { await open('knowledge'); return { handled: true, reply: 'Apro Fog Knowledge.' }; }
     return { handled: false };
   }
+  function closeSurface(surface) {
+    if (surface && state.surface !== surface) return;
+    if (state.cad?.dispose) { try { state.cad.dispose(); } catch {} state.cad = null; }
+    if (state.morsechat?.dispose) { try { state.morsechat.dispose(); } catch {} state.morsechat = null; }
+    for (const key of ['scanner','qr','imageLab','pdfLab']) { try { state[key]?.dispose?.(); } catch {} state[key] = null; }
+    const panel = $('primeWorkspacePanel');
+    if (panel) panel.hidden = true;
+    state.active = '';
+  }
   function isPrimeVoiceIntent(text) {
     const m = String(text || '').trim().match(/^(?:jarvis[, :.!-]*\s*)?(?:apri|mostra|attiva|avvia|esegui|entra in|vai in) (?:il |la |lo )?(.+?)[.!?]*$/i);
     if (!m) return false;
@@ -1820,12 +1842,12 @@
       return voice === alias || normalize(module.title || '') === alias;
     })) return true;
     if (['jarvis prime','prime command center','command center','centro di comando','mission control'].includes(alias)) return true;
-    if (['fog autopilot x','autopilot x','fog multi brain','multi brain','fog memory graph','memory graph','fog reasoning lab','reasoning lab','fog agent factory','agent factory','fog context engine','context engine','fog self diagnostic','self diagnostic','fog cad pro','cad pro','fog electronics sim','electronics sim','fog physics engine','physics engine','fog personal manager','personal manager','fog universal search','universal search','fog activity stream','activity stream','fog trust layer','trust layer','fog global radar','global radar','fog voice memory','voice memory','fog visual desktop','visual desktop','bot scrittura','writer bot','fog writer','morsechat bridge','morse chat bridge','morsechat'].includes(alias)) return true;
+    if (['fog autopilot x','autopilot x','fog multi brain','multi brain','fog memory graph','memory graph','fog reasoning lab','reasoning lab','fog agent factory','agent factory','fog context engine','context engine','fog self diagnostic','self diagnostic','fog cad pro','cad pro','fog electronics sim','electronics sim','fog physics engine','physics engine','fog personal manager','personal manager','fog universal search','universal search','fog activity stream','activity stream','fog trust layer','trust layer','fog global radar','global radar','fog voice memory','voice memory','fog visual desktop','visual desktop','bot scrittura','writer bot','fog writer','morsechat bridge','morse chat bridge','morsechat','fog lab','fog labs','laboratorio foglabs'].includes(alias)) return true;
     for (const [id, meta] of Object.entries(window.JarvisProfessionalTools?.config || {})) {
       const stem = normalize(id.replace(/^fog-/, '').replace(/-/g, ' '));
       if (alias === stem || alias === 'fog ' + stem || alias === normalize(meta?.[0] || '')) return true;
     }
     return false;
   }
-  window.JarvisPrimeWorkspace = { open, handleVoiceCommand, isPrimeVoiceIntent, runVoiceAutomation, list, save, ownerFetch, exportBackup, parseDelimited };
+  window.JarvisPrimeWorkspace = { open, closeSurface, handleVoiceCommand, isPrimeVoiceIntent, runVoiceAutomation, list, save, ownerFetch, exportBackup, parseDelimited };
 })();

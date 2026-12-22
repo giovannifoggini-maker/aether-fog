@@ -17,15 +17,15 @@ class ProfessionalSuite5230Tests(unittest.TestCase):
         self.assertIn('Accesso PRIME negato', MANIFEST)
         self.assertIn('return json({ ok: true, edition: \'JARVIS PRIME\'', MANIFEST)
 
-    def test_catalogue_contains_the_complete_152_module_suite(self):
+    def test_catalogue_contains_the_151_module_suite_without_standalone_fog_lab(self):
         entries = re.findall(r"\{\s*id:\s*['\"]([^'\"]+)['\"]([\s\S]*?)\}", MANIFEST)
         unique = {}
         for module_id, body in entries:
             unique.setdefault(module_id, body)
-        self.assertEqual(len(unique), 152)
-        self.assertEqual(len(re.findall(r"voice:\s*['\"]", ''.join(unique.values()))), 152)
+        self.assertEqual(len(unique), 151)
+        self.assertEqual(len(re.findall(r"voice:\s*['\"]", ''.join(unique.values()))), 151)
         statuses = collections.Counter(re.findall(r"status:\s*['\"]([^'\"]+)['\"]", ''.join(unique.values())))
-        self.assertEqual(statuses, {'ready': 40, 'limited': 100, 'foundation': 4, 'planned': 8})
+        self.assertEqual(statuses, {'ready': 39, 'limited': 100, 'foundation': 4, 'planned': 8})
 
     def test_every_prime_catalogue_item_has_a_manual_entry_point(self):
         entries = re.findall(r"\{\s*id:\s*['\"]([^'\"]+)['\"]([\s\S]*?)\}", MANIFEST)
@@ -60,7 +60,7 @@ class ProfessionalSuite5230Tests(unittest.TestCase):
         self.assertIn('ESPORTA WAV NORMALIZZATO', TOOLS)
 
     def test_all_new_workspace_openings_are_owner_gated(self):
-        start = WORKSPACE.index('  async function open(id) {')
+        start = WORKSPACE.index('  async function open(id, options = {}) {')
         end = WORKSPACE.index('\n  function normalize(', start)
         body = WORKSPACE[start:end]
         self.assertIn("const p = profile(); if (!p || p.role !== 'owner'", body)

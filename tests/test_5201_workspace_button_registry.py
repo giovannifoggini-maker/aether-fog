@@ -28,7 +28,7 @@ class WorkspaceButtonRegistry5201Tests(unittest.TestCase):
                          'Root and deployed public/prime-workspace.js must be identical.')
 
     def test_open_reports_errors_instead_of_leaving_an_unhandled_rejection(self):
-        open_start = PUBLIC_WORKSPACE.index('  async function open(id) {')
+        open_start = PUBLIC_WORKSPACE.index('  async function open(id, options = {}) {')
         open_end = PUBLIC_WORKSPACE.index('\n  function normalize(', open_start)
         open_body = PUBLIC_WORKSPACE[open_start:open_end]
         self.assertIn('const body = beginPanel(id);', open_body)
@@ -46,7 +46,7 @@ class WorkspaceButtonRegistry5201Tests(unittest.TestCase):
     def test_deployed_workspace_script_has_cache_busting_and_no_store(self):
         html = (ROOT / 'public/index.html').read_text(encoding='utf-8')
         headers = (ROOT / 'public/_headers').read_text(encoding='utf-8')
-        self.assertIn('/prime-workspace.js?v=5270', html)
+        self.assertIn('/prime-workspace.js?v=5271', html)
         self.assertIn('/prime-professional-tools.js?v=5264', html)
         self.assertRegex(headers, r'/prime-workspace\.js\s+Cache-Control: no-store')
 

@@ -7,10 +7,15 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class FogLab5270Tests(unittest.TestCase):
-    def test_fog_lab_module_is_in_owner_manifest_and_workspace(self):
+    def test_fog_lab_is_a_standalone_category_and_workspace(self):
         manifest = (ROOT / 'functions/api/owner/manifest.js').read_text(encoding='utf-8')
         workspace = (ROOT / 'prime-workspace.js').read_text(encoding='utf-8')
-        self.assertIn("id: 'fog-lab'", manifest)
+        self.assertNotIn("id: 'fog-lab'", manifest)
+        html = (ROOT / 'index.html').read_text(encoding='utf-8')
+        self.assertIn("launch.id='fogLabLaunch'", html)
+        self.assertIn("modal.id='fogLabModal'", html)
+        self.assertIn('id=\"fogLabWorkspaceHost\"', html)
+        self.assertIn('window.aetherOpenFogLab=openFogLab', html)
         self.assertIn("'fog-lab': ['FOG LAB'", workspace)
         self.assertIn("else if (id === 'fog-lab') await renderFogLab(body);", workspace)
         self.assertIn('function renderFogLab(body)', workspace)
@@ -31,9 +36,8 @@ class FogLab5270Tests(unittest.TestCase):
 
     def test_fog_lab_is_voice_addressable(self):
         workspace = (ROOT / 'prime-workspace.js').read_text(encoding='utf-8')
-        self.assertIn("'fog lab':'fog-lab'", workspace)
-        self.assertIn("'laboratorio foglabs':'fog-lab'", workspace)
-        self.assertIn("voice: 'Jarvis, apri Fog Lab'", (ROOT / 'functions/api/owner/manifest.js').read_text(encoding='utf-8'))
+        self.assertIn('laboratorio\\s+foglabs?', workspace)
+        self.assertIn("open('fog-lab', { surface: 'foglab' })", workspace)
 
 
 class MorseChatDesktopAgent5270Tests(unittest.TestCase):

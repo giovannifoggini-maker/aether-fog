@@ -1,8 +1,8 @@
 {
   "id": "/",
-  "name": "AETHER // JARVIS PRIME 5.27.0",
+  "name": "AETHER // JARVIS + FOG LAB 5.27.1",
   "short_name": "AETHER",
-  "description": "AETHER by FogLabs — assistente AI con tracking locale, scanner remoto da telefono, analisi video multi-fotogramma e moduli PRIME.",
+  "description": "AETHER by FogLabs — JARVIS con categoria FOG LAB autonoma, laboratorio multidisciplinare e moduli operativi. Aggiornamento dalla release 5.27.0.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
@@ -22,5 +22,5 @@
       "purpose": "any maskable"
     }
   ],
-  "version": "5.27.0"
+  "version": "5.27.1"
 }

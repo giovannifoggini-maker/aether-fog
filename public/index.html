@@ -7,7 +7,7 @@
 <meta name="description" content="AETHER // JARVIS HUD — interfaccia vocale AI">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/favicon.ico">
-<title>AETHER // JARVIS PRIME · FogLabs · 5.27.0</title>
+<title>AETHER // JARVIS + FOG LAB · FogLabs · 5.27.1</title>
 <style>
 :root{color-scheme:dark;--bg:#080603;--cyan:#ffad32;--cyan2:#d97718;--green:#00ff9d;--purple:#ff7a1a;--gold:#ffae39;--muted:#b08b5b;--line:rgba(255,164,35,.21);--glass:rgba(25,14,5,.78)}
 *{box-sizing:border-box}html,body{margin:0;width:100%;min-height:100%;background:var(--bg);color:#fff3df;font-family:Inter,ui-sans-serif,system-ui,Segoe UI,Arial,sans-serif;overflow-x:hidden}
@@ -3225,6 +3225,10 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
   }
   async function routeAssistantCommand(rawText,voiceInitiated=false){
     const text=String(rawText||'').trim();let match;
+    if(/^(?:jarvis[, :.!-]*\s*)?(?:apri|mostra|attiva|entra in|vai in)\s+(?:il\s+)?(?:fog\s*labs?|laboratorio\s+foglabs?)[.!?]*$/i.test(text)){
+      const result=typeof window.aetherOpenFogLab==='function'?await window.aetherOpenFogLab():{ok:false,message:'FOG LAB non è disponibile in questa sessione.'};
+      return actionReply(text,result.ok?'FOG LAB è pronto. Centro operativo del laboratorio aperto.':(result.message||'Accesso FOG LAB non disponibile.'));
+    }
     const ownerOnlyIntent=/^(?:apri|mostra|vai\s+in|entra\s+in|attiva)\s+(?:il\s+)?(?:dev\s*labs?|developer\s*labs?|laboratorio\s+di\s+sviluppo|(?:pannello\s+)?esp32(?:[- ]s3)?|schede\s+esp32|report\s+google\s+chat|report\s+su\s+chat|bozze\s+mail|bozze\s+email|gmail\s+webhook|fog\s*radar|fog\s*(?:memory|knowledge|vault|simulator|backup|watch|automation|design|network|audio|vision|os|3d\s+engine|cad\s*lab|data\s*lab|circuits(?:\s+lab)?|scan(?:ner)?(?:\s+lab)?|qr(?:\s+lab|\s+scanner)?|image\s+lab|pdf\s+lab|converter)|laboratorio\s+3d|ai\s*core|connessione\s+ai|communications|comms|agent\s+orchestrator|command\s+center|mission\s+control|3d\s+engine|control\s+room|development\s+studio|scanner|scan lab|scanner documenti|qr|qr lab|qr scanner|image lab|pdf lab|converter|convertitore|unità di misura)[.!?]*$/i.test(text)||/^(?:nel|in)\s+(?:dev\s*labs?|developer\s*labs?)\b/i.test(text)||/^(?:jarvis[, :.!-]*\s*)?(?:ricorda che|ricorda|memorizza che|salva in fog knowledge|cerca in fog knowledge|esegui automazione|crea automazione quando dico|pianifica|prepara un piano per|mostra lo stato del sistema|apri fog knowledge|mostra fog memory|cerca in fog memory|avvia ricerca|cerca sul web|esporta backup|scarica backup|avvia simulazione|esegui simulazione|crea tavola|apri tavola|crea progetto grafico|(?:crea|aggiungi)\s+(?:un\s+|una\s+)?(?:cubo|parallelepipedo|box|sfera|cilindro|cono|toro)|salva progetto cad|esporta modello stl|esporta modello glb|analizza csv|duplica (?:il )?solido|elimina (?:l[’']?ultimo|ultimo|il selezionato) solido|sposta (?:il )?solido|imposta dimensioni (?:del )?solido|cambia materiale(?: del solido)?|centra scena cad|calcola partitore con|simula circuito rc con|avvia scanner|scansiona (?:il )?(?:documento|foglio|pagina|qr|codice)|scannerizza (?:il )?(?:documento|foglio|pagina|qr|codice)|acquisisci (?:il )?(?:documento|foglio|pagina)|leggi (?:il )?(?:qr|codice)|scatta (?:una )?(?:foto|documento|scansione)|esegui ocr|esporta scansione|salva (?:il )?testo ocr|archivia (?:il )?testo ocr|copia (?:il )?risultato qr|apri link qr|ruota (?:l[’']?immagine|immagine)|gira (?:l[’']?immagine|immagine) 90|specchia (?:l[’']?immagine|immagine)|esporta (?:l[’']?immagine|immagine)|unisci pdf|estrai pagine|avvia scansione qr|converti\s+-?\d+|avvia scanner|scatta (?:una )?(?:foto|documento|scansione)|esegui ocr|esporta scansione)\b/i.test(text)||/^(?:jarvis[, :.!-]*\s*)?(?:attiva|avvia|entra in|esci|disattiva|spegni) (?:la |dalla )?modalit[aà] professionista[.!?]*$|^(?:jarvis[, :.!-]*\s*)?(?:arresto di emergenza(?: prime)?|emergency stop|ferma tutto prime)[.!?]*$|^(?:jarvis[, :.!-]*\s*)?(?:apri|mostra|attiva|entra in|vai in) (?:il |la |lo )?(?:fog )?(?:autopilot x|multi brain|memory graph|predict|reasoning lab|agent factory|context engine|self diagnostic|cad pro|3d scanner pro|mesh repair|pcb studio|electronics sim|physics engine|material lab|3d print prep|desktop pilot|code factory|debug pro|git intelligence|deploy control|api tester|database studio|security audit|global radar|voice memory|visual desktop|document scanner|ocr intelligence|object vision|video analyzer|room mapper|image forensics|personal manager|calendar intelligence|mail assistant|report engine|translator live|workflow replay|holo display|command wall|smart environment|prime emergency|universal search|activity stream|trust layer)[.!?]*$/i.test(text);
     const professionalToolIntent = window.JarvisPrimeWorkspace?.isPrimeVoiceIntent?.(text) === true;
     if((ownerOnlyIntent||professionalToolIntent)&&!(await window.aetherEnsurePrimeAccess?.()))return actionReply(text,'Questa funzione è riservata al profilo proprietario verificato Fog user 2024 05.');
@@ -6175,7 +6179,7 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
 }
 </script>
 <script src="/decoder-core.js?v=5252"></script>
-<script src="/prime-workspace.js?v=5270"></script>
+<script src="/prime-workspace.js?v=5271"></script>
 <script src="/prime-professional-tools.js?v=5264"></script>
 <script src="/prime-project-studio.js?v=5264"></script>
 <script>
@@ -6208,6 +6212,10 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
     const style=document.createElement('style');style.id='ownerPrimeStyles';
     style.textContent=`
       .prime-launch{border-color:rgba(255,177,59,.55)!important;color:#ffcf86!important;background:linear-gradient(135deg,rgba(117,64,10,.3),rgba(22,16,8,.95))!important;box-shadow:0 0 18px rgba(255,166,42,.13)}
+      .fog-lab-launch{border-color:rgba(128,201,155,.48)!important;color:#b9e8c8!important;background:linear-gradient(135deg,rgba(26,83,56,.25),rgba(10,18,14,.96))!important;box-shadow:0 0 16px rgba(105,195,139,.10)}
+      .fog-lab-shell{border-color:rgba(128,201,155,.38);background:radial-gradient(ellipse at 50% -20%,rgba(54,130,83,.13),transparent 55%),#080d0c}
+      .fog-lab-shell .prime-eyebrow{color:#8fcca4}.fog-lab-shell .prime-title{color:#d8f1df}.fog-lab-shell .prime-subtitle{color:#9cb9a5}
+      .fog-lab-shell .prime-foot{border-top:1px solid rgba(128,201,155,.18);color:#89a794}
       .prime-modal{position:fixed;inset:0;z-index:1400;background:rgba(2,3,6,.94);backdrop-filter:blur(16px);display:none;overflow:auto;padding:clamp(12px,3vw,34px)}
       .prime-modal.open{display:block}.prime-shell{max-width:1320px;margin:0 auto;border:1px solid rgba(255,177,59,.3);background:radial-gradient(ellipse at 50% -20%,rgba(159,93,26,.17),transparent 52%),#090b0f;box-shadow:0 0 55px rgba(0,0,0,.5);min-height:calc(100vh - 68px);padding:clamp(15px,2.4vw,30px)}
       .prime-head{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;border-bottom:1px solid rgba(255,177,59,.2);padding-bottom:18px;margin-bottom:20px}
@@ -6250,8 +6258,41 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
       $('primeEmergencyStop')?.addEventListener('click',()=>primeEmergencyStop());
       modal.addEventListener('click',event=>{if(event.target===modal)closeConsole();});
     }
+    ensureFogLabShell();
     ensureProfessionalDock();
   }
+  function ensureFogLabShell(){
+    let launch=$('fogLabLaunch');
+    if(!launch){
+      const top=document.querySelector('.topright');
+      if(top){launch=document.createElement('button');launch.id='fogLabLaunch';launch.type='button';launch.className='subbtn fog-lab-launch';launch.textContent='FOG LAB';launch.hidden=true;launch.addEventListener('click',()=>void openFogLab());const settings=$('settingsBtn');top.insertBefore(launch,settings||null);}
+    }
+    if(!$('fogLabModal')){
+      const modal=document.createElement('div');modal.id='fogLabModal';modal.className='prime-modal';modal.setAttribute('role','dialog');modal.setAttribute('aria-modal','true');modal.setAttribute('aria-label','FOG LAB Laboratory Control System');
+      modal.innerHTML=`<div class="prime-shell fog-lab-shell"><header class="prime-head"><div><div class="prime-eyebrow">FOGLABS · LABORATORY OPERATIONS</div><h2 class="prime-title">FOG LAB</h2><div class="prime-subtitle">ELECTRONICS · ROBOTICS · SOFTWARE · CAD · RESEARCH · PROTOTYPING</div></div><button id="fogLabClose" class="subbtn prime-close" type="button">CHIUDI FOG LAB</button></header><div id="fogLabError" class="prime-error" hidden></div><div id="fogLabWorkspaceHost"></div><footer class="prime-foot">FOG LAB · LABORATORY CONTROL SYSTEM · FOGLABS<br>Sezione autonoma, separata dal catalogo JARVIS PRIME. I moduli collegati mantengono le proprie autorizzazioni e prerequisiti.</footer></div>`;
+      document.body.appendChild(modal);
+      $('fogLabClose')?.addEventListener('click',closeFogLab);
+      modal.addEventListener('click',event=>{if(event.target===modal)closeFogLab();});
+    }
+  }
+  function closeFogLab(){
+    $('fogLabModal')?.classList.remove('open');
+    window.JarvisPrimeWorkspace?.closeSurface?.('foglab');
+  }
+  async function openFogLab(){
+    if(verifyPromise)await verifyPromise;
+    if(!ownerVerified){verifyPromise=verifyOwnerSession();await verifyPromise;verifyPromise=null;}
+    if(!ownerVerified)return {ok:false,message:'FOG LAB è riservato al profilo proprietario verificato.'};
+    ensureShell();closeConsole();
+    const modal=$('fogLabModal');modal?.classList.add('open');
+    const error=$('fogLabError');if(error){error.hidden=true;error.textContent='';}
+    const result=await window.JarvisPrimeWorkspace?.open('fog-lab',{surface:'foglab'});
+    if(!result?.ok){if(error){error.hidden=false;error.textContent=result?.message||'FOG LAB non disponibile.';}return {ok:false,message:result?.message||'FOG LAB non disponibile.'};}
+    logActivity('open-fog-lab','Apertura centro operativo FOG LAB');
+    return {ok:true,message:'FOG LAB aperto.'};
+  }
+  window.aetherOpenFogLab=openFogLab;
+  window.aetherCloseFogLab=closeFogLab;
   function ensureProfessionalDock(){
     let dock=$('primeProfessionalDock');if(dock)return dock;
     dock=document.createElement('aside');dock.id='primeProfessionalDock';dock.className='prime-pro-dock';dock.hidden=true;
@@ -6368,7 +6409,7 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
     showError('PRIME EMERGENCY STOP: audio e player arrestati.');
     return { ok:true, message:'Arresto di emergenza completato.' };
   }
-  const PRIME_MODULE_ICON_VERSION='5.27.0';
+  const PRIME_MODULE_ICON_VERSION='5.27.1';
   function primeModuleVisual(module){
     const id=String(module?.id||'module').replace(/[^a-z0-9-]/gi,'');
     return '/assets/prime/icons/modules/'+encodeURIComponent(id)+'.svg?v='+PRIME_MODULE_ICON_VERSION;
@@ -6395,7 +6436,7 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
         const description=document.createElement('p');description.textContent=module.description||'';
         card.append(head,description);
         const action=actionButtons[module.action||module.id];
-        if(module.workspace){const button=document.createElement('button');button.type='button';button.className='subbtn';button.textContent='APRI MODULO';button.addEventListener('click',async()=>{logActivity(module.id,module.title);const result=await window.JarvisPrimeWorkspace?.open(module.workspace);if(!result?.ok)showError(result?.message||'Modulo non disponibile.');});card.appendChild(button);}
+        if(module.workspace){const button=document.createElement('button');button.type='button';button.className='subbtn';button.textContent='APRI MODULO';button.addEventListener('click',async()=>{logActivity(module.id,module.title);const result=await window.JarvisPrimeWorkspace?.open(module.workspace,{surface:'prime'});if(!result?.ok)showError(result?.message||'Modulo non disponibile.');});card.appendChild(button);}
         else if(action?.viewerTicket){const button=document.createElement('button');button.type='button';button.className='subbtn';button.textContent=action.label;button.addEventListener('click',async()=>{logActivity(module.id,module.title);const result=await openPrimeModule(module.id);if(!result?.ok)showError(result?.message||'Apertura 3D non riuscita.');});card.appendChild(button);}
         else if(action?.href){const link=document.createElement('a');link.className='subbtn';link.href=action.href;link.target='_blank';link.rel='noopener noreferrer';link.textContent=action.label;card.appendChild(link);}
         else if(action?.click){const button=document.createElement('button');button.type='button';button.className='subbtn';button.textContent=action.label;button.addEventListener('click',()=>{logActivity(module.id,module.title);if(['mission-control','professional-mode','prime-emergency'].includes(module.id)){action.click();return;}closeConsole();requestAnimationFrame(()=>action.click());});card.appendChild(button);}
@@ -6423,6 +6464,7 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
       const status=await authFetch('/api/owner/status');
       ownerVerified=true;statusData=status;ensureStyles();ensureShell();
       const launch=$('primeLaunch');if(launch)launch.hidden=false;
+      const fogLaunch=$('fogLabLaunch');if(fogLaunch)fogLaunch.hidden=false;
       setOwnerBadge(true);
       const m=await authFetch('/api/owner/manifest');renderManifest(m.modules);
       logActivity('owner-login','Sessione proprietario verificata');
@@ -6434,12 +6476,12 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
       return false;
     }
   }
-  function hidePrime(){const launch=$('primeLaunch');if(launch)launch.remove();const modal=$('ownerPrimeModal');if(modal)modal.remove();const dock=$('primeProfessionalDock');if(dock)dock.remove();document.body.classList.remove('prime-pro-active');professionalTrackChosen=false;professionalSelectedTrackId='';professionalMusicPending=false;professionalMusicStarted=false;ownerVerified=false;setOwnerBadge(false);}
+  function hidePrime(){window.JarvisPrimeWorkspace?.closeSurface?.('foglab');const launch=$('primeLaunch');if(launch)launch.remove();const fogLaunch=$('fogLabLaunch');if(fogLaunch)fogLaunch.remove();const fogModal=$('fogLabModal');if(fogModal)fogModal.remove();const modal=$('ownerPrimeModal');if(modal)modal.remove();const dock=$('primeProfessionalDock');if(dock)dock.remove();document.body.classList.remove('prime-pro-active');professionalTrackChosen=false;professionalSelectedTrackId='';professionalMusicPending=false;professionalMusicStarted=false;ownerVerified=false;setOwnerBadge(false);}
   async function openConsole(){
     if(verifyPromise)await verifyPromise;
     if(!ownerVerified){verifyPromise=verifyOwnerSession();await verifyPromise;verifyPromise=null;}
     if(!ownerVerified)return {ok:false,message:'JARVIS PRIME è riservato al profilo proprietario verificato.'};
-    ensureShell();const modal=$('ownerPrimeModal');if(modal)modal.classList.add('open');
+    ensureShell();closeFogLab();const modal=$('ownerPrimeModal');if(modal)modal.classList.add('open');
     const box=$('primeError');if(box){box.hidden=true;box.textContent='';}
     void refreshConsole();logActivity('open-command-center','Apertura JARVIS PRIME');
     return {ok:true,message:'JARVIS PRIME aperto.'};
@@ -6483,7 +6525,7 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
     const opened=await openConsole();if(!opened.ok)return opened;
     const module=manifest.find(item=>item.id===id);
     if(!module)return {ok:false,message:'Modulo proprietario non trovato.'};
-    if(module.workspace){const result=await window.JarvisPrimeWorkspace?.open(module.workspace);if(!result?.ok)return {ok:false,message:result?.message||'Modulo PRIME non disponibile.'};logActivity('open-module',module.title);return result;}
+    if(module.workspace){const result=await window.JarvisPrimeWorkspace?.open(module.workspace,{surface:'prime'});if(!result?.ok)return {ok:false,message:result?.message||'Modulo PRIME non disponibile.'};logActivity('open-module',module.title);return result;}
     const action=actionButtons[module.action||module.id];
     if(!action)return {ok:false,message:module.title+' è nel catalogo PRIME ma non è ancora attivo.'};
     if(action.viewerTicket){

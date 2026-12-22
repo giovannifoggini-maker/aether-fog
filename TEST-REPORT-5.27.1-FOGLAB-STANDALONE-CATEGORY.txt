@@ -1,0 +1,35 @@
+JARVIS + FOG LAB 5.27.1 — TEST REPORT
+====================================
+
+Verifica completata dopo la separazione della categoria FOG LAB da JARVIS PRIME.
+
+Controlli automatici:
+- npm run check:python: PASS (py_compile server.py, launcher.py, stop.py, morsechat_bridge.py, desktop_agent.py)
+- npm run check:js: PASS (Pages Functions, workspace e script inline)
+- npm run check:pages: PASS (15 asset root/public sincronizzati)
+- npm test: PASS
+  - Python unittest: 356 test eseguiti, OK
+  - Node test: 61 test superati, 0 falliti
+
+Controlli specifici FOG LAB:
+- FOG LAB rimosso dal manifest autenticato dei moduli PRIME.
+- Pulsante top-level FOG LAB presente accanto a JARVIS PRIME e mostrato soltanto dopo verifica proprietario.
+- Shell FOG LAB autonoma con host workspace separato.
+- Workspace instradato nell'host FOG LAB oppure nell'host PRIME secondo la categoria che lo apre.
+- Apertura vocale dedicata per FOG LAB.
+- Registri, formati e storage già introdotti nella 5.27.0 preservati.
+- Copie pubbliche index, prime-workspace, manifest e service worker allineate.
+
+Limiti del collaudo:
+- Non è stato eseguito il deploy sul progetto Cloudflare dell'utente.
+- Non è stato eseguito un test end-to-end con browser e sessione proprietaria sul PC dell'utente.
+- I moduli hardware richiedono ancora un test con i dispositivi fisici collegati.
+- La diagnostica Desktop Agent e l'invio MorseChat reale restano da verificare sul PC dopo il deploy; il codice agente/bridge non è stato modificato in questa release.
+
+Dati e configurazione:
+- Nessuna migrazione D1 richiesta.
+- Nessun nuovo Secret o binding richiesto.
+- I record FOG LAB esistenti conservano ID, formato e archivio workspace D1.
+- Nessuna modifica al Desktop Agent, al token di pairing o alla porta 18765.
+
+Risultato: controlli automatici superati. Il collaudo browser/deploy e hardware resta da effettuare nell'ambiente effettivo.
