@@ -1,0 +1,21 @@
+JARVIS PRIME 5.26.9 — TEST REPORT
+=================================
+
+Modifica: ripristino automatico del dispositivo FOG DESKTOP PILOT ricordato.
+
+Controlli completati:
+- npm run check:python: PASS
+- npm run check:js: PASS (JavaScript inline e moduli controllati)
+- npm run check:pages: PASS (15 asset root/public sincronizzati)
+- npm test: PASS
+  - Python unittest: 340 test eseguiti
+  - Node test: 61 test superati, 0 falliti
+
+Test specifico aggiunto:
+- verifica che il token e i metadati del dispositivo siano persistiti nel browser;
+- verifica che il ripristino automatico venga avviato al caricamento;
+- verifica che il pannello effettui un controllo di stato;
+- verifica che il token non venga rimosso quando l'agente è offline;
+- verifica che SCOLLEGA rimuova token e metadati.
+
+Limite del test: non è stato possibile provare l'esecuzione sul PC Windows dell'utente né il deploy Cloudflare effettivo. Il comportamento reale va verificato dopo l'aggiornamento pubblicato nel browser usato per JARVIS.

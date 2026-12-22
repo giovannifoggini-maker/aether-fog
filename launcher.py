@@ -12,7 +12,7 @@ import webbrowser
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-BUILD_ID = "5.26.8-LOCAL-DESKTOP-AGENT"
+BUILD_ID = "5.27.0-FOGLABS-LAB-CONTROL-SYSTEM"
 PORT_FILE = ROOT / "aether.port"
 SERVER_LOG = ROOT / "aether-server.log"
 

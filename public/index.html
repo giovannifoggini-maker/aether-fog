@@ -7,7 +7,7 @@
 <meta name="description" content="AETHER // JARVIS HUD — interfaccia vocale AI">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/favicon.ico">
-<title>AETHER // JARVIS PRIME · FogLabs · 5.26.8</title>
+<title>AETHER // JARVIS PRIME · FogLabs · 5.27.0</title>
 <style>
 :root{color-scheme:dark;--bg:#080603;--cyan:#ffad32;--cyan2:#d97718;--green:#00ff9d;--purple:#ff7a1a;--gold:#ffae39;--muted:#b08b5b;--line:rgba(255,164,35,.21);--glass:rgba(25,14,5,.78)}
 *{box-sizing:border-box}html,body{margin:0;width:100%;min-height:100%;background:var(--bg);color:#fff3df;font-family:Inter,ui-sans-serif,system-ui,Segoe UI,Arial,sans-serif;overflow-x:hidden}
@@ -1327,7 +1327,7 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
     </div>
     <div class="feature-section desktop-agent-section" id="desktopAgentSection">
       <h3>06 / FOG DESKTOP PILOT · AGENTE LOCALE WINDOWS</h3>
-      <p class="gmail-help">Collega Jarvis al servizio installato su questo PC. L'agente può aprire applicazioni consentite, siti e preparare bozze Google Calendar. Non esegue shell, script arbitrari o controllo remoto illimitato. Il servizio resta sul PC e richiede un PIN mostrato nella sua finestra.</p>
+      <p class="gmail-help">Collega Jarvis al servizio installato su questo PC. L'agente può aprire applicazioni consentite, siti e preparare bozze Google Calendar. Non esegue shell, script arbitrari o controllo remoto illimitato. Dopo il primo collegamento, Jarvis ricorda questo PC in modo persistente in questo browser: non dovrai reinserire il PIN a ogni riapertura. Il PIN non viene salvato.</p>
       <div class="metric"><span>STATO AGENTE DESKTOP</span><strong id="desktopAgentStatus">NON COLLEGATO</strong></div>
       <div class="provider-grid">
         <div><label for="desktopAgentPin">PIN LOCALE · DALLA FINESTRA AGENTE</label><input id="desktopAgentPin" type="password" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="PIN a 6 cifre"></div>
@@ -2943,8 +2943,16 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
   $('hardwareDisable').addEventListener('click',()=>{try{localStorage.removeItem(HARDWARE_CONSENT_KEY);}catch{}refreshHardwareStatus();toast('Controllo dispositivo disattivato.');});
   const DESKTOP_AGENT_URL='http://127.0.0.1:18765';
   const DESKTOP_AGENT_TOKEN_KEY='jarvis.desktopAgent.token.v1';
+  const DESKTOP_AGENT_DEVICE_KEY='jarvis.desktopAgent.device.v1';
   function desktopAgentToken(){try{return localStorage.getItem(DESKTOP_AGENT_TOKEN_KEY)||'';}catch{return '';}}
   function desktopAgentStatus(message,kind=''){const node=$('desktopAgentStatus');if(node){node.textContent=String(message||'');node.style.color=kind==='ok'?'#9bd8a2':kind==='err'?'#e79b8f':'';}const log=$('desktopAgentLog');if(log)log.textContent=String(message||'');}
+  function desktopAgentRememberDevice(status){
+    try{
+      let previous={};try{previous=JSON.parse(localStorage.getItem(DESKTOP_AGENT_DEVICE_KEY)||'{}')||{};}catch{}
+      const now=new Date().toISOString();
+      localStorage.setItem(DESKTOP_AGENT_DEVICE_KEY,JSON.stringify({label:'Questo PC Windows',platform:String(status?.platform||previous.platform||'Windows'),build:String(status?.build||previous.build||''),pairedAt:String(previous.pairedAt||now),lastSeenAt:now,endpoint:DESKTOP_AGENT_URL}));
+    }catch{}
+  }
   async function desktopAgentFetch(path,options={}){
     const headers={...(options.headers||{})};
     if(options.token){headers.Authorization='Bearer '+options.token;delete options.token;}
@@ -2952,7 +2960,7 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
     delete init.token;
     let response;try{response=await fetch(DESKTOP_AGENT_URL+path,init);}catch(error){throw new Error('Non riesco a raggiungere l’agente locale. Avvia AVVIA-AGENTE-DESKTOP.bat e consenti a Jarvis l’accesso alla rete locale/loopback nelle impostazioni del sito. '+(error?.message||''));}
     let data={};try{data=await response.json();}catch{}
-    if(!response.ok)throw new Error(data.error||('Agente locale: HTTP '+response.status));
+    if(!response.ok){const error=new Error(data.error||('Agente locale: HTTP '+response.status));error.status=response.status;throw error;}
     return data;
   }
   async function desktopAgentConnect(){
@@ -2966,14 +2974,31 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
       if(!paired.token)throw new Error('L’agente non ha restituito un token di associazione.');
       localStorage.setItem(DESKTOP_AGENT_TOKEN_KEY,paired.token);$('desktopAgentPin').value='';
       const status=await desktopAgentFetch('/status',{token:paired.token});
-      desktopAgentStatus('COLLEGATO · '+status.platform+' · BUILD '+status.build,'ok');
-      toast('FOG DESKTOP PILOT collegato al PC.');return true;
+      desktopAgentRememberDevice(status);
+      desktopAgentStatus('COLLEGATO · '+status.platform+' · BUILD '+status.build+' · DISPOSITIVO RICORDATO','ok');
+      toast('FOG DESKTOP PILOT collegato. Questo PC verrà ricordato in questo browser.');return true;
     }catch(error){desktopAgentStatus(error.message||String(error),'err');return false;}
   }
-  async function desktopAgentRefresh(){
-    const token=desktopAgentToken();if(!token){desktopAgentStatus('NON COLLEGATO · inserisci il PIN e premi COLLEGA AGENTE.','err');return null;}
-    try{const status=await desktopAgentFetch('/status',{token});desktopAgentStatus('COLLEGATO · '+status.platform+' · '+status.actions.length+' AZIONI CONSENTITE','ok');return status;}
-    catch(error){desktopAgentStatus(error.message||String(error),'err');return null;}
+  async function desktopAgentRefresh(options={}){
+    const quiet=options.quiet===true;
+    const token=desktopAgentToken();
+    if(!token){desktopAgentStatus('NESSUN DISPOSITIVO ASSOCIATO · collega questo PC una sola volta con il PIN.');return null;}
+    if(quiet)desktopAgentStatus('DISPOSITIVO RICORDATO · VERIFICA DEL COLLEGAMENTO…','ok');
+    try{
+      const status=await desktopAgentFetch('/status',{token});
+      desktopAgentRememberDevice(status);
+      desktopAgentStatus('COLLEGATO · '+status.platform+' · '+status.actions.length+' AZIONI CONSENTITE · DISPOSITIVO RICORDATO','ok');
+      return status;
+    }catch(error){
+      if(error?.status===401){desktopAgentStatus('DISPOSITIVO RICORDATO · AUTORIZZAZIONE NON VALIDA. Ripeti l’associazione con il nuovo PIN.','err');}
+      else{desktopAgentStatus('DISPOSITIVO RICORDATO · AGENTE NON RAGGIUNGIBILE. Avvia AVVIA-AGENTE-DESKTOP.bat; non serve ripetere il PIN.','err');}
+      return null;
+    }
+  }
+  // Ripristina automaticamente la sessione salvata quando JARVIS viene riaperto.
+  if(desktopAgentToken()){
+    desktopAgentStatus('DISPOSITIVO RICORDATO · RIPRISTINO AUTOMATICO…','ok');
+    window.setTimeout(()=>{void desktopAgentRefresh({quiet:true});},350);
   }
   async function desktopAgentAction(action,extra={},label='azione sul PC'){
     const token=desktopAgentToken();if(!token)throw new Error('Agente locale non collegato. Apri STRUMENTI → FOG DESKTOP PILOT e associalo con il PIN.');
@@ -2981,9 +3006,26 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
     if(result.ok)desktopAgentStatus(result.message||('Azione completata: '+label),'ok');
     return result;
   }
+  // Facade condivisa con i workspace PRIME: usa il dispositivo già associato, senza ripetere il PIN.
+  window.JarvisDesktopAgent={
+    isPaired:()=>Boolean(desktopAgentToken()),
+    async status(){return desktopAgentRefresh({quiet:true});},
+    async morsechatStatus(){
+      const token=desktopAgentToken();
+      if(!token){
+        const health=await desktopAgentFetch('/health');
+        return {ok:true,supported:true,paired:false,windowFound:false,code:'pairing_required',build:health.build,message:'Agente Windows raggiungibile ma non associato: collega FOG DESKTOP PILOT una sola volta.'};
+      }
+      return desktopAgentAction('morsechat_status',{},'verifica MorseChat');
+    },
+    async morsechatSend(payload={}){
+      return desktopAgentAction('morsechat_send',{message:String(payload.message||''),wpm:Number(payload.wpm)||12,confirmed:payload.confirmed===true},'trasmissione MorseChat');
+    },
+    async morsechatStop(){return desktopAgentAction('morsechat_stop',{},'interruzione MorseChat');}
+  };
   $('desktopAgentConnect')?.addEventListener('click',()=>{void desktopAgentConnect();});
   $('desktopAgentRefresh')?.addEventListener('click',()=>{void desktopAgentRefresh();});
-  $('desktopAgentDisconnect')?.addEventListener('click',()=>{try{localStorage.removeItem(DESKTOP_AGENT_TOKEN_KEY);}catch{}desktopAgentStatus('AGENTE SCOLLEGATO DA QUESTO BROWSER. Il servizio Windows resta attivo.');toast('Associazione locale rimossa.');});
+  $('desktopAgentDisconnect')?.addEventListener('click',()=>{try{localStorage.removeItem(DESKTOP_AGENT_TOKEN_KEY);localStorage.removeItem(DESKTOP_AGENT_DEVICE_KEY);}catch{}desktopAgentStatus('AGENTE SCOLLEGATO DA QUESTO BROWSER. Il servizio Windows resta attivo.');toast('Associazione locale e dispositivo ricordato rimossi.');});
   $('desktopAgentChrome')?.addEventListener('click',async()=>{try{const result=await desktopAgentAction('open_app',{app:'chrome'},'apertura Chrome');toast(result.message);}catch(error){desktopAgentStatus(error.message,'err');}});
   $('desktopAgentExplorer')?.addEventListener('click',async()=>{try{const result=await desktopAgentAction('open_app',{app:'explorer'},'apertura Esplora file');toast(result.message);}catch(error){desktopAgentStatus(error.message,'err');}});
   $('desktopAgentCalendar')?.addEventListener('click',async()=>{try{const result=await desktopAgentAction('open_calendar',{},'apertura Google Calendar');toast(result.message);}catch(error){desktopAgentStatus(error.message,'err');}});
@@ -3322,7 +3364,7 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
       $('devModal').classList.remove('open');return actionReply(text,'DEV LAB chiuso.');
     }
     if(/^(?:apri|entra\s+in|vai\s+a|mostra)\s+(?:gli?\s+)?strumenti(?:\s+(?:di\s+sistema|avanzati))?[.!?]*$/i.test(text)){
-      $('toolsModal').classList.add('open');await refreshHardwareStatus();return actionReply(text,'Apro il pannello strumenti.');
+      $('toolsModal').classList.add('open');await refreshHardwareStatus();void desktopAgentRefresh();return actionReply(text,'Apro il pannello strumenti.');
     }
     if(/^(?:apri|entra\s+in|vai\s+a|mostra)\s+(?:le\s+)?impostazioni(?:\s+ai|\s+di\s+aether)?[.!?]*$/i.test(text)){
       $('settingsModal').classList.add('open');await refreshProviderSettings().catch(()=>{});return actionReply(text,'Apro le impostazioni di AETHER.');
@@ -3355,12 +3397,12 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
     if(/^(?:avvia|inizia)\s+(?:la\s+)?traduzione(?:\s+vocale)?(?:\s+in\s+(?:inglese|spagnolo|francese|tedesco|portoghese|giapponese|cinese|arabo))?[.!?]*$/i.test(text)){$('translateModal').classList.add('open');if(voiceInitiated)return actionReply(text,'Avvio la traduzione vocale. Parla dopo il segnale e di’ «ferma traduzione» per terminare.',()=>startTranslation());return actionReply(text,'Ho aperto il pannello di traduzione. Premi AVVIA ASCOLTO per concedere il microfono.');}
     if(/\b(?:organizza|crea|prepara|programma|fissa|fammi|fai)\b/i.test(text)&&/\b(?:meet|riunione|videoriunione|videochiamata)\b/i.test(text)){
       if(!(await window.aetherEnsurePrimeAccess?.()))return actionReply(text,'Per usare il controllo del PC serve il profilo proprietario verificato.');
-      $('toolsModal').classList.add('open');$('desktopAgentSection')?.scrollIntoView({behavior:'smooth',block:'start'});
+      $('toolsModal').classList.add('open');$('desktopAgentSection')?.scrollIntoView({behavior:'smooth',block:'start'});void desktopAgentRefresh();
       return actionReply(text,'Apro FOG DESKTOP PILOT. Inserisci gli indirizzi email dei partecipanti e l’orario: preparerò una bozza in Google Calendar. Prima dell’invio potrai controllare gli invitati e aggiungere il collegamento Meet.');
     }
     if(/^(?:jarvis[, :.!-]*\s*)?(?:apri|mostra|attiva|entra in|vai in)\s+(?:fog\s+)?desktop\s+pilot[.!?]*$/i.test(text)){
       if(!(await window.aetherEnsurePrimeAccess?.()))return actionReply(text,'FOG DESKTOP PILOT è riservato al profilo proprietario verificato.');
-      $('toolsModal').classList.add('open');$('desktopAgentSection')?.scrollIntoView({behavior:'smooth',block:'start'});
+      $('toolsModal').classList.add('open');$('desktopAgentSection')?.scrollIntoView({behavior:'smooth',block:'start'});void desktopAgentRefresh();
       return actionReply(text,'FOG DESKTOP PILOT pronto. Collega l’agente locale per controllare le applicazioni consentite sul PC.');
     }
     if(/\b(?:analizza|esegui|avvia|inizia)\s+(?:l['’]?)?analisi\s+(?:della\s+)?registrazione\b/i.test(text)){
@@ -5961,7 +6003,7 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
   });
 
   // ---------------- ADVANCED LOCAL UTILITIES ----------------
-  $('toolsBtn').addEventListener('click',()=>{$('toolsModal').classList.add('open');void refreshHardwareStatus();});
+  $('toolsBtn').addEventListener('click',()=>{$('toolsModal').classList.add('open');void refreshHardwareStatus();void desktopAgentRefresh();});
   $('toolsClose').addEventListener('click',()=>$('toolsModal').classList.remove('open'));
   $('toolsModal').addEventListener('click',e=>{if(e.target===$('toolsModal'))$('toolsModal').classList.remove('open');});
   function safeCalculate(expression){
@@ -6133,7 +6175,7 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
 }
 </script>
 <script src="/decoder-core.js?v=5252"></script>
-<script src="/prime-workspace.js?v=5264"></script>
+<script src="/prime-workspace.js?v=5270"></script>
 <script src="/prime-professional-tools.js?v=5264"></script>
 <script src="/prime-project-studio.js?v=5264"></script>
 <script>
@@ -6326,7 +6368,7 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
     showError('PRIME EMERGENCY STOP: audio e player arrestati.');
     return { ok:true, message:'Arresto di emergenza completato.' };
   }
-  const PRIME_MODULE_ICON_VERSION='5.26.4';
+  const PRIME_MODULE_ICON_VERSION='5.27.0';
   function primeModuleVisual(module){
     const id=String(module?.id||'module').replace(/[^a-z0-9-]/gi,'');
     return '/assets/prime/icons/modules/'+encodeURIComponent(id)+'.svg?v='+PRIME_MODULE_ICON_VERSION;

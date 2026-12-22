@@ -190,8 +190,8 @@ class IntegrationContractTests(unittest.TestCase):
         self.assertNotIn('edge-tts', launcher)
         self.assertFalse((self.root / 'requirements-voice.txt').exists())
 
-    def test_server_build_id_is_5268(self):
-        self.assertEqual(server.BUILD_ID, '5.26.8-LOCAL-DESKTOP-AGENT')
+    def test_server_build_id_is_5270(self):
+        self.assertEqual(server.BUILD_ID, '5.27.0-FOGLABS-LAB-CONTROL-SYSTEM')
 
     def test_push_to_talk_keeps_interim_text_and_sends_to_ai(self):
         self.assertIn("captureInterim=text", self.html)

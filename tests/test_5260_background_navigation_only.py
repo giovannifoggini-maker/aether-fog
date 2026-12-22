@@ -55,7 +55,7 @@ class BackgroundNavigationOnly5260Tests(unittest.TestCase):
 
     def test_entrypoints_and_service_worker_versions_match(self):
         self.assertEqual(self.html, self.public_html)
-        self.assertIn('5.26.8', (ROOT / 'sw.js').read_text(encoding='utf-8'))
+        self.assertIn('5.26.9', (ROOT / 'sw.js').read_text(encoding='utf-8'))
         self.assertEqual((ROOT / 'sw.js').read_text(encoding='utf-8'), (ROOT / 'public/sw.js').read_text(encoding='utf-8'))
 
 if __name__ == '__main__':

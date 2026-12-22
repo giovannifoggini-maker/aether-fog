@@ -24,9 +24,16 @@ from pathlib import Path
 from urllib.parse import urlencode, urlsplit
 from zoneinfo import ZoneInfo
 
+try:
+    from morsechat_bridge import _find_morsechat_window, _morse_send_cancel, transmit_morsechat_message
+except Exception:  # MorseChat remains optional; the rest of the agent must still start.
+    _find_morsechat_window = None
+    _morse_send_cancel = None
+    transmit_morsechat_message = None
+
 HOST = "127.0.0.1"
 PORT = 18765
-BUILD = "1.0.1"
+BUILD = "1.1.0"
 MAX_BODY = 64 * 1024
 APP_DATA = Path(os.environ.get("LOCALAPPDATA", str(Path.home() / ".local" / "share"))) / "FogLabs" / "JARVISDesktopAgent"
 TOKEN_FILE = APP_DATA / "agent-token.txt"
@@ -239,6 +246,26 @@ def execute_action(payload: dict) -> dict:
         return {"ok": True, "action": action, "message": f"Ho aperto {folder_id}."}
     if action in MEDIA_KEYS:
         return {"ok": True, "action": action, "message": _media_action(action)}
+    if action == "morsechat_status":
+        if os.name != "nt" or _find_morsechat_window is None:
+            return {"ok": True, "supported": False, "paired": True, "windowFound": False, "code": "windows_only", "message": "Il ponte MorseChat diretto è disponibile soltanto su Windows."}
+        hwnd, matched = _find_morsechat_window()
+        if hwnd is not None:
+            return {"ok": True, "supported": True, "paired": True, "windowFound": True, "code": "window_ready", "message": "Finestra MorseChat identificata. Pronta per la trasmissione confermata."}
+        if matched:
+            return {"ok": True, "supported": True, "paired": True, "windowFound": False, "code": "window_ambiguous", "message": "Sono presenti più finestre MorseChat: lasciane aperta una sola."}
+        return {"ok": True, "supported": True, "paired": True, "windowFound": False, "code": "window_not_found", "message": "Apri una sola finestra dedicata a MorseChat."}
+    if action == "morsechat_send":
+        if transmit_morsechat_message is None:
+            return {"ok": False, "code": "bridge_unavailable", "message": "Modulo MorseChat non disponibile in questa installazione."}
+        result = transmit_morsechat_message(payload.get("message", ""), payload.get("wpm", 12), payload.get("confirmed", False))
+        if not result.get("ok"):
+            raise RuntimeError(str(result.get("message") or result.get("code") or "Trasmissione MorseChat non riuscita."))
+        return {**result, "action": action}
+    if action == "morsechat_stop":
+        if _morse_send_cancel is not None:
+            _morse_send_cancel.set()
+        return {"ok": True, "action": action, "code": "cancel_requested", "message": "Interruzione MorseChat richiesta."}
     if action == "create_meet_draft":
         url = build_calendar_draft_url(payload)
         if not webbrowser.open(url, new=2, autoraise=True):
@@ -343,7 +370,7 @@ class AgentHandler(BaseHTTPRequestHandler):
                 "service": "JARVIS Desktop Agent",
                 "build": BUILD,
                 "platform": platform.platform(),
-                "actions": ["open_app", "open_url", "open_calendar", "open_meet", "create_meet_draft", "open_folder", *MEDIA_KEYS],
+                "actions": ["open_app", "open_url", "open_calendar", "open_meet", "create_meet_draft", "open_folder", "morsechat_status", "morsechat_send", "morsechat_stop", *MEDIA_KEYS],
                 "apps": sorted([*APP_COMMANDS, "settings"]),
                 "networkScope": "127.0.0.1 only",
             })
@@ -392,7 +419,7 @@ class AgentHandler(BaseHTTPRequestHandler):
 
 def main() -> None:
     if os.name != "nt":
-        print("JARVIS Desktop Agent 1.0 è destinato a Windows.")
+        print("JARVIS Desktop Agent 1.1.0 è destinato a Windows.")
     server = ThreadingHTTPServer((HOST, PORT), AgentHandler)
     server.daemon_threads = True
     print("=" * 64)

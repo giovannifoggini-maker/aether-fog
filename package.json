@@ -1,9 +1,9 @@
 {
   "name": "aether-jarvis-foglabs",
-  "version": "5.26.8",
+  "version": "5.27.0",
   "private": true,
   "type": "module",
-  "description": "JARVIS PRIME with lower-latency multi-object camera analysis, remote phone scanner pairing and multi-frame video recording analysis.",
+  "description": "JARVIS PRIME and FOG LAB laboratory control system with persistent local Desktop Agent, MorseChat bridge integration, project logs, experiments, inventory and equipment registry.",
   "scripts": {
     "check:python": "python -m py_compile server.py launcher.py stop.py morsechat_bridge.py desktop_agent.py",
     "test": "python -m unittest discover -s tests -v && node --test tests/*.test.mjs",

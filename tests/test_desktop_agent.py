@@ -168,6 +168,19 @@ class DesktopAgentHttpTests(unittest.TestCase):
         self.assertIn('id="desktopAgentMeetDraft"', html)
         self.assertIn("targetAddressSpace:'loopback'", html)
 
+    def test_browser_remembers_and_auto_restores_desktop_agent_pairing(self):
+        from pathlib import Path
+        root = Path(__file__).resolve().parents[1]
+        html = (root / "public/index.html").read_text(encoding="utf-8")
+        self.assertIn("jarvis.desktopAgent.token.v1", html)
+        self.assertIn("jarvis.desktopAgent.device.v1", html)
+        self.assertIn("localStorage.setItem(DESKTOP_AGENT_TOKEN_KEY,paired.token)", html)
+        self.assertIn("window.setTimeout(()=>{void desktopAgentRefresh({quiet:true});},350)", html)
+        self.assertIn("DISPOSITIVO RICORDATO · AGENTE NON RAGGIUNGIBILE", html)
+        self.assertIn("void desktopAgentRefresh();", html)
+        self.assertIn("localStorage.removeItem(DESKTOP_AGENT_DEVICE_KEY)", html)
+        self.assertEqual(html.count("localStorage.removeItem(DESKTOP_AGENT_TOKEN_KEY)"), 1)
+
 
 if __name__ == "__main__":
     unittest.main()

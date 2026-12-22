@@ -1,0 +1,34 @@
+JARVIS PRIME 5.27.0 — TEST REPORT
+=================================
+
+Modifiche:
+- FOG LAB Laboratory Control System.
+- MorseChat Bridge attraverso Desktop Agent per Pages + Windows locale.
+- Desktop Agent build 1.1.0.
+
+Controlli completati:
+- npm run check:python: PASS
+- npm run check:js: PASS
+- npm run check:pages: PASS (15 asset root/public sincronizzati)
+- npm test: PASS
+  - Python unittest: 349 test eseguiti, OK
+  - Node test: 61 test superati, 0 falliti
+
+Test specifici aggiunti:
+- registrazione FOG LAB nel catalogo PRIME e nel router workspace;
+- persistenza dei tipi progetto/esperimento/inventario/attrezzatura su workspace `knowledge`;
+- contratti statici di voce, backup JSON e CSV;
+- presenza delle azioni di diagnostica e importazione backup;
+- Desktop Agent 1.1.0 e allowlist MorseChat;
+- finestra MorseChat assente, presente e ambigua;
+- invio con conferma esplicita e interruzione tramite evento condiviso;
+- collegamento del pannello Pages alla facciata Desktop Agent.
+
+Limiti espliciti:
+- I test unitari simulano la ricerca della finestra Windows: non sono stati inviati tasti al PC reale.
+- Non è stato testato un messaggio MorseChat reale né la condivisione audio del browser.
+- Non sono stati verificati dispositivi fisici (ESP32, sensori, robot, strumenti di misura o stampante 3D).
+- Non è stato eseguito il deploy del pacchetto sul progetto Cloudflare dell'utente.
+- La suite preesistente verifica numerosi contratti, ma non equivale a un collaudo end-to-end di tutti i 152 moduli PRIME e di ogni servizio esterno.
+
+Risultato: controlli automatici superati; collaudo hardware, browser e servizi esterni da completare nell'ambiente effettivo.

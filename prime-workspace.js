@@ -28,7 +28,8 @@
     'memory-graph': ['FOG MEMORY GRAPH', 'Visualizzazione dei collegamenti lessicali tra memorie e documenti archiviati.'],
     'reasoning-lab': ['FOG REASONING LAB', 'Analisi strutturata con il provider AI selezionato.'],
     'writer-bot': ['FOG WRITER BOT', 'Assistente di scrittura per email, messaggi, relazioni, post e revisioni. Salva le bozze nel workspace PRIME.'],
-    'morsechat': ['FOG MORSECHAT BRIDGE', 'Ponte MorseChat per trasmissione Morse controllata e ricezione audio su Windows desktop.'],
+    'morsechat': ['FOG MORSECHAT BRIDGE', 'Ponte MorseChat via Desktop Agent associato: trasmissione Morse controllata e ricezione audio condiviso.'],
+    'fog-lab': ['FOG LAB', 'Centro operativo FogLabs: progetti, esperimenti, inventario, attrezzature e accesso rapido agli strumenti tecnici.'],
     'agent-factory': ['FOG AGENT FACTORY', 'Catalogo privato di profili e istruzioni per agenti specializzati.'],
     'personal-manager': ['FOG PERSONAL MANAGER', 'Attività, priorità e scadenze personali salvate in D1.'],
     'universal-search': ['FOG UNIVERSAL SEARCH', 'Ricerca trasversale nel workspace PRIME proprietario.'],
@@ -583,13 +584,19 @@
         if (!consent.checked) throw new Error('Conferma prima la stanza e la finestra MorseChat.');
         if (!message.value.trim()) throw new Error('Scrivi prima un messaggio.');
         status.textContent = 'Trasmissione avviata. Non spostare il focus dalla finestra MorseChat.';
-        const response = await fetch('/api/morsechat/send', { method:'POST', credentials:'same-origin', cache:'no-store', headers:{'Content-Type':'application/json','Accept':'application/json'}, body:JSON.stringify({ message:message.value, wpm:Number(speed.value), confirmed:true }) });
-        const data = await response.json().catch(()=>({}));
-        if (!response.ok || !data.ok) throw new Error(data.message || data.error || ('MorseChat HTTP ' + response.status));
+        let data;
+        if (window.JarvisDesktopAgent?.isPaired?.()) {
+          data = await window.JarvisDesktopAgent.morsechatSend({ message:message.value, wpm:Number(speed.value), confirmed:true });
+        } else {
+          const response = await fetch('/api/morsechat/send', { method:'POST', credentials:'same-origin', cache:'no-store', headers:{'Content-Type':'application/json','Accept':'application/json'}, body:JSON.stringify({ message:message.value, wpm:Number(speed.value), confirmed:true }) });
+          data = await response.json().catch(()=>({}));
+          if (!response.ok || !data.ok) throw new Error(data.message || data.error || ('MorseChat HTTP ' + response.status) + '. Associa il Desktop Agent in STRUMENTI → FOG DESKTOP PILOT.');
+        }
+        if (!data.ok) throw new Error(data.message || data.error || 'Trasmissione MorseChat non riuscita.');
         status.textContent = 'Invio completato · ' + data.symbols + ' impulsi · ' + data.wpm + ' WPM.';
         notice('Messaggio MorseChat trasmesso.');
       }),
-      button('INTERROMPI INVIO', async () => { const response=await fetch('/api/morsechat/stop',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({cancel:true})});const data=await response.json().catch(()=>({}));if(!response.ok||!data.ok)throw new Error(data.error||'Interruzione non riuscita.');status.textContent='Interruzione richiesta.'; })
+      button('INTERROMPI INVIO', async () => { let data; if(window.JarvisDesktopAgent?.isPaired?.()){data=await window.JarvisDesktopAgent.morsechatStop();}else{const response=await fetch('/api/morsechat/stop',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({cancel:true})});data=await response.json().catch(()=>({}));if(!response.ok||!data.ok)throw new Error(data.error||'Interruzione non riuscita.');}if(!data.ok)throw new Error(data.error||'Interruzione non riuscita.');status.textContent='Interruzione richiesta.'; })
     );
     sendBox.append(sendActions);
 
@@ -645,16 +652,27 @@
       button('TRASFERISCI TESTO AL COMPOSITORE', () => { if(!decoded.value.trim())throw new Error('Non c’è ancora testo decodificato.');message.value=decoded.value.trim();updatePreview();notice('Testo trasferito al compositore MorseChat.'); })
     );
     receiveBox.append(rxActions);
-    const caveat=el('p',{class:'prime-tool-note'},'Il ponte MorseChat diretto è disponibile soltanto nella versione desktop Windows avviata con AVVIA-JARVIS.bat. La ricezione audio usa la condivisione esplicita di una scheda/finestra: scegli MorseChat e abilita la condivisione audio. Su Pages in cloud il trasmettitore locale non è disponibile.');
+    const caveat=el('p',{class:'prime-tool-note'},'La trasmissione diretta funziona anche da JARVIS su Cloudflare Pages tramite il Desktop Agent Windows già associato in STRUMENTI → FOG DESKTOP PILOT. Apri una sola finestra MorseChat e conferma l’invio: il bridge invia soltanto sequenze Space alla finestra identificata; interrompe la trasmissione se perde il focus. La ricezione audio richiede la condivisione esplicita della scheda e dell’audio.');
     body.append(caveat);
     const checkBridge = async () => {
       try {
-        const response=await fetch('/api/morsechat/status',{credentials:'same-origin',cache:'no-store'});
-        const data=await response.json().catch(()=>({}));
-        if(!response.ok)throw new Error(data.message||'Il servizio locale non è disponibile.');
-        status.textContent=data.message||(!data.supported?'Ponte diretto disponibile solo su Windows desktop.':data.windowFound?'Finestra MorseChat pronta.':'Apri una sola finestra MorseChat.');
+        let data;
+        if (window.JarvisDesktopAgent?.morsechatStatus) {
+          try { data=await window.JarvisDesktopAgent.morsechatStatus(); }
+          catch(agentError) {
+            // Legacy local server remains a fallback for installations not yet updated.
+            const response=await fetch('/api/morsechat/status',{credentials:'same-origin',cache:'no-store'});
+            data=await response.json().catch(()=>({}));
+            if(!response.ok)throw new Error(agentError.message||data.message||'Il Desktop Agent MorseChat non è raggiungibile.');
+          }
+        } else {
+          const response=await fetch('/api/morsechat/status',{credentials:'same-origin',cache:'no-store'});
+          data=await response.json().catch(()=>({}));
+          if(!response.ok)throw new Error(data.message||'Il servizio locale non è disponibile.');
+        }
+        status.textContent=data.message||(data.paired===false?'Associa il Desktop Agent in STRUMENTI → FOG DESKTOP PILOT.':!data.supported?'Ponte diretto disponibile solo su Windows desktop.':data.windowFound?'Finestra MorseChat pronta.':'Apri una sola finestra MorseChat.');
         return data;
-      } catch(error) { status.textContent='Ponte desktop non collegato. Avvia la versione Windows di AETHER per inviare tasti a MorseChat. ('+String(error.message||error).slice(0,100)+')'; return null; }
+      } catch(error) { status.textContent='Ponte desktop non collegato. Avvia AVVIA-AGENTE-DESKTOP.bat e verifica l’associazione in FOG DESKTOP PILOT. ('+String(error.message||error).slice(0,140)+')'; return null; }
     };
     state.morsechat={dispose:()=>{void stopRx();}};
     await checkBridge();
@@ -1292,6 +1310,141 @@
     for (const [name, value] of tiles) panel.append(el('article', { class: 'prime-workspace-item' }, name + ' · ' + value));
     panel.append(button('APRI FOG MEMORY', () => open('memory')), button('APRI AGENT ORCHESTRATOR', () => open('agent-orchestrator')), button('APRI WATCH', () => open('watch')));
   }
+  const FOG_LAB_LOCAL_KEY = 'foglabs.fogLab.records.v1';
+  const FOG_LAB_TYPES = { project:'PROGETTO', experiment:'ESPERIMENTO', inventory:'COMPONENTE', equipment:'ATTREZZATURA' };
+  function readFogLabLocal(){try{const data=JSON.parse(localStorage.getItem(FOG_LAB_LOCAL_KEY)||'[]');return Array.isArray(data)?data:[];}catch{return [];}}
+  function writeFogLabLocal(items){try{localStorage.setItem(FOG_LAB_LOCAL_KEY,JSON.stringify(items.slice(-300)));return true;}catch{return false;}}
+  function fogLabRecordFromItem(item){const meta=item?.meta||{};if(!meta.labType||!FOG_LAB_TYPES[meta.labType])return null;return {id:String(item.id),kind:'knowledge',title:String(item.title||'').replace(/^\[FOG LAB\]\s*/,'').slice(0,180),content:String(item.content||''),meta,updatedAt:item.updatedAt||item.createdAt||new Date().toISOString(),storage:'D1'};}
+  async function renderFogLab(body){
+    const hero=box(body,'FOGLABS LABORATORY CONTROL SYSTEM');
+    hero.append(el('p',{class:'prime-tool-note'},'Un unico registro operativo per progetti, esperimenti, componenti e attrezzature. I record vengono salvati in PRIME D1 quando disponibile; in caso contrario restano nel browser di questo dispositivo. I dati locali non si sincronizzano automaticamente tra browser.'));
+    const diagnostics=box(body,'DIAGNOSTICA CONNESSIONI E MODULI');
+    diagnostics.append(el('p',{class:'prime-tool-note'},'Controllo non distruttivo di sessione PRIME, servizi cloud, archivio e Desktop Agent. Non invia messaggi, non modifica dispositivi e non esegue test hardware.'));
+    const diagnosticResults=el('div',{class:'prime-workspace-list','aria-live':'polite'},'Diagnostica non ancora eseguita.');diagnostics.append(diagnosticResults);
+    async function runFogLabDiagnostics(){
+      diagnosticResults.replaceChildren(el('p',{class:'prime-tool-note'},'Verifica in corso…'));
+      const addResult=(label,state,detail)=>{const row=el('article',{class:'prime-workspace-item'});row.append(el('b',{},label+' · '+state),el('p',{},detail));diagnosticResults.append(row);};
+      try{
+        const health=await ownerFetch('/api/owner/health');
+        for(const item of health.checks||[])addResult(item.label,String(item.state||'unknown').toUpperCase(),item.detail||'');
+      }catch(error){addResult('Cloudflare / sessione PRIME','ERRORE',String(error.message||error));}
+      try{
+        const desktop=await window.JarvisDesktopAgent?.morsechatStatus?.();
+        if(!desktop){addResult('Desktop Agent','NON DISPONIBILE','Facciata locale non caricata: aggiorna la pagina e verifica la versione pubblicata.');}
+        else if(desktop.paired===false){addResult('Desktop Agent','RAGGIUNGIBILE · DA ASSOCIARE',desktop.message||'Il servizio locale risponde ma questo browser non ha un token di associazione.');}
+        else if(desktop.supported===false){addResult('Desktop Agent','LIMITATO',desktop.message||'Bridge MorseChat non supportato su questo sistema.');}
+        else {addResult('Desktop Agent','COLLEGATO','Build '+String(desktop.build||'1.1.0')+' · dispositivo già associato.');addResult('MorseChat window',desktop.windowFound?'PRONTA':'DA APRIRE',desktop.message||'Apri una sola finestra MorseChat dedicata.');}
+      }catch(error){addResult('Desktop Agent / MorseChat','NON RAGGIUNGIBILE',String(error.message||error));}
+      addResult('Hardware laboratorio','NON TESTATO','Per verificare sensori, ESP32, robot o strumenti di misura serve un test specifico con il dispositivo collegato.');
+    }
+    diagnostics.append(button('ESEGUI DIAGNOSTICA',runFogLabDiagnostics,'subbtn primary'));
+    const statGrid=el('div',{class:'prime-workspace-grid'});body.append(statGrid);
+    const quick=box(body,'STRUMENTI DEL LABORATORIO');
+    const quickActions=el('div',{class:'prime-workspace-actions'});
+    quickActions.append(
+      button('CAD / MODELLAZIONE',()=>open('cad-lab'),'subbtn primary'),
+      button('CIRCUITI ELETTRONICI',()=>open('circuits')),
+      button('DATA LAB',()=>open('data-lab')),
+      button('VISUALIZZATORE 3D',()=>window.aetherOpenPrimeModule?.('three-d')),
+      button('DISPOSITIVI ESP32',()=>window.aetherOpenPrimeModule?.('control-room')),
+      button('MORSECHAT BRIDGE',()=>open('morsechat')),
+      button('DESKTOP PILOT',()=>{document.getElementById('toolsBtn')?.click();document.getElementById('desktopAgentSection')?.scrollIntoView({behavior:'smooth',block:'start'});})
+    );quick.append(quickActions);
+    const formGrid=el('div',{class:'prime-workspace-grid'});body.append(formGrid);
+    let records=[], storageMode='LOCAL BROWSER';
+    async function refreshRecords(){
+      const local=readFogLabLocal();let remote=[];
+      try{remote=(await list('knowledge')).map(fogLabRecordFromItem).filter(Boolean);storageMode='PRIME D1 + LOCALE';}
+      catch{storageMode='SOLO BROWSER (D1 non disponibile)';}
+      const merged=new Map();for(const item of local)if(item?.id)merged.set(String(item.id),{...item,storage:'LOCAL'});for(const item of remote)if(item?.id)merged.set(String(item.id),{...item,storage:'D1'});
+      records=[...merged.values()].sort((a,b)=>String(b.updatedAt||'').localeCompare(String(a.updatedAt||'')));
+      drawStats();drawRecent();
+    }
+    function drawStats(){
+      statGrid.replaceChildren();
+      const counts=Object.keys(FOG_LAB_TYPES).map(type=>[FOG_LAB_TYPES[type],records.filter(r=>r.meta?.labType===type).length]);
+      for(const [label,value] of counts){const tile=el('article',{class:'prime-workspace-item'});tile.append(el('b',{},label),el('p',{},String(value)+' REGISTRATI'));statGrid.append(tile);}
+      const sync=el('article',{class:'prime-workspace-item'});sync.append(el('b',{},'ARCHIVIO'),el('p',{},storageMode));statGrid.append(sync);
+    }
+    function drawRecent(){
+      const host=document.getElementById('fogLabRecent');if(!host)return;host.replaceChildren();
+      if(!records.length){host.append(el('p',{class:'prime-tool-note'},'Nessun elemento registrato. Crea il primo progetto, esperimento o elemento di inventario.'));return;}
+      for(const record of records.slice(0,16)){
+        const row=el('article',{class:'prime-workspace-item'});const type=FOG_LAB_TYPES[record.meta?.labType]||'RECORD';
+        row.append(el('b',{},type+' · '+record.title),el('p',{},String(record.content||'').slice(0,900)));
+        const meta=el('p',{class:'prime-tool-note'},(record.storage||'LOCAL')+' · '+new Date(record.updatedAt||Date.now()).toLocaleString('it-IT'));row.append(meta);
+        row.append(button('ELIMINA',async()=>{if(!confirm('Eliminare questo elemento dal registro FOG LAB?'))return;await deleteRecord(record);await refreshRecords();notice('Elemento eliminato.');}));host.append(row);
+      }
+    }
+    async function persistRecord(type,title,content,meta={}){
+      const id='foglab-'+(crypto.randomUUID?.()||Date.now().toString(36)+'-'+Math.random().toString(36).slice(2));
+      const now=new Date().toISOString();const item={id,kind:'knowledge',title:'[FOG LAB] '+FOG_LAB_TYPES[type]+' · '+title,content,meta:{...meta,labType:type,labVersion:1},createdAt:now,updatedAt:now};
+      try{const saved=await save(item);const record=fogLabRecordFromItem(saved);records=[record,...records.filter(r=>r.id!==id)];storageMode='PRIME D1 + LOCALE';notice('Salvato nell’archivio PRIME D1.');}
+      catch(error){const local=readFogLabLocal();local.push({...item,title:title,storage:'LOCAL',createdAt:now,updatedAt:now});if(!writeFogLabLocal(local))throw new Error('Archivio D1 non disponibile e memoria browser piena: esporta i dati o libera spazio.');records=[{...item,title,storage:'LOCAL',updatedAt:now},...records.filter(r=>r.id!==id)];storageMode='SOLO BROWSER (D1 non disponibile)';notice('Salvato localmente. D1 non disponibile: '+String(error.message||error).slice(0,120),true);}
+      drawStats();drawRecent();
+    }
+    async function deleteRecord(record){
+      if(record.storage==='D1'){try{await remove(record.id);}catch(error){throw new Error('Eliminazione D1 non riuscita: '+error.message);}}
+      writeFogLabLocal(readFogLabLocal().filter(item=>String(item.id)!==String(record.id)));
+      records=records.filter(item=>item.id!==record.id);
+    }
+    const project=box(formGrid,'NUOVO PROGETTO');
+    const projectName=addField(project,'NOME PROGETTO',nodeInput('Es. FogLabs OS',''));
+    const projectArea=el('select',{class:'prime-workspace-input'});for(const value of ['Elettronica','Robotica','Software / AI','CAD / Stampa 3D','Automazione','Ricerca / Prototipazione'])projectArea.append(el('option',{value},value));addField(project,'AREA',projectArea);
+    const projectState=el('select',{class:'prime-workspace-input'});for(const [v,t] of [['idea','IDEA'],['active','IN SVILUPPO'],['paused','IN PAUSA'],['completed','COMPLETATO']])projectState.append(el('option',{value:v},t));addField(project,'STATO',projectState);
+    const projectGoal=addField(project,'OBIETTIVO / DESCRIZIONE',nodeArea('Risultato atteso, requisiti e note…'));
+    project.append(button('REGISTRA PROGETTO',async()=>{const title=projectName.value.trim();if(title.length<3)throw new Error('Inserisci un nome progetto di almeno 3 caratteri.');await persistRecord('project',title,projectGoal.value.trim()||'Progetto creato nel laboratorio FogLabs.',{area:projectArea.value,state:projectState.value,tags:[]});projectName.value='';projectGoal.value='';}));
+
+    const experiment=box(formGrid,'NUOVO ESPERIMENTO / TEST');
+    const experimentName=addField(experiment,'NOME TEST',nodeInput('Es. Test sensore temperatura',''));
+    const experimentProject=el('select',{class:'prime-workspace-input'});experimentProject.append(el('option',{value:''},'Nessun progetto collegato'));addField(experiment,'PROGETTO COLLEGATO',experimentProject);
+    const hypothesis=addField(experiment,'IPOTESI',nodeArea('Cosa vuoi verificare?'));
+    const procedure=addField(experiment,'PROCEDURA / CONDIZIONI',nodeArea('Strumenti, parametri e metodo…'));
+    const outcome=addField(experiment,'RISULTATO / OSSERVAZIONI',nodeArea('Lascia vuoto se il test è ancora da eseguire…'));
+    experiment.append(button('REGISTRA ESPERIMENTO',async()=>{const title=experimentName.value.trim();if(title.length<3)throw new Error('Inserisci il nome del test.');const details=['IPOTESI: '+hypothesis.value.trim(),'PROCEDURA: '+procedure.value.trim(),'RISULTATO: '+(outcome.value.trim()||'Da eseguire')].join('\n\n');await persistRecord('experiment',title,details,{projectId:experimentProject.value,projectName:records.find(r=>r.id===experimentProject.value)?.title||'',state:outcome.value.trim()?'recorded':'planned'});experimentName.value='';hypothesis.value='';procedure.value='';outcome.value='';}));
+
+    const inventory=box(formGrid,'INVENTARIO COMPONENTI');
+    const componentName=addField(inventory,'COMPONENTE',nodeInput('Es. Resistenza 220 Ω',''));
+    const componentCategory=el('select',{class:'prime-workspace-input'});for(const v of ['Resistore','Condensatore','Semiconduttore','Sensore','Modulo','Cavo / Connettore','Meccanica','Altro'])componentCategory.append(el('option',{value:v},v));addField(inventory,'CATEGORIA',componentCategory);
+    const componentQty=addField(inventory,'QUANTITÀ',nodeInput('0','1','number'));componentQty.min='0';componentQty.step='1';
+    const componentUnit=addField(inventory,'UNITÀ',nodeInput('pezzi','pezzi'));
+    const componentLocation=addField(inventory,'POSIZIONE',nodeInput('Es. Cassetto A3',''));
+    const componentNotes=addField(inventory,'NOTE / VALORI',nodeArea('Valore, tolleranza, codice o note…'));
+    inventory.append(button('AGGIUNGI INVENTARIO',async()=>{const title=componentName.value.trim();const qty=Number(componentQty.value);if(title.length<2)throw new Error('Inserisci il nome del componente.');if(!Number.isFinite(qty)||qty<0||qty>1000000)throw new Error('Quantità non valida.');await persistRecord('inventory',title,`Quantità: ${qty} ${componentUnit.value.trim()||'pezzi'}\nPosizione: ${componentLocation.value.trim()||'Non indicata'}\nNote: ${componentNotes.value.trim()}`,{category:componentCategory.value,quantity:qty,unit:componentUnit.value.trim()||'pezzi',location:componentLocation.value.trim()});componentName.value='';componentQty.value='1';componentLocation.value='';componentNotes.value='';}));
+
+    const equipment=box(formGrid,'REGISTRO ATTREZZATURE');
+    const equipmentName=addField(equipment,'STRUMENTO / DISPOSITIVO',nodeInput('Es. Multimetro digitale',''));
+    const equipmentType=el('select',{class:'prime-workspace-input'});for(const v of ['Misura','Saldatura','Alimentazione','Robotica','Stampa 3D','Computer / Rete','Altro'])equipmentType.append(el('option',{value:v},v));addField(equipment,'TIPO',equipmentType);
+    const equipmentLocation=addField(equipment,'POSIZIONE',nodeInput('Banco 1 / Armadio B',''));
+    const equipmentCondition=el('select',{class:'prime-workspace-input'});for(const [v,t] of [['available','Disponibile'],['in-use','In uso'],['maintenance','Da verificare'],['out-of-service','Fuori servizio']])equipmentCondition.append(el('option',{value:v},t));addField(equipment,'STATO',equipmentCondition);
+    const equipmentNotes=addField(equipment,'NOTE / CONTROLLO',nodeArea('Modello, matricola interna non sensibile, manutenzione o note…'));
+    equipment.append(button('REGISTRA ATTREZZATURA',async()=>{const title=equipmentName.value.trim();if(title.length<2)throw new Error('Inserisci il nome dello strumento.');await persistRecord('equipment',title,equipmentNotes.value.trim()||'Attrezzatura registrata.',{category:equipmentType.value,location:equipmentLocation.value.trim(),condition:equipmentCondition.value});equipmentName.value='';equipmentLocation.value='';equipmentNotes.value='';}));
+
+    const recent=box(body,'REGISTRO ATTIVITÀ / ELEMENTI RECENTI');recent.id='fogLabRecent';
+    const exportBox=box(body,'BACKUP LABORATORIO');
+    exportBox.append(el('p',{class:'prime-tool-note'},'Esporta i record FOG LAB in JSON per avere una copia trasferibile. Il file non contiene credenziali API o password.'));
+    exportBox.append(button('ESPORTA BACKUP JSON',()=>{if(!records.length)throw new Error('Non ci sono record da esportare.');downloadText('FOGLABS-LAB-BACKUP-'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify({format:'foglabs-lab-v1',exportedAt:new Date().toISOString(),records},null,2),'application/json');}));
+    exportBox.append(button('ESPORTA INVENTARIO CSV',()=>{const items=records.filter(r=>r.meta?.labType==='inventory');if(!items.length)throw new Error('Inventario vuoto.');const quoteCsv=v=>'"'+String(v??'').replace(/"/g,'""')+'"';const rows=[['Componente','Categoria','Quantita','Unita','Posizione','Note'],...items.map(r=>[r.title,r.meta.category,r.meta.quantity,r.meta.unit,r.meta.location,r.content])];downloadText('FOGLABS-INVENTARIO.csv',rows.map(row=>row.map(quoteCsv).join(';')).join('\r\n'),'text/csv');}));
+    const importInput=el('input',{type:'file',accept:'application/json,.json',class:'prime-workspace-input'});importInput.hidden=true;exportBox.append(importInput);
+    exportBox.append(button('IMPORTA BACKUP JSON',()=>importInput.click()));
+    importInput.addEventListener('change',async()=>{
+      const file=importInput.files?.[0];if(!file)return;
+      try{
+        if(file.size>2_000_000)throw new Error('Backup troppo grande (massimo 2 MB).');
+        const parsed=JSON.parse(await file.text());const incoming=Array.isArray(parsed.records)?parsed.records:[];
+        const valid=incoming.filter(item=>item&&item.meta&&FOG_LAB_TYPES[item.meta.labType]&&String(item.title||'').trim()&&String(item.id||'').length>=8).slice(0,100);
+        if(!valid.length)throw new Error('Il file non contiene record FOG LAB validi.');
+        const normalized=valid.map(item=>({id:String(item.id),kind:'knowledge',title:String(item.title).replace(/^\[FOG LAB\]\s*/,'').slice(0,180),content:String(item.content||'').slice(0,80000),meta:item.meta,createdAt:item.createdAt||new Date().toISOString()}));
+        try{for(let offset=0;offset<normalized.length;offset+=8){await ownerFetch('/api/owner/workspace',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'import',items:normalized.slice(offset,offset+8)})});}notice('Importati '+normalized.length+' record nel PRIME D1.');}
+        catch(error){const local=readFogLabLocal();if(!writeFogLabLocal([...local,...normalized.map(item=>({...item,storage:'LOCAL',updatedAt:new Date().toISOString()}))]))throw new Error('D1 non disponibile e memoria browser piena: '+String(error.message||error));notice('Importati '+normalized.length+' record nel browser; alcuni potrebbero essere già stati copiati in D1: '+String(error.message||error).slice(0,100),true);}
+        await refreshRecords();
+      }catch(error){notice('Importazione non riuscita: '+String(error.message||error),true);}
+      finally{importInput.value='';}
+    });
+    await refreshRecords();
+    const projects=records.filter(r=>r.meta?.labType==='project');experimentProject.replaceChildren(el('option',{value:''},'Nessun progetto collegato'));for(const item of projects)experimentProject.append(el('option',{value:item.id},item.title));
+  }
+
   async function executeAutomation(item) {
     if (!item || item.meta?.enabled === false) throw new Error('Automazione disattivata.');
     const target = MODULE_ACTIONS[item.meta?.action]; if (!target) throw new Error('Azione non autorizzata.');
@@ -1331,6 +1484,7 @@
       else if (id === 'network') await renderNetwork(body);
       else if (id === 'watch') await renderWatch(body);
       else if (id === 'fog-os') await renderOS(body);
+      else if (id === 'fog-lab') await renderFogLab(body);
       else if (id === 'universal-search') await renderUniversalSearch(body);
       else if (id === 'activity-stream') await renderActivityStream(body);
       else if (id === 'trust-layer') await renderTrustLayer(body);
@@ -1411,9 +1565,9 @@
       'fog personal manager':'personal-manager','personal manager':'personal-manager','fog calendar intelligence':'fog-calendar-intelligence','calendar intelligence':'fog-calendar-intelligence',
       'fog mail assistant':'comms','mail assistant':'comms','fog report engine':'comms','report engine':'comms',
       'fog translator live':'translation','translator live':'translation','fog workflow replay':'automation','workflow replay':'automation',
-      'fog holo display':'fog-holo-display','holo display':'fog-holo-display','fog command wall':'fog-os','command wall':'fog-os',
+      'fog holo display':'fog-holo-display','holo display':'fog-holo-display','fog command wall':'fog-os','command wall':'fog-os','fog lab':'fog-lab','laboratorio foglabs':'fog-lab','laboratorio':'fog-lab',
       'fog smart environment':'control-room','smart environment':'control-room','fog prime emergency':'prime-emergency',
-      'fog universal search':'universal-search','universal search':'universal-search','fog activity stream':'activity-stream','activity stream':'activity-stream',
+      'fog lab':'fog-lab','laboratorio foglabs':'fog-lab','fog universal search':'universal-search','universal search':'universal-search','fog activity stream':'activity-stream','activity stream':'activity-stream',
       'fog trust layer':'trust-layer','trust layer':'trust-layer','fog global radar':'radar','global radar':'radar','fog radar':'radar','radar':'radar','fog voice memory':'memory','voice memory':'memory','fog visual desktop':'fog-visual-desktop','visual desktop':'fog-visual-desktop'
     };
     // Derive spoken aliases from every professional tool loaded in the catalogue.
