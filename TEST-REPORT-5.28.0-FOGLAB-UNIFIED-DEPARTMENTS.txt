@@ -1,0 +1,16 @@
+JARVIS PRIME 5.28.0 — TEST REPORT
+=================================
+
+Python unittest: 421 passed, 0 failed.
+Node tests:      74 passed, 0 failed.
+Total:           495 passed, 0 failed.
+
+Additional checks:
+- npm run check:python  PASS
+- npm run check:js      PASS
+- npm run check:pages   PASS
+- Root/public workspace files synchronized.
+- ZIP integrity checked separately at packaging.
+
+Scope note:
+Automated tests validate source contracts, routing, module registration and asset consistency. They do not prove successful connection to the user's physical ESP32/T-Embed, camera, serial port, KiCad installation, AI provider account or remote worker availability. Those require an on-device test after deployment.

@@ -40,8 +40,8 @@ class AetherVoiceIdentity5278Tests(unittest.TestCase):
     def test_release_metadata_and_public_assets_are_synchronized(self):
         package = json.loads((ROOT / "package.json").read_text(encoding="utf-8"))
         manifest = json.loads((ROOT / "manifest.webmanifest").read_text(encoding="utf-8"))
-        self.assertEqual(package["version"], "5.27.9")
-        self.assertEqual(manifest["version"], "5.27.9")
+        self.assertEqual(package["version"], "5.28.0")
+        self.assertEqual(manifest["version"], "5.28.0")
         for name in ("index.html", "sw.js", "manifest.webmanifest"):
             self.assertEqual((ROOT / name).read_bytes(), (ROOT / "public" / name).read_bytes())
 

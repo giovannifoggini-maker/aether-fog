@@ -4,7 +4,7 @@
   const AI_PROFILES_KEY = 'aether.cloud.ai.profiles.v2';
   const AI_ACTIVE_KEY = 'aether.cloud.ai.active.v2';
   const $ = (id) => document.getElementById(id);
-  const state = { surface: 'prime', active: '', items: [], panel: null, working: false, pendingRadarQuery: '', pendingMemoryQuery: '', pendingKnowledgeQuery: '', pendingDesignTitle: '', pendingUniversalQuery: '', pendingResearchQuery: '', pendingMicroProject: null, pendingMicroGenerate: '', lastResearchReport: null, automationCache: [], automationCacheUntil: 0, scanner: null, qr: null, imageLab: null, pdfLab: null, converter: null, morsechat: null, exploded: null, microLab: null };
+  const state = { surface: 'prime', active: '', items: [], panel: null, working: false, pendingRadarQuery: '', pendingMemoryQuery: '', pendingKnowledgeQuery: '', pendingDesignTitle: '', pendingUniversalQuery: '', pendingResearchQuery: '', pendingResearchMode: '', pendingMicroProject: null, pendingMicroGenerate: '', lastResearchReport: null, automationCache: [], automationCacheUntil: 0, scanner: null, qr: null, imageLab: null, pdfLab: null, converter: null, morsechat: null, exploded: null, microLab: null };
   const MODULES = {
     'agent-orchestrator': ['AGENT ORCHESTRATOR', 'Pianifica attività in passi verificabili. Le azioni esterne richiedono un modulo autorizzato.'],
     'cad-lab': ['FOG CAD LAB', 'Modellazione parametrica di solidi, trasformazioni, salvataggio D1 ed esportazione STL/GLB.'],
@@ -33,6 +33,17 @@
     'foglab-xray': ['FOG XRAY · AI EXPLODED VIEW', 'Analisi visuale assistita da IA e vista esplosa 3D schematica con scala di riferimento, quote derivate e confidenza esplicita.'],
     'fog-micro-lab': ['FOG MICRO LAB', 'Ambiente firmware per microcontrollori: progetti multi-file, sketch Arduino, C/C++, ESP-IDF, controllo statico ed esportazione.'],
     'fog-research': ['FOG RESEARCH', 'Ricerca web documentata, fonti cliccabili, sintesi assistita da AI e brainstorm basato sui risultati.'],
+    'fog-core': ['AETHER CORE', 'Centro di controllo: diagnostica reale, stato servizi, risorse browser, attività recenti e recupero guidato.'],
+    'fog-vision': ['FOG VISION', 'Centro visuale: fotocamera laboratorio, video remoto, scanner, QR, immagini e ricostruzioni XRAY.'],
+    'fog-robotics': ['FOG ROBOTICS', 'Centro dispositivi: Micro Lab, schede ESP32/T-Embed, circuiti, CAD, firmware e monitor seriale.'],
+    'fog-automation': ['FOG AUTOMATION', 'Automazioni vocali basate sulle azioni effettivamente autorizzate e disponibili nei moduli FogLabs.'],
+    'fog-web-scan': ['FOG WEB SCAN', 'Ricerca mirata di pagine web e raccolta di link cliccabili con estratti delle fonti.'],
+    'fog-fact-check': ['FOG FACT CHECK', 'Verifica affermazioni confrontandole con fonti web, distinguendo conferme, smentite e informazioni non risolte.'],
+    'fog-trend': ['FOG TREND', 'Esplorazione di tendenze e argomenti emergenti con fonti e limiti temporali espliciti.'],
+    'fog-link-map': ['FOG LINK MAP', 'Mappa dei collegamenti tra fonti della ricerca corrente o dell’ultimo rapporto archiviato.'],
+    'fog-doc-ai': ['FOG DOCUMENT AI', 'Analisi di documenti locali TXT, Markdown, CSV, JSON e PDF con sintesi assistita e archivio.'],
+    'fog-compare': ['FOG COMPARE', 'Confronto documentato di due tecnologie, prodotti, aziende o progetti usando fonti recuperate sul web.'],
+    'fog-knowledge': ['FOG KNOWLEDGE', 'Biblioteca trasversale di rapporti, documenti, schemi, misurazioni e progetti salvati in FogLabs.'],
     'agent-factory': ['FOG AGENT FACTORY', 'Catalogo privato di profili e istruzioni per agenti specializzati.'],
     'personal-manager': ['FOG PERSONAL MANAGER', 'Attività, priorità e scadenze personali salvate in D1.'],
     'universal-search': ['FOG UNIVERSAL SEARCH', 'Ricerca trasversale nel workspace PRIME proprietario.'],
@@ -44,12 +55,15 @@
     open_prime: 'Apri JARVIS PRIME', open_memory: 'Apri FOG MEMORY', open_radar: 'Apri FOG RADAR',
     open_design: 'Apri FOG DESIGN', open_cad: 'Apri FOG CAD LAB', open_data: 'Apri FOG DATA LAB', open_circuits: 'Apri FOG CIRCUITS LAB', open_scanner: 'Apri FOG SCAN LAB', open_qr: 'Apri FOG QR LAB', open_image: 'Apri FOG IMAGE LAB', open_pdf: 'Apri FOG PDF LAB', open_calc: 'Apri FOG CONVERTER', open_dev: 'Apri DEV LAB', open_3d: 'Apri FOG 3D ENGINE',
     open_ai: 'Apri AI CORE', open_comms: 'Apri COMMUNICATIONS', open_devices: 'Apri CONTROL ROOM',
+    open_fog_core: 'Apri AETHER CORE', open_fog_vision: 'Apri FOG VISION', open_fog_robotics: 'Apri FOG ROBOTICS', open_fog_automation: 'Apri FOG AUTOMATION', open_fog_research: 'Apri FOG RESEARCH',
+    open_fog_micro: 'Apri FOG MICRO LAB', open_fog_xray: 'Apri FOG XRAY',
+    open_fog_web_scan: 'Apri FOG WEB SCAN', open_fog_fact_check: 'Apri FOG FACT CHECK', open_fog_trend: 'Apri FOG TREND', open_fog_link_map: 'Apri FOG LINK MAP', open_fog_doc_ai: 'Apri FOG DOCUMENT AI', open_fog_compare: 'Apri FOG COMPARE', open_fog_knowledge: 'Apri FOG KNOWLEDGE',
     check_status: 'Controlla stato sistema'
   };
   const MODULE_ACTIONS = {
     open_prime: 'mission-control', open_memory: 'memory', open_radar: 'radar', open_design: 'design', open_cad: 'cad-lab', open_data: 'data-lab', open_circuits: 'circuits', open_scanner: 'scanner', open_qr: 'qr-lab', open_image: 'image-lab', open_pdf: 'pdf-lab', open_calc: 'calc-lab',
     open_dev: 'development', open_3d: 'three-d', open_ai: 'ai-core', open_comms: 'comms',
-    open_devices: 'control-room', check_status: 'watch'
+    open_devices: 'control-room', open_fog_core: 'fog-core', open_fog_vision: 'fog-vision', open_fog_robotics: 'fog-robotics', open_fog_automation: 'fog-automation', open_fog_research: 'fog-research', open_fog_micro: 'fog-micro-lab', open_fog_xray: 'foglab-xray', open_fog_web_scan: 'fog-web-scan', open_fog_fact_check: 'fog-fact-check', open_fog_trend: 'fog-trend', open_fog_link_map: 'fog-link-map', open_fog_doc_ai: 'fog-doc-ai', open_fog_compare: 'fog-compare', open_fog_knowledge: 'fog-knowledge', check_status: 'watch'
   };
 
   function profile() { try { return JSON.parse(localStorage.getItem(PROFILE_KEY) || 'null'); } catch { return null; } }
@@ -203,6 +217,12 @@
       .foglab-record-meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px;color:#93ac99;font:9px ui-monospace,Consolas,monospace}
       .foglab-record-meta span{padding:4px 7px;border:1px solid rgba(135,197,151,.14);border-radius:999px;background:rgba(4,13,8,.45)}
       .foglab-diagnostics{border-style:dashed!important;background:rgba(7,14,10,.6)!important}
+      .foglab-department-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:10px}
+      .foglab-department-card{display:flex;flex-direction:column;gap:8px;min-height:145px;border-color:rgba(112,198,139,.24)!important;background:linear-gradient(145deg,rgba(18,43,27,.76),rgba(7,14,10,.94))!important}
+      .foglab-department-card b{color:#b4e1bf;font:600 10px ui-monospace,Consolas,monospace;letter-spacing:.1em}
+      .foglab-department-card p{flex:1;color:#b9cbbd;font:11px/1.55 Segoe UI,Arial,sans-serif}
+      .foglab-department-card button{align-self:flex-start}
+      .foglab-department-actions{margin-top:5px}
       @media(max-width:1050px){.foglab-stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
       @media(max-width:760px){.foglab-form-grid>.prime-workspace-box{grid-column:span 12}.foglab-task-board{grid-template-columns:1fr}.foglab-filterbar{grid-template-columns:1fr}.prime-workspace-panel.foglab-panel{padding:12px}}
       @media(max-width:480px){.foglab-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.foglab-quick-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.foglab-quick-grid button{min-height:54px;padding:9px!important;font-size:9px!important}.foglab-hero:after{right:-135px}.foglab-workspace .prime-workspace-box{padding:12px}}
@@ -487,7 +507,7 @@ void loop() {
     analysisBox.replaceChildren(el('p',{class:'prime-tool-note'},'SINTESI AI IN CORSO…'));
     const scope=kind==='public-person'?'La richiesta riguarda una persona pubblica/professionista: limita la sintesi a biografia, ruolo, opere, pubblicazioni e attività professionali pubblicamente documentate. Non raccogliere indirizzi, recapiti, dati personali sensibili, familiari o dettagli privati. Se non è chiaramente una figura pubblica, limita la risposta alle pagine professionali esplicitamente pubbliche e segnala l’incertezza.':'Analizza l’argomento usando solo le fonti elencate.';
     let synthesis='',provider='';
-    try{const ai=await requestWorkspaceAI('Sei FOG RESEARCH di FogLabs. Produci una sintesi in italiano con: fatti supportati, punti che le fonti non concordano, domande per approfondire e un breve brainstorm. Cita le fonti nel testo con [1], [2] eccetera. Non inventare dettagli. '+scope,'Query: '+searchQuery+'\nFonti:\n'+sources.map(source=>'['+source.index+'] '+source.title+'\nURL: '+source.url+'\nEstratto: '+source.snippet).join('\n\n'),760);synthesis=ai.content;provider=ai.provider;}
+    try{const ai=await requestWorkspaceAI('Sei FOG RESEARCH di FogLabs, assistente specialistico di Aether. Produci una sintesi in italiano con: fatti supportati, punti che le fonti non concordano, domande per approfondire e un breve brainstorm. Cita le fonti nel testo con [1], [2] eccetera. Non inventare dettagli. '+scope,'Query: '+searchQuery+'\nFonti:\n'+sources.map(source=>'['+source.index+'] '+source.title+'\nURL: '+source.url+'\nEstratto: '+source.snippet).join('\n\n'),760);synthesis=ai.content;provider=ai.provider;}
     catch(error){synthesis='Sintesi AI non disponibile: '+String(error.message||error)+'\nLe fonti sopra sono state recuperate; puoi aprirle e verificare manualmente i contenuti.';}
     analysisBox.replaceChildren(el('pre',{class:'prime-tool-note fog-research-synthesis'},synthesis));
     state.lastResearchReport={query:searchQuery,kind,sources,synthesis,provider,createdAt:new Date().toISOString()};
@@ -1724,6 +1744,29 @@ void loop() {
       button('DESKTOP PILOT',()=>{window.aetherCloseFogLab?.();document.getElementById('toolsBtn')?.click();document.getElementById('desktopAgentSection')?.scrollIntoView({behavior:'smooth',block:'start'});})
     );quick.append(quickActions);
 
+    const departments=box(body,'DEPARTMENTS · SISTEMI INTEGRATI FOG LAB');
+    departments.append(el('p',{class:'prime-tool-note'},'Ogni reparto usa i moduli esistenti, condivide il workspace proprietario e può essere richiamato tramite comandi vocali. Alcune operazioni richiedono provider AI, permessi browser o hardware collegato.'));
+    const departmentGrid=el('div',{class:'prime-workspace-grid foglab-department-grid'});
+    const departmentCards=[
+      ['AETHER CORE','Diagnostica, task manager, risorse browser e stato dei servizi','fog-core'],
+      ['FOG RESEARCH','Web Scan, Fact Check, Trend, Link Map, Document AI, Compare e Knowledge','fog-research'],
+      ['FOG VISION','Camera remota, scanner, QR, Image Lab e XRAY 3D','fog-vision'],
+      ['FOG ROBOTICS','ESP32-S3, T-Embed, mBot, Micro Lab, Schematic e Serial','fog-robotics'],
+      ['FOG AUTOMATION','Automazioni vocali con azioni autorizzate e verificabili','fog-automation'],
+      ['FOG KNOWLEDGE','Archivio comune di rapporti, documenti e progetti','fog-knowledge']
+    ];
+    for(const [title,description,id] of departmentCards){const card=el('article',{class:'prime-workspace-item foglab-department-card'});card.append(el('b',{},title),el('p',{},description),button('APRI REPARTO',()=>open(id,{surface:'foglab'}),'subbtn primary'));departmentGrid.append(card);}
+    departments.append(departmentGrid);
+    const researchTools=box(body,'FOG RESEARCH · STRUMENTI SPECIALIZZATI');foglabActionGrid(researchTools,[
+      {label:'WEB SCAN',run:()=>open('fog-web-scan',{surface:'foglab'})},
+      {label:'FACT CHECK',run:()=>open('fog-fact-check',{surface:'foglab'})},
+      {label:'TREND ANALYSIS',run:()=>open('fog-trend',{surface:'foglab'})},
+      {label:'LINK MAP',run:()=>open('fog-link-map',{surface:'foglab'})},
+      {label:'DOCUMENT AI',run:()=>open('fog-doc-ai',{surface:'foglab'})},
+      {label:'COMPARE',run:()=>open('fog-compare',{surface:'foglab'})},
+      {label:'KNOWLEDGE LIBRARY',run:()=>open('fog-knowledge',{surface:'foglab'})}
+    ]);
+
     const taskSection=box(body,'WORKSHOP BOARD · ATTIVITÀ E SCADENZE');
     taskSection.classList.add('foglab-task-section');
     taskSection.append(el('p',{class:'prime-tool-note'},'Organizza il lavoro in Da fare, In corso e Completato. Le modifiche di stato vengono salvate nell’archivio del laboratorio.'));
@@ -1774,8 +1817,6 @@ void loop() {
         ['RIGHE DISTINTA BASE',records.filter(r=>r.meta?.labType==='bom').length],
         ['TEST REGISTRATI',records.filter(r=>r.meta?.labType==='test').length],
         ['COLLEGAMENTI PIN',records.filter(r=>r.meta?.labType==='wiring').length],
-        ['VISTE ESPLOSE AI',records.filter(r=>r.meta?.labType==='exploded').length],
-        ['EVENTI VIDEO',records.filter(r=>r.meta?.labType==='video-event').length],
         ['VISTE ESPLOSE AI',records.filter(r=>r.meta?.labType==='exploded').length],
         ['EVENTI VIDEO',records.filter(r=>r.meta?.labType==='video-event').length]
       ];
@@ -1992,11 +2033,141 @@ void loop() {
     experimentProject.replaceChildren(...projectOptions());taskProject.replaceChildren(...projectOptions());measurementProject.replaceChildren(...projectOptions());bomProject.replaceChildren(...projectOptions());testProject.replaceChildren(...projectOptions());wiringProject.replaceChildren(...projectOptions());
   }
 
+  function foglabActionGrid(parent, actions) {
+    const grid=el('div',{class:'prime-workspace-actions foglab-quick-grid foglab-department-actions'});
+    for(const action of actions)grid.append(button(action.label,action.run,action.primary?'subbtn primary':'subbtn'));
+    parent.append(grid);return grid;
+  }
+  function foglabActivityRows(limit=16){
+    try{const rows=JSON.parse(localStorage.getItem('foglabs.jarvis.prime.activity.v1')||'[]');return Array.isArray(rows)?rows.slice(-limit).reverse():[];}catch{return [];}
+  }
+  async function renderFogCore(body){
+    const hero=box(body,'AETHER CORE · SYSTEM CONTROL');hero.append(el('p',{class:'prime-tool-note'},'Diagnostica e osservabilità del browser e dei servizi collegati. Le informazioni hardware sono quelle esposte dal browser, non una lettura completa del sistema operativo. Le riparazioni distruttive o esterne non vengono eseguite automaticamente.'));
+    const metrics=el('div',{class:'prime-workspace-grid foglab-stats'});body.append(metrics);
+    const results=box(body,'01 / DIAGNOSTICA SERVIZI');const resultList=el('div',{class:'prime-workspace-list','aria-live':'polite'});results.append(resultList);
+    const resources=box(body,'02 / RISORSE E CAPACITÀ DEL BROWSER');const resourceList=el('div',{class:'prime-workspace-list'});resources.append(resourceList);
+    const logs=box(body,'03 / TASK MANAGER · ATTIVITÀ RECENTI');const logList=el('div',{class:'prime-workspace-list'});logs.append(logList);
+    function drawResources(){
+      resourceList.replaceChildren();
+      const rows=[['THREAD CPU ESPOSTI',navigator.hardwareConcurrency?String(navigator.hardwareConcurrency):'NON DISPONIBILE'],['MEMORIA DISPOSITIVO',navigator.deviceMemory?String(navigator.deviceMemory)+' GB (STIMA BROWSER)':'NON ESPOSTA DAL BROWSER'],['MEMORIA JS',performance.memory?Math.round(performance.memory.usedJSHeapSize/1048576)+' / '+Math.round(performance.memory.jsHeapSizeLimit/1048576)+' MB':'NON ESPOSTA DA QUESTO BROWSER'],['CONNESSIONE',navigator.onLine?'ONLINE':'OFFLINE'],['VISIBILITÀ PAGINA',document.visibilityState.toUpperCase()],['MODULO ATTIVO',state.active||'NESSUNO']];
+      for(const [label,value] of rows){const row=el('article',{class:'prime-workspace-item'});row.append(el('b',{},label),el('p',{},value));resourceList.append(row);}
+      metrics.replaceChildren();for(const [label,value] of [['THREAD',navigator.hardwareConcurrency||'—'],['RAM BROWSER',navigator.deviceMemory?navigator.deviceMemory+' GB':'—'],['STATO RETE',navigator.onLine?'ONLINE':'OFFLINE'],['MODULO',state.active||'CORE']]){const card=el('article',{class:'prime-workspace-item'});card.append(el('b',{},label),el('p',{},String(value)));metrics.append(card);}
+    }
+    function drawLogs(){logList.replaceChildren();const rows=foglabActivityRows(20);if(!rows.length)logList.append(el('p',{class:'prime-tool-note'},'Nessuna attività locale registrata.'));for(const row of rows){const item=el('article',{class:'prime-workspace-item'});item.append(el('b',{},String(row.label||row.action||'Attività')),el('p',{},String(row.action||'evento')+' · '+(row.at?new Date(row.at).toLocaleString('it-IT'):'data non disponibile')));logList.append(item);}}
+    async function diagnostics(){resultList.replaceChildren(el('p',{class:'prime-tool-note'},'Controllo servizi in corso…'));const add=(name,status,detail)=>{const item=el('article',{class:'prime-workspace-item'});item.append(el('b',{},name+' · '+status),el('p',{},detail||''));resultList.append(item);};
+      try{const [health,status]=await Promise.all([ownerFetch('/api/owner/health'),ownerFetch('/api/owner/status')]);for(const check of health.checks||[])add(check.label,String(check.state||'UNKNOWN').toUpperCase(),check.detail||'');add('WORKSPACE D1',status.services?.primeWorkspaceBound?'CONFIGURATO':'NON CONFIGURATO',status.services?.primeWorkspaceBound?'Binding workspace disponibile.':'Controlla il binding AETHER_DB.');}
+      catch(error){add('CLOUD / SESSIONE','ERRORE',String(error.message||error));}
+      const profiles=(()=>{try{return JSON.parse(localStorage.getItem(AI_PROFILES_KEY)||'{}');}catch{return {};}})();const active=String(localStorage.getItem(AI_ACTIVE_KEY)||'');const cfg=profiles[active]||{};add('PROVIDER AI',cfg.api_key&&cfg.model?'CONFIGURATO':'DA CONFIGURARE',cfg.api_key&&cfg.model?active+' · '+cfg.model:'Seleziona un provider e configura modello/credenziale in CONNESSIONE AI.');
+      try{const desktop=await window.JarvisDesktopAgent?.morsechatStatus?.();if(!desktop)add('DESKTOP AGENT','NON DISPONIBILE','Bridge locale non caricato.');else add('DESKTOP AGENT',desktop.paired?'COLLEGATO':desktop.supported===false?'LIMITATO':'DA ASSOCIARE',desktop.message||('Build '+(desktop.build||'sconosciuta')));}catch(error){add('DESKTOP AGENT','NON RAGGIUNGIBILE',String(error.message||error));}
+      add('HARDWARE','NON TESTATO','La presenza e il funzionamento di ESP32, sensori e strumenti richiedono un test fisico dedicato.');
+    }
+    const actions=box(body,'04 / AZIONI DI RECUPERO');foglabActionGrid(actions,[{label:'RIPETI DIAGNOSTICA',primary:true,run:diagnostics},{label:'APRI FOG VISION',run:()=>open('fog-vision',{surface:'foglab'})},{label:'APRI FOG ROBOTICS',run:()=>open('fog-robotics',{surface:'foglab'})},{label:'APRI REGISTRO ATTIVITÀ',run:()=>open('activity-stream',{surface:'foglab'})},{label:'RICARICA INTERFACCIA',run:()=>{if(confirm('Ricaricare Aether? Le modifiche non salvate nei moduli aperti potrebbero andare perse.'))location.reload();}}]);
+    drawResources();drawLogs();await diagnostics();
+  }
+  async function renderFogVision(body){
+    const hero=box(body,'FOG VISION · VISUAL INTELLIGENCE');hero.append(el('p',{class:'prime-tool-note'},'Punto di accesso agli strumenti visuali già presenti: camera del laboratorio, camera remota del telefono, scansione documenti, QR, immagini e FOG XRAY. Il flusso video remoto richiede una sessione telefono attiva e i permessi della fotocamera.'));
+    const status=box(body,'STATO SESSIONE VISIVA');const statusText=el('p',{class:'prime-tool-note'},'Stato camera non ancora verificato.');status.append(statusText);
+    const actions=box(body,'STRUMENTI VISUALI');foglabActionGrid(actions,[
+      {label:'CAMERA / REMOTE LAB PHONE',primary:true,run:()=>{window.aetherCloseFogLab?.();const target=$('cameraBtn');if(!target)throw new Error('Comando fotocamera non disponibile in questa pagina.');target.click();setTimeout(()=>$('remotePhonePanel')?.scrollIntoView({behavior:'smooth',block:'center'}),300);}},
+      {label:'FOG XRAY · ESPLOSO 3D AI',run:()=>open('foglab-xray',{surface:'foglab'})},
+      {label:'SCANNER DOCUMENTI',run:()=>open('scanner',{surface:'foglab'})},
+      {label:'QR / BARCODE',run:()=>open('qr-lab',{surface:'foglab'})},
+      {label:'IMAGE LAB',run:()=>open('image-lab',{surface:'foglab'})},
+      {label:'PDF LAB',run:()=>open('pdf-lab',{surface:'foglab'})}
+    ]);
+    try{const permissions=await navigator.permissions?.query?.({name:'camera'});statusText.textContent='PERMESSO CAMERA · '+(permissions?.state||'DA VERIFICARE').toUpperCase()+'. La fotocamera parte soltanto dopo un comando esplicito.';}catch{statusText.textContent='PERMESSO CAMERA · NON ESPOSTO DAL BROWSER. La richiesta verrà mostrata quando avvii la fotocamera.';}
+    const archive=box(body,'EVENTI VISIVI ARCHIVIATI');const listBox=el('div',{class:'prime-workspace-list'});archive.append(listBox);
+    try{const items=(await list('knowledge')).filter(item=>['video-event','exploded'].includes(item.meta?.labType)).slice(0,20);if(!items.length)listBox.append(el('p',{class:'prime-tool-note'},'Nessun evento video o XRAY archiviato.'));for(const item of items){const row=el('article',{class:'prime-workspace-item'});row.append(el('b',{},item.title.replace(/^\[FOG LAB\]\s*/,'')),el('p',{},String(item.content||'').slice(0,220)));listBox.append(row);}}
+    catch(error){listBox.append(el('p',{class:'prime-tool-note'},'Archivio non raggiungibile: '+String(error.message||error)));}
+  }
+  async function renderFogRobotics(body){
+    const hero=box(body,'FOG ROBOTICS · EMBEDDED & DEVICES');hero.append(el('p',{class:'prime-tool-note'},'Gestione coordinata dei progetti embedded e delle schede. Le connessioni fisiche vengono mostrate come operative soltanto quando il browser o l’agente locale le confermano.'));
+    const boardGrid=box(body,'BOARD MANAGER · TARGET SUPPORTATI');const boards=el('div',{class:'prime-workspace-grid foglab-stats'});boardGrid.append(boards);
+    for(const [label,detail] of [['ESP32-S3 / T-EMBED','Wi-Fi · BLE · USB · GPIO 3,3 V'],['ARDUINO UNO / MEGA','Sketch .ino · C/C++'],['RP2040 / PICO','MicroPython / C++'],['MAKEBLOCK mCORE','mBot · firmware Arduino']]){const card=el('article',{class:'prime-workspace-item'});card.append(el('b',{},label),el('p',{},detail));boards.append(card);}
+    const actions=box(body,'STRUMENTI DI SVILUPPO');foglabActionGrid(actions,[
+      {label:'FOG MICRO LAB · IDE',primary:true,run:()=>open('fog-micro-lab',{surface:'foglab'})},
+      {label:'ESP32-S3 CONTROL CENTER',run:()=>{window.aetherCloseFogLab?.();const target=$('esp32Btn');if(!target)throw new Error('Pannello ESP32 non disponibile in questa pagina.');target.click();}},
+      {label:'FOG CIRCUITS / SCHEMATIC',run:()=>open('circuits',{surface:'foglab'})},
+      {label:'FOG CAD LAB',run:()=>open('cad-lab',{surface:'foglab'})},
+      {label:'SERIAL / BUILD PREFLIGHT',run:()=>open('fog-micro-lab',{surface:'foglab'})},
+      {label:'3D / MODEL VIEWER',run:()=>{window.aetherCloseFogLab?.();if(typeof window.aetherOpenPrimeModule!=='function')throw new Error('Visualizzatore 3D non disponibile in questa build.');return window.aetherOpenPrimeModule('three-d');}}
+    ]);
+    const caveat=box(body,'STATO E PREREQUISITI');caveat.append(el('p',{class:'prime-tool-note'},'FOG MICRO LAB salva ed esegue controlli statici sui sorgenti. La compilazione Arduino CLI / ESP-IDF e il flash firmware richiedono il toolchain installato e la scheda collegata. Il browser non può leggere una porta seriale senza un’azione esplicita e un permesso USB/Seriale.'));
+  }
+  async function renderFogAutomation(body){
+    const hero=box(body,'FOG AUTOMATION · WORKFLOW CONTROL');hero.append(el('p',{class:'prime-tool-note'},'Crea frasi vocali che attivano azioni già autorizzate. Le azioni disponibili sono limitate ai moduli che Aether può realmente aprire o controllare; non vengono eseguiti comandi arbitrari del sistema operativo.'));
+    await renderAutomation(body);
+  }
+  async function fetchResearchSources(queryText){
+    const response=await fetch('/api/research',{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({query:String(queryText||'').slice(0,320),limit:5})});
+    const data=await response.json().catch(()=>({}));if(!response.ok||!data.ok||!Array.isArray(data.results)||!data.results.length)throw new Error(data.error||data.message||'Nessuna fonte web utilizzabile.');
+    return data.results.slice(0,5).map((item,index)=>({index:index+1,title:String(item.title||'Fonte '+(index+1)).slice(0,180),url:String(item.url||''),snippet:String(item.snippet||'').slice(0,420)}));
+  }
+  async function runResearchSpecial(queryText,mode,resultsBox,analysisBox,extra={}){
+    const query=String(queryText||'').trim();if(query.length<3)throw new Error('Inserisci un argomento di almeno tre caratteri.');
+    resultsBox.replaceChildren(el('p',{class:'prime-tool-note'},'RICERCA FONTI IN CORSO…'));
+    const searchQuery=mode==='fact-check'?'verifica fonti e fact check: '+query:mode==='trend'?'tendenze recenti e sviluppi: '+query:mode==='compare'?'confronto tecnico tra: '+query:query;
+    const sources=await fetchResearchSources(searchQuery);resultsBox.replaceChildren();
+    for(const source of sources){const row=el('article',{class:'prime-workspace-item'});row.append(el('b',{},'['+source.index+'] '+source.title),el('p',{},source.snippet));try{const url=new URL(source.url);if(['https:','http:'].includes(url.protocol))row.append(el('a',{href:url.href,target:'_blank',rel:'noopener noreferrer'},'APRI FONTE'));}catch{}resultsBox.append(row);}
+    const modeInstruction={
+      'web-scan':'Organizza una scansione delle fonti: riassunto di ogni pagina in base agli estratti disponibili, temi ricorrenti e link. Non fingere di aver aperto il testo integrale se è disponibile solo lo snippet.',
+      'fact-check':'Verifica la seguente affermazione. Restituisci: affermazione precisa, evidenze a favore, evidenze contrarie, esito (supportata / contraddetta / non determinabile), limiti degli estratti. Non chiamare falso ciò che è soltanto non verificato.',
+      'trend':'Analizza gli sviluppi e le tendenze supportati dalle fonti. Non dedurre un trend temporale da risultati senza date: dichiara quando la data non è disponibile e separa segnale, ipotesi e incertezza.',
+      'compare':'Confronta i due elementi solo sulle caratteristiche effettivamente presenti nelle fonti. Usa una tabella testuale di punti comparabili, lacune e differenze non verificabili; non inventare parametri.',
+      'link-map':'Individua relazioni tematiche e domini comuni tra le fonti. Distingui la semplice somiglianza lessicale da un collegamento verificato; non dedurre rapporti personali o societari non esplicitamente documentati.'
+    }[mode]||'Analizza le fonti in modo documentato.';
+    analysisBox.replaceChildren(el('p',{class:'prime-tool-note'},'ANALISI AI IN CORSO…'));
+    let synthesis='',provider='';
+    try{const ai=await requestWorkspaceAI('Sei FOG RESEARCH di FogLabs, assistente specialistico di Aether. Rispondi in italiano, con titoli brevi e conclusioni caute. '+modeInstruction+' Cita le fonti con [1], [2]. Distingui fatti, inferenze e informazioni mancanti. Non inventare URL, date, entità o citazioni.', 'QUERY: '+query+'\nFONTI:\n'+sources.map(source=>'['+source.index+'] '+source.title+'\nURL: '+source.url+'\nEstratto: '+source.snippet).join('\n\n'),850);synthesis=ai.content;provider=ai.provider;}
+    catch(error){synthesis='Sintesi AI non disponibile: '+String(error.message||error)+'\nLe fonti restano consultabili sopra.';}
+    analysisBox.replaceChildren(el('pre',{class:'prime-tool-note fog-research-synthesis'},synthesis));
+    state.lastResearchReport={query,kind:mode,sources,synthesis,provider,createdAt:new Date().toISOString()};
+    return state.lastResearchReport;
+  }
+  async function renderFogResearchSpecial(body,mode){
+    const labels={'web-scan':'FOG WEB SCAN','fact-check':'FOG FACT CHECK','trend':'FOG TREND','compare':'FOG COMPARE'};
+    const hero=box(body,labels[mode]||'FOG RESEARCH');hero.append(el('p',{class:'prime-tool-note'},mode==='fact-check'?'Confronta un’affermazione con le fonti disponibili. “Non determinabile” non significa falso.':mode==='trend'?'Esplora sviluppi e tendenze, tenendo conto delle date effettivamente presenti nelle fonti.':mode==='compare'?'Inserisci due elementi separati da “con” per confrontarli con dati documentati.':'Cerca pagine web, raccogli link e sintetizza gli estratti recuperati.'));
+    const form=box(body,'01 / RICHIESTA');const placeholder=mode==='fact-check'?'Es. “ESP32-S3 supporta Wi-Fi 6”':mode==='compare'?'Es. ESP32-S3 con RP2040':mode==='trend'?'Es. tendenze microcontrollori 2026':'Es. datasheet ESP32-S3';
+    const query=addField(form,mode==='fact-check'?'AFFERMAZIONE DA VERIFICARE':mode==='compare'?'ELEMENTO A CON ELEMENTO B':'ARGOMENTO',nodeArea(placeholder,state.pendingResearchQuery||''));
+    const pending=state.pendingResearchQuery;state.pendingResearchQuery='';
+    const resultsBox=box(body,'02 / FONTI E LINK');const resultList=el('div',{class:'prime-workspace-list'});resultsBox.append(resultList);
+    const analysis=box(body,'03 / REPORT E BRAINSTORM');const output=el('div',{class:'prime-workspace-list'});analysis.append(output);
+    const run=async()=>{const text=query.value.trim();if(mode==='compare'&&!/\bcon\b|\bvs\.?\b|\bversus\b/i.test(text))throw new Error('Per il confronto inserisci due elementi separati da “con” o “vs”.');return runResearchSpecial(text,mode,resultList,output);};
+    form.append(button('ESEGUI ANALISI',run,'subbtn primary'));
+    const saveBox=box(body,'04 / ARCHIVIO');saveBox.append(button('SALVA RAPPORTO IN FOG KNOWLEDGE',async()=>{const report=state.lastResearchReport;if(!report||report.kind!==mode)throw new Error('Esegui prima questa analisi.');await save({id:'fog-research-'+(crypto.randomUUID?.()||Date.now()),kind:'knowledge',title:'[FOG RESEARCH] '+labels[mode]+' · '+report.query,content:JSON.stringify(report,null,2),meta:{module:'fog-research',researchKind:mode,sourceCount:report.sources.length,provider:report.provider}});notice('Rapporto salvato in FOG KNOWLEDGE.');}));
+    if(pending){query.value=pending;await run();}
+  }
+  async function renderFogLinkMap(body){
+    const hero=box(body,'FOG LINK MAP · SOURCE RELATIONSHIPS');hero.append(el('p',{class:'prime-tool-note'},'Visualizza collegamenti tematici tra fonti raccolte. I collegamenti sono euristiche basate su dominio e parole condivise, non prova di una relazione reale tra soggetti.'));
+    const graph=box(body,'MAPPA FONTI');const listBox=el('div',{class:'prime-workspace-list'});graph.append(listBox);
+    let report=state.lastResearchReport;
+    if(!report){try{const saved=(await list('knowledge')).filter(item=>item.meta?.module==='fog-research').sort((a,b)=>String(b.updatedAt||'').localeCompare(String(a.updatedAt||'')));if(saved.length){const parsed=JSON.parse(saved[0].content||'{}');if(Array.isArray(parsed.sources))report=parsed;}}catch{}}
+    if(!report?.sources?.length){listBox.append(el('p',{class:'prime-tool-note'},'Non ci sono fonti recenti. Esegui prima FOG RESEARCH o FOG WEB SCAN.'));return;}
+    const sources=report.sources.slice(0,5).map((source,index)=>({...source,index:index+1,host:(()=>{try{return new URL(source.url).hostname.replace(/^www\./,'');}catch{return 'dominio sconosciuto';}})(),terms:new Set((String(source.title||'')+' '+String(source.snippet||'')).toLocaleLowerCase('it-IT').split(/[^a-z0-9à-ÿ]+/).filter(word=>word.length>4))}));
+    for(const source of sources){const links=sources.filter(other=>other.index!==source.index&&(other.host===source.host||[...source.terms].filter(term=>other.terms.has(term)).length>=2));const row=el('article',{class:'prime-workspace-item'});row.append(el('b',{},'NODO '+source.index+' · '+source.title),el('p',{},source.host+' · '+source.url),el('p',{},links.length?'Collegamenti euristici: '+links.map(item=>'['+item.index+'] '+item.title).join('; '):'Nessun collegamento euristico rilevato.'));try{const url=new URL(source.url);row.append(el('a',{href:url.href,target:'_blank',rel:'noopener noreferrer'},'APRI FONTE'));}catch{}listBox.append(row);}
+  }
+  async function renderFogDocumentAI(body){
+    const intro=box(body,'FOG DOCUMENT AI · LOCAL DOCUMENT ANALYSIS');intro.append(el('p',{class:'prime-tool-note'},'Il file viene letto nel browser e il solo testo estratto viene inviato al provider AI configurato per l’analisi. Non caricare password, documenti identificativi o dati personali non necessari. PDF fino a 8 MB e 25 pagine; TXT, MD, CSV, JSON, HTML e YAML fino a 200 KB.'));
+    const form=box(body,'01 / IMPORTA DOCUMENTO');const input=addField(form,'FILE LOCALE',el('input',{type:'file',accept:'.pdf,.txt,.md,.csv,.json,.html,.xml,.yaml,.yml,text/plain,application/pdf,application/json',class:'prime-workspace-input'}));const title=addField(form,'TITOLO',nodeInput('Nome documento'));const task=addField(form,'COSA DEVO ESTRARRE?',nodeArea('Riassunto, punti chiave, requisiti, tabelle, problemi, elenco componenti…'));
+    const output=box(body,'02 / ANALISI');const outputText=el('pre',{class:'prime-tool-note fog-research-synthesis'},'Seleziona un documento e avvia l’analisi.');output.append(outputText);let extracted='';
+    input.addEventListener('change',()=>{const file=input.files?.[0];if(file&&!title.value.trim())title.value=file.name;});
+    async function extractFile(file){const name=file.name.toLowerCase();if(name.endsWith('.pdf')){if(file.size>8*1024*1024)throw new Error('PDF oltre 8 MB.');const pdfjs=await import('https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.mjs');pdfjs.GlobalWorkerOptions.workerSrc='https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.worker.mjs';const doc=await pdfjs.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise;if(doc.numPages>25)throw new Error('PDF oltre 25 pagine: suddividilo prima di importarlo.');let text='';for(let pageNo=1;pageNo<=doc.numPages;pageNo++){const page=await doc.getPage(pageNo);const content=await page.getTextContent();text+='\n\n[PAGINA '+pageNo+']\n'+content.items.map(item=>item.str||'').join(' ');if(text.length>50000)break;}return text.slice(0,50000);}if(file.size>200000)throw new Error('Documento testuale oltre 200 KB.');return (await file.text()).slice(0,50000);}
+    form.append(button('ESTRAI E ANALIZZA CON AI',async()=>{const file=input.files?.[0];if(!file)throw new Error('Seleziona prima un file.');outputText.textContent='ESTRAZIONE DOCUMENTO…';extracted=await extractFile(file);if(extracted.trim().length<20)throw new Error('Non è stato possibile estrarre testo. Il PDF potrebbe essere una scansione senza livello testuale: usa FOG SCAN/OCR.');outputText.textContent='ANALISI AI IN CORSO…';const result=await requestWorkspaceAI('Sei FOG DOCUMENT AI. Analizza il testo fornito in italiano. Segnala contenuti, requisiti, valori, entità e contraddizioni. Cita le pagine/righe se incluse. Non inventare testo assente e dichiara che l’estrazione può essere incompleta.','DOCUMENTO: '+(title.value.trim()||file.name)+'\nRICHIESTA: '+(task.value.trim()||'Riassumi e identifica i punti chiave.')+'\nTESTO ESTRATTO:\n'+extracted,1100);outputText.textContent=result.content;state.lastDocumentAnalysis={title:title.value.trim()||file.name,request:task.value.trim(),analysis:result.content,provider:result.provider,createdAt:new Date().toISOString()};notice('Documento analizzato con '+result.provider+'.');}));
+    const archive=box(body,'03 / SALVA');archive.append(button('SALVA NEL FOG KNOWLEDGE',async()=>{const report=state.lastDocumentAnalysis;if(!report)throw new Error('Prima analizza un documento.');await save({id:'fog-doc-'+(crypto.randomUUID?.()||Date.now()),kind:'knowledge',title:'[FOG DOCUMENT AI] '+report.title,content:JSON.stringify(report,null,2),meta:{module:'fog-document-ai',provider:report.provider}});notice('Analisi documento archiviata.');}));
+  }
+  async function renderFogKnowledge(body){
+    const hero=box(body,'FOG KNOWLEDGE · LABORATORY LIBRARY');hero.append(el('p',{class:'prime-tool-note'},'Ricerca trasversale nei rapporti FOG RESEARCH, analisi documentali, progetti firmware e registri del laboratorio salvati nel workspace proprietario.'));
+    const search=box(body,'CERCA NELLA BIBLIOTECA');const query=addField(search,'TESTO DA CERCARE',nodeInput('Es. ESP32, calibrazione, datasheet…'));const results=el('div',{class:'prime-workspace-list'});search.append(results);
+    const run=async()=>{const q=query.value.trim();const items=await list('knowledge',q);const relevant=items.filter(item=>item.meta?.module?.startsWith('fog-')||item.title?.includes('[FOG LAB]')||item.meta?.labType).slice(0,40);results.replaceChildren();if(!relevant.length)results.append(el('p',{class:'prime-tool-note'},'Nessun elemento trovato nella biblioteca FogLabs.'));for(const item of relevant){const row=el('article',{class:'prime-workspace-item'});row.append(el('b',{},item.title),el('p',{},String(item.content||'').slice(0,420)));row.append(button('APRI DETTAGLIO',()=>{const detail=el('pre',{class:'prime-tool-note'},String(item.content||'').slice(0,12000));row.append(detail);}));results.append(row);}notice(relevant.length+' elementi FogLabs trovati.');};
+    search.append(button('CERCA LIBRERIA',run,'subbtn primary'));await run();
+  }
+
   async function executeAutomation(item) {
     if (!item || item.meta?.enabled === false) throw new Error('Automazione disattivata.');
     const target = MODULE_ACTIONS[item.meta?.action]; if (!target) throw new Error('Azione non autorizzata.');
     if (target === 'watch') return open('watch');
     if (target === 'mission-control') return window.aetherOpenPrimeConsole?.();
+    if (['fog-core','fog-vision','fog-robotics','fog-automation','fog-research','fog-micro-lab','foglab-xray','fog-web-scan','fog-fact-check','fog-trend','fog-link-map','fog-doc-ai','fog-compare','fog-knowledge'].includes(target)) return open(target,{surface:'foglab'});
     return window.aetherOpenPrimeModule?.(target);
   }
   async function open(id, options = {}) {
@@ -2037,6 +2208,17 @@ void loop() {
       else if (id === 'foglab-xray') await renderFogLabXray(body);
       else if (id === 'fog-micro-lab') await renderMicroLab(body);
       else if (id === 'fog-research') await renderFogResearch(body);
+      else if (id === 'fog-core') await renderFogCore(body);
+      else if (id === 'fog-vision') await renderFogVision(body);
+      else if (id === 'fog-robotics') await renderFogRobotics(body);
+      else if (id === 'fog-automation') await renderFogAutomation(body);
+      else if (id === 'fog-web-scan') await renderFogResearchSpecial(body,'web-scan');
+      else if (id === 'fog-fact-check') await renderFogResearchSpecial(body,'fact-check');
+      else if (id === 'fog-trend') await renderFogResearchSpecial(body,'trend');
+      else if (id === 'fog-link-map') await renderFogLinkMap(body);
+      else if (id === 'fog-doc-ai') await renderFogDocumentAI(body);
+      else if (id === 'fog-compare') await renderFogResearchSpecial(body,'compare');
+      else if (id === 'fog-knowledge') await renderFogKnowledge(body);
       else if (id === 'universal-search') await renderUniversalSearch(body);
       else if (id === 'activity-stream') await renderActivityStream(body);
       else if (id === 'trust-layer') await renderTrustLayer(body);
@@ -2057,7 +2239,6 @@ void loop() {
   }
   function normalize(value) { return String(value || '').toLocaleLowerCase('it-IT').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim(); }
   async function runVoiceAutomation(text) {
-    state.surface = 'prime';
     const p = profile();
     if (!p || p.role !== 'owner' || !p.sessionToken) return null;
     const now = Date.now();
@@ -2071,7 +2252,7 @@ void loop() {
         return null;
       }
     }
-    const phrase = normalize(text).replace(/^jarvis /, '').trim();
+    const phrase = normalize(text).replace(/^(?:aether|jarvis) /, '').trim();
     const item = state.automationCache.find(row => {
       const trigger = normalize(row.content);
       return row.meta?.enabled !== false && trigger.length >= 4 && (phrase === trigger || phrase.startsWith(trigger + ' '));
@@ -2188,6 +2369,10 @@ void loop() {
     if (/^(?:jarvis[, :.!-]*\s*)?(?:apri|mostra|vai in)\s+(?:il\s+)?(?:monitor\s+seriale|serial\s+monitor)[.!?]*$/i.test(value)) {
       const result=await open('fog-micro-lab',{surface:'foglab'});return {handled:true,reply:result?.ok?'FOG MICRO LAB aperto. Il monitor seriale richiede una porta USB autorizzata e sarà disponibile soltanto quando il dispositivo e il browser la espongono.':'FOG MICRO LAB non disponibile.'};
     }
+    if ((match=value.match(/^(?:avvia|fai|esegui)\s+(?:un\s+)?(?:fact\s*check|verifica\s+affermazione)\s+(?:su\s+)?(.{3,})$/i))) { state.pendingResearchQuery=match[1].trim();const result=await open('fog-fact-check',{surface:'foglab'});return {handled:true,reply:result?.ok?'FOG FACT CHECK avviato. Sto confrontando l’affermazione con le fonti disponibili.':(result?.message||'FOG FACT CHECK non disponibile.')}; }
+    if ((match=value.match(/^(?:confronta|compara)\s+(.+?)\s+(?:con|vs\.?|versus)\s+(.+)$/i))) { state.pendingResearchQuery=match[1].trim()+' con '+match[2].trim();const result=await open('fog-compare',{surface:'foglab'});return {handled:true,reply:result?.ok?'FOG COMPARE pronto: confronto e fonti sono nel reparto FOG LAB.':(result?.message||'FOG COMPARE non disponibile.')}; }
+    if (/^(?:esegui|avvia|mostra)\s+(?:la\s+)?diagnostica\s+(?:di\s+)?(?:aether|fog\s*lab|sistema)[.!?]*$/i.test(value)) { const result=await open('fog-core',{surface:'foglab'});return {handled:true,reply:result?.ok?'AETHER CORE aperto: controllo diagnostico avviato.':(result?.message||'AETHER CORE non disponibile.')}; }
+    if (/^(?:apri|mostra|attiva)\s+(?:il\s+)?documento\s+(?:ai|intelligente)[.!?]*$/i.test(value)) { const result=await open('fog-doc-ai',{surface:'foglab'});return {handled:true,reply:result?.ok?'FOG DOCUMENT AI aperto. Seleziona un documento da analizzare.':(result?.message||'FOG DOCUMENT AI non disponibile.')}; }
     const ownerModuleAliases = {
       'fog autopilot x':'agent-orchestrator','autopilot x':'agent-orchestrator',
       'fog multi brain':'ai-core','multi brain':'ai-core',
@@ -2211,7 +2396,7 @@ void loop() {
       'fog personal manager':'personal-manager','personal manager':'personal-manager','fog calendar intelligence':'fog-calendar-intelligence','calendar intelligence':'fog-calendar-intelligence',
       'fog mail assistant':'comms','mail assistant':'comms','fog report engine':'comms','report engine':'comms',
       'fog translator live':'translation','translator live':'translation','fog workflow replay':'automation','workflow replay':'automation',
-      'fog holo display':'fog-holo-display','holo display':'fog-holo-display','fog command wall':'fog-os','command wall':'fog-os','fog lab':'fog-lab','laboratorio foglabs':'fog-lab','laboratorio':'fog-lab','fog micro lab':'fog-micro-lab','micro lab':'fog-micro-lab','fog research':'fog-research','research lab':'fog-research','fog schematic':'circuits','schematic':'circuits',
+      'fog holo display':'fog-holo-display','holo display':'fog-holo-display','fog command wall':'fog-os','command wall':'fog-os','fog lab':'fog-lab','laboratorio foglabs':'fog-lab','laboratorio':'fog-lab','fog micro lab':'fog-micro-lab','micro lab':'fog-micro-lab','fog research':'fog-research','research lab':'fog-research','fog core':'fog-core','aether core':'fog-core','fog vision':'fog-vision','visual intelligence':'fog-vision','fog robotics':'fog-robotics','robotics lab':'fog-robotics','fog automation':'fog-automation','fog web scan':'fog-web-scan','web scan':'fog-web-scan','fog fact check':'fog-fact-check','fact check':'fog-fact-check','fog trend':'fog-trend','trend analysis':'fog-trend','fog link map':'fog-link-map','link map':'fog-link-map','fog document ai':'fog-doc-ai','document ai':'fog-doc-ai','fog compare':'fog-compare','fog knowledge':'fog-knowledge','knowledge library':'fog-knowledge','fog schematic':'circuits','schematic':'circuits',
       'fog smart environment':'control-room','smart environment':'control-room','fog prime emergency':'prime-emergency',
       'fog lab':'fog-lab','laboratorio foglabs':'fog-lab','fog universal search':'universal-search','universal search':'universal-search','fog activity stream':'activity-stream','activity stream':'activity-stream',
       'fog trust layer':'trust-layer','trust layer':'trust-layer','fog global radar':'radar','global radar':'radar','fog radar':'radar','radar':'radar','fog voice memory':'memory','voice memory':'memory','fog visual desktop':'fog-visual-desktop','visual desktop':'fog-visual-desktop'
@@ -2262,7 +2447,8 @@ void loop() {
           return { handled:true, reply:'Il modulo richiede ancora un motore o un collegamento esterno.' };
         }
         if (target === 'prime-emergency') { const result=window.aetherPrimeEmergencyStop?.(); return {handled:true,reply:result?.message || 'Arresto di emergenza completato.'}; }
-        const result = ['fog-micro-lab','fog-research','fog-lab'].includes(target) ? await open(target,{surface:'foglab'}) : await window.aetherOpenPrimeModule?.(target);
+        const fogLabTargets=['fog-micro-lab','fog-research','fog-lab','fog-core','fog-vision','fog-robotics','fog-automation','fog-web-scan','fog-fact-check','fog-trend','fog-link-map','fog-doc-ai','fog-compare','fog-knowledge'];
+        const result = fogLabTargets.includes(target) ? await open(target,{surface:'foglab'}) : await window.aetherOpenPrimeModule?.(target);
         return { handled:true, reply:result?.ok ? (target==='fog-micro-lab'?'FOG MICRO LAB aperto. Puoi creare sketch, modificare sorgenti e salvare firmware.':target==='fog-research'?'FOG RESEARCH aperto. Puoi cercare sul web e analizzare le fonti.':'FOG LAB aperto.') : (result?.message || 'Il modulo richiesto non è disponibile.') };
       }
     }
@@ -2427,6 +2613,10 @@ void loop() {
         'ai': 'open_ai', 'ai core': 'open_ai',
         'comms': 'open_comms', 'communications': 'open_comms', 'google chat': 'open_comms',
         'dispositivi': 'open_devices', 'control room': 'open_devices', 'esp32': 'open_devices',
+        'aether core': 'open_fog_core', 'fog core': 'open_fog_core', 'fog vision': 'open_fog_vision',
+        'fog robotics': 'open_fog_robotics', 'fog automation': 'open_fog_automation', 'fog research': 'open_fog_research',
+        'micro lab': 'open_fog_micro', 'fog micro lab': 'open_fog_micro', 'fog xray': 'open_fog_xray',
+        'web scan': 'open_fog_web_scan', 'fact check': 'open_fog_fact_check', 'trend': 'open_fog_trend', 'link map': 'open_fog_link_map', 'document ai': 'open_fog_doc_ai', 'compare': 'open_fog_compare', 'fog knowledge': 'open_fog_knowledge',
         'stato': 'check_status', 'sistema': 'check_status', 'stato sistema': 'check_status'
       };
       const action = actionAliases[normalize(match[2])];
@@ -2489,6 +2679,10 @@ void loop() {
       /^(?:apri|mostra|vai in)\s+(?:il\s+)?(?:monitor\s+seriale|serial\s+monitor)[.!?]*$/i,
       /^(?:calcola)\s+partitore\s+con\s+.+$/i,
       /^simula\s+circuito\s+rc\s+con\s+.+$/i,
+      /^(?:avvia|fai|esegui)\s+(?:un\s+)?(?:fact\s*check|verifica\s+affermazione)\s+(?:su\s+)?(.{3,})[.!?]*$/i,
+      /^(?:confronta|compara)\s+.{3,}\s+(?:con|vs\.?|versus)\s+.{2,}$/i,
+      /^(?:esegui|avvia|mostra)\s+(?:la\s+)?diagnostica\s+(?:di\s+)?(?:aether|fog\s*lab|sistema)[.!?]*$/i,
+      /^(?:apri|mostra|attiva)\s+(?:il\s+)?documento\s+(?:ai|intelligente)[.!?]*$/i,
     ];
     if(directPatterns.some(pattern=>pattern.test(raw)))return true;
     if(/^(?:(?:apri|mostra|visualizza|vai (?:a|alla))\s+(?:(?:la|il)\s+)?(?:(?:pagina|sito)\s+(?:di\s+)?)?morse\s*chat(?:\s+bridge)?|(?:invia|trasmetti|manda)\s+.+?\s+(?:su|in)\s+morse\s*chat|(?:invia|trasmetti|manda)(?:\s+il)?\s+messaggio(?:\s+(?:su|in)\s+morse\s*chat)?)[.!?]*$/i.test(raw))return true;
@@ -2500,7 +2694,7 @@ void loop() {
       return voice === alias || normalize(module.title || '') === alias;
     })) return true;
     if (['jarvis prime','prime command center','command center','centro di comando','mission control'].includes(alias)) return true;
-    if (['fog autopilot x','autopilot x','fog multi brain','multi brain','fog memory graph','memory graph','fog reasoning lab','reasoning lab','fog agent factory','agent factory','fog context engine','context engine','fog self diagnostic','self diagnostic','fog cad pro','cad pro','fog electronics sim','electronics sim','fog physics engine','physics engine','fog personal manager','personal manager','fog universal search','universal search','fog activity stream','activity stream','fog trust layer','trust layer','fog global radar','global radar','fog voice memory','voice memory','fog visual desktop','visual desktop','bot scrittura','writer bot','fog writer','morsechat bridge','morse chat bridge','morsechat','fog lab','fog labs','laboratorio foglabs','fog micro lab','micro lab','fog research','research lab','fog schematic','schematic'].includes(alias)) return true;
+    if (['fog autopilot x','autopilot x','fog multi brain','multi brain','fog memory graph','memory graph','fog reasoning lab','reasoning lab','fog agent factory','agent factory','fog context engine','context engine','fog self diagnostic','self diagnostic','fog cad pro','cad pro','fog electronics sim','electronics sim','fog physics engine','physics engine','fog personal manager','personal manager','fog universal search','universal search','fog activity stream','activity stream','fog trust layer','trust layer','fog global radar','global radar','fog voice memory','voice memory','fog visual desktop','visual desktop','bot scrittura','writer bot','fog writer','morsechat bridge','morse chat bridge','morsechat','fog lab','fog labs','laboratorio foglabs','fog micro lab','micro lab','fog research','research lab','fog core','aether core','fog vision','visual intelligence','fog robotics','robotics lab','fog automation','fog web scan','web scan','fog fact check','fact check','fog trend','trend analysis','fog link map','link map','fog document ai','document ai','fog compare','fog knowledge','knowledge library','fog schematic','schematic'].includes(alias)) return true;
     for (const [id, meta] of Object.entries(window.JarvisProfessionalTools?.config || {})) {
       const stem = normalize(id.replace(/^fog-/, '').replace(/-/g, ' '));
       if (alias === stem || alias === 'fog ' + stem || alias === normalize(meta?.[0] || '')) return true;

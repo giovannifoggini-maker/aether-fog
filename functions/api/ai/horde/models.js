@@ -7,7 +7,7 @@ export async function onRequestGet({ request }) {
   const timer = setTimeout(() => controller.abort('timeout'), 5000);
   try {
     const upstream = await fetch(HORDE_MODELS_URL, {
-      headers: { Accept: 'application/json', 'Client-Agent': 'AETHER-FOGLABS:5.27.9' },
+      headers: { Accept: 'application/json', 'Client-Agent': 'AETHER-FOGLABS:5.28.0' },
       signal: controller.signal,
       cf: { cacheTtl: 15, cacheEverything: true }
     });
