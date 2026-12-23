@@ -8,14 +8,14 @@
 <title>FOGLABS · Remote Scanner</title>
 <style>
 :root{color-scheme:dark;--amber:#f0b45d;--amber2:#ffdb9c;--line:rgba(240,180,93,.25);--muted:#a5afb5;--bg:#080b0f;--panel:#11161c;--green:#57dfb1;--red:#ff715c}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -10%,rgba(184,115,35,.17),transparent 45%),var(--bg);color:#eaf0f3;font:14px/1.45 system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh;padding:env(safe-area-inset-top) 14px env(safe-area-inset-bottom)}main{width:min(720px,100%);margin:0 auto;padding:24px 0 34px}.brand{display:flex;align-items:center;gap:12px;margin-bottom:20px}.brand-mark{width:42px;height:42px;border:1px solid var(--line);border-radius:12px;display:grid;place-items:center;color:var(--amber);font-size:22px;background:#14191e}.eyebrow{font:10px ui-monospace,monospace;letter-spacing:.18em;color:var(--amber)}h1{font-size:24px;line-height:1.15;margin:3px 0 0;letter-spacing:.04em}.sub{color:var(--muted);font-size:13px;margin:0 0 18px}.panel{background:linear-gradient(145deg,rgba(19,24,30,.98),rgba(10,13,17,.98));border:1px solid var(--line);border-radius:16px;padding:15px;margin:12px 0;box-shadow:0 16px 45px rgba(0,0,0,.2)}label{display:block;color:#b9c3c9;font:10px ui-monospace,monospace;letter-spacing:.12em;margin:0 0 7px}.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.code{width:100%;border:1px solid rgba(240,180,93,.35);background:#080b0f;color:var(--amber2);border-radius:10px;padding:13px;font:700 18px ui-monospace,monospace;letter-spacing:.22em;text-align:center;text-transform:uppercase}.btn{border:1px solid var(--line);border-radius:10px;background:#181f26;color:#e8edf0;padding:12px 14px;min-height:44px;font-weight:650;letter-spacing:.04em;cursor:pointer;flex:1}.btn.primary{background:linear-gradient(135deg,#d8943e,#a96222);border-color:#e4ad62;color:#17100a}.btn:disabled{opacity:.42;cursor:not-allowed}.status{border-left:3px solid var(--amber);background:rgba(240,180,93,.06);color:#c6d0d5;padding:10px 12px;border-radius:4px 9px 9px 4px;font:11px/1.5 ui-monospace,monospace;margin-top:12px;overflow-wrap:anywhere}.status.ok{border-color:var(--green)}.status.error{border-color:var(--red)}.preview-wrap{position:relative;background:#030405;border:1px solid rgba(255,255,255,.09);border-radius:13px;overflow:hidden;aspect-ratio:4/3;display:grid;place-items:center}.preview-wrap video{width:100%;height:100%;object-fit:cover}.preview-placeholder{position:absolute;color:#72808a;font:11px ui-monospace,monospace;letter-spacing:.1em;text-align:center;padding:20px}.preview-wrap video:not([srcObject])+.preview-placeholder{display:block}.toolbar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:11px}.toolbar .wide{grid-column:1/-1}.toggle{display:flex;align-items:center;gap:9px;font-size:12px;color:#cad2d7;margin:12px 0}.toggle input{accent-color:#e7ad5b;width:18px;height:18px}.hint{font-size:11px;color:#8f9ba2;line-height:1.6;margin:11px 0 0}.hidden{display:none!important}.pill{display:inline-flex;border:1px solid var(--line);color:var(--amber2);padding:4px 8px;border-radius:999px;font:9px ui-monospace,monospace;letter-spacing:.1em}.foot{color:#697780;font-size:10px;text-align:center;margin:20px 0}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -10%,rgba(184,115,35,.17),transparent 45%),var(--bg);color:#eaf0f3;font:14px/1.45 system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh;padding:env(safe-area-inset-top) 14px env(safe-area-inset-bottom)}main{width:min(720px,100%);margin:0 auto;padding:24px 0 34px}.brand{display:flex;align-items:center;gap:12px;margin-bottom:20px}.brand-mark{width:42px;height:42px;border:1px solid var(--line);border-radius:12px;display:grid;place-items:center;color:var(--amber);font-size:22px;background:#14191e}.eyebrow{font:10px ui-monospace,monospace;letter-spacing:.18em;color:var(--amber)}h1{font-size:24px;line-height:1.15;margin:3px 0 0;letter-spacing:.04em}.sub{color:var(--muted);font-size:13px;margin:0 0 18px}.panel{background:linear-gradient(145deg,rgba(19,24,30,.98),rgba(10,13,17,.98));border:1px solid var(--line);border-radius:16px;padding:15px;margin:12px 0;box-shadow:0 16px 45px rgba(0,0,0,.2)}label{display:block;color:#b9c3c9;font:10px ui-monospace,monospace;letter-spacing:.12em;margin:0 0 7px}.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.code{width:100%;border:1px solid rgba(240,180,93,.35);background:#080b0f;color:var(--amber2);border-radius:10px;padding:13px;font:700 18px ui-monospace,monospace;letter-spacing:.22em;text-align:center;text-transform:uppercase}.btn{border:1px solid var(--line);border-radius:10px;background:#181f26;color:#e8edf0;padding:12px 14px;min-height:44px;font-weight:650;letter-spacing:.04em;cursor:pointer;flex:1}.btn.primary{background:linear-gradient(135deg,#d8943e,#a96222);border-color:#e4ad62;color:#17100a}.btn:disabled{opacity:.42;cursor:not-allowed}.status{border-left:3px solid var(--amber);background:rgba(240,180,93,.06);color:#c6d0d5;padding:10px 12px;border-radius:4px 9px 9px 4px;font:11px/1.5 ui-monospace,monospace;margin-top:12px;overflow-wrap:anywhere}.status.ok{border-color:var(--green)}.status.error{border-color:var(--red)}.preview-wrap{position:relative;background:#030405;border:1px solid rgba(255,255,255,.09);border-radius:13px;overflow:hidden;aspect-ratio:4/3;display:grid;place-items:center}.preview-wrap video{width:100%;height:100%;object-fit:cover}.preview-placeholder{position:absolute;color:#72808a;font:11px ui-monospace,monospace;letter-spacing:.1em;text-align:center;padding:20px}.preview-wrap video:not([srcObject])+.preview-placeholder{display:block}.toolbar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:11px}.toolbar .wide{grid-column:1/-1}.toggle{display:flex;align-items:center;gap:9px;font-size:12px;color:#cad2d7;margin:12px 0}.toggle input{accent-color:#e7ad5b;width:18px;height:18px}.hint{font-size:11px;color:#8f9ba2;line-height:1.6;margin:11px 0 0}.hidden{display:none!important}.pill{display:inline-flex;border:1px solid var(--line);color:var(--amber2);padding:4px 8px;border-radius:999px;font:9px ui-monospace,monospace;letter-spacing:.1em}.foot{color:#697780;font-size:10px;text-align:center;margin:20px 0}.rec-on{border-color:rgba(255,113,92,.8);color:#ffb5a8;background:rgba(255,60,55,.12);animation:recPulse 1.5s ease-in-out infinite}@keyframes recPulse{50%{box-shadow:0 0 0 4px rgba(255,70,60,.08)}}.clip-link{display:block;color:#9be9c0;text-decoration:none;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.07);font:11px ui-monospace,monospace}.clip-link small{display:block;color:#819098;font:10px system-ui;margin-top:2px}.live-toggle{padding:10px;border:1px solid rgba(255,113,92,.28);border-radius:10px;background:rgba(255,80,70,.06)}.clip-panel{margin-top:13px;padding:12px;border:1px solid rgba(87,223,177,.18);border-radius:12px;background:rgba(12,28,25,.45)}.retained-clips{margin-top:8px;max-height:190px;overflow:auto}.retained-clips:empty:after{content:"Nessun clip conservato";color:#819098;font:11px ui-monospace,monospace}
 @media(max-width:420px){main{padding-top:17px}h1{font-size:21px}.btn{padding:11px 9px;font-size:12px}.panel{padding:12px}}
 </style>
 </head>
 <body>
 <main>
   <header class="brand"><div class="brand-mark">◈</div><div><div class="eyebrow">FOGLABS / JARVIS PRIME</div><h1>REMOTE SCANNER</h1></div></header>
-  <p class="sub">Usa questo telefono come fotocamera secondaria. Gli scatti vengono inviati solo quando premi il pulsante oppure abiliti la scansione automatica.</p>
+  <p class="sub">Usa questo telefono come camera di laboratorio. LIVE BUFFER registra segmenti video brevi soltanto quando lo attivi: REC è sempre visibile, il microfono resta escluso e JARVIS valuta i segmenti uno alla volta.</p>
   <section class="panel" id="pairPanel">
     <div class="row" style="justify-content:space-between;margin-bottom:12px"><strong>ABBINAMENTO TEMPORANEO</strong><span class="pill">OWNER SESSION</span></div>
     <label for="pairCode">CODICE MOSTRATO DA JARVIS</label>
@@ -35,18 +35,27 @@
       <button class="btn wide" id="disconnectBtn">DISCONNETTI E SPEGNI</button>
     </div>
     <input id="galleryInput" type="file" accept="image/*" hidden>
-    <label class="toggle"><input id="autoScan" type="checkbox"> SCANSIONE AUTOMATICA · UNO SCATTO OGNI 4 SECONDI</label>
-    <div class="status ok" id="cameraStatus" role="status" aria-live="polite">COLLEGAMENTO ATTIVO · INQUADRA UN OGGETTO O UNA SCENA.</div>
-    <p class="hint">Per ridurre il consumo di dati, il telefono comprime ogni foto prima dell’invio. La scansione automatica è disattivata finché non la abiliti.</p>
+    <div class="row" style="justify-content:space-between;margin:13px 0 7px">
+      <span class="pill" id="recordingPill">REC OFF · MICROFONO OFF</span>
+      <span class="pill" id="bufferCount">BUFFER 0/8</span>
+    </div>
+    <label class="toggle live-toggle"><input id="liveBuffer" type="checkbox"> ATTIVA LIVE BUFFER · VIDEO IN SEGMENTI DA 4 SECONDI</label>
+    <div class="hint">Quando attivo, registra localmente e invia una breve clip alla volta. Se la coda è piena, la registrazione va temporaneamente in pausa: non elimina clip senza un verdetto di JARVIS.</div>
+    <label class="toggle"><input id="autoScan" type="checkbox"> SCANSIONE AUTOMATICA JPEG · UNO SCATTO OGNI 4 SECONDI (ALTERNATIVA)</label>
+    <div class="status ok" id="cameraStatus" role="status" aria-live="polite">COLLEGAMENTO ATTIVO · REGISTRAZIONE FERMA FINO ALL’ATTIVAZIONE DI LIVE BUFFER.</div>
+    <section class="clip-panel" aria-labelledby="retainedTitle"><div class="row" style="justify-content:space-between"><strong id="retainedTitle">SEGMENTI CONSERVATI</strong><span class="pill">SOLO SU QUESTO TELEFONO</span></div><div id="retainedClips" class="retained-clips" aria-live="polite">Nessun segmento importante o incerto.</div><p class="hint">I clip importanti o incerti restano disponibili come collegamenti temporanei finché questa pagina rimane aperta. Scaricali per conservarli oltre la sessione.</p></section>
+    <p class="hint">Audio non acquisito: la richiesta fotocamera usa audio:false. La registrazione è visibile sullo schermo del telefono e si interrompe disattivando LIVE BUFFER o disconnettendo. Mantieni aperta questa pagina: il risparmio energetico del telefono può sospendere il browser; su browser compatibili JARVIS richiede un blocco schermo attivo.</p>
   </section>
-  <p class="foot">FOGLABS · JARVIS PRIME · CONNESSIONE CRITTOGRAFATA HTTPS · SCATTI SU RICHIESTA</p>
+  <p class="foot">FOGLABS · JARVIS PRIME · VIDEO CONSENSUALE · MICROFONO ESCLUSO</p>
 </main>
 <script>
 (()=>{
   'use strict';
   const $=id=>document.getElementById(id);
   const API='/api/owner/remote-camera';
+  const SEGMENT_MS=4000,MAX_QUEUE=8,MAX_RETAINED=5;
   let stream=null,sessionId='',phoneToken='',facing='environment',captureBusy=false,autoTimer=0,statusTimer=0,torchOn=false;
+  let liveBufferEnabled=false,liveRecorder=null,recordTimer=0,videoQueue=[],uploadBusy=false,inFlight=null,retainedClips=[],recordingPausedForQueue=false,pageClosing=false,serverPendingClientId='',wakeLock=null;
   const initialCode=new URLSearchParams(location.search).get('code')||'';
   $('pairCode').value=initialCode.replace(/[^23456789ABCDEFGHJKLMNPQRSTUVWXYZ]/gi,'').toUpperCase().slice(0,12);
   function status(message,type=''){const el=$('status');el.textContent=message;el.className='status'+(type?' '+type:'');}
@@ -54,101 +63,129 @@
   async function api(url,body,token=''){
     const options=body?{method:'POST',headers:{'Content-Type':'application/json',...(token?{'X-Remote-Camera-Token':token}:{})},body:JSON.stringify(body)}:{method:'GET',headers:token?{'X-Remote-Camera-Token':token}:{}};
     const response=await fetch(url,{...options,credentials:'same-origin',cache:'no-store'});
-    const data=await response.json().catch(()=>({}));if(!response.ok||data.ok===false)throw new Error(data.error||`Richiesta non riuscita (HTTP ${response.status}).`);return data;
+    const data=await response.json().catch(()=>({}));if(!response.ok||data.ok===false){const error=new Error(data.error||`Richiesta non riuscita (HTTP ${response.status}).`);error.code=data.code||'';error.status=response.status;throw error;}return data;
   }
   async function openCamera(){
     if(!navigator.mediaDevices?.getUserMedia)throw new Error('Fotocamera non disponibile. Apri questa pagina in HTTPS con un browser aggiornato.');
-    const constraints={audio:false,video:{facingMode:{ideal:facing},width:{ideal:1280},height:{ideal:720},frameRate:{ideal:24,max:30}}};
+    const constraints={audio:false,video:{facingMode:{ideal:facing},width:{ideal:960},height:{ideal:540},frameRate:{ideal:15,max:20}}};
     const next=await navigator.mediaDevices.getUserMedia(constraints);
     const video=$('phoneVideo');video.srcObject=next;await video.play();
     const previous=stream;stream=next;if(previous)previous.getTracks().forEach(track=>track.stop());
-    $('previewPlaceholder').classList.add('hidden');
-    refreshTorchAvailability();
+    $('previewPlaceholder').classList.add('hidden');refreshTorchAvailability();
   }
-  function refreshTorchAvailability(){
-    const track=stream?.getVideoTracks?.()[0];let available=false;
-    try{available=!!track?.getCapabilities?.().torch;}catch{}
-    $('torchBtn').disabled=!available;$('torchBtn').textContent=available?(torchOn?'SPEGNI TORCIA':'ACCENDI TORCIA'):'TORCIA NON DISPONIBILE';
-  }
+  function refreshTorchAvailability(){const track=stream?.getVideoTracks?.()[0];let available=false;try{available=!!track?.getCapabilities?.().torch;}catch{}$('torchBtn').disabled=!available;$('torchBtn').textContent=available?(torchOn?'SPEGNI TORCIA':'ACCENDI TORCIA'):'TORCIA NON DISPONIBILE';}
   async function connect(){
     const code=$('pairCode').value.replace(/\s+/g,'').toUpperCase();
     if(!/^[23456789ABCDEFGHJKLMNPQRSTUVWXYZ]{12}$/.test(code)){status('INSERISCI IL CODICE DI 12 CARATTERI MOSTRATO DA JARVIS.','error');return;}
     $('connectBtn').disabled=true;status('RICHIESTA PERMESSO FOTOCAMERA…');
     try{
-      // Request the camera directly from the user click before consuming the one-time pairing code.
       await openCamera();status('FOTOCAMERA PRONTA · COMPLETO ABBINAMENTO…');
       const joined=await api(API,{action:'join',code});sessionId=joined.sessionId;phoneToken=joined.phoneToken;
       $('pairPanel').classList.add('hidden');$('cameraPanel').classList.remove('hidden');$('connectionPill').textContent='COLLEGATO';
       history.replaceState(null,'',location.pathname);
-      cameraStatus('TELEFONO COLLEGATO A JARVIS · PREMI SCATTA E INVIA PER TRASMETTERE UNA FOTO.','ok');
-      statusTimer=setInterval(checkSession,10000);
+      cameraStatus('TELEFONO COLLEGATO · REGISTRAZIONE FERMA FINO ALL’ATTIVAZIONE DI LIVE BUFFER.','ok');
+      statusTimer=setInterval(checkSession,1200);
     }catch(error){if(stream){stream.getTracks().forEach(track=>track.stop());stream=null;}$('phoneVideo').srcObject=null;status(String(error.message||error),'error');}
     finally{$('connectBtn').disabled=false;}
   }
-  async function compressSource(source,width,height){
-    let scale=Math.min(1,960/Math.max(width,height)),quality=.68,dataUrl='';
-    const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d',{alpha:false});if(!ctx)throw new Error('Canvas non disponibile.');
-    for(let attempt=0;attempt<7;attempt++){
-      canvas.width=Math.max(1,Math.round(width*scale));canvas.height=Math.max(1,Math.round(height*scale));
-      ctx.drawImage(source,0,0,canvas.width,canvas.height);dataUrl=canvas.toDataURL('image/jpeg',quality);
-      if(dataUrl.length<=340000)break;
-      if(quality>.48)quality-=.08;else scale*=.78;
-    }
-    if(dataUrl.length>370000)throw new Error('Foto troppo grande: avvicinati al soggetto e riprova.');
-    return dataUrl;
-  }
+  async function compressSource(source,width,height){let scale=Math.min(1,960/Math.max(width,height)),quality=.68,dataUrl='';const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d',{alpha:false});if(!ctx)throw new Error('Canvas non disponibile.');for(let attempt=0;attempt<7;attempt++){canvas.width=Math.max(1,Math.round(width*scale));canvas.height=Math.max(1,Math.round(height*scale));ctx.drawImage(source,0,0,canvas.width,canvas.height);dataUrl=canvas.toDataURL('image/jpeg',quality);if(dataUrl.length<=340000)break;if(quality>.48)quality-=.08;else scale*=.78;}if(dataUrl.length>370000)throw new Error('Foto troppo grande: avvicinati al soggetto e riprova.');return dataUrl;}
   async function sendSource(source,width,height,label='SCATTO'){
-    if(!sessionId||!phoneToken)throw new Error('Telefono non collegato.');
-    if(captureBusy)throw new Error('Invio già in corso. Attendi lo scatto precedente.');
+    if(!sessionId||!phoneToken)throw new Error('Telefono non collegato.');if(captureBusy)throw new Error('Invio già in corso. Attendi lo scatto precedente.');
     captureBusy=true;$('captureBtn').disabled=true;cameraStatus('COMPRESSIONE E INVIO '+label+'…','');
+    try{const imageDataUrl=await compressSource(source,width,height);const data=await api(API,{action:'frame',sessionId,imageDataUrl,capturedAt:Date.now(),clientId:makeClientId()},phoneToken);cameraStatus('SCATTO INVIATO A JARVIS · '+new Date().toLocaleTimeString()+' · '+Math.round(imageDataUrl.length/1024)+' KB.','ok');return data;}
+    finally{captureBusy=false;$('captureBtn').disabled=false;}
+  }
+  function makeClientId(){return 'ph-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,9);}
+  async function capture(){const video=$('phoneVideo');if(!stream||video.readyState<2||!video.videoWidth)throw new Error('Fotocamera non ancora pronta.');return sendSource(video,video.videoWidth,video.videoHeight,'SCATTO');}
+  async function sendGallery(file){if(!file||!file.type.startsWith('image/'))throw new Error('Seleziona un file immagine.');const bitmap=await createImageBitmap(file);try{return await sendSource(bitmap,bitmap.width,bitmap.height,'FOTO');}finally{bitmap.close?.();}}
+  async function switchCamera(){facing=facing==='environment'?'user':'environment';cameraStatus('CAMBIO FOTOCAMERA…','');try{await openCamera();cameraStatus('FOTOCAMERA '+(facing==='environment'?'POSTERIORE':'ANTERIORE')+' PRONTA.','ok');}catch(error){facing=facing==='environment'?'user':'environment';cameraStatus(String(error.message||error),'error');}}
+  async function toggleTorch(){const track=stream?.getVideoTracks?.()[0];if(!track)return;try{torchOn=!torchOn;await track.applyConstraints({advanced:[{torch:torchOn}]});refreshTorchAvailability();cameraStatus(torchOn?'TORCIA ATTIVA.':'TORCIA DISATTIVATA.','ok');}catch{torchOn=false;refreshTorchAvailability();cameraStatus('TORCIA NON DISPONIBILE SU QUESTA FOTOCAMERA.','error');}}
+  function recorderMime(){const choices=['video/webm;codecs=vp8','video/webm','video/mp4'];return choices.find(type=>window.MediaRecorder?.isTypeSupported?.(type))||'';}
+  function updateBufferCount(){ $('bufferCount').textContent='BUFFER '+videoQueue.length+'/'+MAX_QUEUE+(inFlight?' · 1 IN REVISIONE':'');if(recordingPausedForQueue)$('recordingPill').textContent='BUFFER PIENO · PAUSA';else if(liveBufferEnabled)$('recordingPill').textContent='● REC · VIDEO ONLY · AUDIO OFF'; }
+  function renderRetained(){const host=$('retainedClips');host.replaceChildren();if(!retainedClips.length){host.textContent='Nessun segmento importante o incerto.';return;}for(const item of retainedClips){const a=document.createElement('a');a.className='clip-link';a.href=item.url;a.download='FOGLAB-CLIP-'+new Date(item.capturedAt).toISOString().replace(/[:.]/g,'-')+(String(item.blob?.type||'').includes('mp4')?'.mp4':'.webm');a.textContent=(item.outcome==='important'?'★ IMPORTANTE':'? DA RIVEDERE')+' · '+new Date(item.capturedAt).toLocaleTimeString();const small=document.createElement('small');small.textContent=item.summary||'Segmento video conservato temporaneamente su questo telefono.';a.appendChild(small);host.appendChild(a);}}
+  function retainClip(item,outcome,summary){const url=URL.createObjectURL(item.blob);retainedClips.push({url,blob:item.blob,capturedAt:item.capturedAt,outcome,summary});while(retainedClips.length>MAX_RETAINED){const old=retainedClips.shift();URL.revokeObjectURL(old.url);}renderRetained();}
+  async function blobToDataUrl(blob){return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onerror=()=>reject(new Error('Lettura del segmento video non riuscita.'));reader.onload=()=>{const raw=String(reader.result||''),comma=raw.indexOf(',');if(comma<0)return reject(new Error('Formato del segmento non valido.'));const mime=(blob.type||'video/webm').split(';')[0].toLowerCase();resolve('data:'+mime+';base64,'+raw.slice(comma+1));};reader.readAsDataURL(blob);});}
+  function scheduleRecord(){clearTimeout(recordTimer);if(liveBufferEnabled&&stream&&!recordingPausedForQueue&&!pageClosing)recordTimer=setTimeout(recordOneSegment,120);}
+  function recordOneSegment(){
+    if(!liveBufferEnabled||!stream)return;
+    const mime=recorderMime();if(!mime){liveBufferEnabled=false;$('liveBuffer').checked=false;$('recordingPill').textContent='REC NON SUPPORTATO · MICROFONO OFF';$('recordingPill').classList.remove('rec-on');cameraStatus('QUESTO BROWSER NON SUPPORTA MEDIARECORDER WEBM/MP4. USA SCATTO JPEG O UN BROWSER AGGIORNATO.','error');return;}
     try{
-      const imageDataUrl=await compressSource(source,width,height);
-      const data=await api(API,{action:'frame',sessionId,imageDataUrl,capturedAt:Date.now()},phoneToken);
-      cameraStatus('SCATTO INVIATO A JARVIS · '+new Date().toLocaleTimeString()+' · '+Math.round(imageDataUrl.length/1024)+' KB.','ok');return data;
-    }finally{captureBusy=false;$('captureBtn').disabled=false;}
+      const recorderSession=sessionId;const recorder=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:140000});liveRecorder=recorder;const chunks=[];const capturedAt=Date.now();
+      recorder.ondataavailable=event=>{if(event.data&&event.data.size)chunks.push(event.data);};
+      recorder.onerror=()=>cameraStatus('ERRORE DURANTE LA REGISTRAZIONE DEL SEGMENTO.','error');
+      recorder.onstop=()=>{
+        if(liveRecorder===recorder)liveRecorder=null;
+        if(pageClosing||!recorderSession||sessionId!==recorderSession)return;
+        const blob=new Blob(chunks,{type:recorder.mimeType||mime});
+        if(blob.size){const clip={blob,capturedAt,clientId:makeClientId()};videoQueue.push(clip);if(liveBufferEnabled&&videoQueue.length>=MAX_QUEUE){recordingPausedForQueue=true;$('recordingPill').textContent='BUFFER PIENO · PAUSA';cameraStatus('CODA PIENA · REC IN PAUSA FINCHÉ JARVIS NON LIBERA SPAZIO. NESSUN CLIP VIENE SCARTATO PER QUESTA PAUSA.','');}updateBufferCount();void pumpVideoQueue();}
+        if(liveBufferEnabled&&!recordingPausedForQueue)scheduleRecord();
+      };
+      recorder.start();$('recordingPill').textContent='● REC · VIDEO ONLY · AUDIO OFF';$('recordingPill').classList.add('rec-on');
+      recordTimer=setTimeout(()=>{if(recorder.state==='recording')recorder.stop();},SEGMENT_MS);
+      cameraStatus('REGISTRAZIONE VISIBILE ATTIVA · SEGMENTI DI 4 S · MICROFONO DISATTIVATO.','ok');
+    }catch(error){liveBufferEnabled=false;$('liveBuffer').checked=false;cameraStatus('LIVE BUFFER NON DISPONIBILE: '+String(error.message||error),'error');}
   }
-  async function capture(){
-    const video=$('phoneVideo');if(!stream||video.readyState<2||!video.videoWidth)throw new Error('Fotocamera non ancora pronta.');
-    return sendSource(video,video.videoWidth,video.videoHeight,'SCATTO');
+  async function acquireScreenWakeLock(){if(!navigator.wakeLock?.request)return false;try{wakeLock=await navigator.wakeLock.request('screen');wakeLock.addEventListener('release',()=>{wakeLock=null;});return true;}catch{return false;}}
+  async function releaseScreenWakeLock(){try{await wakeLock?.release();}catch{}wakeLock=null;}
+  function startLiveBuffer(enabled){
+    liveBufferEnabled=!!enabled;clearTimeout(recordTimer);recordTimer=0;
+    if(!liveBufferEnabled){if(liveRecorder&&liveRecorder.state==='recording'){try{liveRecorder.stop();}catch{}}recordingPausedForQueue=false;$('recordingPill').textContent='REC OFF · MICROFONO OFF';$('recordingPill').classList.remove('rec-on');cameraStatus('LIVE BUFFER FERMO · I SEGMENTI GIÀ IN CODA VENGONO COMPLETATI.','ok');void releaseScreenWakeLock();void pumpVideoQueue();return;}
+    if(!stream){$('liveBuffer').checked=false;liveBufferEnabled=false;throw new Error('Attiva prima la fotocamera e collega il telefono.');}
+    recordingPausedForQueue=videoQueue.length>=MAX_QUEUE;$('autoScan').checked=false;stopAuto();$('recordingPill').textContent=recordingPausedForQueue?'BUFFER PIENO · PAUSA':'● REC · VIDEO ONLY · AUDIO OFF';$('recordingPill').classList.toggle('rec-on',!recordingPausedForQueue);void acquireScreenWakeLock();if(recordingPausedForQueue)cameraStatus('BUFFER PIENO · JARVIS DEVE ELABORARE I SEGMENTI IN CODA PRIMA DI RIPRENDERE.','');else scheduleRecord();
   }
-  async function sendGallery(file){
-    if(!file||!file.type.startsWith('image/'))throw new Error('Seleziona un file immagine.');
-    const bitmap=await createImageBitmap(file);try{return await sendSource(bitmap,bitmap.width,bitmap.height,'FOTO');}finally{bitmap.close?.();}
-  }
-  async function switchCamera(){
-    facing=facing==='environment'?'user':'environment';cameraStatus('CAMBIO FOTOCAMERA…','');
-    try{await openCamera();cameraStatus('FOTOCAMERA '+(facing==='environment'?'POSTERIORE':'ANTERIORE')+' PRONTA.','ok');}
-    catch(error){facing=facing==='environment'?'user':'environment';cameraStatus(String(error.message||error),'error');}
-  }
-  async function toggleTorch(){
-    const track=stream?.getVideoTracks?.()[0];if(!track)return;
-    try{torchOn=!torchOn;await track.applyConstraints({advanced:[{torch:torchOn}]});refreshTorchAvailability();cameraStatus(torchOn?'TORCIA ATTIVA.':'TORCIA DISATTIVATA.','ok');}
-    catch(error){torchOn=false;refreshTorchAvailability();cameraStatus('TORCIA NON DISPONIBILE SU QUESTA FOTOCAMERA.','error');}
+  async function pumpVideoQueue(){
+    if(uploadBusy||inFlight||!videoQueue.length||!sessionId||!phoneToken||pageClosing)return;
+    uploadBusy=true;const item=videoQueue[0];
+    try{
+      const dataUrl=await blobToDataUrl(item.blob);const mimeType=(item.blob.type||'video/webm').split(';')[0].toLowerCase();
+      const accepted=await api(API,{action:'frame',sessionId,mediaDataUrl:dataUrl,mediaMimeType:mimeType,capturedAt:item.capturedAt,clientId:item.clientId},phoneToken);
+      videoQueue.shift();inFlight={...item,seq:Number(accepted.seq),mimeType};cameraStatus('SEGMENTO INVIATO · JARVIS LO STA ANALIZZANDO · LA REGISTRAZIONE CONTINUA.','ok');
+    }catch(error){if(error.code==='FRAME_PENDING'){serverPendingClientId=item.clientId;cameraStatus('JARVIS STA ANCORA ANALIZZANDO IL SEGMENTO PRECEDENTE · ATTESA DEL VERDETTO.','');}
+      else{cameraStatus('INVIO SEGMENTO IN ATTESA · '+String(error.message||error).slice(0,140),'error');if(error.status===413){retainClip(item,'uncertain','NON INVIATO: SEGMENTO OLTRE IL LIMITE DI TRASMISSIONE. CONSERVATO PER REVISIONE MANUALE.');videoQueue.shift();cameraStatus('SEGMENTO TROPPO GRANDE · CONSERVATO COME INCERTO SUL TELEFONO, NON CLASSIFICATO COME INUTILE.','error');}}
+    }finally{uploadBusy=false;updateBufferCount();}
   }
   function stopAuto(){clearInterval(autoTimer);autoTimer=0;$('autoScan').checked=false;}
-  function toggleAuto(enabled){stopAuto();if(!enabled)return;autoTimer=setInterval(()=>{if(!captureBusy)capture().catch(error=>cameraStatus(String(error.message||error),'error'));},4000);cameraStatus('SCANSIONE AUTOMATICA ATTIVA · UNO SCATTO OGNI 4 SECONDI.','ok');}
+  function toggleAuto(enabled){stopAuto();if(!enabled)return;if(liveBufferEnabled){$('autoScan').checked=false;cameraStatus('DISATTIVA LIVE BUFFER PRIMA DI USARE GLI SCATTI JPEG.','error');return;}autoTimer=setInterval(()=>{if(!captureBusy)capture().catch(error=>cameraStatus(String(error.message||error),'error'));},4000);cameraStatus('SCANSIONE JPEG ATTIVA · UNO SCATTO OGNI 4 SECONDI.','ok');}
   async function checkSession(){
     if(!sessionId||!phoneToken)return;
-    try{const data=await api(API+'?action=phone-status&sessionId='+encodeURIComponent(sessionId),null,phoneToken);if(data.state!=='paired'){cameraStatus('SESSIONE '+String(data.state||'TERMINATA').toUpperCase()+' · RICOLLEGA IL TELEFONO DA JARVIS.','error');await disconnect(false);}}
-    catch(error){cameraStatus('CONTROLLO SESSIONE NON DISPONIBILE · '+String(error.message||error),'error');}
+    try{
+      const data=await api(API+'?action=phone-status&sessionId='+encodeURIComponent(sessionId),null,phoneToken);
+      if(data.state!=='paired'){cameraStatus('SESSIONE '+String(data.state||'TERMINATA').toUpperCase()+' · RICOLLEGA IL TELEFONO DA JARVIS.','error');await disconnect(false);return;}
+      if(serverPendingClientId&&videoQueue[0]?.clientId===serverPendingClientId&&data.reviewClientId===serverPendingClientId&&Number(data.reviewSeq)>0){
+        const item=videoQueue.shift(),verdict=String(data.reviewStatus||'uncertain'),summary=String(data.reviewSummary||'');
+        if(verdict==='important')retainClip(item,'important',summary);
+        else if(verdict==='uncertain')retainClip(item,'uncertain',summary||'Analisi incompleta: segmento conservato.');
+        cameraStatus(verdict==='discard'?'JARVIS: SEGMENTO NON RILEVANTE · ELIMINATO DAL BUFFER.':verdict==='important'?'JARVIS: EVENTO IMPORTANTE · CONSERVATO.':'ESITO INCERTO · SEGMENTO CONSERVATO.','ok');
+        serverPendingClientId='';
+      }
+      if(inFlight&&data.reviewClientId===inFlight.clientId&&Number(data.reviewSeq)>=inFlight.seq){
+        const verdict=String(data.reviewStatus||'uncertain'),summary=String(data.reviewSummary||'');
+        if(verdict==='important'){retainClip(inFlight,'important',summary);cameraStatus('JARVIS: EVENTO IMPORTANTE · SEGMENTO CONSERVATO SU QUESTO TELEFONO.','ok');}
+        else if(verdict==='discard'){cameraStatus('JARVIS: NESSUN ELEMENTO RILEVANTE · SEGMENTO ELIMINATO DAL BUFFER.','ok');}
+        else{retainClip(inFlight,'uncertain',summary||'Analisi incompleta: il segmento resta disponibile per revisione manuale.');cameraStatus('ESITO INCERTO · SEGMENTO CONSERVATO TEMPORANEAMENTE.','');}
+        inFlight=null;serverPendingClientId='';
+      }
+      if(recordingPausedForQueue&&videoQueue.length<MAX_QUEUE&&liveBufferEnabled){recordingPausedForQueue=false;$('recordingPill').textContent='● REC · VIDEO ONLY · AUDIO OFF';$('recordingPill').classList.add('rec-on');scheduleRecord();}
+      updateBufferCount();
+      if(!inFlight&&!serverPendingClientId&&videoQueue.length&&!uploadBusy)void pumpVideoQueue();
+    }catch(error){cameraStatus('CONTROLLO SESSIONE / REVISIONE NON DISPONIBILE · '+String(error.message||error),'error');}
   }
   async function disconnect(notify=true){
-    stopAuto();clearInterval(statusTimer);statusTimer=0;
-    const oldSession=sessionId,oldToken=phoneToken;sessionId='';phoneToken='';
+    startLiveBuffer(false);stopAuto();clearInterval(statusTimer);statusTimer=0;
+    const oldSession=sessionId,oldToken=phoneToken;sessionId='';phoneToken='';inFlight=null;serverPendingClientId='';videoQueue=[];recordingPausedForQueue=false;updateBufferCount();
     if(notify&&oldSession&&oldToken){try{await api(API,{action:'phone-close',sessionId:oldSession},oldToken);}catch{}}
     if(stream){stream.getTracks().forEach(track=>track.stop());stream=null;}$('phoneVideo').srcObject=null;$('previewPlaceholder').classList.remove('hidden');
     $('cameraPanel').classList.add('hidden');$('pairPanel').classList.remove('hidden');$('pairCode').value='';status('TELEFONO DISCONNESSO. CREA UN NUOVO QR DA JARVIS.');torchOn=false;
   }
   $('connectBtn').addEventListener('click',connect);
   $('captureBtn').addEventListener('click',()=>capture().catch(error=>cameraStatus(String(error.message||error),'error')));
-  $('switchBtn').addEventListener('click',switchCamera);
-  $('torchBtn').addEventListener('click',toggleTorch);
-  $('disconnectBtn').addEventListener('click',()=>disconnect(true));
+  $('switchBtn').addEventListener('click',switchCamera);$('torchBtn').addEventListener('click',toggleTorch);$('disconnectBtn').addEventListener('click',()=>disconnect(true));
+  $('liveBuffer').addEventListener('change',event=>{try{startLiveBuffer(event.target.checked);}catch(error){event.target.checked=false;cameraStatus(String(error.message||error),'error');}});
   $('autoScan').addEventListener('change',event=>toggleAuto(event.target.checked));
-  $('galleryBtn').addEventListener('click',()=>$('galleryInput').click());
-  $('galleryInput').addEventListener('change',event=>{const file=event.target.files?.[0];if(file)sendGallery(file).catch(error=>cameraStatus(String(error.message||error),'error'));event.target.value='';});
+  $('galleryBtn').addEventListener('click',()=>$('galleryInput').click());$('galleryInput').addEventListener('change',event=>{const file=event.target.files?.[0];if(file)sendGallery(file).catch(error=>cameraStatus(String(error.message||error),'error'));event.target.value='';});
   $('pairCode').addEventListener('input',event=>{event.target.value=event.target.value.replace(/[^23456789ABCDEFGHJKLMNPQRSTUVWXYZ]/gi,'').toUpperCase().slice(0,12);});
-  window.addEventListener('pagehide',()=>{stopAuto();clearInterval(statusTimer);if(sessionId&&phoneToken){try{navigator.sendBeacon(API,new Blob([JSON.stringify({action:'phone-close',sessionId,phoneToken})],{type:'application/json'}));}catch{}}if(stream)stream.getTracks().forEach(track=>track.stop());});
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&liveBufferEnabled&&!wakeLock)void acquireScreenWakeLock();});
+  window.addEventListener('pagehide',()=>{pageClosing=true;liveBufferEnabled=false;clearTimeout(recordTimer);clearInterval(statusTimer);void releaseScreenWakeLock();try{if(liveRecorder?.state==='recording')liveRecorder.stop();}catch{}if(stream)stream.getTracks().forEach(track=>track.stop());});
 })();
 </script>
 </body>

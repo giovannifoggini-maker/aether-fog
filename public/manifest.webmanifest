@@ -1,8 +1,8 @@
 {
   "id": "/",
-  "name": "AETHER // JARVIS + FOG LAB 5.27.3",
+  "name": "AETHER // JARVIS + FOG LAB 5.27.4",
   "short_name": "AETHER",
-  "description": "AETHER by FogLabs — JARVIS con categoria FOG LAB autonoma. Evoluzione dalle release 5.27.0, 5.27.1 e 5.27.2; aggiornamento 5.27.3 con finestra Chrome MorseChat dedicata, apertura automatica prima dell’invio e nuova mappa cablaggi.",
+  "description": "FOG LAB con vista esplosa 3D assistita da IA, analisi video segmentata dal telefono, buffer locale visibile solo video e archivio workshop. Evoluzione delle release 5.27.0, 5.27.1, 5.27.2 e 5.27.3.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
@@ -22,5 +22,5 @@
       "purpose": "any maskable"
     }
   ],
-  "version": "5.27.3"
+  "version": "5.27.4"
 }

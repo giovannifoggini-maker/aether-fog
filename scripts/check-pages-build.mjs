@@ -35,6 +35,7 @@ try {
 try { await stat(path.join(root, 'migrations/0003_google_integrations.sql')); } catch { failures.push('Migrazione D1 mancante: migrations/0003_google_integrations.sql'); }
 try { await stat(path.join(root, 'migrations/0004_google_chat_ai_profile.sql')); } catch { failures.push('Migrazione D1 mancante: migrations/0004_google_chat_ai_profile.sql'); }
 try { await stat(path.join(root, 'migrations/0006_remote_camera.sql')); } catch { failures.push('Migrazione D1 mancante: migrations/0006_remote_camera.sql'); }
+try { await stat(path.join(root, 'migrations/0007_remote_video_review.sql')); } catch { failures.push('Migrazione D1 mancante: migrations/0007_remote_video_review.sql'); }
 
 const html = await readFile(path.join(root, 'index.html'), 'utf8').catch(() => '');
 const usbBlock = html.slice(html.indexOf("$('espUsbFlash').addEventListener"), html.indexOf("function ensureSignoreVocative"));

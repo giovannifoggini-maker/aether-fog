@@ -7,7 +7,7 @@
 <meta name="description" content="AETHER // JARVIS HUD — interfaccia vocale AI">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/favicon.ico">
-<title>AETHER // JARVIS + FOG LAB · FogLabs · 5.27.3</title>
+<title>AETHER // JARVIS + FOG LAB · FogLabs · 5.27.4</title>
 <style>
 :root{color-scheme:dark;--bg:#080603;--cyan:#ffad32;--cyan2:#d97718;--green:#00ff9d;--purple:#ff7a1a;--gold:#ffae39;--muted:#b08b5b;--line:rgba(255,164,35,.21);--glass:rgba(25,14,5,.78)}
 *{box-sizing:border-box}html,body{margin:0;width:100%;min-height:100%;background:var(--bg);color:#fff3df;font-family:Inter,ui-sans-serif,system-ui,Segoe UI,Arial,sans-serif;overflow-x:hidden}
@@ -1245,11 +1245,15 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
     <div class="feature-actions"><button class="primary" id="cameraStart">AVVIA CAMERA</button><button class="subbtn" id="cameraSwitch">CAMBIA CAMERA</button><button class="subbtn" id="cameraStop">FERMA</button><label class="file-button subbtn" for="visionFile">CARICA FOTO</label><input id="visionFile" type="file" accept="image/*" capture="environment" hidden></div>
     <section class="remote-scan-panel" id="remotePhonePanel" aria-labelledby="remotePhoneTitle">
       <div class="remote-scan-head"><strong class="remote-scan-title" id="remotePhoneTitle">FOGLABS REMOTE SCANNER · TELEFONO SECONDARIO</strong><span class="prime-tag">PAIRING TEMPORANEO</span></div>
-      <p class="remote-scan-copy">Collega il vecchio telefono alla stessa sessione proprietario: apri il QR sul telefono, consenti la fotocamera e invia scatti a Jarvis. Le immagini vengono trasferite solo quando premi SCATTA E INVIA.</p>
+      <p class="remote-scan-copy">Collega il vecchio telefono e attiva LIVE BUFFER dal telefono. La registrazione video è visibile, solo video (microfono escluso) e invia segmenti brevi in coda a Jarvis. L'analisi automatica classifica ciascun segmento; quelli non rilevanti vengono eliminati sul telefono, quelli importanti vengono conservati e registrati in FOG LAB.</p>
       <div class="feature-actions"><button class="primary" id="remotePhonePair" type="button">GENERA CODICE + QR</button><button class="subbtn" id="remotePhoneDisconnect" type="button" disabled>DISCONNETTI TELEFONO</button><button class="subbtn" id="remotePhoneAnalyzeAI" type="button" disabled>ANALIZZA ULTIMO SCATTO CON IA</button></div>
+      <label class="vision-gesture-toggle" style="display:flex;align-items:center;gap:9px;margin:12px 0"><input id="remotePhoneAutoReview" type="checkbox" checked> <span>ANALISI AUTOMATICA DEI SEGMENTI · AI HORDE</span></label>
+      <label for="remotePhoneReviewCriteria" class="gmail-help">CRITERI DI RILEVANZA PER IL LABORATORIO</label>
+      <textarea id="remotePhoneReviewCriteria" rows="2" maxlength="700" style="width:100%;margin:6px 0 10px" placeholder="Es. variazioni del circuito, LED o display che cambiano stato, movimento di componenti, anomalie visibili…">Rileva solo cambiamenti utili al laboratorio: variazioni di stato di display o LED, movimento di componenti o strumenti, modifiche del cablaggio, eventi che cambiano il risultato dell'esperimento. Ignora scene statiche e dettagli non pertinenti.</textarea>
+      <div class="gmail-help" id="remotePhoneReviewMode">AUTO-REVIEW ATTIVA · se AI Horde non è configurato o non è disponibile, il segmento resta incerto e non viene eliminato.</div>
       <div class="remote-scan-grid"><div id="remotePhoneQr" aria-label="QR per collegare il telefono"><span style="color:#28313a;font:10px ui-monospace,monospace;text-align:center">QR NON ANCORA GENERATO</span></div><div><div class="remote-scan-copy">CODICE DI ABBINAMENTO · SCADENZA 5 MINUTI</div><div class="remote-pair-code" id="remotePhoneCode">——————</div><div class="feature-actions"><button class="subbtn" id="remotePhoneCopyLink" type="button" disabled>COPIA LINK TELEFONO</button></div><div class="remote-phone-status" id="remotePhoneStatus" aria-live="polite">In attesa di creare una sessione.</div></div></div>
-      <div class="remote-phone-image-stage"><img id="remotePhoneLatestImage" alt="Ultimo scatto ricevuto dal telefono" hidden><canvas id="remotePhoneOverlay" hidden aria-hidden="true"></canvas></div>
-      <div class="remote-scan-footnote">Il collegamento usa un codice monouso e scade. Gli scatti vengono tenuti temporaneamente nell'archivio D1 del tuo progetto e rimossi dopo il trasferimento. L'analisi AI remota viene avviata solo su tua richiesta.</div>
+      <div class="remote-phone-image-stage"><img id="remotePhoneLatestImage" alt="Fotogramma rappresentativo del segmento ricevuto dal telefono" hidden><canvas id="remotePhoneOverlay" hidden aria-hidden="true"></canvas></div>
+      <div class="remote-scan-footnote">Il collegamento usa un codice monouso e scade. Il telefono conserva un buffer locale limitato e invia un segmento alla volta. Solo dopo l'esito di Jarvis il telefono elimina il segmento non rilevante, conserva quello importante o trattiene temporaneamente quello incerto. L'analisi cloud richiede lo slot AI Horde configurato. La telecamera è sempre indicata come REC sul telefono; l'audio non viene acquisito.</div>
     </section>
     <section class="recording-analysis-panel" aria-labelledby="visionRecordingTitle">
       <div class="recording-head"><strong class="recording-title" id="visionRecordingTitle">VIDEO ANALYSIS · ANALISI MULTI-FOTOGRAMMA</strong><span class="prime-tag">LOCALE</span></div>
@@ -5682,15 +5686,78 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
     try{
       const data=await remoteOwnerRequest('/api/owner/remote-camera?action=poll&sessionId='+encodeURIComponent(session.sessionId)+'&after='+remotePhoneLastFrameSeq);
       if(remotePhoneSession!==session)return;
-      if(data.state==='paired')remotePhoneStatus('TELEFONO COLLEGATO · IN ATTESA DI UNO SCATTO.');
+      if(data.state==='paired'&&!data.frame)remotePhoneStatus('TELEFONO COLLEGATO · IN ATTESA DEL PROSSIMO SEGMENTO VIDEO.');
       else if(data.state==='waiting')remotePhoneStatus('IN ATTESA DI ABBINAMENTO · SCANSIONA IL QR DAL TELEFONO.');
       else if(data.state==='closed'||data.state==='expired'){remotePhoneStatus('SESSIONE TERMINATA. GENERA UN NUOVO QR.',true);await closeRemotePhonePairing(false);return;}
-      if(data.frame?.imageDataUrl&&Number(data.frame.seq)>remotePhoneLastFrameSeq){
+      if(data.frame&&Number(data.frame.seq)>remotePhoneLastFrameSeq){
         remotePhoneLastFrameSeq=Number(data.frame.seq);
-        await receiveRemotePhoneImage(data.frame.imageDataUrl,data.frame.capturedAt||Date.now());
+        if(String(data.frame.mimeType||'').startsWith('video/')) await receiveRemotePhoneClip(data.frame);
+        else await receiveRemotePhoneImage(data.frame.mediaDataUrl||data.frame.imageDataUrl,data.frame.capturedAt||Date.now());
       }
     }catch(error){remotePhoneStatus('CONNESSIONE TEMPORANEAMENTE NON DISPONIBILE · '+String(error?.message||error).slice(0,130),true);}
-    finally{remotePhonePollBusy=false;if(remotePhoneSession===session)scheduleRemotePhonePoll(900);}
+    finally{remotePhonePollBusy=false;if(remotePhoneSession===session)scheduleRemotePhonePoll(650);}
+  }
+  async function extractRemoteVideoContactSheet(dataUrl){
+    if(typeof dataUrl!=='string'||!/^data:video\/(?:webm|mp4);base64,/.test(dataUrl))throw new Error('Segmento video non riconosciuto.');
+    const blob=await fetch(dataUrl).then(response=>response.blob());const objectUrl=URL.createObjectURL(blob);
+    const video=document.createElement('video');video.muted=true;video.playsInline=true;video.preload='auto';video.style.cssText='position:fixed;width:2px;height:2px;left:-20px;top:-20px;opacity:0;pointer-events:none';document.body.append(video);
+    try{
+      const loaded=waitForVideoEvent(video,'loadedmetadata',9000);video.src=objectUrl;await loaded;
+      const duration=Number(video.duration);if(!Number.isFinite(duration)||duration<=0)throw new Error('Durata del segmento video non valida.');
+      const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d',{alpha:false});if(!ctx)throw new Error('Canvas contatto video non disponibile.');
+      const w=300,h=190;canvas.width=w*3;canvas.height=h;
+      const points=[.12,.5,.88];
+      for(let index=0;index<points.length;index++){
+        const time=Math.max(0,Math.min(duration-.04,duration*points[index]));
+        if(video.readyState<2||Math.abs(video.currentTime-time)>.03)await seekVideoTo(video,time);
+        ctx.fillStyle='#06110e';ctx.fillRect(index*w,0,w,h);
+        const scale=Math.min((w-10)/video.videoWidth,(h-30)/video.videoHeight);const dw=video.videoWidth*scale,dh=video.videoHeight*scale;
+        ctx.drawImage(video,index*w+(w-dw)/2,4+(h-26-dh)/2,dw,dh);
+        ctx.fillStyle='#9bf0c2';ctx.font='12px ui-monospace,monospace';ctx.fillText('T+'+time.toFixed(1)+'s',index*w+8,h-8);
+      }
+      return canvas.toDataURL('image/jpeg',.72);
+    }finally{try{video.pause();video.removeAttribute('src');video.load();video.remove();}catch{}URL.revokeObjectURL(objectUrl);}
+  }
+  function parseRemoteImportance(content){
+    const raw=String(content||'').trim();const match=raw.match(/\{[\s\S]*\}/);
+    if(!match)return null;try{const data=JSON.parse(match[0]);const importance=String(data.importance||data.esito||'').toLowerCase();if(!['important','discard','uncertain'].includes(importance))return null;return {importance,summary:String(data.summary||data.reason||'').trim().slice(0,800),reason:String(data.reason||'').trim().slice(0,500)};}catch{return null;}
+  }
+  async function saveRemoteImportantEvent(frame,summary){
+    const capturedAt=Number(frame.capturedAt)||Date.now();const clientId=String(frame.clientId||'').slice(0,64);
+    const item={id:'foglab-video-'+clientId,kind:'knowledge',title:'[FOG LAB] EVENTO VIDEO · '+new Date(capturedAt).toLocaleString('it-IT'),content:summary||'Evento segnalato come importante dall’analisi video.',meta:{labType:'video-event',importance:'important',capturedAt,clientId,source:'remote-phone-video',mimeType:frame.mimeType||'video/webm'},createdAt:new Date(capturedAt).toISOString(),updatedAt:new Date().toISOString()};
+    try{await remoteOwnerRequest('/api/owner/workspace',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'upsert',item})});return 'D1';}
+    catch(error){
+      try{const key='foglabs.fogLab.records.v1';const rows=JSON.parse(localStorage.getItem(key)||'[]');if(!Array.isArray(rows))throw new Error('Archivio locale non valido.');rows.push({...item,title:item.title.replace(/^\[FOG LAB\]\s*/,''),storage:'LOCAL'});localStorage.setItem(key,JSON.stringify(rows.slice(-300)));return 'LOCALE';}
+      catch{throw new Error('Evento importante riconosciuto, ma archivio D1 e fallback locale non disponibili: '+String(error.message||error).slice(0,120));}
+    }
+  }
+  async function reviewRemotePhoneClip(frame,contactSheet){
+    const session=remotePhoneSession;if(!session)return;
+    let outcome='uncertain',summary='Analisi automatica disattivata o non disponibile: segmento conservato nel buffer del telefono.';
+    const auto=$('remotePhoneAutoReview')?.checked!==false;
+    if(auto){
+      try{
+        const profiles=readCloudAIProfiles();const horde=profiles.aihorde||((remoteAIProfile?.provider==='aihorde')?remoteAIProfile:{});const apiKey=String(horde.api_key||'').trim();if(!apiKey)throw new Error('Slot AI Horde senza chiave API.');
+        await loadVisionModelChoices(false);const modelSelect=$('visionAIModel');let model=String(modelSelect?.value||'').trim();if(!model){const first=[...(modelSelect?.options||[])].find(option=>option.value);if(first){model=first.value;modelSelect.value=model;}}if(!model)throw new Error('Nessun modello vision con worker disponibile.');
+        const criteria=String($('remotePhoneReviewCriteria')?.value||'').trim().slice(0,700);
+        const prompt='Sei il revisore di un laboratorio tecnico. Ricevi tre fotogrammi campionati da un breve segmento di una camera secondaria. Valuta SOLO il valore tecnico per il laboratorio. Restituisci esclusivamente JSON valido: {"importance":"important|discard|uncertain","summary":"...","reason":"..."}. important solo se è visibile un cambiamento o un evento tecnico utile da conservare. discard solo se i fotogrammi sono statici, vuoti o chiaramente non pertinenti. uncertain se immagine sfocata, mancante, ambigua o non interpretabile: in caso di dubbio non scartare. Non identificare persone, non dedurre identità o caratteristiche sensibili e non usare persone come soggetto di classificazione. Criteri del proprietario: '+(criteria||'cambiamenti visibili di strumenti, circuiti, display, LED e componenti.')+' Non inventare misure o eventi non visibili.';
+        const response=await fetch('/api/ai/vision',{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({provider:'aihorde',model,api_key:apiKey,image_data_url:contactSheet,prompt})});
+        const data=await response.json().catch(()=>({}));if(!response.ok||!data.ok)throw new Error(data.error||'Analisi AI Horde non riuscita.');
+        const parsed=parseRemoteImportance(data.content);if(!parsed)throw new Error('Risposta AI non strutturata: segmento mantenuto per revisione.');
+        outcome=parsed.importance;summary=parsed.summary||parsed.reason||'Esito '+outcome+'.';
+        if(outcome==='important'){const saved=await saveRemoteImportantEvent(frame,summary);summary+=' · ARCHIVIO '+saved;}
+      }catch(error){outcome='uncertain';summary='REVISIONE INCERTA · '+String(error.message||error).slice(0,400);}
+    }
+    try{
+      await remoteOwnerRequest('/api/owner/remote-camera',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'review',sessionId:session.sessionId,seq:Number(frame.seq),clientId:String(frame.clientId||''),outcome,summary})});
+      const labels={important:'EVENTO IMPORTANTE · CONSERVATO IN FOG LAB',discard:'NESSUN EVENTO RILEVANTE · SEGMENTO ELIMINATO',uncertain:'ESITO INCERTO · SEGMENTO CONSERVATO NEL BUFFER'};
+      remotePhoneStatus('REMOTE VIDEO · '+labels[outcome]+' · '+summary.slice(0,150));
+    }catch(error){remotePhoneStatus('SEGMENTO ANALIZZATO MA VERDETTO NON CONSEGNATO AL TELEFONO · '+String(error.message||error),true);}
+  }
+  async function receiveRemotePhoneClip(frame){
+    remotePhoneStatus('SEGMENTO VIDEO RICEVUTO · ESTRAZIONE FOTOGRAMMI PER ANALISI…');
+    try{const contactSheet=await extractRemoteVideoContactSheet(frame.mediaDataUrl);await receiveRemotePhoneImage(contactSheet,frame.capturedAt||Date.now());await reviewRemotePhoneClip(frame,contactSheet);}
+    catch(error){const summary='Analisi video non riuscita: '+String(error.message||error).slice(0,500);remotePhoneStatus(summary,true);try{const session=remotePhoneSession;if(session)await remoteOwnerRequest('/api/owner/remote-camera',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'review',sessionId:session.sessionId,seq:Number(frame.seq),clientId:String(frame.clientId||''),outcome:'uncertain',summary})});}catch{}}
   }
   function drawRemotePhoneDetections(img,detections){
     const canvas=$('remotePhoneOverlay');if(!canvas||!img?.naturalWidth||!img?.naturalHeight)return;
@@ -5990,6 +6057,7 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
   $('remotePhonePair').addEventListener('click',()=>{void createRemotePhonePairing();});
   $('remotePhoneDisconnect').addEventListener('click',()=>{void closeRemotePhonePairing(true);});
   $('remotePhoneAnalyzeAI').addEventListener('click',()=>{if(!lastRemotePhoneImage){toast('Non è ancora arrivato uno scatto dal telefono.');return;}void analyzeCameraWithAI();});
+  $('remotePhoneAutoReview')?.addEventListener('change',()=>{const enabled=$('remotePhoneAutoReview').checked;$('remotePhoneReviewMode').textContent=enabled?'AUTO-REVIEW ATTIVA · se AI Horde non è configurato o non è disponibile, il segmento resta incerto e non viene eliminato.':'AUTO-REVIEW DISATTIVA · i segmenti resteranno incerti e saranno conservati nel buffer del telefono.';});
   $('visionRecordingFile').addEventListener('change',event=>{void handleRecordingFile(event.target.files?.[0]||null);});
   $('visionAnalyzeRecording').addEventListener('click',()=>{void analyzeVisionRecording();});
   $('visionCancelRecording').addEventListener('click',()=>{recordingAbortRequested=true;$('visionRecordingProgress').textContent='ANNULLAMENTO IN CORSO…';});
@@ -6182,7 +6250,7 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
 }
 </script>
 <script src="/decoder-core.js?v=5252"></script>
-<script src="/prime-workspace.js?v=5273"></script>
+<script src="/prime-workspace.js?v=5274"></script>
 <script src="/prime-professional-tools.js?v=5264"></script>
 <script src="/prime-project-studio.js?v=5264"></script>
 <script>
@@ -6412,7 +6480,7 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
     showError('PRIME EMERGENCY STOP: audio e player arrestati.');
     return { ok:true, message:'Arresto di emergenza completato.' };
   }
-  const PRIME_MODULE_ICON_VERSION='5.27.3';
+  const PRIME_MODULE_ICON_VERSION='5.27.4';
   function primeModuleVisual(module){
     const id=String(module?.id||'module').replace(/[^a-z0-9-]/gi,'');
     return '/assets/prime/icons/modules/'+encodeURIComponent(id)+'.svg?v='+PRIME_MODULE_ICON_VERSION;

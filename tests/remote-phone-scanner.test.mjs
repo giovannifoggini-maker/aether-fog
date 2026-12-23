@@ -17,10 +17,35 @@ test('phone scanner UI exposes secure pairing and explicit shutter', () => {
 test('remote scanner endpoint supports owner pair, phone status, frame upload and close', () => {
   for (const token of ["action === 'create'", "action === 'join'", "action === 'frame'", "action === 'phone-status'", "action === 'phone-close'", "action === 'close'"]) assert.ok(api.includes(token), token);
   assert.match(api, /pair_code_hash=NULL,phone_token_hash/);
-  assert.match(api, /MAX_FRAME_CHARS/);
+  assert.match(api, /MAX_IMAGE_CHARS/);
+  assert.match(api, /MAX_VIDEO_CHARS/);
+  assert.match(api, /action === 'review'/);
+  assert.match(api, /frame_mime_type/);
 });
 
 test('desktop accepts remote phone image as explicit AI snapshot source', () => {
   assert.match(html, /captureVisionSnapshot\(lastRemotePhoneImageEl/);
   assert.match(html, /drawRemotePhoneDetections\(img,detections\)/);
+});
+
+test('phone offers explicit visible video-only rolling buffer and retained clips', () => {
+  assert.match(phone, /id=\"liveBuffer\"/);
+  assert.match(phone, /id=\"recordingPill\"/);
+  assert.match(phone, /id=\"retainedClips\"/);
+  assert.match(phone, /audio:false/);
+  assert.match(phone, /MediaRecorder/);
+  assert.match(phone, /videoBitsPerSecond/);
+  assert.match(phone, /VIDEO ONLY · AUDIO OFF/);
+  assert.match(phone, /data:'\+mime\+';base64,/);
+});
+
+test('FOG LAB 3D exploded-view workspace and video analysis are integrated', async () => {
+  const workspace = await readFile(new URL('prime-workspace.js', root), 'utf8');
+  assert.match(workspace, /renderFogLabXray/);
+  assert.match(workspace, /foglab-xray/);
+  assert.match(workspace, /OSCILLOSCOPE VIEW/);
+  assert.match(workspace, /measurement_basis/);
+  assert.match(html, /remotePhoneAutoReview/);
+  assert.match(html, /receiveRemotePhoneClip/);
+  assert.match(html, /saveRemoteImportantEvent/);
 });

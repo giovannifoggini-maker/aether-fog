@@ -1,0 +1,39 @@
+JARVIS / FOG LAB 5.27.4 — TEST REPORT
+======================================
+
+Automated regression suite:
+- Python unittest: 374 passed.
+- Node.js tests: 63 passed.
+- Total automated tests: 437 passed.
+
+Additional checks:
+- Python compilation: PASS.
+- JavaScript syntax / Pages Functions syntax: PASS.
+- Index inline JavaScript syntax: PASS.
+- Phone camera inline JavaScript syntax: PASS.
+- FOG LAB workspace ES module syntax: PASS.
+- Cloudflare Pages root/public synchronization: PASS.
+- Required D1 migration 0007 present: PASS.
+- ZIP integrity: verified with `unzip -t` after archive creation.
+
+Regression coverage added:
+- FOG XRAY module registration and workspace integration.
+- Oscilloscope-style 3D exploded-view interface and approximate measurement caveats.
+- Phone LIVE BUFFER controls exist in markup and match script references.
+- Video-only capture and explicit visible recording indicator.
+- MIME normalization for MediaRecorder codec strings.
+- Queue backpressure and uncertain retention on oversize segments.
+- Owner review API and D1 review metadata contract.
+- Video-event and exploded-view records in FOG LAB.
+
+Not physically tested in this environment:
+- Actual old-phone camera and MediaRecorder compatibility.
+- Cloudflare D1 migration execution on the user's account.
+- Live AI Horde worker response quality/availability.
+- Real-time video upload/analysis on the user's network.
+- Three.js GPU rendering on the user's hardware.
+
+Important scope limits:
+- 3D dimensions are AI estimates anchored to supplied reference dimensions, not certified metrology.
+- The video original is not persisted to D1; FOG LAB stores the important-event summary. Important/uncertain media remains a temporary local download on the phone page until downloaded.
+- Recording requires an open browser page; mobile OS power saving may suspend it even when Wake Lock is supported.
