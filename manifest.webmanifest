@@ -1,8 +1,8 @@
 {
   "id": "/",
-  "name": "AETHER // JARVIS + FOG LAB 5.28.0",
+  "name": "AETHER // JARVIS PRIME 5.29.1",
   "short_name": "AETHER",
-  "description": "FOG LAB \u00b7 AI Horde performance and Aether spoken identity update.",
+  "description": "Mission Control, Workflow Studio, Knowledge Intelligence, Hardware Command and on-demand Intelligence Briefing.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
@@ -22,5 +22,5 @@
       "purpose": "any maskable"
     }
   ],
-  "version": "5.28.0"
+  "version": "5.29.1"
 }

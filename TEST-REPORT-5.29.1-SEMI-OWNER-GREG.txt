@@ -1,0 +1,35 @@
+JARVIS PRIME 5.29.1 - TEST REPORT
+=================================
+
+Account added
+- Reserved username: greg (case-insensitive)
+- Server-side role: semi_owner
+- Session: HMAC-signed; maximum lifetime 30 days
+- Session signature is bound to FOGLABS_SESSION_SECRET and FOGLABS_SEMI_OWNER_PASSWORD.
+- Changing the semi-owner password invalidates previously issued semi-owner sessions.
+- Workspace records are scoped by owner_id=greg.
+
+Access boundaries verified
+- PRIME / FOG workspace access is accepted by the PRIME session verifier.
+- Owner-only Gmail, Google Chat and 3D viewer-ticket APIs reject the semi-owner token.
+- Primary owner session continues to be verified as role owner.
+- Semi-owner manifest hides the restricted modules configured in the manifest filter.
+
+Automated verification
+- Python unittest suite: 426 passed.
+- Node test suite: 84 passed.
+- Python syntax compilation: passed.
+- JavaScript syntax checks, including inline application scripts: passed.
+- Cloudflare Pages build/synchronization check: passed; 15 public assets synchronized.
+
+Activation requirements
+- Configure Cloudflare Pages production Secret FOGLABS_SEMI_OWNER_PASSWORD.
+- Ensure FOGLABS_SESSION_SECRET exists and is at least 32 characters.
+- Redeploy the Pages project after adding/changing the Secret.
+- Then register greg from the JARVIS profile dialog with the configured password.
+- Do not use a password posted in chat; choose a fresh, unique password.
+
+Limits
+- No Cloudflare deployment was performed by this build process.
+- Live login against the user's Cloudflare project and D1 binding was not tested.
+- Gmail, Google Chat, remote phone pairing and the 3D viewer remain restricted to the primary owner.

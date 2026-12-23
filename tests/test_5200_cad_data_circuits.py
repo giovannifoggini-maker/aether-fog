@@ -19,7 +19,7 @@ class CADDataCircuits5200Tests(unittest.TestCase):
     def test_cad_projects_are_owner_workspace_knowledge_records(self):
         self.assertIn("kind:'knowledge'", WORKSPACE)
         self.assertIn("app:'Fog CAD Lab'", WORKSPACE)
-        self.assertIn("verifyOwnerSession(bearer(request), env)", API)
+        self.assertIn("verifyPrimeSession(bearer(request), env)", API)
 
     def test_data_lab_parses_and_analyzes_csv(self):
         self.assertIn('function parseDelimited', WORKSPACE)

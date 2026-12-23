@@ -1,4 +1,4 @@
-import { json, isSameOriginRequest, verifyOwnerSession } from '../_shared.js';
+import { json, isSameOriginRequest, verifyPrimeSession } from '../_shared.js';
 
 const ALLOWED_KINDS = new Set(['memory', 'knowledge', 'automation', 'task', 'vault']);
 const ALLOWED_AUTOMATIONS = new Set([
@@ -58,7 +58,7 @@ function dbMissing() {
 }
 async function ownerContext(request, env) {
   if (!isSameOriginRequest(request)) return { response: json({ ok: false, error: 'Origine non consentita.' }, 403) };
-  const owner = await verifyOwnerSession(bearer(request), env);
+  const owner = await verifyPrimeSession(bearer(request), env);
   if (!owner) return { response: json({ ok: false, authorized: false, error: 'Accesso PRIME negato: sessione proprietario non valida.' }, 401) };
   if (!env.AETHER_DB) return { response: dbMissing() };
   return { owner };

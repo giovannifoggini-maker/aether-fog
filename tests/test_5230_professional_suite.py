@@ -13,19 +13,19 @@ PUBLIC_INDEX = (ROOT / 'public/index.html').read_text(encoding='utf-8')
 
 class ProfessionalSuite5230Tests(unittest.TestCase):
     def test_owner_manifest_remains_server_authenticated(self):
-        self.assertIn('verifyOwnerSession(token, env)', MANIFEST)
+        self.assertIn('verifyPrimeSession(token, env)', MANIFEST)
         self.assertIn('Accesso PRIME negato', MANIFEST)
         self.assertIn('return json({ ok: true, edition: \'JARVIS PRIME\'', MANIFEST)
 
-    def test_catalogue_contains_the_151_module_suite_without_standalone_fog_lab(self):
+    def test_catalogue_contains_the_154_module_suite_without_standalone_fog_lab(self):
         entries = re.findall(r"\{\s*id:\s*['\"]([^'\"]+)['\"]([\s\S]*?)\}", MANIFEST)
         unique = {}
         for module_id, body in entries:
             unique.setdefault(module_id, body)
-        self.assertEqual(len(unique), 151)
-        self.assertEqual(len(re.findall(r"voice:\s*['\"]", ''.join(unique.values()))), 151)
+        self.assertEqual(len(unique), 154)
+        self.assertEqual(len(re.findall(r"voice:\s*['\"]", ''.join(unique.values()))), 154)
         statuses = collections.Counter(re.findall(r"status:\s*['\"]([^'\"]+)['\"]", ''.join(unique.values())))
-        self.assertEqual(statuses, {'ready': 39, 'limited': 100, 'foundation': 4, 'planned': 8})
+        self.assertEqual(statuses, {'ready': 42, 'limited': 100, 'foundation': 4, 'planned': 8})
 
     def test_every_prime_catalogue_item_has_a_manual_entry_point(self):
         entries = re.findall(r"\{\s*id:\s*['\"]([^'\"]+)['\"]([\s\S]*?)\}", MANIFEST)
@@ -63,7 +63,7 @@ class ProfessionalSuite5230Tests(unittest.TestCase):
         start = WORKSPACE.index('  async function open(id, options = {}) {')
         end = WORKSPACE.index('\n  function normalize(', start)
         body = WORKSPACE[start:end]
-        self.assertIn("const p = profile(); if (!p || p.role !== 'owner'", body)
+        self.assertIn('const p = profile(); if (!hasPrimeAccess(p))', body)
         self.assertIn("await ownerFetch('/api/owner/status')", body)
 
     def test_root_and_public_entrypoints_are_identical(self):

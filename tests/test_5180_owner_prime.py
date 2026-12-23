@@ -10,7 +10,7 @@ class OwnerPrimeTests(unittest.TestCase):
     def test_owner_api_routes_exist_and_validate_session(self):
         for name in ("status", "manifest", "health"):
             source = self.read(f"functions/api/owner/{name}.js")
-            self.assertIn("verifyOwnerSession", source)
+            self.assertIn("verifyPrimeSession", source)
             self.assertIn("isSameOriginRequest", source)
             self.assertIn("onRequestGet", source)
 
@@ -51,13 +51,13 @@ class OwnerPrimeTests(unittest.TestCase):
     def test_owner_only_toolbar_buttons_are_hidden_by_default(self):
         html = self.read("public/index.html")
         for name in ("esp32Btn", "devBtn", "gmailBtn", "googleChatBtn"):
-            self.assertRegex(html, rf'id="{name}"[^>]*data-prime-required="true" hidden')
+            self.assertRegex(html, rf'id="{name}"[^>]*data-prime-required="true"[^>]*hidden')
         self.assertIn("document.querySelectorAll('[data-prime-required=\"true\"]')", html)
 
     def test_owner_only_voice_intents_require_server_verification(self):
         html = self.read("public/index.html")
         self.assertIn("await window.aetherEnsurePrimeAccess?.()", html)
-        self.assertIn("Questa funzione è riservata al profilo proprietario verificato", html)
+        self.assertIn("Questa funzione richiede un profilo PRIME autorizzato", html)
 
     def test_3d_viewer_checks_owner_session_before_loading_scene(self):
         viewer = self.read("viewer3d.html")

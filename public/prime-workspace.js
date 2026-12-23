@@ -4,7 +4,7 @@
   const AI_PROFILES_KEY = 'aether.cloud.ai.profiles.v2';
   const AI_ACTIVE_KEY = 'aether.cloud.ai.active.v2';
   const $ = (id) => document.getElementById(id);
-  const state = { surface: 'prime', active: '', items: [], panel: null, working: false, pendingRadarQuery: '', pendingMemoryQuery: '', pendingKnowledgeQuery: '', pendingDesignTitle: '', pendingUniversalQuery: '', pendingResearchQuery: '', pendingResearchMode: '', pendingMicroProject: null, pendingMicroGenerate: '', lastResearchReport: null, automationCache: [], automationCacheUntil: 0, scanner: null, qr: null, imageLab: null, pdfLab: null, converter: null, morsechat: null, exploded: null, microLab: null };
+  const state = { surface: 'prime', active: '', items: [], panel: null, working: false, pendingRadarQuery: '', pendingMemoryQuery: '', pendingKnowledgeQuery: '', pendingDesignTitle: '', pendingUniversalQuery: '', pendingResearchQuery: '', pendingResearchMode: '', pendingMicroProject: null, pendingMicroGenerate: '', pendingWorkflowGoal: '', lastResearchReport: null, lastBriefing: null, workflowSuggest: null, briefingGenerate: null, hardware: null, automationCache: [], automationCacheUntil: 0, scanner: null, qr: null, imageLab: null, pdfLab: null, converter: null, morsechat: null, exploded: null, microLab: null };
   const MODULES = {
     'agent-orchestrator': ['AGENT ORCHESTRATOR', 'Pianifica attività in passi verificabili. Le azioni esterne richiedono un modulo autorizzato.'],
     'cad-lab': ['FOG CAD LAB', 'Modellazione parametrica di solidi, trasformazioni, salvataggio D1 ed esportazione STL/GLB.'],
@@ -17,7 +17,7 @@
     'calc-lab': ['FOG CONVERTER', 'Conversioni di unità: lunghezza, massa, temperatura, volume, velocità, dati, area, pressione e potenza.'],
     memory: ['FOG MEMORY', 'Memoria proprietaria persistente su D1. Non inserire password o chiavi: usa FOG VAULT.'],
     radar: ['FOG RADAR', 'Ricerca web esplicita, con risultati e collegamenti alle fonti.'],
-    knowledge: ['FOG KNOWLEDGE', 'Archivio privato di note e documenti testuali con ricerca locale sul contenuto archiviato.'],
+    knowledge: ['FOG KNOWLEDGE INTELLIGENCE', 'Biblioteca privata con ricerca, tag, collegamenti lessicali e archivio di progetti e rapporti.'],
     automation: ['FOG AUTOMATION', 'Automazioni vocali basate soltanto su azioni consentite e verificabili.'],
     vault: ['FOG VAULT', 'Archivio cifrato lato browser. Il server conserva soltanto il testo cifrato.'],
     backup: ['FOG BACKUP', 'Esportazione e ripristino dei dati PRIME salvati in D1.'],
@@ -49,27 +49,31 @@
     'universal-search': ['FOG UNIVERSAL SEARCH', 'Ricerca trasversale nel workspace PRIME proprietario.'],
     'activity-stream': ['FOG ACTIVITY STREAM', 'Cronologia locale delle attività PRIME.'],
     'trust-layer': ['FOG TRUST LAYER', 'Verifica autorizzazioni e disponibilità dei servizi.'],
-    'fog-os': ['FOG OS', 'Pannello unificato per lo stato e l’apertura dei moduli proprietari.']
+    'fog-os': ['FOG OS', 'Pannello unificato per lo stato e l’apertura dei moduli proprietari.'],
+    'fog-workflow-studio': ['FOG WORKFLOW STUDIO', 'Progetta procedure multi-passo usando esclusivamente moduli JARVIS registrati. Ogni passaggio viene aperto e completato con conferma manuale.'],
+    'fog-hardware-command': ['FOG HARDWARE COMMAND', 'Centro hardware con stato Web Serial, monitor seriale in sola lettura e accesso agli strumenti ESP32, Micro Lab e circuiti.'],
+    'fog-intelligence-briefing': ['JARVIS INTELLIGENCE BRIEFING', 'Rapporto su richiesta basato su diagnostica reale, configurazione dei servizi, attività e archivi disponibili.']
   };
   const ALLOWED_AUTOMATIONS = {
     open_prime: 'Apri JARVIS PRIME', open_memory: 'Apri FOG MEMORY', open_radar: 'Apri FOG RADAR',
     open_design: 'Apri FOG DESIGN', open_cad: 'Apri FOG CAD LAB', open_data: 'Apri FOG DATA LAB', open_circuits: 'Apri FOG CIRCUITS LAB', open_scanner: 'Apri FOG SCAN LAB', open_qr: 'Apri FOG QR LAB', open_image: 'Apri FOG IMAGE LAB', open_pdf: 'Apri FOG PDF LAB', open_calc: 'Apri FOG CONVERTER', open_dev: 'Apri DEV LAB', open_3d: 'Apri FOG 3D ENGINE',
     open_ai: 'Apri AI CORE', open_comms: 'Apri COMMUNICATIONS', open_devices: 'Apri CONTROL ROOM',
     open_fog_core: 'Apri AETHER CORE', open_fog_vision: 'Apri FOG VISION', open_fog_robotics: 'Apri FOG ROBOTICS', open_fog_automation: 'Apri FOG AUTOMATION', open_fog_research: 'Apri FOG RESEARCH',
-    open_fog_micro: 'Apri FOG MICRO LAB', open_fog_xray: 'Apri FOG XRAY',
+    open_fog_micro: 'Apri FOG MICRO LAB', open_fog_xray: 'Apri FOG XRAY', open_fog_workflows: 'Apri FOG WORKFLOW STUDIO', open_fog_hardware: 'Apri FOG HARDWARE COMMAND', open_fog_briefing: 'Apri JARVIS INTELLIGENCE BRIEFING',
     open_fog_web_scan: 'Apri FOG WEB SCAN', open_fog_fact_check: 'Apri FOG FACT CHECK', open_fog_trend: 'Apri FOG TREND', open_fog_link_map: 'Apri FOG LINK MAP', open_fog_doc_ai: 'Apri FOG DOCUMENT AI', open_fog_compare: 'Apri FOG COMPARE', open_fog_knowledge: 'Apri FOG KNOWLEDGE',
     check_status: 'Controlla stato sistema'
   };
   const MODULE_ACTIONS = {
     open_prime: 'mission-control', open_memory: 'memory', open_radar: 'radar', open_design: 'design', open_cad: 'cad-lab', open_data: 'data-lab', open_circuits: 'circuits', open_scanner: 'scanner', open_qr: 'qr-lab', open_image: 'image-lab', open_pdf: 'pdf-lab', open_calc: 'calc-lab',
     open_dev: 'development', open_3d: 'three-d', open_ai: 'ai-core', open_comms: 'comms',
-    open_devices: 'control-room', open_fog_core: 'fog-core', open_fog_vision: 'fog-vision', open_fog_robotics: 'fog-robotics', open_fog_automation: 'fog-automation', open_fog_research: 'fog-research', open_fog_micro: 'fog-micro-lab', open_fog_xray: 'foglab-xray', open_fog_web_scan: 'fog-web-scan', open_fog_fact_check: 'fog-fact-check', open_fog_trend: 'fog-trend', open_fog_link_map: 'fog-link-map', open_fog_doc_ai: 'fog-doc-ai', open_fog_compare: 'fog-compare', open_fog_knowledge: 'fog-knowledge', check_status: 'watch'
+    open_devices: 'control-room', open_fog_core: 'fog-core', open_fog_vision: 'fog-vision', open_fog_robotics: 'fog-robotics', open_fog_automation: 'fog-automation', open_fog_research: 'fog-research', open_fog_micro: 'fog-micro-lab', open_fog_xray: 'foglab-xray', open_fog_workflows: 'fog-workflow-studio', open_fog_hardware: 'fog-hardware-command', open_fog_briefing: 'fog-intelligence-briefing', open_fog_web_scan: 'fog-web-scan', open_fog_fact_check: 'fog-fact-check', open_fog_trend: 'fog-trend', open_fog_link_map: 'fog-link-map', open_fog_doc_ai: 'fog-doc-ai', open_fog_compare: 'fog-compare', open_fog_knowledge: 'fog-knowledge', check_status: 'watch'
   };
 
   function profile() { try { return JSON.parse(localStorage.getItem(PROFILE_KEY) || 'null'); } catch { return null; } }
+  function hasPrimeAccess(p = profile()) { return !!p && ['owner', 'semi_owner'].includes(p.role) && !!p.sessionToken; }
   async function ownerFetch(path, options = {}) {
     const p = profile();
-    if (!p || p.role !== 'owner' || !p.sessionToken) throw new Error('Accesso riservato al profilo proprietario verificato.');
+    if (!hasPrimeAccess(p)) throw new Error('Accesso riservato ai profili PRIME verificati.');
     const response = await fetch(path, {
       ...options,
       headers: { Accept: 'application/json', ...(options.headers || {}), Authorization: 'Bearer ' + p.sessionToken },
@@ -234,6 +238,8 @@
   }
   function beginPanel(id) {
     if (!MODULES[id]) throw new Error('Modulo PRIME non riconosciuto.');
+    state.workflowSuggest = null; state.briefingGenerate = null;
+    if (state.hardware?.stop) { try { void state.hardware.stop(); } catch {} state.hardware = null; }
     if (state.cad?.dispose) { try { state.cad.dispose(); } catch {} state.cad = null; }
     if (state.morsechat?.dispose) { try { state.morsechat.dispose(); } catch {} state.morsechat = null; }
     if (state.exploded?.dispose) { try { state.exploded.dispose(); } catch {} state.exploded = null; }
@@ -242,7 +248,7 @@
     const panel = addPanel(); panel.classList.toggle('foglab-panel', state.surface === 'foglab'); panel.replaceChildren(); panel.hidden = false; state.active = id;
     const head = el('header', { class: 'prime-workspace-head' });
     const title = el('div'); title.append(el('h3', {}, MODULES[id][0]), el('p', {}, MODULES[id][1]));
-    head.append(title, button('CHIUDI MODULO', () => { if (state.cad?.dispose) { try { state.cad.dispose(); } catch {} state.cad = null; } if (state.morsechat?.dispose) { try { state.morsechat.dispose(); } catch {} state.morsechat = null; } if (state.exploded?.dispose) { try { state.exploded.dispose(); } catch {} state.exploded = null; } for (const key of ['scanner','qr','imageLab','pdfLab']) { try { state[key]?.dispose?.(); } catch {} state[key] = null; } panel.hidden = true; state.active = ''; state.microLab = null; state.research = null; state.circuits = null; })); panel.append(head);
+    head.append(title, button('CHIUDI MODULO', () => { if (state.hardware?.stop) { try { void state.hardware.stop(); } catch {} state.hardware = null; } state.workflowSuggest = null; state.briefingGenerate = null; if (state.cad?.dispose) { try { state.cad.dispose(); } catch {} state.cad = null; } if (state.morsechat?.dispose) { try { state.morsechat.dispose(); } catch {} state.morsechat = null; } if (state.exploded?.dispose) { try { state.exploded.dispose(); } catch {} state.exploded = null; } for (const key of ['scanner','qr','imageLab','pdfLab']) { try { state[key]?.dispose?.(); } catch {} state[key] = null; } panel.hidden = true; state.active = ''; state.microLab = null; state.research = null; state.circuits = null; })); panel.append(head);
     const noticeBox = el('div', { id: 'primeWorkspaceNotice', class: 'prime-workspace-notice', hidden: true }); panel.append(noticeBox);
     const body = el('div', { id: 'primeWorkspaceBody', class: state.surface === 'foglab' ? 'foglab-workspace' : '' }); panel.append(body);
     panel.scrollIntoView({ behavior: 'smooth', block: 'start' }); return body;
@@ -2156,24 +2162,284 @@ void loop() {
     const archive=box(body,'03 / SALVA');archive.append(button('SALVA NEL FOG KNOWLEDGE',async()=>{const report=state.lastDocumentAnalysis;if(!report)throw new Error('Prima analizza un documento.');await save({id:'fog-doc-'+(crypto.randomUUID?.()||Date.now()),kind:'knowledge',title:'[FOG DOCUMENT AI] '+report.title,content:JSON.stringify(report,null,2),meta:{module:'fog-document-ai',provider:report.provider}});notice('Analisi documento archiviata.');}));
   }
   async function renderFogKnowledge(body){
-    const hero=box(body,'FOG KNOWLEDGE · LABORATORY LIBRARY');hero.append(el('p',{class:'prime-tool-note'},'Ricerca trasversale nei rapporti FOG RESEARCH, analisi documentali, progetti firmware e registri del laboratorio salvati nel workspace proprietario.'));
-    const search=box(body,'CERCA NELLA BIBLIOTECA');const query=addField(search,'TESTO DA CERCARE',nodeInput('Es. ESP32, calibrazione, datasheet…'));const results=el('div',{class:'prime-workspace-list'});search.append(results);
-    const run=async()=>{const q=query.value.trim();const items=await list('knowledge',q);const relevant=items.filter(item=>item.meta?.module?.startsWith('fog-')||item.title?.includes('[FOG LAB]')||item.meta?.labType).slice(0,40);results.replaceChildren();if(!relevant.length)results.append(el('p',{class:'prime-tool-note'},'Nessun elemento trovato nella biblioteca FogLabs.'));for(const item of relevant){const row=el('article',{class:'prime-workspace-item'});row.append(el('b',{},item.title),el('p',{},String(item.content||'').slice(0,420)));row.append(button('APRI DETTAGLIO',()=>{const detail=el('pre',{class:'prime-tool-note'},String(item.content||'').slice(0,12000));row.append(detail);}));results.append(row);}notice(relevant.length+' elementi FogLabs trovati.');};
-    search.append(button('CERCA LIBRERIA',run,'subbtn primary'));await run();
+    const hero=box(body,'FOG KNOWLEDGE INTELLIGENCE · PRIVATE KNOWLEDGE GRAPH');
+    hero.append(el('p',{class:'prime-tool-note'},'Biblioteca privata dei contenuti JARVIS e FogLabs. Ricerca e collegamenti sono testuali/lessicali: non vengono presentati come comprensione semantica o relazioni verificate. I dati restano nel workspace proprietario.'));
+    const create=box(body,'01 / ACQUISISCI CONOSCENZA');
+    const title=addField(create,'TITOLO',nodeInput('Titolo della nota o del progetto'));
+    const tags=addField(create,'TAG (SEPARATI DA VIRGOLA)',nodeInput('es. ESP32, firmware, ricerca'));
+    const project=addField(create,'PROGETTO COLLEGATO (FACOLTATIVO)',nodeInput('es. FogLabs OS'));
+    const content=addField(create,'CONTENUTO',nodeArea('Incolla note, requisiti, misurazioni o decisioni…'));
+    create.append(button('ARCHIVIA NELLA KNOWLEDGE BASE',async()=>{
+      const name=title.value.trim(),text=content.value.trim();
+      if(name.length<2||text.length<3)throw new Error('Inserisci un titolo e un contenuto.');
+      const tagList=[...new Set(tags.value.split(',').map(value=>value.trim().toLocaleLowerCase('it-IT')).filter(Boolean))].slice(0,12);
+      await save({id:'fog-knowledge-'+(crypto.randomUUID?.()||Date.now()),kind:'knowledge',title:name,content:text,meta:{module:'fog-knowledge',source:'manual-entry',tags:tagList,project:project.value.trim().slice(0,120)}});
+      title.value='';tags.value='';project.value='';content.value='';notice('Elemento archiviato nella knowledge base privata.');await refresh();
+    },'subbtn primary'));
+
+    const search=box(body,'02 / RICERCA E FILTRI');
+    const query=addField(search,'CERCA NEL CONTENUTO',nodeInput('Parole, frasi, progetto o tag…'));
+    const filter=el('select',{class:'prime-workspace-input'});
+    for(const [value,label] of [['all','TUTTE LE CATEGORIE'],['fog-research','FOG RESEARCH'],['fog-document-ai','DOCUMENT AI'],['fog-micro-lab','MICRO LAB / FIRMWARE'],['fog-workflow-studio','WORKFLOW'],['fog-intelligence-briefing','BRIEFING'],['manual-entry','NOTE MANUALI']])filter.append(el('option',{value},label));
+    addField(search,'TIPO CONTENUTO',filter);
+    const results=el('div',{class:'prime-workspace-list'});search.append(results);
+    let lastItems=[];
+    const tokenize=item=>new Set((String(item.title||'')+' '+String(item.meta?.project||'')+' '+(item.meta?.tags||[]).join(' ')+' '+String(item.meta?.module||'')).toLocaleLowerCase('it-IT').split(/[^a-z0-9à-ÿ]+/).filter(word=>word.length>3));
+    async function refresh(){
+      const q=query.value.trim().toLocaleLowerCase('it-IT');
+      const all=await list('knowledge');
+      lastItems=all.filter(item=>item.kind==='knowledge'&&!item.meta?.sensitive);
+      let visible=lastItems.filter(item=>{
+        const haystack=(String(item.title||'')+' '+String(item.content||'')+' '+JSON.stringify(item.meta||{})).toLocaleLowerCase('it-IT');
+        const module=String(item.meta?.module||item.meta?.provider||'');
+        const category=filter.value;
+        const categoryOk=category==='all'||(category==='manual-entry'?item.meta?.source==='manual-entry':module===category|| (category==='fog-document-ai'&&module==='fog-document-ai'));
+        return categoryOk&&(!q||haystack.includes(q));
+      }).slice(0,80);
+      results.replaceChildren();
+      if(!visible.length){results.append(el('p',{class:'prime-tool-note'},'Nessun elemento corrisponde ai filtri.'));return;}
+      for(const item of visible){
+        const row=el('article',{class:'prime-workspace-item'});
+        const tagList=Array.isArray(item.meta?.tags)?item.meta.tags:[];
+        const module=String(item.meta?.module||item.meta?.provider||item.meta?.source||'ARCHIVIO');
+        row.append(el('b',{},item.title),el('p',{},module.toUpperCase()+' · '+(item.updatedAt?new Date(item.updatedAt).toLocaleString('it-IT'):'data non disponibile')));
+        if(tagList.length)row.append(el('p',{},'TAG · '+tagList.join(' · ')));
+        if(item.meta?.project)row.append(el('p',{},'PROGETTO · '+String(item.meta.project)));
+        const detail=el('pre',{class:'prime-tool-output'},String(item.content||'').slice(0,30000));detail.hidden=true;row.append(detail);
+        const actions=el('div',{class:'prime-workspace-actions'});
+        actions.append(button('APRI CONTENUTO',()=>{detail.hidden=!detail.hidden;}));
+        actions.append(button('COLLEGAMENTI LESSICALI',()=>{
+          const base=tokenize(item);const linked=lastItems.filter(other=>other.id!==item.id).map(other=>({item:other,score:[...base].filter(term=>tokenize(other).has(term)).length})).filter(entry=>entry.score>=2).sort((a,b)=>b.score-a.score).slice(0,4);
+          const links=el('div',{class:'prime-tool-output'});links.textContent=linked.length?linked.map(entry=>entry.item.title+' · '+entry.score+' termini in comune').join('\n'):'Nessun collegamento lessicale significativo trovato.';row.append(links);
+        }));
+        const tagInput=nodeInput('Aggiungi tag…');actions.append(tagInput);
+        actions.append(button('SALVA TAG',async()=>{const extra=tagInput.value.split(',').map(value=>value.trim().toLocaleLowerCase('it-IT')).filter(Boolean);if(!extra.length)throw new Error('Inserisci almeno un tag.');const merged=[...new Set([...tagList,...extra])].slice(0,20);await save({...item,meta:{...(item.meta||{}),tags:merged}});notice('Tag aggiornati.');await refresh();}));
+        actions.append(button('ELIMINA',async()=>{if(!confirm('Eliminare “'+item.title+'” dalla biblioteca?'))return;await remove(item.id);await refresh();notice('Elemento eliminato.');}));
+        row.append(actions);results.append(row);
+      }
+      notice(visible.length+' elementi mostrati · '+lastItems.length+' elementi caricati.');
+    }
+    filter.addEventListener('change',()=>void refresh().catch(error=>notice(error.message,true)));
+    query.addEventListener('input',()=>{clearTimeout(query._fogTimer);query._fogTimer=setTimeout(()=>void refresh().catch(error=>notice(error.message,true)),180);});
+    const actions=el('div',{class:'prime-workspace-actions'});
+    actions.append(button('AGGIORNA BIBLIOTECA',refresh),button('ESPORTA RISULTATI JSON',()=>{const q=query.value.trim().toLocaleLowerCase('it-IT');const filtered=lastItems.filter(item=>!q||(item.title+' '+item.content+' '+JSON.stringify(item.meta||{})).toLocaleLowerCase('it-IT').includes(q));downloadText('fog-knowledge-library-'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify({format:'FOG-KNOWLEDGE-EXPORT',version:1,exportedAt:new Date().toISOString(),items:filtered},null,2),'application/json');notice(filtered.length+' elementi esportati.');}));
+    search.append(actions);
+    await refresh();
   }
+
+  const WORKFLOW_MODULES = [
+    {id:'fog-research',title:'FOG RESEARCH',detail:'Ricerca e raccolta fonti'},
+    {id:'fog-fact-check',title:'FOG FACT CHECK',detail:'Verifica delle affermazioni'},
+    {id:'fog-doc-ai',title:'FOG DOCUMENT AI',detail:'Analisi di documenti'},
+    {id:'knowledge',title:'FOG KNOWLEDGE',detail:'Archiviazione e ricerca'},
+    {id:'fog-hardware-command',title:'FOG HARDWARE COMMAND',detail:'Controllo connessione e log seriale'},
+    {id:'fog-micro-lab',title:'FOG MICRO LAB',detail:'Sorgenti e pre-check firmware'},
+    {id:'fog-robotics',title:'FOG ROBOTICS',detail:'Strumenti embedded e schede'},
+    {id:'fog-core',title:'AETHER CORE',detail:'Diagnostica servizi e browser'},
+    {id:'cad-lab',title:'FOG CAD LAB',detail:'Modellazione 3D'},
+    {id:'circuits',title:'FOG CIRCUITS LAB',detail:'Calcoli e simulazioni circuitali'},
+    {id:'fog-intelligence-briefing',title:'INTELLIGENCE BRIEFING',detail:'Rapporto di sistema'}
+  ];
+  const WORKFLOW_LOCAL_KEY='foglabs.workflow-studio.local.v1';
+  function readWorkflowLocal(){try{const rows=JSON.parse(localStorage.getItem(WORKFLOW_LOCAL_KEY)||'[]');return Array.isArray(rows)?rows:[];}catch{return [];}}
+  function writeWorkflowLocal(rows){try{localStorage.setItem(WORKFLOW_LOCAL_KEY,JSON.stringify(rows.slice(-40)));return true;}catch{return false;}}
+  function parseWorkflowRecord(item){try{const value=JSON.parse(item.content||'{}');if(!value||!Array.isArray(value.steps))return null;return {...value,id:String(item.id||value.id),title:String(value.title||item.title||'Workflow'),updatedAt:item.updatedAt||value.updatedAt||'',storage:item.storage||'D1'};}catch{return null;}}
+  async function renderFogWorkflowStudio(body){
+    const hero=box(body,'FOG WORKFLOW STUDIO · SEQUENZE OPERATIVE');
+    hero.append(el('p',{class:'prime-tool-note'},'Costruisci procedure riutilizzabili collegando moduli JARVIS realmente registrati. L’esecuzione apre i moduli uno alla volta; le operazioni interne vengono svolte e confermate da te. Non esegue shell, codice arbitrario o azioni esterne in autonomia.'));
+    const form=box(body,'01 / PROGETTA WORKFLOW');
+    const title=addField(form,'NOME WORKFLOW',nodeInput('Es. Verifica e pubblicazione FogLabs'));
+    const goal=addField(form,'OBIETTIVO',nodeArea('Descrivi il risultato che vuoi ottenere…',state.pendingWorkflowGoal||''));state.pendingWorkflowGoal='';
+    const moduleSelect=el('select',{class:'prime-workspace-input'});
+    for(const item of WORKFLOW_MODULES)moduleSelect.append(el('option',{value:item.id},item.title+' · '+item.detail));
+    addField(form,'MODULO PER IL PROSSIMO PASSAGGIO',moduleSelect);
+    const stepTitle=addField(form,'DESCRIZIONE PASSAGGIO',nodeInput('Es. Controlla i risultati e annota i punti critici'));
+    let current={id:'workflow-'+(crypto.randomUUID?.()||Date.now()),title:'',goal:'',steps:[],createdAt:new Date().toISOString(),updatedAt:new Date().toISOString(),status:'draft'};
+    let stored=[];
+    const listing=box(body,'02 / PASSAGGI DEL WORKFLOW');const stepList=el('div',{class:'prime-workspace-list'});listing.append(stepList);
+    const controls=el('div',{class:'prime-workspace-actions'});listing.append(controls);
+    const savedBox=box(body,'03 / WORKFLOW ARCHIVIATI');const savedSelect=el('select',{class:'prime-workspace-input'});savedBox.append(savedSelect);
+    const savedList=el('div',{class:'prime-workspace-list'});savedBox.append(savedList);
+    const stepMap=new Map(WORKFLOW_MODULES.map(item=>[item.id,item]));
+    function recordFor(workflow){return {id:workflow.id,kind:'knowledge',title:'[FOG WORKFLOW] '+workflow.title,content:JSON.stringify(workflow),meta:{module:'fog-workflow-studio',recordType:'workflow',stepCount:workflow.steps.length}};}
+    async function persist(){
+      current.title=title.value.trim()||'Workflow senza titolo';current.goal=goal.value.trim();current.updatedAt=new Date().toISOString();
+      const record=recordFor(current);
+      try{await save(record);const local=readWorkflowLocal().filter(item=>item.id!==current.id);writeWorkflowLocal(local);current.storage='D1';notice('Workflow salvato nel workspace D1.');}
+      catch(error){const local=readWorkflowLocal().filter(item=>item.id!==current.id);local.push({...record,storage:'LOCAL',updatedAt:current.updatedAt});if(!writeWorkflowLocal(local))throw error;current.storage='LOCAL';notice('D1 non disponibile: workflow salvato in questo browser.');}
+      await refreshSaved();
+    }
+    async function loadAll(){
+      let cloud=[];try{cloud=(await list('knowledge')).filter(item=>item.meta?.module==='fog-workflow-studio').map(parseWorkflowRecord).filter(Boolean);}catch{}
+      const merged=new Map();for(const item of [...readWorkflowLocal().map(parseWorkflowRecord).filter(Boolean),...cloud])merged.set(item.id,item);
+      stored=[...merged.values()].sort((a,b)=>String(b.updatedAt).localeCompare(String(a.updatedAt)));return stored;
+    }
+    async function refreshSaved(){
+      await loadAll();savedSelect.replaceChildren(el('option',{value:''},'Seleziona un workflow salvato…'));
+      for(const item of stored)savedSelect.append(el('option',{value:item.id},item.title+' · '+(item.steps?.length||0)+' passaggi · '+(item.storage||'D1')));
+      savedList.replaceChildren();
+      if(!stored.length)savedList.append(el('p',{class:'prime-tool-note'},'Nessun workflow archiviato.'));
+      for(const item of stored.slice(0,12)){const row=el('article',{class:'prime-workspace-item'});row.append(el('b',{},item.title),el('p',{},(item.goal||'Nessun obiettivo')+'\n'+item.steps.length+' passaggi · '+(item.storage||'D1')));row.append(button('CARICA',()=>loadWorkflow(item.id)),button('ELIMINA',async()=>{if(!confirm('Eliminare il workflow “'+item.title+'”?'))return;try{await remove(item.id);}catch{}writeWorkflowLocal(readWorkflowLocal().filter(row=>row.id!==item.id));await refreshSaved();notice('Workflow eliminato.');}));savedList.append(row);}
+    }
+    function renderSteps(){
+      stepList.replaceChildren();
+      if(!current.steps.length){stepList.append(el('p',{class:'prime-tool-note'},'Nessun passaggio. Aggiungi un modulo o chiedi ad Aether una proposta di sequenza.'));}
+      current.steps.forEach((step,index)=>{
+        const module=stepMap.get(step.moduleId);const row=el('article',{class:'prime-workspace-item'});
+        row.append(el('b',{},String(index+1).padStart(2,'0')+' · '+step.title),el('p',{},(module?.title||step.moduleId)+' · '+(step.status==='done'?'COMPLETATO':step.status==='active'?'IN CORSO':'IN ATTESA')));
+        const actions=el('div',{class:'prime-workspace-actions'});
+        actions.append(button('APRI MODULO',async()=>{
+          const target=stepMap.get(step.moduleId);if(!target)throw new Error('Modulo non presente nella lista autorizzata.');
+          step.status='active';await persist();const result=await open(target.id,{surface:'prime'});if(!result?.ok)throw new Error(result?.message||'Modulo non disponibile.');
+          notice('Modulo aperto. Svolgi il passaggio, poi torna al Workflow Studio e segnalo completato.');
+        }));
+        actions.append(button('SEGNA COMPLETATO',async()=>{step.status='done';step.completedAt=new Date().toISOString();await persist();renderSteps();}));
+        actions.append(button('RIMUOVI',async()=>{current.steps.splice(index,1);await persist();renderSteps();}));row.append(actions);stepList.append(row);
+      });
+      const done=current.steps.filter(step=>step.status==='done').length;
+      const summary=el('p',{class:'prime-tool-note'},'AVANZAMENTO · '+done+'/'+current.steps.length+' COMPLETATI · '+(current.storage||'NON SALVATO'));
+      stepList.append(summary);
+    }
+    function loadWorkflow(id){const item=stored.find(row=>row.id===id);if(!item)throw new Error('Workflow non trovato.');current=JSON.parse(JSON.stringify(item));title.value=current.title;goal.value=current.goal||'';renderSteps();notice('Workflow caricato: '+current.title);}
+    savedSelect.addEventListener('change',()=>{if(savedSelect.value)loadWorkflow(savedSelect.value);});
+    form.append(button('AGGIUNGI PASSAGGIO',()=>{
+      if(current.steps.length>=20)throw new Error('Massimo 20 passaggi per workflow.');
+      const module=stepMap.get(moduleSelect.value);if(!module)throw new Error('Modulo non consentito.');
+      current.steps.push({id:'step-'+(crypto.randomUUID?.()||Date.now()),moduleId:module.id,title:stepTitle.value.trim()||module.detail,status:'pending'});stepTitle.value='';renderSteps();notice('Passaggio aggiunto. Salva il workflow per conservarlo.');
+    }));
+    async function suggestSteps(){
+      const objective=goal.value.trim();if(objective.length<5)throw new Error('Descrivi prima l’obiettivo del workflow.');
+      const menu=WORKFLOW_MODULES.map(item=>item.id+' — '+item.title+' — '+item.detail).join('\n');
+      const ai=await requestWorkspaceAI('Sei il pianificatore dei workflow JARVIS. Restituisci SOLO JSON valido nel formato {"steps":[{"moduleId":"id consentito","title":"azione manuale breve"}]}. Proponi da 3 a 7 passi ordinati. Usa esclusivamente gli ID presenti nella lista. Ogni step deve descrivere un compito che l’utente esegue nel modulo; non dichiarare di poter controllare o modificare hardware, account o sistemi senza conferma.','OBIETTIVO: '+objective+'\nMODULI CONSENTITI:\n'+menu,800);
+      const match=ai.content.match(/\{[\s\S]*\}/);if(!match)throw new Error('La risposta AI non contiene JSON valido.');
+      const parsed=JSON.parse(match[0]);if(!Array.isArray(parsed.steps))throw new Error('Piano AI privo di passaggi.');
+      const approved=parsed.steps.filter(step=>stepMap.has(String(step.moduleId))).slice(0,7);
+      if(!approved.length)throw new Error('Il piano non contiene moduli autorizzati.');
+      current.steps=approved.map((step,index)=>({id:'step-'+(crypto.randomUUID?.()||Date.now())+'-'+index,moduleId:String(step.moduleId),title:String(step.title||stepMap.get(step.moduleId).detail).slice(0,180),status:'pending'}));
+      title.value=title.value.trim()||('Workflow · '+objective.slice(0,70));current.title=title.value;renderSteps();notice('Aether ha proposto '+approved.length+' passaggi. Controllali e salva il workflow.');
+      return approved.length;
+    }
+    state.workflowSuggest=suggestSteps;
+    form.append(button('SUGGERISCI PASSAGGI CON AETHER',suggestSteps));
+    controls.append(button('SALVA WORKFLOW',persist,'subbtn primary'),button('AVVIA PROSSIMO PASSO',async()=>{const index=current.steps.findIndex(step=>step.status!=='done');if(index<0)throw new Error('Tutti i passaggi sono completati o non ci sono passaggi.');const step=current.steps[index];const target=stepMap.get(step.moduleId);if(!target)throw new Error('Modulo non autorizzato.');step.status='active';await persist();const result=await open(target.id,{surface:'prime'});if(!result?.ok)throw new Error(result?.message||'Modulo non disponibile.');notice('Passaggio '+(index+1)+' aperto. Il completamento resta manuale.');}),button('ESPORTA MARKDOWN',()=>{const md='# '+current.title+'\n\n'+(current.goal||'')+'\n\n'+current.steps.map((step,index)=>(index+1)+'. ['+(step.status==='done'?'x':' ')+'] '+step.title+' — '+(stepMap.get(step.moduleId)?.title||step.moduleId)).join('\n');downloadText('jarvis-workflow-'+current.id+'.md',md,'text/markdown');}));
+    controls.append(button('NUOVO WORKFLOW',()=>{current={id:'workflow-'+(crypto.randomUUID?.()||Date.now()),title:'',goal:'',steps:[],createdAt:new Date().toISOString(),updatedAt:new Date().toISOString(),status:'draft'};title.value='';goal.value='';renderSteps();notice('Nuovo workflow pronto.');}));
+    await refreshSaved();renderSteps();
+  }
+
+  async function renderFogHardwareCommand(body){
+    const hero=box(body,'FOG HARDWARE COMMAND · DEVICE CONTROL');
+    hero.append(el('p',{class:'prime-tool-note'},'Centro hardware per le schede collegate. Il monitor seriale è in sola lettura: non invia comandi, non carica firmware e non dichiara una scheda connessa finché non viene aperta una porta reale.'));
+    const overview=box(body,'01 / COMPATIBILITÀ E STATO');const status=el('div',{class:'prime-workspace-list'});overview.append(status);
+    const serialSupported=!!navigator.serial;
+    status.append(el('article',{class:'prime-workspace-item'},'WEB SERIAL · '+(serialSupported?'DISPONIBILE IN QUESTO BROWSER':'NON DISPONIBILE · USA CONTROL ROOM O DESKTOP AGENT')));
+    status.append(el('article',{class:'prime-workspace-item'},'USB / SERIALE · La selezione della porta richiede un clic esplicito e un browser compatibile su origine sicura HTTPS o localhost.'));
+    const boardGrid=box(body,'02 / TARGET DISPONIBILI');
+    const boards=el('div',{class:'prime-workspace-grid foglab-stats'});boardGrid.append(boards);
+    for(const [label,detail] of [['LILYGO T-EMBED / ESP32-S3','USB CDC · Wi-Fi · BLE · GPIO 3,3 V'],['ARDUINO UNO / MEGA','Seriale USB · sketch Arduino'],['RP2040 / PICO','USB seriale · firmware dedicato'],['MAKEBLOCK mCORE','mBot · collegamento via porta supportata']]){const card=el('article',{class:'prime-workspace-item'});card.append(el('b',{},label),el('p',{},detail));boards.append(card);}
+    const monitor=box(body,'03 / MONITOR SERIALE · SOLA LETTURA');
+    const baud=el('select',{class:'prime-workspace-input'});for(const value of [9600,19200,38400,57600,115200,230400])baud.append(el('option',{value:String(value)},String(value)+' baud'));baud.value='115200';addField(monitor,'VELOCITÀ SERIALE',baud);
+    const connection=el('p',{class:'prime-tool-note'},'NESSUNA PORTA APERTA');monitor.append(connection);
+    const output=nodeArea('I dati ricevuti dalla scheda appariranno qui…');output.rows=12;output.readOnly=true;output.classList.add('prime-tool-output');monitor.append(output);
+    let port=null,reader=null,readTask=null,reading=false;
+    const appendLog=text=>{const incoming=String(text||'');output.value=(output.value+(output.value&&incoming?'\n':'')+incoming).split(/\r?\n/).slice(-260).join('\n').trim().slice(-24000);output.scrollTop=output.scrollHeight;};
+    async function disconnect(){
+      reading=false;
+      if(reader){try{await reader.cancel();}catch{} }
+      if(readTask){try{await readTask;}catch{} }
+      if(reader){try{reader.releaseLock();}catch{}reader=null;}
+      if(port){try{await port.close();}catch{}port=null;}
+      connection.textContent='PORTA DISCONNESSA';
+    }
+    state.hardware={stop:disconnect};
+    monitor.append(button('COLLEGA PORTA USB / SERIALE',async()=>{
+      if(!navigator.serial||typeof navigator.serial.requestPort!=='function')throw new Error('Web Serial non è disponibile. Usa Chrome/Edge aggiornato su HTTPS oppure la versione desktop locale.');
+      if(port)await disconnect();
+      port=await navigator.serial.requestPort();
+      await port.open({baudRate:Number(baud.value),bufferSize:4096});
+      const info=port.getInfo?.()||{};const ids=[info.usbVendorId?'VID '+info.usbVendorId.toString(16).padStart(4,'0'):'',info.usbProductId?'PID '+info.usbProductId.toString(16).padStart(4,'0'):''].filter(Boolean).join(' · ');
+      connection.textContent='PORTA APERTA · '+(ids||'IDENTIFICATIVO USB NON ESPOSTO')+' · '+baud.value+' BAUD';
+      appendLog('[CONNESSO '+new Date().toLocaleString('it-IT')+' · '+(ids||'porta seriale')+']');
+      reading=true;
+      readTask=(async()=>{
+        const activeReader=port.readable.getReader();reader=activeReader;const decoder=new TextDecoder();
+        try{while(reading){const {value,done}=await activeReader.read();if(done)break;if(value)appendLog(decoder.decode(value,{stream:true}));}}
+        catch(error){if(reading)appendLog('[ERRORE SERIALE] '+String(error?.message||error));}
+        finally{try{activeReader.releaseLock();}catch{}if(reader===activeReader)reader=null;if(!reading)connection.textContent='PORTA DISCONNESSA';}
+      })();
+      notice('Porta seriale aperta. JARVIS sta soltanto leggendo i dati ricevuti.');
+    },'subbtn primary'));
+    monitor.append(button('DISCONNETTI',disconnect),button('PULISCI LOG',()=>{output.value='';}),button('ESPORTA LOG',()=>{downloadText('jarvis-serial-log-'+new Date().toISOString().replace(/[:.]/g,'-')+'.txt',output.value,'text/plain');}));
+    const tools=box(body,'04 / STRUMENTI COLLEGATI');foglabActionGrid(tools,[
+      {label:'CONTROL ROOM · ESP32',primary:true,run:()=>{window.aetherCloseFogLab?.();const target=$('esp32Btn');if(!target)throw new Error('Control Room non disponibile in questa pagina.');target.click();}},
+      {label:'FOG ROBOTICS',run:()=>open('fog-robotics',{surface:'prime'})},
+      {label:'FOG MICRO LAB',run:()=>open('fog-micro-lab',{surface:'prime'})},
+      {label:'FOG CIRCUITS LAB',run:()=>open('circuits',{surface:'prime'})}
+    ]);
+    const note=box(body,'LIMITI OPERATIVI');note.append(el('p',{class:'prime-tool-note'},'Il monitor mostra soltanto byte/testo effettivamente ricevuti dalla porta seriale. Il caricamento firmware richiede il flasher e il toolchain installati nel sistema locale; non viene simulato da questo pannello. Non collegare alimentazioni o circuiti non verificati: per questo modulo usa esclusivamente schede e collegamenti USB a bassa tensione previsti dal produttore.'));
+    if(serialSupported){try{const ports=await navigator.serial.getPorts();connection.textContent='NESSUNA PORTA APERTA · '+ports.length+' PORTA/E GIÀ AUTORIZZATA/E';}catch{}}
+  }
+
+  async function renderFogIntelligenceBriefing(body){
+    const hero=box(body,'JARVIS INTELLIGENCE BRIEFING · ON-DEMAND SITUATION REPORT');
+    hero.append(el('p',{class:'prime-tool-note'},'Genera un rapporto su richiesta usando solo risposte effettive degli endpoint, informazioni esposte dal browser, configurazione visibile e attività locali. Nessun monitoraggio in background. Le chiavi API non vengono incluse nel rapporto.'));
+    const outputBox=box(body,'01 / RAPPORTO');const output=nodeArea('Il briefing generato apparirà qui…');output.rows=18;outputBox.append(output);
+    const actions=el('div',{class:'prime-workspace-actions'});outputBox.append(actions);
+    let snapshot=null;
+    async function generate(){
+      output.value='RACCOLTA DATI…';
+      const [healthResult,statusResult,knowledgeResult,taskResult]=await Promise.allSettled([
+        ownerFetch('/api/owner/health'),ownerFetch('/api/owner/status'),list('knowledge'),list('task')
+      ]);
+      const health=healthResult.status==='fulfilled'?healthResult.value:null;
+      const status=statusResult.status==='fulfilled'?statusResult.value:null;
+      const knowledge=knowledgeResult.status==='fulfilled'?knowledgeResult.value:[];
+      const tasks=taskResult.status==='fulfilled'?taskResult.value:[];
+      let activities=[];try{activities=JSON.parse(localStorage.getItem('foglabs.jarvis.prime.activity.v1')||'[]');if(!Array.isArray(activities))activities=[];}catch{activities=[];}
+      const providerProfiles=(()=>{try{return JSON.parse(localStorage.getItem(AI_PROFILES_KEY)||'{}');}catch{return {};}})();
+      const activeId=String(localStorage.getItem(AI_ACTIVE_KEY)||'aihorde');const activeProfile=providerProfiles[activeId]||{};
+      const modules=Array.isArray(window.JarvisPrimeManifest)?window.JarvisPrimeManifest:[];
+      const manifestCounts={total:modules.length,ready:modules.filter(item=>item.status==='ready').length,partial:modules.filter(item=>['limited','foundation'].includes(item.status)).length,planned:modules.filter(item=>item.status==='planned').length};
+      const openTasks=tasks.filter(item=>item.meta?.provider==='personal-manager'&&item.meta?.state!=='completed').slice(0,12);
+      snapshot={createdAt:new Date().toISOString(),health:health?{checks:(health.checks||[]).map(item=>({label:item.label,state:item.state,detail:item.detail}))}:null,status:status?{services:status.services||{}}:null,manifestCounts,provider:{id:activeId,model:activeProfile.model||'',configured:!!(activeProfile.api_key&&activeProfile.model)},workspace:{knowledgeCount:knowledgeResult.status==='fulfilled'?knowledge.length:null,openTasks:openTasks.map(item=>({title:item.title,priority:item.meta?.priority||'normal',dueAt:item.meta?.dueAt||''}))},browser:{online:navigator.onLine,threads:navigator.hardwareConcurrency||null,deviceMemory:navigator.deviceMemory||null,jsHeapUsed:performance.memory?.usedJSHeapSize||null},activities:activities.slice(-10).reverse().map(item=>({label:item.label||item.action,action:item.action,at:item.at||''})),errors:{health:healthResult.status==='rejected'?String(healthResult.reason?.message||healthResult.reason):'',status:statusResult.status==='rejected'?String(statusResult.reason?.message||statusResult.reason):'',knowledge:knowledgeResult.status==='rejected'?String(knowledgeResult.reason?.message||knowledgeResult.reason):'',tasks:taskResult.status==='rejected'?String(taskResult.reason?.message||taskResult.reason):''}};
+      const raw='DATA SNAPSHOT (JSON):\n'+JSON.stringify(snapshot,null,2);
+      let report='JARVIS INTELLIGENCE BRIEFING\nGenerato: '+new Date(snapshot.createdAt).toLocaleString('it-IT')+'\n\n';
+      report+='MODULI · '+manifestCounts.total+' totali · '+manifestCounts.ready+' integrati · '+manifestCounts.partial+' parziali/fondamenta · '+manifestCounts.planned+' pianificati\n';
+      report+='PROVIDER AI · '+activeId+' · '+(snapshot.provider.configured?'configurato ('+snapshot.provider.model+')':'non configurato nello slot attivo')+'\n';
+      report+='RETE · '+(snapshot.browser.online?'online':'offline')+' · THREAD BROWSER '+(snapshot.browser.threads??'n/d')+' · MEMORIA DISPOSITIVO '+(snapshot.browser.deviceMemory?snapshot.browser.deviceMemory+' GB':'non esposta')+'\n';
+      report+='ARCHIVIO KNOWLEDGE · '+(snapshot.workspace.knowledgeCount===null?'non raggiungibile':snapshot.workspace.knowledgeCount+' elementi caricati')+' · ATTIVITÀ APERTE '+openTasks.length+'\n\n';
+      if(health?.checks?.length)report+='DIAGNOSTICA SERVIZI\n'+health.checks.map(item=>'- '+String(item.label||'Servizio')+': '+String(item.state||'UNKNOWN')+' · '+String(item.detail||'')).join('\n')+'\n\n';
+      else report+='DIAGNOSTICA SERVIZI\nNon disponibile in questa richiesta.\n\n';
+      if(openTasks.length)report+='ATTIVITÀ APERTE\n'+openTasks.map(item=>'- '+item.title+' · '+(item.meta?.priority||'normal')+(item.meta?.dueAt?' · '+item.meta.dueAt:'')).join('\n')+'\n\n';
+      if(snapshot.activities.length)report+='ATTIVITÀ RECENTI\n'+snapshot.activities.map(item=>'- '+String(item.label||item.action||'Attività')+' · '+(item.at?new Date(item.at).toLocaleString('it-IT'):'data non disponibile')).join('\n')+'\n\n';
+      const endpointErrors=Object.entries(snapshot.errors).filter(([,value])=>value).map(([key,value])=>key+': '+value);
+      if(endpointErrors.length)report+='DATI NON DISPONIBILI\n'+endpointErrors.map(value=>'- '+value).join('\n')+'\n\n';
+      report+='NOTA: le metriche browser sono quelle esposte dal browser; il numero dei moduli indica la disponibilità nel catalogo, non una verifica di ogni funzione fisica.\n';
+      try{
+        const ai=await requestWorkspaceAI('Sei JARVIS INTELLIGENCE BRIEFING. Produci un rapporto operativo in italiano, sintetico e preciso. Usa solo i dati JSON forniti. Distingui servizi configurati da servizi testati, moduli disponibili da hardware collegato e dati mancanti. Non inventare cause, risultati o attività. Evidenzia le criticità verificabili e suggerisci al massimo 3 azioni successive non distruttive.',raw,900);
+        report+='\nSINTESI AETHER ('+ai.provider+')\n'+ai.content+'\n';
+      }catch(error){report+='\nSINTESI AI NON DISPONIBILE\n'+String(error.message||error)+'\nIl riepilogo sopra resta basato sui dati raccolti.\n';}
+      output.value=report;state.lastBriefing={report,snapshot};notice('Briefing generato con i dati disponibili.');return report;
+    }
+    state.briefingGenerate=generate;
+    actions.append(button('GENERA BRIEFING',generate,'subbtn primary'));
+    actions.append(button('SALVA IN FOG KNOWLEDGE',async()=>{if(!state.lastBriefing)throw new Error('Genera prima un briefing.');await save({id:'jarvis-briefing-'+(crypto.randomUUID?.()||Date.now()),kind:'knowledge',title:'JARVIS INTELLIGENCE BRIEFING · '+new Date(state.lastBriefing.snapshot.createdAt).toLocaleString('it-IT'),content:state.lastBriefing.report,meta:{module:'fog-intelligence-briefing',generatedAt:state.lastBriefing.snapshot.createdAt}});notice('Briefing archiviato in FOG KNOWLEDGE.');}));
+    actions.append(button('ESPORTA MARKDOWN',()=>{if(!output.value.trim())throw new Error('Genera prima un briefing.');downloadText('jarvis-intelligence-briefing-'+new Date().toISOString().slice(0,10)+'.md',output.value,'text/markdown');}));
+    const info=box(body,'02 / AMBITO DEL RAPPORTO');info.append(el('p',{class:'prime-tool-note'},'Il briefing viene creato soltanto quando premi GENERA BRIEFING. Legge gli endpoint OWNER disponibili e la cronologia locale del browser corrente. Se un endpoint o il database non risponde, il rapporto lo segnala invece di inventare valori.'));
+  }
+
 
   async function executeAutomation(item) {
     if (!item || item.meta?.enabled === false) throw new Error('Automazione disattivata.');
     const target = MODULE_ACTIONS[item.meta?.action]; if (!target) throw new Error('Azione non autorizzata.');
     if (target === 'watch') return open('watch');
     if (target === 'mission-control') return window.aetherOpenPrimeConsole?.();
-    if (['fog-core','fog-vision','fog-robotics','fog-automation','fog-research','fog-micro-lab','foglab-xray','fog-web-scan','fog-fact-check','fog-trend','fog-link-map','fog-doc-ai','fog-compare','fog-knowledge'].includes(target)) return open(target,{surface:'foglab'});
+    if (['fog-core','fog-vision','fog-robotics','fog-automation','fog-workflow-studio','fog-hardware-command','fog-intelligence-briefing','fog-research','fog-micro-lab','foglab-xray','fog-web-scan','fog-fact-check','fog-trend','fog-link-map','fog-doc-ai','fog-compare','fog-knowledge'].includes(target)) return open(target,{surface:'foglab'});
     return window.aetherOpenPrimeModule?.(target);
   }
   async function open(id, options = {}) {
     if (options.surface === 'foglab' || id === 'fog-lab') state.surface = 'foglab';
     else if (options.surface === 'prime') state.surface = 'prime';
-    const p = profile(); if (!p || p.role !== 'owner' || !p.sessionToken) return { ok: false, message: 'JARVIS PRIME è riservato al proprietario.' };
+    const p = profile(); if (!hasPrimeAccess(p)) return { ok: false, message: 'JARVIS PRIME richiede un profilo autorizzato.' };
     const proToolId = String(id).startsWith('pro-tool:') ? String(id).slice(9) : '';
     if (proToolId) {
       const catalogue = (window.JarvisPrimeManifest || []).find(module => module.id === proToolId);
@@ -2186,7 +2452,8 @@ void loop() {
       await ownerFetch('/api/owner/status');
       const body = beginPanel(id);
       if (id === 'agent-orchestrator') await renderOrchestrator(body);
-      else if (id === 'memory' || id === 'knowledge') await renderMemory(body, id);
+      else if (id === 'memory') await renderMemory(body, id);
+      else if (id === 'knowledge') await renderFogKnowledge(body);
       else if (id === 'radar') await renderRadar(body);
       else if (id === 'automation') await renderAutomation(body);
       else if (id === 'vault') await renderVault(body);
@@ -2212,6 +2479,9 @@ void loop() {
       else if (id === 'fog-vision') await renderFogVision(body);
       else if (id === 'fog-robotics') await renderFogRobotics(body);
       else if (id === 'fog-automation') await renderFogAutomation(body);
+      else if (id === 'fog-workflow-studio') await renderFogWorkflowStudio(body);
+      else if (id === 'fog-hardware-command') await renderFogHardwareCommand(body);
+      else if (id === 'fog-intelligence-briefing') await renderFogIntelligenceBriefing(body);
       else if (id === 'fog-web-scan') await renderFogResearchSpecial(body,'web-scan');
       else if (id === 'fog-fact-check') await renderFogResearchSpecial(body,'fact-check');
       else if (id === 'fog-trend') await renderFogResearchSpecial(body,'trend');
@@ -2240,7 +2510,7 @@ void loop() {
   function normalize(value) { return String(value || '').toLocaleLowerCase('it-IT').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim(); }
   async function runVoiceAutomation(text) {
     const p = profile();
-    if (!p || p.role !== 'owner' || !p.sessionToken) return null;
+    if (!hasPrimeAccess(p)) return null;
     const now = Date.now();
     if (now >= state.automationCacheUntil) {
       try {
@@ -2287,6 +2557,19 @@ void loop() {
       return { handled: true, reply: result?.ok ? 'Apro FOG LAB, il centro operativo del laboratorio FogLabs.' : (result?.message || 'Non riesco ad aprire FOG LAB.') };
     }
     state.surface = 'prime';
+    if ((match = value.match(/^(?:prepara|genera|mostra)\s+(?:il\s+)?(?:briefing|rapporto di sistema)(?:\s+(?:intelligence|di sistema))?[.!?]*$/i))) {
+      const result = await open('fog-intelligence-briefing', { surface: 'foglab' });
+      if(!result?.ok)return {handled:true,reply:result?.message||'Briefing non disponibile.'};
+      try{await state.briefingGenerate?.();return {handled:true,reply:'Briefing aggiornato con i dati disponibili. Ho mostrato il rapporto nel pannello FOG LAB.'};}
+      catch(error){return {handled:true,reply:'Il pannello briefing è aperto, ma la raccolta non è riuscita: '+String(error.message||error)};}
+    }
+    if ((match = value.match(/^(?:crea|imposta|prepara)\s+(?:un\s+)?workflow(?:\s+per)?\s+(.{3,180})$/i))) {
+      state.pendingWorkflowGoal = match[1].trim();
+      const result = await open('fog-workflow-studio', { surface: 'foglab' });
+      if(!result?.ok)return {handled:true,reply:result?.message||'Workflow Studio non disponibile.'};
+      try{const count=await state.workflowSuggest?.();return {handled:true,reply:'Ho preparato una bozza di workflow con '+(count||0)+' passaggi. Controllala nel FOG WORKFLOW STUDIO e salvala quando è corretta.'};}
+      catch(error){return {handled:true,reply:'Ho aperto FOG WORKFLOW STUDIO, ma non sono riuscito a generare i passaggi: '+String(error.message||error)+'. Puoi aggiungerli manualmente.'};}
+    }
     if (/^(?:jarvis[, :.!-]*\s*)?(?:attiva|avvia|entra in) (?:la )?modalit[aà] professionista[.!?]*$/i.test(value)) {
       const result = await window.aetherSetProfessionalMode?.(true, { deferMusic:true });
       return { handled:true, reply:result?.ok ? 'Modalità professionista attivata.' : (result?.message || 'Non è stato possibile attivare la modalità professionista.') };
@@ -2375,6 +2658,9 @@ void loop() {
     if (/^(?:apri|mostra|attiva)\s+(?:il\s+)?documento\s+(?:ai|intelligente)[.!?]*$/i.test(value)) { const result=await open('fog-doc-ai',{surface:'foglab'});return {handled:true,reply:result?.ok?'FOG DOCUMENT AI aperto. Seleziona un documento da analizzare.':(result?.message||'FOG DOCUMENT AI non disponibile.')}; }
     const ownerModuleAliases = {
       'fog autopilot x':'agent-orchestrator','autopilot x':'agent-orchestrator',
+      'fog workflow studio':'fog-workflow-studio','workflow studio':'fog-workflow-studio','workflow':'fog-workflow-studio',
+      'fog hardware command':'fog-hardware-command','hardware command':'fog-hardware-command',
+      'intelligence briefing':'fog-intelligence-briefing','jarvis briefing':'fog-intelligence-briefing','briefing':'fog-intelligence-briefing',
       'fog multi brain':'ai-core','multi brain':'ai-core',
       'fog memory graph':'memory-graph','memory graph':'memory-graph',
       'bot scrittura':'writer-bot','writer bot':'writer-bot','fog writer':'writer-bot',
@@ -2614,6 +2900,9 @@ void loop() {
         'comms': 'open_comms', 'communications': 'open_comms', 'google chat': 'open_comms',
         'dispositivi': 'open_devices', 'control room': 'open_devices', 'esp32': 'open_devices',
         'aether core': 'open_fog_core', 'fog core': 'open_fog_core', 'fog vision': 'open_fog_vision',
+        'fog workflow studio': 'open_fog_workflows', 'workflow studio': 'open_fog_workflows',
+        'fog hardware command': 'open_fog_hardware', 'hardware command': 'open_fog_hardware',
+        'intelligence briefing': 'open_fog_briefing', 'jarvis briefing': 'open_fog_briefing',
         'fog robotics': 'open_fog_robotics', 'fog automation': 'open_fog_automation', 'fog research': 'open_fog_research',
         'micro lab': 'open_fog_micro', 'fog micro lab': 'open_fog_micro', 'fog xray': 'open_fog_xray',
         'web scan': 'open_fog_web_scan', 'fact check': 'open_fog_fact_check', 'trend': 'open_fog_trend', 'link map': 'open_fog_link_map', 'document ai': 'open_fog_doc_ai', 'compare': 'open_fog_compare', 'fog knowledge': 'open_fog_knowledge',
@@ -2649,6 +2938,8 @@ void loop() {
   }
   function closeSurface(surface) {
     if (surface && state.surface !== surface) return;
+    if (state.hardware?.stop) { try { void state.hardware.stop(); } catch {} state.hardware = null; }
+    state.workflowSuggest = null; state.briefingGenerate = null;
     if (state.cad?.dispose) { try { state.cad.dispose(); } catch {} state.cad = null; }
     if (state.morsechat?.dispose) { try { state.morsechat.dispose(); } catch {} state.morsechat = null; }
     if (state.exploded?.dispose) { try { state.exploded.dispose(); } catch {} state.exploded = null; }
@@ -2671,6 +2962,8 @@ void loop() {
       /^(?:apri|carica)\s+(?:il\s+)?progetto\s+(?:firmware\s+)?[a-z0-9 _.-]{2,}[.!?]*$/i,
       /^(?:elenca|mostra)\s+(?:i\s+)?progetti\s+(?:microcontrollore|firmware|arduino)[.!?]*$/i,
       /^(?:ricerca|cerca|analizza)\s+(?:una\s+)?(?:persona\s+pubblica|il\s+profilo\s+pubblico\s+di|il\s+profilo\s+professionale\s+di)\s+.{3,}[.!?]*$/i,
+      /^(?:prepara|genera|mostra)\s+(?:il\s+)?(?:briefing|rapporto di sistema)(?:\s+(?:intelligence|di sistema))?[.!?]*$/i,
+      /^(?:crea|imposta|prepara)\s+(?:un\s+)?workflow(?:\s+per)?\s+.{3,180}$/i,
       /^avvia ricerca[.!?]*$/i,
       /^(?:ricerca approfondita|avvia ricerca su|cerca sul web|fai una ricerca su|cerca informazioni su|analizza sul web)\s+.{3,}[.!?]*$/i,
       /^(?:salva|archivia)\s+(?:(?:l[’']?ultimo|ultimo)\s+)?rapporto\s+(?:di\s+)?ricerca[.!?]*$/i,

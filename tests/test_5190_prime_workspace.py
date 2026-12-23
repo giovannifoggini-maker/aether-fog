@@ -11,7 +11,7 @@ MIGRATION = (ROOT / 'migrations/0002_prime_workspace.sql').read_text(encoding='u
 class PrimeWorkspace5190Tests(unittest.TestCase):
     def test_workspace_api_requires_same_origin_owner_and_d1(self):
         self.assertIn('isSameOriginRequest(request)', WORKSPACE_API)
-        self.assertIn('verifyOwnerSession(bearer(request), env)', WORKSPACE_API)
+        self.assertIn('verifyPrimeSession(bearer(request), env)', WORKSPACE_API)
         self.assertIn("if (!env.AETHER_DB) return { response: dbMissing() }", WORKSPACE_API)
 
     def test_records_are_scoped_to_signed_owner_subject(self):

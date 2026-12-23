@@ -67,6 +67,46 @@ export async function verifyOwnerSession(token, env, now = Date.now()) {
   } catch { return null; }
 }
 
+// A semi-owner receives PRIME/FOG workspace access only. The signing key is
+// bound to the current account password so changing the Cloudflare secret
+// immediately invalidates all previously issued semi-owner sessions.
+function semiOwnerSigningSecret(sessionSecret, accountPassword) {
+  return String(sessionSecret) + '\u0000JARVIS-SEMI-OWNER\u0000' + String(accountPassword);
+}
+
+export async function issueSemiOwnerSession(username, sessionSecret, accountPassword, now = Date.now()) {
+  const normalized = String(username || '').trim().toLocaleLowerCase('it-IT');
+  if (normalized !== 'greg') throw new Error('Nome account semi-proprietario non valido.');
+  if (typeof sessionSecret !== 'string' || sessionSecret.length < 32) throw new Error('FOGLABS_SESSION_SECRET deve contenere almeno 32 caratteri.');
+  if (typeof accountPassword !== 'string' || accountPassword.length < 12) throw new Error('FOGLABS_SEMI_OWNER_PASSWORD deve contenere almeno 12 caratteri.');
+  const issuedAt = Math.floor(now / 1000);
+  const payload = { sub: 'greg', role: 'semi_owner', iat: issuedAt, exp: issuedAt + 60 * 60 * 24 * 30 };
+  const encoded = base64UrlEncode(new TextEncoder().encode(JSON.stringify(payload)));
+  const signingSecret = semiOwnerSigningSecret(sessionSecret, accountPassword);
+  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(signingSecret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  const signature = new Uint8Array(await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(encoded)));
+  return encoded + '.' + base64UrlEncode(signature);
+}
+
+export async function verifyPrimeSession(token, env, now = Date.now()) {
+  const owner = await verifyOwnerSession(token, env, now);
+  if (owner) return owner;
+  const sessionSecret = String(env.FOGLABS_SESSION_SECRET || '');
+  const accountPassword = String(env.FOGLABS_SEMI_OWNER_PASSWORD || '');
+  if (sessionSecret.length < 32 || accountPassword.length < 12) return null;
+  const parts = String(token || '').split('.');
+  if (parts.length !== 2 || parts[0].length > 1800 || parts[1].length > 256) return null;
+  try {
+    const payload = JSON.parse(new TextDecoder().decode(base64UrlDecode(parts[0])));
+    const nowSeconds = Math.floor(now / 1000);
+    if (payload.role !== 'semi_owner' || payload.sub !== 'greg' || !Number.isFinite(payload.exp) || payload.exp <= nowSeconds || !Number.isFinite(payload.iat) || payload.iat > nowSeconds + 60 || payload.exp - payload.iat > 60 * 60 * 24 * 30) return null;
+    const signingSecret = semiOwnerSigningSecret(sessionSecret, accountPassword);
+    const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(signingSecret), { name: 'HMAC', hash: 'SHA-256' }, false, ['verify']);
+    const valid = await crypto.subtle.verify('HMAC', key, base64UrlDecode(parts[1]), new TextEncoder().encode(parts[0]));
+    return valid ? payload : null;
+  } catch { return null; }
+}
+
 
 // A 3D viewer ticket is a short-lived capability issued only after a normal
 // owner session has been verified. It avoids relying on cross-tab/localStorage

@@ -80,12 +80,15 @@ class ScanAndViewer5210Tests(unittest.TestCase):
         for name in ('index.html','prime-workspace.js','viewer3d.html','viewer3d-auth.js','sw.js'):
             self.assertEqual(self.read(name), self.read('public/' + name), name)
 
-    def test_prime_modules_remain_owner_only(self):
+    def test_prime_workspace_uses_role_scoped_sessions_and_viewer_stays_owner_only(self):
         api = self.read('functions/api/owner/manifest.js')
-        self.assertIn('verifyOwnerSession', api)
+        self.assertIn('verifyPrimeSession', api)
+        self.assertIn("'three-d'", api)
         self.assertIn('isSameOriginRequest', api)
         workspace = self.read('functions/api/owner/workspace.js')
-        self.assertIn('verifyOwnerSession', workspace)
+        self.assertIn('verifyPrimeSession', workspace)
+        viewer = self.read('functions/api/owner/viewer-ticket.js')
+        self.assertIn('verifyOwnerSession', viewer)
 
 if __name__ == '__main__':
     unittest.main()

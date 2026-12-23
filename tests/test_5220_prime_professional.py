@@ -10,7 +10,7 @@ WORKSPACE = (ROOT / 'public/prime-workspace.js').read_text(encoding='utf-8')
 
 class PrimeProfessional5220Tests(unittest.TestCase):
     def test_expansion_manifest_is_server_owner_gated(self):
-        self.assertIn('verifyOwnerSession(token, env)', MANIFEST)
+        self.assertIn('verifyPrimeSession(token, env)', MANIFEST)
         self.assertIn("if (!owner) return json", MANIFEST)
         self.assertIn("edition: 'JARVIS PRIME'", MANIFEST)
         for module_id in ['professional-mode', 'prime-emergency', 'fog-autopilot-x', 'fog-cad-pro', 'fog-3d-scanner-pro', 'fog-security-audit', 'fog-document-scanner', 'fog-personal-manager', 'fog-global-radar', 'fog-global-radar', 'fog-voice-memory', 'fog-visual-desktop', 'fog-universal-search', 'fog-trust-layer']:

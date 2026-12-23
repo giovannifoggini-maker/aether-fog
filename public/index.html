@@ -7,7 +7,7 @@
 <meta name="description" content="AETHER // JARVIS HUD — interfaccia vocale AI">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/favicon.ico">
-<title>AETHER // JARVIS + FOG LAB · FogLabs · 5.28.0</title>
+<title>AETHER // JARVIS + FOG LAB · FogLabs · 5.29.1</title>
 <style>
 :root{color-scheme:dark;--bg:#080603;--cyan:#ffad32;--cyan2:#d97718;--green:#00ff9d;--purple:#ff7a1a;--gold:#ffae39;--muted:#b08b5b;--line:rgba(255,164,35,.21);--glass:rgba(25,14,5,.78)}
 *{box-sizing:border-box}html,body{margin:0;width:100%;min-height:100%;background:var(--bg);color:#fff3df;font-family:Inter,ui-sans-serif,system-ui,Segoe UI,Arial,sans-serif;overflow-x:hidden}
@@ -898,9 +898,14 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
   <form class="profile-card" id="profileForm" autocomplete="on">
     <div class="profile-kicker">FOGLABS IDENTITY / FIRST START</div>
     <h2 id="profileTitle">NOME UTENTE</h2>
-    <p>Prima di aprire JARVIS, scegli il nome utente da usare su questo dispositivo. Il profilo proprietario viene verificato dal server; gli altri nomi accedono come utenti standard.</p>
+    <p>Prima di aprire JARVIS, scegli il nome utente da usare su questo dispositivo. Il proprietario principale e l’account semi-proprietario vengono verificati dal server; gli altri profili hanno permessi standard.</p>
     <label for="profileUsername">NOME UTENTE</label>
     <input id="profileUsername" name="username" type="text" minlength="2" maxlength="48" autocomplete="nickname" placeholder="Inserisci il tuo nome utente" required>
+    <div id="semiOwnerPasswordWrap" hidden>
+      <label for="semiOwnerPassword">PASSWORD ACCOUNT SEMI-PROPRIETARIO</label>
+      <input id="semiOwnerPassword" type="password" autocomplete="current-password" minlength="12" maxlength="256" placeholder="Inserisci la password dell’account greg">
+      <small>La password viene verificata dal server e non viene salvata nel browser.</small>
+    </div>
     <div id="ownerClaimWrap" hidden>
       <label for="ownerClaimSecret">CHIAVE PRIVATA PROPRIETARIO</label>
       <input id="ownerClaimSecret" type="password" autocomplete="off" minlength="32" maxlength="256" placeholder="Incolla la chiave privata ricevuta dal proprietario">
@@ -929,10 +934,10 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
     <button class="subbtn" id="cameraBtn" type="button">CAMERA</button>
     <button class="subbtn" id="translateBtn" type="button">TRADUZIONE</button>
     <button class="subbtn" id="toolsBtn" type="button">STRUMENTI</button>
-    <button class="subbtn" id="esp32Btn" data-prime-required="true" hidden type="button">ESP32-S3</button>
-    <button class="subbtn" id="devBtn" data-prime-required="true" hidden type="button">DEV LAB</button>
-    <button class="subbtn" id="gmailBtn" data-prime-required="true" hidden type="button">BOZZE MAIL</button>
-    <button class="subbtn" id="googleChatBtn" data-prime-required="true" hidden type="button">REPORT SU CHAT</button>
+    <button class="subbtn" id="esp32Btn" data-prime-required="true" data-owner-only="true" hidden type="button">ESP32-S3</button>
+    <button class="subbtn" id="devBtn" data-prime-required="true" data-owner-only="true" hidden type="button">DEV LAB</button>
+    <button class="subbtn" id="gmailBtn" data-prime-required="true" data-owner-only="true" hidden type="button">BOZZE MAIL</button>
+    <button class="subbtn" id="googleChatBtn" data-prime-required="true" data-owner-only="true" hidden type="button">REPORT SU CHAT</button>
   </nav>
 
   <main class="grid">
@@ -1582,7 +1587,7 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
   }
   function paintProfile(profile){
     const badge=$('profileBadge');if(!badge)return;
-    const role=profile.role==='owner'?'PROPRIETARIO':'UTENTE';
+    const role=profile.role==='owner'?'PROPRIETARIO':profile.role==='semi_owner'?'SEMI-PROPRIETARIO':'UTENTE';
     badge.textContent=(profile.username+' · '+role).slice(0,42);
     badge.title=profile.username+' · '+role;
   }
@@ -1596,20 +1601,22 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
   function closeProfileGate(){
     $('profileGate')?.classList.remove('open');
     document.body.classList.remove('profile-gated');
+    if($('semiOwnerPassword'))$('semiOwnerPassword').value='';
   }
-  async function registerJarvisProfile(username,ownerClaimSecret){
+  async function registerJarvisProfile(username,ownerClaimSecret,semiOwnerPassword){
     const normalized=String(username||'').trim().replace(/\s+/g,' ');
     let response;
-    try{response=await fetch('/api/profile/register',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({username:normalized,ownerClaimSecret:String(ownerClaimSecret||'')}),cache:'no-store'});}
-    catch(error){if(error instanceof TypeError)return {username:normalized,role:'member',sessionToken:'',ownerConfigured:false,localOnly:true};throw error;}
+    try{response=await fetch('/api/profile/register',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({username:normalized,ownerClaimSecret:String(ownerClaimSecret||''),semiOwnerPassword:String(semiOwnerPassword||'')}),cache:'no-store'});}
+    catch(error){if(error instanceof TypeError&&normalized.toLocaleLowerCase('it-IT')!=='greg')return {username:normalized,role:'member',sessionToken:'',ownerConfigured:false,localOnly:true};throw new Error('Impossibile verificare l’account speciale: connetti JARVIS al server e riprova.');}
     let data={};try{data=await response.json();}catch{}
     if(!response.ok){
-      if(response.status===404||response.status===405){return {username:normalized,role:'member',sessionToken:'',ownerConfigured:false,localOnly:true};}
+      if((response.status===404||response.status===405)&&normalized.toLocaleLowerCase('it-IT')!=='greg'){return {username:normalized,role:'member',sessionToken:'',ownerConfigured:false,localOnly:true};}
       throw new Error(data.error||'Registrazione non riuscita. Riprova.');
     }
     if(!data.ok||!data.profile)throw new Error(data.error||'Risposta di registrazione non valida.');
-    if(data.profile.role==='owner'&&!data.sessionToken)throw new Error('Il server non ha rilasciato una sessione proprietario valida. Controlla i Secrets Cloudflare.');
-    return {username:data.profile.username,role:data.profile.role==='owner'?'owner':'member',sessionToken:String(data.sessionToken||''),ownerConfigured:data.ownerConfigured===true,localOnly:false};
+    if(['owner','semi_owner'].includes(data.profile.role)&&!data.sessionToken)throw new Error('Il server non ha rilasciato una sessione autorizzata valida. Controlla i Secrets Cloudflare.');
+    const role=['owner','semi_owner'].includes(data.profile.role)?data.profile.role:'member';
+    return {username:data.profile.username,role,sessionToken:String(data.sessionToken||''),ownerConfigured:data.ownerConfigured===true,localOnly:false};
   }
   window.addEventListener('aether:boot-complete',()=>{
     if(!readProfile())openProfileGate();
@@ -1634,14 +1641,18 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
     if(username.length<2||username.length>48){status.textContent='Il nome utente deve contenere da 2 a 48 caratteri.';return;}
     button.disabled=true;status.textContent='VERIFICA PROFILO IN CORSO…';
     try{
-      const profile=await registerJarvisProfile(username,$('ownerClaimSecret')?.value||'');
+      const profile=await registerJarvisProfile(username,$('ownerClaimSecret')?.value||'',$('semiOwnerPassword')?.value||'');
       localStorage.setItem(PROFILE_STORAGE_KEY,JSON.stringify(profile));
+      if($('semiOwnerPassword'))$('semiOwnerPassword').value='';
       paintProfile(profile);closeProfileGate();
       window.dispatchEvent(new Event('aether:profile-updated'));
       if(profile.role==='owner'){
         status.textContent='Profilo proprietario verificato.';
         await refreshGmailWebhookStatus();
         toast('Profilo proprietario attivo.');
+      }else if(profile.role==='semi_owner'){
+        status.textContent='Profilo semi-proprietario greg verificato. Le funzioni riservate al proprietario principale restano bloccate.';
+        toast('Account semi-proprietario attivo.');
       }else{
         status.textContent=profile.ownerConfigured===false?'Profilo utente attivato. Per abilitare il ruolo proprietario, configura il Secret FOGLABS_OWNER_CODE su Cloudflare e registra il nome corrispondente.':'Profilo utente standard attivato.';
         toast('Benvenuto in JARVIS, '+profile.username+'.');
@@ -1651,9 +1662,14 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
   });
   const ownerName='Fog user 2024 05';
   $('profileUsername')?.addEventListener('input',()=>{
-    const match=$('profileUsername').value.trim().replace(/\\s+/g,' ').toLocaleLowerCase('it-IT')===ownerName.toLocaleLowerCase('it-IT');
+    const normalized=$('profileUsername').value.trim().replace(/\s+/g,' ').toLocaleLowerCase('it-IT');
+    const match=normalized===ownerName.toLocaleLowerCase('it-IT');
+    const semiOwner=normalized==='greg';
     $('ownerClaimWrap').hidden=!match;
+    $('semiOwnerPasswordWrap').hidden=!semiOwner;
+    if($('semiOwnerPassword'))$('semiOwnerPassword').required=semiOwner;
     if(!match&&$('ownerClaimSecret'))$('ownerClaimSecret').value='';
+    if(!semiOwner&&$('semiOwnerPassword'))$('semiOwnerPassword').value='';
   });
   $('profileBadge')?.addEventListener('click',openProfileGate);
   $('profileCancel')?.addEventListener('click',()=>{if(readProfile())closeProfileGate();});
@@ -3366,7 +3382,7 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
     }
     const ownerOnlyIntent=/^(?:apri|mostra|vai\s+in|entra\s+in|attiva)\s+(?:il\s+)?(?:dev\s*labs?|developer\s*labs?|laboratorio\s+di\s+sviluppo|(?:pannello\s+)?esp32(?:[- ]s3)?|schede\s+esp32|report\s+google\s+chat|report\s+su\s+chat|bozze\s+mail|bozze\s+email|gmail\s+webhook|fog\s*radar|fog\s*(?:memory|knowledge|vault|simulator|backup|watch|automation|design|network|audio|vision|os|3d\s+engine|cad\s*lab|data\s*lab|circuits(?:\s+lab)?|scan(?:ner)?(?:\s+lab)?|qr(?:\s+lab|\s+scanner)?|image\s+lab|pdf\s+lab|converter)|laboratorio\s+3d|ai\s*core|connessione\s+ai|communications|comms|agent\s+orchestrator|command\s+center|mission\s+control|3d\s+engine|control\s+room|development\s+studio|scanner|scan lab|scanner documenti|qr|qr lab|qr scanner|image lab|pdf lab|converter|convertitore|unità di misura)[.!?]*$/i.test(text)||/^(?:nel|in)\s+(?:dev\s*labs?|developer\s*labs?)\b/i.test(text)||/^(?:jarvis[, :.!-]*\s*)?(?:ricorda che|ricorda|memorizza che|salva in fog knowledge|cerca in fog knowledge|esegui automazione|crea automazione quando dico|pianifica|prepara un piano per|mostra lo stato del sistema|apri fog knowledge|mostra fog memory|cerca in fog memory|avvia ricerca|cerca sul web|esporta backup|scarica backup|avvia simulazione|esegui simulazione|crea tavola|apri tavola|crea progetto grafico|(?:crea|aggiungi)\s+(?:un\s+|una\s+)?(?:cubo|parallelepipedo|box|sfera|cilindro|cono|toro)|salva progetto cad|esporta modello stl|esporta modello glb|analizza csv|duplica (?:il )?solido|elimina (?:l[’']?ultimo|ultimo|il selezionato) solido|sposta (?:il )?solido|imposta dimensioni (?:del )?solido|cambia materiale(?: del solido)?|centra scena cad|calcola partitore con|simula circuito rc con|avvia scanner|scansiona (?:il )?(?:documento|foglio|pagina|qr|codice)|scannerizza (?:il )?(?:documento|foglio|pagina|qr|codice)|acquisisci (?:il )?(?:documento|foglio|pagina)|leggi (?:il )?(?:qr|codice)|scatta (?:una )?(?:foto|documento|scansione)|esegui ocr|esporta scansione|salva (?:il )?testo ocr|archivia (?:il )?testo ocr|copia (?:il )?risultato qr|apri link qr|ruota (?:l[’']?immagine|immagine)|gira (?:l[’']?immagine|immagine) 90|specchia (?:l[’']?immagine|immagine)|esporta (?:l[’']?immagine|immagine)|unisci pdf|estrai pagine|avvia scansione qr|converti\s+-?\d+|avvia scanner|scatta (?:una )?(?:foto|documento|scansione)|esegui ocr|esporta scansione)\b/i.test(text)||/^(?:jarvis[, :.!-]*\s*)?(?:attiva|avvia|entra in|esci|disattiva|spegni) (?:la |dalla )?modalit[aà] professionista[.!?]*$|^(?:jarvis[, :.!-]*\s*)?(?:arresto di emergenza(?: prime)?|emergency stop|ferma tutto prime)[.!?]*$|^(?:jarvis[, :.!-]*\s*)?(?:apri|mostra|attiva|entra in|vai in) (?:il |la |lo )?(?:fog )?(?:autopilot x|multi brain|memory graph|predict|reasoning lab|agent factory|context engine|self diagnostic|cad pro|3d scanner pro|mesh repair|pcb studio|electronics sim|physics engine|material lab|3d print prep|desktop pilot|code factory|debug pro|git intelligence|deploy control|api tester|database studio|security audit|global radar|voice memory|visual desktop|document scanner|ocr intelligence|object vision|video analyzer|room mapper|image forensics|personal manager|calendar intelligence|mail assistant|report engine|translator live|workflow replay|holo display|command wall|smart environment|prime emergency|universal search|activity stream|trust layer)[.!?]*$/i.test(text);
     const professionalToolIntent = window.JarvisPrimeWorkspace?.isPrimeVoiceIntent?.(text) === true;
-    if((ownerOnlyIntent||professionalToolIntent)&&!(await window.aetherEnsurePrimeAccess?.()))return actionReply(text,'Questa funzione è riservata al profilo proprietario verificato Fog user 2024 05.');
+    if((ownerOnlyIntent||professionalToolIntent)&&!(await window.aetherEnsurePrimeAccess?.()))return actionReply(text,'Questa funzione richiede un profilo PRIME autorizzato.');
     if((ownerOnlyIntent||professionalToolIntent)&&typeof window.JarvisPrimeWorkspace?.handleVoiceCommand==='function'){
       const primeVoice=await window.JarvisPrimeWorkspace.handleVoiceCommand(text);
       if(primeVoice?.handled)return actionReply(text,primeVoice.reply||'Operazione PRIME completata.');
@@ -3535,12 +3551,12 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
     if(voiceTarget){const key=voiceTarget[1].normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();const langMap={'inglese':'en-US','english':'en-US','spagnolo':'es-ES','espanol':'es-ES','francese':'fr-FR','francais':'fr-FR','tedesco':'de-DE','deutsch':'de-DE','portoghese':'pt-PT','portuguese':'pt-PT','giapponese':'ja-JP','japanese':'ja-JP','cinese':'zh-CN','chinese':'zh-CN','arabo':'ar-SA','arabic':'ar-SA'};$('translateTarget').value=langMap[key]||'en-US';$('translateModal').classList.add('open');if(voiceInitiated)return actionReply(text,'Lingua di arrivo impostata. Avvio la traduzione vocale. Parla dopo il segnale e di’ «ferma traduzione» per terminare.',()=>startTranslation());return actionReply(text,'Lingua di arrivo impostata. Premi AVVIA ASCOLTO per iniziare.');}
     if(/^(?:avvia|inizia)\s+(?:la\s+)?traduzione(?:\s+vocale)?(?:\s+in\s+(?:inglese|spagnolo|francese|tedesco|portoghese|giapponese|cinese|arabo))?[.!?]*$/i.test(text)){$('translateModal').classList.add('open');if(voiceInitiated)return actionReply(text,'Avvio la traduzione vocale. Parla dopo il segnale e di’ «ferma traduzione» per terminare.',()=>startTranslation());return actionReply(text,'Ho aperto il pannello di traduzione. Premi AVVIA ASCOLTO per concedere il microfono.');}
     if(/\b(?:organizza|crea|prepara|programma|fissa|fammi|fai)\b/i.test(text)&&/\b(?:meet|riunione|videoriunione|videochiamata)\b/i.test(text)){
-      if(!(await window.aetherEnsurePrimeAccess?.()))return actionReply(text,'Per usare il controllo del PC serve il profilo proprietario verificato.');
+      if(!(await window.aetherEnsureOwnerAccess?.()))return actionReply(text,'Per usare il controllo del PC serve il profilo proprietario principale.');
       $('toolsModal').classList.add('open');$('desktopAgentSection')?.scrollIntoView({behavior:'smooth',block:'start'});void desktopAgentRefresh();
       return actionReply(text,'Apro FOG DESKTOP PILOT. Inserisci gli indirizzi email dei partecipanti e l’orario: preparerò una bozza in Google Calendar. Prima dell’invio potrai controllare gli invitati e aggiungere il collegamento Meet.');
     }
     if(/^(?:jarvis[, :.!-]*\s*)?(?:apri|mostra|attiva|entra in|vai in)\s+(?:fog\s+)?desktop\s+pilot[.!?]*$/i.test(text)){
-      if(!(await window.aetherEnsurePrimeAccess?.()))return actionReply(text,'FOG DESKTOP PILOT è riservato al profilo proprietario verificato.');
+      if(!(await window.aetherEnsureOwnerAccess?.()))return actionReply(text,'FOG DESKTOP PILOT è riservato al profilo proprietario principale.');
       $('toolsModal').classList.add('open');$('desktopAgentSection')?.scrollIntoView({behavior:'smooth',block:'start'});void desktopAgentRefresh();
       return actionReply(text,'FOG DESKTOP PILOT pronto. Collega l’agente locale per controllare le applicazioni consentite sul PC.');
     }
@@ -3749,7 +3765,7 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
     }
     try{if(await routeAssistantCommand(message,fromVoice))return;}catch(error){setState('IDLE',error.message||'Comando locale non riuscito.');toast(error.message||'Comando locale non riuscito.');return;}
     if(/\b(?:scrivi(?:mi)?|prepara(?:mi)?|crea(?:mi)?|compila|manda|invia)\s+(?:una\s+)?(?:mail|email)\b/i.test(message)){
-      if(!(await window.aetherEnsurePrimeAccess?.())){const notice='La funzione email è riservata al profilo proprietario verificato.';setState('SPEAKING',notice);speak(notice,enabled);return;}
+      if(!(await window.aetherEnsureOwnerAccess?.())){const notice='La funzione email è riservata al profilo proprietario principale.';setState('SPEAKING',notice);speak(notice,enabled);return;}
       const foundAddress=message.match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i);
       if(foundAddress&&!$('gmailTo').value.trim())$('gmailTo').value=foundAddress[0];
       if(!foundAddress){
@@ -6461,7 +6477,7 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
 }
 </script>
 <script src="/decoder-core.js?v=5252"></script>
-<script src="/prime-workspace.js?v=5280"></script>
+<script src="/prime-workspace.js?v=5291"></script>
 <script src="/prime-professional-tools.js?v=5264"></script>
 <script src="/prime-project-studio.js?v=5264"></script>
 <script>
@@ -6486,8 +6502,10 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
   }
   function setOwnerBadge(isOwner){
     const badge=$('profileBadge');
-    if(badge){const p=profile();if(isOwner&&p){badge.textContent=(p.username+' · OWNER').slice(0,42);badge.title='Profilo proprietario verificato dal server';}else if(p){badge.textContent=(p.username+' · UTENTE').slice(0,42);badge.title='Profilo standard';}}
+    if(badge){const p=profile();if(isOwner&&p){const role=p.role==='owner'?'OWNER':'SEMI-OWNER';badge.textContent=(p.username+' · '+role).slice(0,42);badge.title=p.role==='owner'?'Profilo PRIME verificato dal server':'Profilo semi-proprietario verificato dal server · funzioni sensibili escluse';}else if(p){badge.textContent=(p.username+' · UTENTE').slice(0,42);badge.title='Profilo standard';}}
     document.querySelectorAll('[data-prime-required="true"]').forEach(button=>{button.hidden=!isOwner;});
+    const mainOwner=!!isOwner&&profile()?.role==='owner';
+    document.querySelectorAll('[data-owner-only="true"]').forEach(button=>{button.hidden=!mainOwner;});
   }
   function ensureStyles(){
     if($('ownerPrimeStyles'))return;
@@ -6502,7 +6520,7 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
       .prime-modal.open{display:block}.prime-shell{max-width:1320px;margin:0 auto;border:1px solid rgba(255,177,59,.3);background:radial-gradient(ellipse at 50% -20%,rgba(159,93,26,.17),transparent 52%),#090b0f;box-shadow:0 0 55px rgba(0,0,0,.5);min-height:calc(100vh - 68px);padding:clamp(15px,2.4vw,30px)}
       .prime-head{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;border-bottom:1px solid rgba(255,177,59,.2);padding-bottom:18px;margin-bottom:20px}
       .prime-eyebrow{font:10px ui-monospace,monospace;letter-spacing:.24em;color:#d69b4c}.prime-title{font:clamp(22px,4vw,38px) 'Segoe UI',sans-serif;letter-spacing:.12em;color:#ffe0a6;margin:7px 0}.prime-subtitle{font:11px/1.6 ui-monospace,monospace;color:#9e8a70;max-width:760px}
-      .prime-status-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:18px 0 25px}.prime-status{border:1px solid rgba(255,177,59,.18);background:rgba(255,255,255,.025);padding:12px}.prime-status b{display:block;color:#ffcf86;font:10px ui-monospace,monospace;letter-spacing:.1em;margin-bottom:7px}.prime-status span{color:#b4a58c;font:11px/1.4 ui-monospace,monospace}
+      .prime-status-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:18px 0 25px}.prime-mission-quick{margin:0 0 25px;padding:14px;border:1px solid rgba(255,177,59,.18);background:linear-gradient(145deg,rgba(255,177,59,.055),rgba(255,255,255,.012));border-radius:8px}.prime-mission-quick h3{margin:0 0 6px;color:#efc98f;font:10px ui-monospace,monospace;letter-spacing:.18em}.prime-mission-quick p{margin:0 0 12px;color:#9e927f;font:10px/1.5 ui-monospace,monospace}.prime-mission-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:8px}.prime-mission-tile{min-width:0;padding:11px;border:1px solid rgba(255,177,59,.16);background:rgba(7,8,10,.72);border-radius:6px;color:#e9d8bd;text-align:left;cursor:pointer}.prime-mission-tile strong{display:block;color:#ffdb9f;font:10px ui-monospace,monospace;letter-spacing:.08em}.prime-mission-tile span{display:block;margin-top:5px;color:#a89b86;font:10px/1.4 Segoe UI,Arial,sans-serif}.prime-mission-tile:hover{border-color:rgba(255,197,116,.55);background:rgba(40,29,17,.55)}.prime-status{border:1px solid rgba(255,177,59,.18);background:rgba(255,255,255,.025);padding:12px}.prime-status b{display:block;color:#ffcf86;font:10px ui-monospace,monospace;letter-spacing:.1em;margin-bottom:7px}.prime-status span{color:#b4a58c;font:11px/1.4 ui-monospace,monospace}
       .prime-group{margin:24px 0}.prime-group h3{font:10px ui-monospace,monospace;letter-spacing:.22em;color:#d39a50;border-bottom:1px solid rgba(255,177,59,.16);padding-bottom:9px}.prime-modules{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,255px),1fr));gap:12px;margin-top:12px}
       .prime-card{display:flex;flex-direction:column;gap:9px;min-height:142px;padding:14px;border:1px solid rgba(190,178,155,.17);background:#101112;border-radius:8px}.prime-card h4{margin:0;color:#e5dfd3;font:13px 'Segoe UI',sans-serif;font-weight:600;letter-spacing:.02em}.prime-card small{color:#a9a295;font:10px 'Segoe UI',sans-serif;letter-spacing:.02em}.prime-card p{margin:0;color:#c0bbb1;font:11px/1.5 'Segoe UI',sans-serif;flex:1}.prime-tag{align-self:flex-start;border:1px solid rgba(190,178,155,.25);padding:3px 7px;color:#c3b9a7;background:rgba(255,255,255,.025);font:8px 'Segoe UI',sans-serif;letter-spacing:.04em}.prime-tag.ready{border-color:rgba(147,170,145,.35);color:#b4c2b0}.prime-tag.planned{border-color:rgba(160,160,160,.25);color:#969696}.prime-card button,.prime-card a{align-self:flex-start;text-decoration:none}.prime-card button:disabled{opacity:.42;cursor:not-allowed}.prime-card-visual{display:block;flex:0 0 42px;width:42px;height:42px;object-fit:contain;object-position:center;border:0;border-radius:0;background:transparent;box-shadow:none;filter:none;opacity:.88}.prime-card-head{display:flex;align-items:flex-start;gap:12px;min-width:0}.prime-card-copy{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:0}.prime-card{overflow:hidden}.prime-card-visual[hidden]{display:none}@media(max-width:600px){.prime-card{min-height:126px;padding:12px}.prime-card-visual{flex-basis:36px;width:36px;height:36px}}.prime-pro-toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}.prime-pro-panel{margin:14px 0 22px;padding:14px;border:1px solid rgba(220,164,95,.42);background:radial-gradient(ellipse at 50% 0,rgba(170,105,34,.16),#08090c 68%);border-radius:8px}.prime-pro-panel[hidden]{display:none}.prime-pro-panel iframe{display:block;width:min(100%,520px);height:152px;border:0;border-radius:8px;margin-top:10px}      .prime-pro-led{display:inline-block;width:8px;height:8px;border-radius:50%;background:#75cf9a;box-shadow:0 0 12px #75cf9a;margin-right:8px}.prime-pro-active .prime-title{text-shadow:0 0 18px rgba(205,94,67,.5)}.prime-foot{margin-top:24px;padding-top:14px;border-top:1px solid rgba(255,177,59,.17);color:#887b68;font:9px/1.6 ui-monospace,monospace}.prime-close{flex:0 0 auto}.prime-error{padding:12px;border:1px solid rgba(229,105,90,.35);color:#ffb5a8;background:rgba(100,20,20,.14);font:11px ui-monospace,monospace}
       /* App-wide JARVIS Professional copper/oxblood steampunk skin. */
@@ -6533,7 +6551,7 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
     }
     if(!$('ownerPrimeModal')){
       const modal=document.createElement('div');modal.id='ownerPrimeModal';modal.className='prime-modal';modal.setAttribute('role','dialog');modal.setAttribute('aria-modal','true');modal.setAttribute('aria-label','JARVIS PRIME Owner Command Center');
-      modal.innerHTML=`<div class="prime-shell"><header class="prime-head"><div><div class="prime-eyebrow">FOGLABS PRIVATE SYSTEM · OWNER AUTHENTICATED</div><h2 class="prime-title">JARVIS PRIME</h2><div class="prime-subtitle">OWNER COMMAND CENTER · MODULI PRIVATI · ACCESSO VERIFICATO LATO SERVER</div><div class="prime-pro-toolbar"><button id="primeProToggle" class="subbtn" type="button">ATTIVA MODALITÀ PROFESSIONISTA</button><button id="primeEmergencyStop" class="subbtn" type="button">PRIME EMERGENCY STOP</button></div></div><button id="primeClose" class="subbtn prime-close" type="button">CHIUDI</button></header><div id="primeError" class="prime-error" hidden></div><section id="primeProfessionalPanel" class="prime-pro-panel" hidden><span class="prime-pro-led"></span><strong>PROFESSIONAL MODE ATTIVA</strong><p>Interfaccia professionale attiva. Il lettore musicale resta disponibile anche quando chiudi il Command Center. Per terminare pronuncia: «Jarvis, esci dalla modalità professionista».</p></section><div id="primeStatusGrid" class="prime-status-grid"><div class="prime-status"><b>OWNER SESSION</b><span>Verifica in corso…</span></div></div><div id="primeModuleGroups"></div><footer class="prime-foot">PRIVATE OWNER CONSOLE · AETHER / JARVIS · FOGLABS<br>Le schede contrassegnate come BASE o IN SVILUPPO indicano funzioni parziali o pianificate. Non vengono mostrate come completate prima dell'integrazione reale.</footer></div>`;
+      modal.innerHTML=`<div class="prime-shell"><header class="prime-head"><div><div class="prime-eyebrow">FOGLABS PRIVATE SYSTEM · OWNER AUTHENTICATED</div><h2 class="prime-title">JARVIS PRIME</h2><div class="prime-subtitle">OWNER COMMAND CENTER · MODULI PRIVATI · ACCESSO VERIFICATO LATO SERVER</div><div class="prime-pro-toolbar"><button id="primeProToggle" class="subbtn" type="button">ATTIVA MODALITÀ PROFESSIONISTA</button><button id="primeEmergencyStop" class="subbtn" type="button">PRIME EMERGENCY STOP</button></div></div><button id="primeClose" class="subbtn prime-close" type="button">CHIUDI</button></header><div id="primeError" class="prime-error" hidden></div><section id="primeProfessionalPanel" class="prime-pro-panel" hidden><span class="prime-pro-led"></span><strong>PROFESSIONAL MODE ATTIVA</strong><p>Interfaccia professionale attiva. Il lettore musicale resta disponibile anche quando chiudi il Command Center. Per terminare pronuncia: «Jarvis, esci dalla modalità professionista».</p></section><div id="primeStatusGrid" class="prime-status-grid"><div class="prime-status"><b>OWNER SESSION</b><span>Verifica in corso…</span></div></div><section id="primeMissionQuick" class="prime-mission-quick" aria-label="Mission Control"><h3>MISSION CONTROL · ACCESSO RAPIDO</h3><p>Reparti principali e funzioni operative.</p><div id="primeMissionTiles" class="prime-mission-tiles"></div></section><div id="primeModuleGroups"></div><footer class="prime-foot">PRIVATE OWNER CONSOLE · AETHER / JARVIS · FOGLABS<br>Le schede contrassegnate come BASE o IN SVILUPPO indicano funzioni parziali o pianificate. Non vengono mostrate come completate prima dell'integrazione reale.</footer></div>`;
       document.body.appendChild(modal);
       $('primeClose')?.addEventListener('click',closeConsole);
       $('primeProToggle')?.addEventListener('click',()=>void setProfessionalMode(true));
@@ -6564,7 +6582,7 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
   async function openFogLab(){
     if(verifyPromise)await verifyPromise;
     if(!ownerVerified){verifyPromise=verifyOwnerSession();await verifyPromise;verifyPromise=null;}
-    if(!ownerVerified)return {ok:false,message:'FOG LAB è riservato al profilo proprietario verificato.'};
+    if(!ownerVerified)return {ok:false,message:'FOG LAB richiede un profilo PRIME autorizzato.'};
     ensureShell();closeConsole();
     const modal=$('fogLabModal');modal?.classList.add('open');
     const error=$('fogLabError');if(error){error.hidden=true;error.textContent='';}
@@ -6587,7 +6605,7 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
   }
   async function authFetch(path,options={}){
     const p=profile();
-    if(!p||p.role!=='owner'||!p.sessionToken)throw new Error('Profilo proprietario non attivo.');
+    if(!p||!['owner','semi_owner'].includes(p.role)||!p.sessionToken)throw new Error('Profilo PRIME non attivo.');
     const response=await fetch(path,{...options,headers:{Accept:'application/json',...(options.headers||{}),Authorization:'Bearer '+p.sessionToken},cache:'no-store'});
     const data=await response.json().catch(()=>({}));
     if(response.status===401||response.status===403)throw Object.assign(new Error(data.error||'Sessione proprietario non valida.'),{authFailure:true});
@@ -6596,7 +6614,7 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
   }
   function statusCards(data){
     const checks=data?.checks||[
-      {label:'OWNER AUTH',state:'ok',detail:'Token verificato'},
+      {label:'PRIME AUTH',state:'ok',detail:'Token verificato'},
       {label:'GOOGLE CHAT',state:statusData?.services?.googleChatConfigured?'configured':'missing',detail:statusData?.services?.googleChatConfigured?'Webhook configurato':'Webhook da configurare'},
       {label:'MEMORIA D1',state:statusData?.services?.cloudMemoryBound?'configured':'optional',detail:statusData?.services?.cloudMemoryBound?'Binding presente':'Memoria locale/browser'},
       {label:'SESSIONE',state:'ok',detail:'Sessione proprietario valida'}
@@ -6655,7 +6673,7 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
   async function setProfessionalMode(enabled, options={}) {
     if (enabled && !window.aetherPrimeIsOwner?.()) {
       const authorized = await window.aetherEnsurePrimeAccess?.();
-      if (!authorized) return { ok:false, message:'Modalità professionista riservata al profilo proprietario verificato.' };
+      if (!authorized) return { ok:false, message:'Modalità professionista riservata ai profili PRIME autorizzati.' };
     }
     ensureStyles();ensureShell();
     const panel=$('primeProfessionalPanel');const dock=ensureProfessionalDock();
@@ -6691,14 +6709,40 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
     showError('PRIME EMERGENCY STOP: audio e player arrestati.');
     return { ok:true, message:'Arresto di emergenza completato.' };
   }
-  const PRIME_MODULE_ICON_VERSION='5.28.0';
+  const PRIME_MODULE_ICON_VERSION='5.29.1';
   function primeModuleVisual(module){
     const id=String(module?.id||'module').replace(/[^a-z0-9-]/gi,'');
     return '/assets/prime/icons/modules/'+encodeURIComponent(id)+'.svg?v='+PRIME_MODULE_ICON_VERSION;
   }
+  function renderMissionQuick(modules){
+    const host=$('primeMissionTiles');if(!host)return;host.replaceChildren();
+    const catalog=new Map((modules||[]).map(item=>[item.id,item]));
+    const shortcuts=[
+      ['AETHER CORE','Diagnostica e stato del sistema','fog-core'],
+      ['FOG WORKFLOW STUDIO','Procedure multi-passo','fog-workflow-studio'],
+      ['FOG KNOWLEDGE','Memoria documentale e collegamenti','knowledge'],
+      ['HARDWARE COMMAND','USB / seriale e schede','fog-hardware-command'],
+      ['INTELLIGENCE BRIEFING','Rapporto operativo su richiesta','fog-intelligence-briefing']
+    ];
+    for(const [title,detail,id] of shortcuts){
+      const module=catalog.get(id);const tile=document.createElement('button');tile.type='button';tile.className='prime-mission-tile';
+      const name=document.createElement('strong');name.textContent=title;
+      const description=document.createElement('span');description.textContent=detail+' · '+(module?(module.status==='ready'?'INTEGRATO':module.status==='limited'?'REQUISITI / PARZIALE':'FONDAMENTA'):'NON REGISTRATO');
+      tile.append(name,description);
+      tile.addEventListener('click',async()=>{
+        if(!module){showError('Modulo non presente nel catalogo: '+id);return;}
+        const result=await window.JarvisPrimeWorkspace?.open(id,{surface:'prime'});
+        if(!result?.ok)showError(result?.message||'Modulo non disponibile.');else logActivity('mission-quick-open',module.title);
+      });
+      host.append(tile);
+    }
+  }
+
+
   function renderManifest(items){
     manifest=Array.isArray(items)?items:[];
     window.JarvisPrimeManifest=manifest;
+    renderMissionQuick(manifest);
     const host=$('primeModuleGroups');if(!host)return;
     host.replaceChildren();
     const groups=new Map();
@@ -6729,6 +6773,9 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
     }
   }
   document.addEventListener('click',event=>{
+    const ownerOnly=event.target?.closest?.('[data-owner-only="true"]');
+    const currentProfile=profile();
+    if(ownerOnly&&currentProfile?.role!=='owner'){event.preventDefault();event.stopImmediatePropagation();return;}
     const restricted=event.target?.closest?.('[data-prime-required="true"]');
     if(restricted&&!ownerVerified){event.preventDefault();event.stopImmediatePropagation();}
   },true);
@@ -6741,7 +6788,7 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
   function showError(message){const box=$('primeError');if(box){box.hidden=false;box.textContent=String(message||'Errore di autorizzazione').slice(0,280);}}
   async function verifyOwnerSession(){
     const p=profile();
-    if(!p||p.role!=='owner'||!p.sessionToken){ownerVerified=false;hidePrime();setOwnerBadge(false);return false;}
+    if(!p||!['owner','semi_owner'].includes(p.role)||!p.sessionToken){ownerVerified=false;hidePrime();setOwnerBadge(false);return false;}
     try{
       const status=await authFetch('/api/owner/status');
       ownerVerified=true;statusData=status;ensureStyles();ensureShell();
@@ -6749,7 +6796,7 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
       const fogLaunch=$('fogLabLaunch');if(fogLaunch)fogLaunch.hidden=false;
       setOwnerBadge(true);
       const m=await authFetch('/api/owner/manifest');renderManifest(m.modules);
-      logActivity('owner-login','Sessione proprietario verificata');
+      logActivity('prime-login',p.role==='owner'?'Sessione proprietario verificata':'Sessione semi-proprietario verificata');
       await refreshConsole();
       return true;
     }catch(error){
@@ -6762,7 +6809,7 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
   async function openConsole(){
     if(verifyPromise)await verifyPromise;
     if(!ownerVerified){verifyPromise=verifyOwnerSession();await verifyPromise;verifyPromise=null;}
-    if(!ownerVerified)return {ok:false,message:'JARVIS PRIME è riservato al profilo proprietario verificato.'};
+    if(!ownerVerified)return {ok:false,message:'JARVIS PRIME richiede un profilo autorizzato.'};
     ensureShell();closeFogLab();const modal=$('ownerPrimeModal');if(modal)modal.classList.add('open');
     const box=$('primeError');if(box){box.hidden=true;box.textContent='';}
     void refreshConsole();logActivity('open-command-center','Apertura JARVIS PRIME');
@@ -6840,8 +6887,9 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
   window.aetherOpenPrimeModule=openPrimeModule;
   window.aetherSetProfessionalMode=setProfessionalMode;
   window.aetherPrimeEmergencyStop=primeEmergencyStop;
-  window.aetherPrimeIsOwner=()=>ownerVerified;
+  window.aetherPrimeIsOwner=()=>ownerVerified&&profile()?.role==='owner';
   window.aetherEnsurePrimeAccess=async()=>{if(ownerVerified)return true;if(verifyPromise)await verifyPromise;if(!ownerVerified){verifyPromise=verifyOwnerSession();await verifyPromise;verifyPromise=null;}return ownerVerified;};
+  window.aetherEnsureOwnerAccess=async()=>{if(profile()?.role!=='owner')return false;return window.aetherEnsurePrimeAccess();};
   window.addEventListener('aether:boot-complete',()=>{verifyPromise=verifyOwnerSession();void verifyPromise.finally(()=>{verifyPromise=null;});},{once:true});
   window.addEventListener('aether:profile-updated',()=>{
     verifyPromise=verifyOwnerSession();

@@ -1,9 +1,9 @@
 {
   "name": "aether-jarvis-foglabs",
-  "version": "5.28.0",
+  "version": "5.29.1",
   "private": true,
   "type": "module",
-  "description": "AETHER and FOG LAB 5.28.0 with unified laboratory departments, research suite, diagnostics, vision, robotics and automation.",
+  "description": "JARVIS PRIME 5.29.1 with Mission Control Suite with a restricted semi-owner account for PRIME and FOG workspaces.",
   "scripts": {
     "check:python": "python -m py_compile server.py launcher.py stop.py morsechat_bridge.py desktop_agent.py",
     "test": "python -m unittest discover -s tests -v && node --test tests/*.test.mjs",
