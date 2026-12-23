@@ -68,7 +68,7 @@ OLLAMA_MODELS_ALLOWED = {"qwen3:4b", "qwen3:1.7b"}
 OLLAMA_PULL_LOCK = threading.Lock()
 OLLAMA_PULL_STATE = {"pulling": False, "model": "", "message": "", "progress": 0.0, "error": ""}
 OLLAMA_SERVER_PROCESS = None
-BUILD_ID = "5.27.4-FOGLAB-XRAY-REMOTE-VIDEO"
+BUILD_ID = "5.27.7-AIHORDE-LATENCY-OPTIMIZATION"
 ESP32_DEVICE_FILE = APP_DATA_DIR / "esp32s3-devices.json"
 ESP32_DEVICE_SECRET_FILE = APP_DATA_DIR / "esp32s3-device-secrets.dpapi"
 ESP32_SECRET_ENTROPY = b"FogLabs-AETHER-ESP32S3-DeviceTokens-v1"
@@ -2171,7 +2171,7 @@ try {
 
 
 class Handler(BaseHTTPRequestHandler):
-    server_version = "AETHER local/5.27.4"
+    server_version = "AETHER local/5.27.7"
 
     def log_message(self, fmt: str, *args: object) -> None:
         # No request body or API key logging.

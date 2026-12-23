@@ -43,12 +43,12 @@ class FogLabStandalone5271Tests(unittest.TestCase):
         self.assertIn("open('fog-lab', { surface: 'foglab' })", self.workspace)
         self.assertIn("window.aetherOpenFogLab==='function'?await window.aetherOpenFogLab()", self.html)
 
-    def test_release_metadata_is_5274(self):
+    def test_release_metadata_tracks_current_release(self):
         package = json.loads((ROOT / 'package.json').read_text(encoding='utf-8'))
         manifest = json.loads((ROOT / 'manifest.webmanifest').read_text(encoding='utf-8'))
-        self.assertEqual(package['version'], '5.27.4')
-        self.assertEqual(manifest['version'], '5.27.4')
-        self.assertIn('/prime-workspace.js?v=5274', self.html)
+        self.assertEqual(package['version'], '5.27.7')
+        self.assertEqual(manifest['version'], '5.27.7')
+        self.assertIn('/prime-workspace.js?v=5276', self.html)
 
     def test_public_assets_are_synchronized(self):
         self.assertEqual((ROOT / 'index.html').read_bytes(), (ROOT / 'public/index.html').read_bytes())
@@ -83,10 +83,10 @@ class FogLabStandalone5271Tests(unittest.TestCase):
         self.assertIn("id:'fogLabRecent',class:'prime-workspace-list'", self.workspace)
         self.assertIn('Cerca progetti, componenti, pin, misure, note', self.workspace)
 
-    def test_workspace_version_and_public_assets_are_5274(self):
-        self.assertIn('/prime-workspace.js?v=5274', self.html)
+    def test_workspace_version_and_public_assets_match_latest(self):
+        self.assertIn('/prime-workspace.js?v=5276', self.html)
         package = json.loads((ROOT / 'package.json').read_text(encoding='utf-8'))
-        self.assertEqual(package['version'], '5.27.4')
+        self.assertEqual(package['version'], '5.27.7')
 
 
 if __name__ == '__main__':

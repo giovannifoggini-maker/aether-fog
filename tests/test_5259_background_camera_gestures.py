@@ -32,7 +32,8 @@ class BackgroundCameraGestures5259Tests(unittest.TestCase):
         end = self.html.index("document.addEventListener('visibilitychange',()=>{if(!document.hidden&&cameraStream&&cameraBackgroundMode)", start)
         block = self.html[start:end]
         self.assertIn("const wantHands=background||$('visionTrackHands').checked,wantBody=!background&&$('visionTrackBody').checked", block)
-        self.assertIn('if(previewRequested||backgroundObjectAnalysisEnabled){void getCocoModel()', block)
+        self.assertIn('if(backgroundObjectAnalysisEnabled){void getCocoModel()', block)
+        self.assertNotIn('if(previewRequested||backgroundObjectAnalysisEnabled){void getCocoModel()', block)
         self.assertIn('cameraBackgroundMode', block)
 
     def test_page_navigation_swipes_and_air_pointer_are_enabled_only_in_background(self):

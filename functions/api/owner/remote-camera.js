@@ -5,6 +5,56 @@ const MAX_VIDEO_CHARS = 850_000;
 const MAX_BODY_CHARS = 950_000;
 const PAIR_CODE_ALPHABET = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
 
+const REMOTE_REVIEW_COLUMNS = [
+  ['frame_mime_type', 'TEXT'],
+  ['frame_client_id', 'TEXT'],
+  ['review_seq', 'INTEGER NOT NULL DEFAULT 0'],
+  ['review_client_id', 'TEXT'],
+  ['review_status', 'TEXT'],
+  ['review_summary', 'TEXT'],
+  ['reviewed_at_ms', 'INTEGER']
+];
+
+// D1 schema repair: older deployments may have the base table but lack one
+// or more video-review columns. Cache a successful check per Worker isolate so
+// the phone's frequent status polls do not repeat PRAGMA on every request.
+let remoteReviewSchemaReady = false;
+let remoteReviewSchemaPromise = null;
+async function ensureRemoteReviewSchema(db) {
+  if (remoteReviewSchemaReady) return true;
+  if (remoteReviewSchemaPromise) return remoteReviewSchemaPromise;
+  remoteReviewSchemaPromise = (async () => {
+  const inspect = async () => {
+    const result = await db.prepare('PRAGMA table_info(prime_remote_camera_sessions)').all();
+    return new Set((result?.results || []).map(column => String(column.name || '').toLowerCase()));
+  };
+  let columns = await inspect();
+  if (!columns.has('session_id')) {
+    throw new Error('Tabella base mancante: applica prima migrations/0006_remote_camera.sql al database collegato ad AETHER_DB.');
+  }
+  for (const [name, definition] of REMOTE_REVIEW_COLUMNS) {
+    if (columns.has(name)) continue;
+    try {
+      await db.prepare(`ALTER TABLE prime_remote_camera_sessions ADD COLUMN ${name} ${definition}`).run();
+      columns.add(name);
+    } catch (error) {
+      // Another request may have added the same column at the same time.
+      columns = await inspect();
+      if (!columns.has(name)) throw error;
+    }
+  }
+  return true;
+  })();
+  try {
+    await remoteReviewSchemaPromise;
+    remoteReviewSchemaReady = true;
+    return true;
+  } catch (error) {
+    remoteReviewSchemaPromise = null;
+    throw error;
+  }
+}
+
 function bearer(request) {
   return String(request.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '').trim();
 }
@@ -23,7 +73,7 @@ async function sha256(value) {
   return Array.from(digest, byte => byte.toString(16).padStart(2, '0')).join('');
 }
 function dbMissing() {
-  return json({ ok: false, code: 'D1_NOT_CONFIGURED', error: 'Remote Lab Camera richiede AETHER_DB e le migrazioni 0006_remote_camera.sql + 0007_remote_video_review.sql.' }, 503);
+  return json({ ok: false, code: 'D1_NOT_CONFIGURED', error: 'Remote Lab Camera richiede AETHER_DB e la tabella base migrations/0006_remote_camera.sql. Le colonne di revisione video vengono verificate e riparate automaticamente.' }, 503);
 }
 async function ownerFromRequest(request, env) {
   return await verifyOwnerSession(bearer(request), env) || null;
@@ -59,6 +109,7 @@ export async function onRequestGet({ request, env }) {
       if (phoneToken.length < 48) return json({ ok: false, error: 'Token telefono non valido.' }, 401);
       const phoneRow = await findPhoneSession(env.AETHER_DB, sessionId, phoneToken);
       if (!phoneRow) return json({ ok: false, error: 'Sessione telefono non trovata.' }, 404);
+      await ensureRemoteReviewSchema(env.AETHER_DB);
       if (Number(phoneRow.expires_at_ms) <= now && phoneRow.status !== 'closed') {
         await env.AETHER_DB.prepare(`UPDATE prime_remote_camera_sessions SET status='expired',frame_data_url=NULL,frame_mime_type=NULL,frame_client_id=NULL WHERE session_id=?`).bind(sessionId).run();
         return json({ ok: true, state: 'expired', expiresAt: Number(phoneRow.expires_at_ms) });
@@ -75,6 +126,7 @@ export async function onRequestGet({ request, env }) {
     }
     const owner = await ownerFromRequest(request, env);
     if (!owner) return json({ ok: false, authorized: false, error: 'Sessione proprietario non valida o scaduta.' }, 401);
+    await ensureRemoteReviewSchema(env.AETHER_DB);
     const row = await env.AETHER_DB.prepare(`SELECT session_id,status,expires_at_ms,last_seen_ms,frame_seq,frame_data_url,frame_captured_at_ms,frame_mime_type,frame_client_id
       FROM prime_remote_camera_sessions WHERE session_id = ? AND owner_id = ? LIMIT 1`)
       .bind(sessionId, owner.sub).first();
@@ -160,6 +212,7 @@ export async function onRequestPost({ request, env }) {
       }
       const session = await findPhoneSession(db, sessionId, phoneToken);
       if (!session || session.status !== 'paired' || Number(session.expires_at_ms) <= now) return json({ ok: false, error: 'Abbinamento scaduto. Ricollega il telefono da Jarvis.' }, 401);
+      await ensureRemoteReviewSchema(db);
       const capturedAt = Math.max(0, Math.min(now + 60_000, Number(body.capturedAt) || now));
       const clientId = clean(body.clientId || crypto.randomUUID(), 64);
       if (!/^[a-zA-Z0-9._:-]{8,64}$/.test(clientId)) return json({ ok: false, error: 'Identificativo segmento non valido.' }, 400);
@@ -180,6 +233,7 @@ export async function onRequestPost({ request, env }) {
       const outcome = clean(body.outcome || '', 16);
       const summary = clean(body.summary || '', 900);
       if (!validSessionId(sessionId) || !Number.isInteger(seq) || seq < 1 || !/^[a-zA-Z0-9._:-]{8,64}$/.test(clientId) || !['important', 'discard', 'uncertain'].includes(outcome)) return json({ ok: false, error: 'Dati di revisione non validi.' }, 400);
+      await ensureRemoteReviewSchema(db);
       const result = await db.prepare(`UPDATE prime_remote_camera_sessions SET review_seq=?,review_client_id=?,review_status=?,review_summary=?,reviewed_at_ms=?
         WHERE session_id=? AND owner_id=? AND frame_seq>=? AND status='paired'`)
         .bind(seq, clientId, outcome, summary, now, sessionId, owner.sub, seq).run();
@@ -192,6 +246,9 @@ export async function onRequestPost({ request, env }) {
       const phoneToken = clean(request.headers.get('X-Remote-Camera-Token') || body.phoneToken || '', 160);
       if (!validSessionId(sessionId) || phoneToken.length < 48) return json({ ok: false, error: 'Sessione telefono non valida.' }, 401);
       const tokenHash = await sha256(phoneToken);
+      const phoneRow = await findPhoneSession(db, sessionId, phoneToken);
+      if (!phoneRow || phoneRow.status !== 'paired') return json({ ok: false, error: 'Sessione telefono non valida o già chiusa.' }, 401);
+      await ensureRemoteReviewSchema(db);
       const result = await db.prepare(`UPDATE prime_remote_camera_sessions SET status='closed',frame_data_url=NULL,frame_mime_type=NULL,frame_client_id=NULL,last_seen_ms=? WHERE session_id=? AND phone_token_hash=? AND status='paired'`)
         .bind(now, sessionId, tokenHash).run();
       return json({ ok: true, closed: Number(result?.meta?.changes || 0) === 1 });
@@ -202,6 +259,7 @@ export async function onRequestPost({ request, env }) {
       if (!owner) return json({ ok: false, authorized: false, error: 'Sessione proprietario non valida.' }, 401);
       const sessionId = clean(body.sessionId || '', 64);
       if (!validSessionId(sessionId)) return json({ ok: false, error: 'ID sessione non valido.' }, 400);
+      await ensureRemoteReviewSchema(db);
       await db.prepare(`UPDATE prime_remote_camera_sessions SET status='closed',pair_code_hash=NULL,frame_data_url=NULL,frame_mime_type=NULL,frame_client_id=NULL,last_seen_ms=? WHERE session_id=? AND owner_id=?`)
         .bind(now, sessionId, owner.sub).run();
       return json({ ok: true, closed: true });

@@ -30,8 +30,8 @@ test('PRIME viewer receives hand landmarks through the shared window event bridg
 test('background object analysis is opt-in, local and independent from hand tracking', () => {
   assert.match(html, /id="visionBackgroundObjects"/);
   assert.match(html, /async function setBackgroundObjectAnalysis\(enabled/);
-  assert.match(html, /backgroundObjectAnalysisEnabled\s*\|\|\s*\$\('cameraModal'\)/);
-  assert.match(html, /detectObjectsInSource\(source,24,backgroundObjectAnalysisEnabled \? 0\.24 : 0\.30,640\)/);
+  assert.match(html, /const shouldDetectObjects=backgroundObjectAnalysisEnabled;/);
+  assert.match(html, /detectObjectsInSource\(source,perf\.objectMaxObjects,0\.28,perf\.objectMaxDimension\)/);
   assert.match(html, /async function detectObjectsInSource\(source,maxObjects=24,minScore=\.26,maxDimension=640\)/);
   assert.match(html, /p\.class!==\s*'person'/);
   assert.match(html, /jarvisBackgroundObjectHud/);

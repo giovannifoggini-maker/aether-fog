@@ -37,9 +37,9 @@
     <input id="galleryInput" type="file" accept="image/*" hidden>
     <div class="row" style="justify-content:space-between;margin:13px 0 7px">
       <span class="pill" id="recordingPill">REC OFF · MICROFONO OFF</span>
-      <span class="pill" id="bufferCount">BUFFER 0/8</span>
+      <span class="pill" id="bufferCount">BUFFER 0/4</span>
     </div>
-    <label class="toggle live-toggle"><input id="liveBuffer" type="checkbox"> ATTIVA LIVE BUFFER · VIDEO IN SEGMENTI DA 4 SECONDI</label>
+    <label class="toggle live-toggle"><input id="liveBuffer" type="checkbox"> ATTIVA LIVE BUFFER · VIDEO IN SEGMENTI DA 5 SECONDI · QUALITÀ OTTIMIZZATA</label>
     <div class="hint">Quando attivo, registra localmente e invia una breve clip alla volta. Se la coda è piena, la registrazione va temporaneamente in pausa: non elimina clip senza un verdetto di JARVIS.</div>
     <label class="toggle"><input id="autoScan" type="checkbox"> SCANSIONE AUTOMATICA JPEG · UNO SCATTO OGNI 4 SECONDI (ALTERNATIVA)</label>
     <div class="status ok" id="cameraStatus" role="status" aria-live="polite">COLLEGAMENTO ATTIVO · REGISTRAZIONE FERMA FINO ALL’ATTIVAZIONE DI LIVE BUFFER.</div>
@@ -53,7 +53,7 @@
   'use strict';
   const $=id=>document.getElementById(id);
   const API='/api/owner/remote-camera';
-  const SEGMENT_MS=4000,MAX_QUEUE=8,MAX_RETAINED=5;
+  const SEGMENT_MS=5000,MAX_QUEUE=4,MAX_RETAINED=5;
   let stream=null,sessionId='',phoneToken='',facing='environment',captureBusy=false,autoTimer=0,statusTimer=0,torchOn=false;
   let liveBufferEnabled=false,liveRecorder=null,recordTimer=0,videoQueue=[],uploadBusy=false,inFlight=null,retainedClips=[],recordingPausedForQueue=false,pageClosing=false,serverPendingClientId='',wakeLock=null;
   const initialCode=new URLSearchParams(location.search).get('code')||'';
@@ -67,7 +67,7 @@
   }
   async function openCamera(){
     if(!navigator.mediaDevices?.getUserMedia)throw new Error('Fotocamera non disponibile. Apri questa pagina in HTTPS con un browser aggiornato.');
-    const constraints={audio:false,video:{facingMode:{ideal:facing},width:{ideal:960},height:{ideal:540},frameRate:{ideal:15,max:20}}};
+    const constraints={audio:false,video:{facingMode:{ideal:facing},width:{ideal:640,max:640},height:{ideal:360,max:480},frameRate:{ideal:12,max:15},resizeMode:'crop-and-scale'}};
     const next=await navigator.mediaDevices.getUserMedia(constraints);
     const video=$('phoneVideo');video.srcObject=next;await video.play();
     const previous=stream;stream=next;if(previous)previous.getTracks().forEach(track=>track.stop());
@@ -84,11 +84,11 @@
       $('pairPanel').classList.add('hidden');$('cameraPanel').classList.remove('hidden');$('connectionPill').textContent='COLLEGATO';
       history.replaceState(null,'',location.pathname);
       cameraStatus('TELEFONO COLLEGATO · REGISTRAZIONE FERMA FINO ALL’ATTIVAZIONE DI LIVE BUFFER.','ok');
-      statusTimer=setInterval(checkSession,1200);
+      statusTimer=setInterval(checkSession,2200);
     }catch(error){if(stream){stream.getTracks().forEach(track=>track.stop());stream=null;}$('phoneVideo').srcObject=null;status(String(error.message||error),'error');}
     finally{$('connectBtn').disabled=false;}
   }
-  async function compressSource(source,width,height){let scale=Math.min(1,960/Math.max(width,height)),quality=.68,dataUrl='';const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d',{alpha:false});if(!ctx)throw new Error('Canvas non disponibile.');for(let attempt=0;attempt<7;attempt++){canvas.width=Math.max(1,Math.round(width*scale));canvas.height=Math.max(1,Math.round(height*scale));ctx.drawImage(source,0,0,canvas.width,canvas.height);dataUrl=canvas.toDataURL('image/jpeg',quality);if(dataUrl.length<=340000)break;if(quality>.48)quality-=.08;else scale*=.78;}if(dataUrl.length>370000)throw new Error('Foto troppo grande: avvicinati al soggetto e riprova.');return dataUrl;}
+  async function compressSource(source,width,height){let scale=Math.min(1,720/Math.max(width,height)),quality=.62,dataUrl='';const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d',{alpha:false});if(!ctx)throw new Error('Canvas non disponibile.');for(let attempt=0;attempt<7;attempt++){canvas.width=Math.max(1,Math.round(width*scale));canvas.height=Math.max(1,Math.round(height*scale));ctx.drawImage(source,0,0,canvas.width,canvas.height);dataUrl=canvas.toDataURL('image/jpeg',quality);if(dataUrl.length<=220000)break;if(quality>.48)quality-=.08;else scale*=.78;}if(dataUrl.length>250000)throw new Error('Foto troppo grande: avvicinati al soggetto e riprova.');return dataUrl;}
   async function sendSource(source,width,height,label='SCATTO'){
     if(!sessionId||!phoneToken)throw new Error('Telefono non collegato.');if(captureBusy)throw new Error('Invio già in corso. Attendi lo scatto precedente.');
     captureBusy=true;$('captureBtn').disabled=true;cameraStatus('COMPRESSIONE E INVIO '+label+'…','');
@@ -110,7 +110,7 @@
     if(!liveBufferEnabled||!stream)return;
     const mime=recorderMime();if(!mime){liveBufferEnabled=false;$('liveBuffer').checked=false;$('recordingPill').textContent='REC NON SUPPORTATO · MICROFONO OFF';$('recordingPill').classList.remove('rec-on');cameraStatus('QUESTO BROWSER NON SUPPORTA MEDIARECORDER WEBM/MP4. USA SCATTO JPEG O UN BROWSER AGGIORNATO.','error');return;}
     try{
-      const recorderSession=sessionId;const recorder=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:140000});liveRecorder=recorder;const chunks=[];const capturedAt=Date.now();
+      const recorderSession=sessionId;const recorder=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:100000});liveRecorder=recorder;const chunks=[];const capturedAt=Date.now();
       recorder.ondataavailable=event=>{if(event.data&&event.data.size)chunks.push(event.data);};
       recorder.onerror=()=>cameraStatus('ERRORE DURANTE LA REGISTRAZIONE DEL SEGMENTO.','error');
       recorder.onstop=()=>{
@@ -122,7 +122,7 @@
       };
       recorder.start();$('recordingPill').textContent='● REC · VIDEO ONLY · AUDIO OFF';$('recordingPill').classList.add('rec-on');
       recordTimer=setTimeout(()=>{if(recorder.state==='recording')recorder.stop();},SEGMENT_MS);
-      cameraStatus('REGISTRAZIONE VISIBILE ATTIVA · SEGMENTI DI 4 S · MICROFONO DISATTIVATO.','ok');
+      cameraStatus('REGISTRAZIONE VISIBILE ATTIVA · SEGMENTI DI 5 S · MICROFONO DISATTIVATO.','ok');
     }catch(error){liveBufferEnabled=false;$('liveBuffer').checked=false;cameraStatus('LIVE BUFFER NON DISPONIBILE: '+String(error.message||error),'error');}
   }
   async function acquireScreenWakeLock(){if(!navigator.wakeLock?.request)return false;try{wakeLock=await navigator.wakeLock.request('screen');wakeLock.addEventListener('release',()=>{wakeLock=null;});return true;}catch{return false;}}

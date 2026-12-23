@@ -10,9 +10,9 @@ class Release5263PersistentCameraTests(unittest.TestCase):
   self.assertIn('if(previewRequested)return showCameraPreview()',self.html)
  def test_live_tracking_reads_the_current_shared_video_source(self):
   self.assertIn('const source=activeCameraVideo||video;',self.html); self.assertIn('updatePoseHandTracking(source,timestamp)',self.html)
-  self.assertIn("const shouldDetectObjects=!!(backgroundObjectAnalysisEnabled||$('cameraModal')?.classList.contains('open'))",self.html)
-  self.assertIn('if(shouldDetectObjects&&cocoModel&&!objectBusy',self.html)
-  self.assertIn('backgroundObjectAnalysisEnabled ? 0.24 : 0.30',self.html)
+  self.assertIn('const shouldDetectObjects=backgroundObjectAnalysisEnabled;',self.html)
+  self.assertIn('if(!document.hidden&&shouldDetectObjects&&cocoModel&&!objectBusy',self.html)
+  self.assertIn('detectObjectsInSource(source,perf.objectMaxObjects,0.28,perf.objectMaxDimension)',self.html)
   self.assertIn('source.videoWidth>=160&&source.videoHeight>=120',self.html)
  def test_hand_ok_send_works_in_foreground_and_background_camera_modes(self):
   self.assertIn('if(cameraStream&&sendWithOkGesture(now,hand))return;',self.html)

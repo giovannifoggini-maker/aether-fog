@@ -1,0 +1,34 @@
+JARVIS PRIME 5.27.7 – AI HORDE LATENCY OPTIMIZATION
+TEST REPORT
+
+AUTOMATED TESTS
+- Python unittest: 403 tests passed.
+- Node.js tests: 67 tests passed.
+- Total: 470 tests passed, 0 failed.
+
+STATIC / BUILD CHECKS
+- npm run check:python: PASS.
+- npm run check:js: PASS.
+- npm run check:pages: PASS.
+- Inline JavaScript syntax: PASS.
+- Phone camera inline JavaScript syntax: PASS.
+- Public asset synchronization: PASS (15 files checked by Pages build check).
+- Pages Function syntax, including AI Horde chat and model catalogue: PASS.
+
+COVERAGE ADDED FOR THIS RELEASE
+- AI Horde model catalogue is fetched off the chat critical path.
+- Session and edge cache contracts.
+- Streaming SSE and parsing of queue keepalive comments.
+- Worker pool limited to five distinct IDs.
+- Backend validation of model pool IDs.
+- Compact request context and response token budgets.
+- Prompt pack background warm-up and memory hydration wait cap.
+- Separate reasoning output suppression.
+- Optional fail-fast queue mode and explicit local preference.
+- Preparation, time-to-first-token and total-time metrics.
+- No automatic duplicate public-Horde retry.
+
+LIMITATIONS
+- These are automated source, contract, syntax and build tests. No live end-to-end benchmark was run against a real AI Horde worker or the user's Cloudflare deployment.
+- AI Horde worker availability, queue delay and generation speed vary over time. This release reduces JARVIS-side overhead and exposes queue telemetry; it cannot control volunteer worker hardware or availability.
+- Fail-fast mode may return a queue-unavailable error instead of waiting. It is opt-in and disabled by default.

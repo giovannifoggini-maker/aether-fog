@@ -151,7 +151,7 @@
       .foglab-xray-controls{min-width:0}.foglab-xray-source{display:block;width:100%;max-height:230px;object-fit:contain;background:#030805;border:1px solid rgba(86,230,151,.22);border-radius:8px;margin:8px 0}
       .foglab-xray-stage{position:relative;min-width:0;height:clamp(340px,52vh,610px);overflow:hidden;border:1px solid rgba(73,224,145,.35);border-radius:10px;background:radial-gradient(ellipse at center,rgba(13,79,43,.2),transparent 65%),#020805}
       .foglab-xray-stage:before{content:"";position:absolute;inset:0;pointer-events:none;z-index:1;background:repeating-linear-gradient(0deg,rgba(97,245,160,.045) 0,rgba(97,245,160,.045) 1px,transparent 1px,transparent 5px);mix-blend-mode:screen}
-      .foglab-xray-canvas{display:block;width:100%;height:100%;touch-action:pan-y}
+      .foglab-xray-canvas,.foglab-xray-fallback{display:block;width:100%;height:100%;touch-action:pan-y}.foglab-xray-fallback{position:absolute;inset:0}.foglab-xray-canvas[hidden],.foglab-xray-fallback[hidden]{display:none!important}
       .foglab-xray-overlay{position:absolute;left:12px;top:10px;z-index:2;max-width:90%;padding:6px 8px;border:1px solid rgba(90,237,157,.2);background:rgba(1,12,6,.72);color:#89eeb1;font:9px/1.5 ui-monospace,Consolas,monospace;letter-spacing:.08em;pointer-events:none;text-shadow:0 0 8px rgba(100,255,160,.38)}
       .foglab-xray-toolbar{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:end;margin-top:10px}.foglab-xray-toolbar .prime-workspace-field{min-width:0}.foglab-xray-toolbar .subbtn{min-width:0;white-space:normal}
       .foglab-xray-metrics{margin-top:9px;padding:10px;border:1px solid rgba(95,227,147,.2);border-radius:6px;background:rgba(12,48,27,.28);color:#9fe8b7;font:10px/1.5 ui-monospace,monospace;overflow-wrap:anywhere}
@@ -1400,16 +1400,28 @@
     const run=button('ANALIZZA IMMAGINE + GENERA ESPLOSO 3D',async()=>{await analyse();},'subbtn primary');controls.append(run);
     const modelStatus=el('p',{class:'prime-tool-note'},'AI HORDE · modelli caricati su richiesta.');controls.append(modelStatus);
     const stageBox=box(layout,'02 / OSCILLOSCOPE VIEW · MODELLO 3D');stageBox.classList.add('foglab-xray-stagebox');
-    const stage=el('div',{class:'foglab-xray-stage'});const canvas=el('canvas',{class:'foglab-xray-canvas','aria-label':'Modello 3D esploso interattivo'});stage.append(canvas);
+    const stage=el('div',{class:'foglab-xray-stage'});const canvas=el('canvas',{class:'foglab-xray-canvas','aria-label':'Modello 3D esploso interattivo'});const fallbackCanvas=el('canvas',{class:'foglab-xray-fallback','aria-label':'Schema esploso tecnico di riserva'});fallbackCanvas.hidden=true;stage.append(canvas,fallbackCanvas);
     const overlay=el('div',{class:'foglab-xray-overlay'},'FOG XRAY / STANDBY · IN ATTESA DI ANALISI');stage.append(overlay);stageBox.append(stage);
     const toolbar=el('div',{class:'foglab-xray-toolbar'});const slider=el('input',{type:'range',min:0,max:100,value:72,class:'prime-tool-range'});addField(toolbar,'ESPLOSIONE · 0% ↔ 100%',slider);const reset=button('RICOMPONI',()=>{slider.value='0';updateExplosion();});const explode=button('ESPLODI PARTI',()=>{slider.value='72';updateExplosion();});toolbar.append(reset,explode);stageBox.append(toolbar);
     const scaleInfo=el('div',{class:'foglab-xray-metrics'},'SCALA NON ANCORA CALCOLATA');stageBox.append(scaleInfo);
     const partsBox=box(body,'03 / COMPONENTI · QUOTE · CONFIDENZA');const partsList=el('div',{class:'foglab-xray-parts'},'Nessuna parte analizzata.');partsBox.append(partsList);
     const resultBox=box(body,'04 / SPIEGAZIONE TECNICA');const explanation=el('div',{class:'prime-tool-output'},'Carica un’immagine per ricevere una descrizione tecnica, una lista dei componenti e una vista esplosa schematica.');resultBox.append(explanation);
     const saveBtn=button('SALVA NEL REGISTRO FOG LAB',async()=>{if(!analysis)throw new Error('Prima genera una vista esplosa.');const id='foglab-xray-'+(crypto.randomUUID?.()||Date.now());const now=new Date().toISOString();const item={id,kind:'knowledge',title:'[FOG LAB] VISTA ESPLOSA AI · '+(analysis.object_name||'Oggetto analizzato'),content:JSON.stringify(analysis,null,2),meta:{labType:'exploded',referenceMm:{width:Number(dimension.value),height:Number(dimensionHeight.value)||null,depth:Number(dimensionDepth.value)||null},measurementBasis:'user-reference-dimensions-and-ai-ratios',approximate:true,partsCount:analysis.parts.length},createdAt:now,updatedAt:now};try{await save(item);notice('Analisi e vista esplosa salvate nel workspace D1.');}catch(error){const key='foglabs.fogLab.records.v1';const rows=JSON.parse(localStorage.getItem(key)||'[]');rows.push({...item,title:item.title.replace(/^\[FOG LAB\]\s*/,''),storage:'LOCAL'});localStorage.setItem(key,JSON.stringify(rows.slice(-300)));notice('Salvata localmente; D1 non disponibile: '+String(error.message||error).slice(0,100),true);}},'subbtn primary');saveBtn.disabled=true;resultBox.append(saveBtn);
-    let sourceDataUrl='',analysis=null,three=null,renderer=null,scene=null,camera=null,controls3d=null,group=null,animation=0,resizeObserver=null,partObjects=[];
+    let sourceDataUrl='',analysis=null,three=null,renderer=null,scene=null,camera=null,controls3d=null,group=null,animation=0,resizeObserver=null,partObjects=[],fallbackCleanup=null,fallbackDraw=null;
     async function readImage(fileValues){const files=[...fileValues].slice(0,4);if(!files.length)return '';const bitmaps=[];try{for(const imageFile of files){if(!imageFile.type.startsWith('image/'))throw new Error('Tutti i file devono essere immagini.');bitmaps.push(await createImageBitmap(imageFile));}const cellW=680,cellH=480,cols=Math.min(2,bitmaps.length),rows=Math.ceil(bitmaps.length/2),c=document.createElement('canvas');c.width=cellW*cols;c.height=cellH*rows;const ctx=c.getContext('2d',{alpha:false});ctx.fillStyle='#06110b';ctx.fillRect(0,0,c.width,c.height);bitmaps.forEach((bitmap,index)=>{const scale=Math.min((cellW-24)/bitmap.width,(cellH-24)/bitmap.height);const w=bitmap.width*scale,h=bitmap.height*scale,x=(index%2)*cellW+(cellW-w)/2,y=Math.floor(index/2)*cellH+(cellH-h)/2;ctx.drawImage(bitmap,x,y,w,h);ctx.strokeStyle='#4aa977';ctx.lineWidth=2;ctx.strokeRect((index%2)*cellW+8,Math.floor(index/2)*cellH+8,cellW-16,cellH-16);});const data=c.toDataURL('image/jpeg',.72);if(data.length>700000)throw new Error('Immagini troppo pesanti: riduci numero o risoluzione delle viste.');return data;}finally{bitmaps.forEach(bitmap=>bitmap.close?.());}}
-    async function loadModels(){model.disabled=true;modelStatus.textContent='RICERCA MODELLI VISION AI HORDE…';try{const response=await fetch('/api/ai/vision-models',{credentials:'same-origin',cache:'no-store'});const data=await response.json();if(!response.ok||!data.ok)throw new Error(data.error||'Elenco modelli non disponibile.');model.replaceChildren(el('option',{value:''},'Seleziona modello vision…'));for(const m of data.models||[])model.append(el('option',{value:m.id},m.id+' · '+m.workers+' worker'));if(data.models?.length){model.value=data.models[0].id;modelStatus.textContent=data.models.length+' MODELLI VISION DISPONIBILI · AI HORDE.';}else modelStatus.textContent='NESSUN WORKER VISION DISPONIBILE AL MOMENTO.';}catch(error){modelStatus.textContent=String(error.message||error);}finally{model.disabled=false;}}
+    async function loadModels(){model.disabled=true;modelStatus.textContent='RICERCA MODELLI VISION AI HORDE…';try{const response=await fetch('/api/ai/vision-models',{credentials:'same-origin',cache:'no-store'});const data=await response.json().catch(()=>({}));if(!response.ok||!data.ok)throw new Error(data.error||'Catalogo modelli vision non disponibile (HTTP '+response.status+').');const available=Array.isArray(data.models)?data.models:[];model.replaceChildren(el('option',{value:''},'Seleziona modello vision…'));for(const m of available){const option=el('option',{value:m.id},m.id+' · '+m.workers+' worker · coda '+m.queued);option.dataset.maxTokens=String(m.max_tokens||1200);option.dataset.json=m.supports_json?'1':'0';model.append(option);}if(available.length){const preferred=available.find(m=>m.supports_json&&m.max_tokens>=1200)||available.find(m=>m.max_tokens>=900)||available[0];model.value=preferred.id;modelStatus.textContent=available.length+' MODELLI VISION ONLINE · PRESELEZIONATO '+preferred.id+(preferred.supports_json?' · JSON STRUTTURATO':' · JSON DA PROMPT')+'.';}else modelStatus.textContent='NESSUN WORKER VISION ONLINE: AI HORDE non ha al momento un modello con ingresso immagine disponibile.';}catch(error){modelStatus.textContent='CATALOGO VISION NON DISPONIBILE · '+String(error.message||error).slice(0,220);}finally{model.disabled=false;}}
+    function extractJsonObject(rawText){
+      const text=String(rawText||'').replace(/```(?:json)?/gi,'').trim();
+      const start=text.indexOf('{');if(start<0)return '';
+      let depth=0,inString=false,escaped=false;
+      for(let index=start;index<text.length;index++){
+        const ch=text[index];
+        if(inString){if(escaped){escaped=false;continue;}if(ch==='\\'){escaped=true;continue;}if(ch==='"')inString=false;continue;}
+        if(ch==='"'){inString=true;continue;}
+        if(ch==='{')depth++;else if(ch==='}'){depth--;if(depth===0)return text.slice(start,index+1);}
+      }
+      return '';
+    }
     function cleanAnalysis(value,references){
       const objectName=String(value.object_name||value.name||'Oggetto non identificato').slice(0,120);const parts=(Array.isArray(value.parts)?value.parts:[]).slice(0,18).map((part,index)=>{
         const ratio=(n,fallback)=>Math.min(1.8,Math.max(.03,Number.isFinite(Number(n))?Number(n):fallback));
@@ -1420,43 +1432,102 @@
       if(!parts.length)throw new Error('Il modello non ha restituito parti utilizzabili. Riprova con una foto più nitida e una dimensione di riferimento.');
       return {object_name:objectName,description:String(value.description||'Scomposizione visiva approssimativa.').slice(0,1400),measurement_basis:'Dimensioni note fornite dall’utente: larghezza '+references.width+' mm; altezza '+(references.height||'non fornita')+' mm; profondità '+(references.depth||'non fornita')+' mm. Le quote delle parti derivano da rapporti stimati dall’IA e non sono misure fisiche verificate. Se altezza o profondità non sono fornite, sono stime basate sulla larghezza.',reference_dimensions_mm:references,parts};
     }
-    function disposeScene(){if(animation)cancelAnimationFrame(animation);animation=0;if(resizeObserver)resizeObserver.disconnect();resizeObserver=null;if(controls3d)controls3d.dispose();controls3d=null;if(group){group.traverse(o=>{o.geometry?.dispose?.();if(Array.isArray(o.material))o.material.forEach(m=>m.dispose?.());else o.material?.dispose?.();});}if(renderer){renderer.dispose();renderer=null;}scene=null;camera=null;group=null;partObjects=[];}
+    function disposeScene(){
+      if(animation)cancelAnimationFrame(animation);animation=0;
+      if(resizeObserver)resizeObserver.disconnect();resizeObserver=null;
+      if(fallbackCleanup){try{fallbackCleanup();}catch{}fallbackCleanup=null;}fallbackDraw=null;
+      if(controls3d)controls3d.dispose();controls3d=null;
+      if(group){group.traverse(o=>{o.geometry?.dispose?.();if(Array.isArray(o.material))o.material.forEach(m=>m.dispose?.());else o.material?.dispose?.();});}
+      if(renderer){try{renderer.dispose();}catch{}renderer=null;}
+      scene=null;camera=null;group=null;partObjects=[];three=null;
+      canvas.hidden=false;fallbackCanvas.hidden=true;
+    }
+    function drawSchematicFallback(data,error){
+      const ctx=fallbackCanvas.getContext('2d');if(!ctx)throw new Error('Canvas 2D non disponibile per lo schema di riserva.');
+      canvas.hidden=true;fallbackCanvas.hidden=false;
+      let rotation=0,dragging=false,lastX=0,lastY=0;
+      const draw=()=>{
+        const rect=stage.getBoundingClientRect(),width=Math.max(300,rect.width),height=Math.max(280,rect.height),dpr=Math.min(2,window.devicePixelRatio||1);
+        if(fallbackCanvas.width!==Math.round(width*dpr)||fallbackCanvas.height!==Math.round(height*dpr)){fallbackCanvas.width=Math.round(width*dpr);fallbackCanvas.height=Math.round(height*dpr);}
+        ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,width,height);ctx.fillStyle='#020805';ctx.fillRect(0,0,width,height);
+        ctx.strokeStyle='rgba(92,226,145,.13)';ctx.lineWidth=1;for(let x=0;x<width;x+=24){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,height);ctx.stroke();}for(let y=0;y<height;y+=24){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(width,y);ctx.stroke();}
+        const cx=width/2,cy=height/2,explode=Number(slider.value)/100,cos=Math.cos(rotation),sin=Math.sin(rotation);
+        ctx.strokeStyle='rgba(113,233,163,.45)';ctx.setLineDash([5,5]);ctx.beginPath();ctx.ellipse(cx,cy,width*.28,height*.25,0,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);
+        data.parts.forEach((part,index)=>{
+          const ox=(Number(part.x)||0)*width*.12,oy=-(Number(part.y)||0)*height*.12,oz=(Number(part.z)||0)*32;
+          const bx=ox*cos-oz*sin, bz=ox*sin+oz*cos;
+          const direction=Math.hypot(bx,oy,bz)||1,spread=explode*(42+index%4*10);
+          const x=cx+bx+bx/direction*spread,y=cy+oy+oy/direction*spread;
+          const w=Math.max(18,Math.min(90,part.width_ratio*width*.18)),h=Math.max(14,Math.min(72,part.height_ratio*height*.2)),depth=Math.max(7,Math.min(30,part.depth_ratio*35));
+          const left=x-w/2,top=y-h/2,skew=depth*.62;
+          ctx.strokeStyle='#a1f4bd';ctx.fillStyle='rgba(34,146,86,.20)';ctx.lineWidth=1.5;
+          ctx.beginPath();ctx.moveTo(left,top);ctx.lineTo(left+skew,top-depth*.45);ctx.lineTo(left+w+skew,top-depth*.45);ctx.lineTo(left+w,top);ctx.closePath();ctx.fill();ctx.stroke();
+          ctx.fillStyle='rgba(18,91,53,.28)';ctx.beginPath();ctx.moveTo(left+w,top);ctx.lineTo(left+w+skew,top-depth*.45);ctx.lineTo(left+w+skew,top+h-depth*.45);ctx.lineTo(left+w,top+h);ctx.closePath();ctx.fill();ctx.stroke();
+          ctx.beginPath();ctx.rect(left,top,w,h);ctx.fillStyle='rgba(30,120,72,.25)';ctx.fill();ctx.stroke();
+          ctx.strokeStyle='rgba(105,236,158,.38)';ctx.setLineDash([3,4]);ctx.beginPath();ctx.moveTo(cx+ox,cy+oy);ctx.lineTo(x,y);ctx.stroke();ctx.setLineDash([]);
+          ctx.fillStyle='#b9f4c9';ctx.font='10px ui-monospace,Consolas,monospace';ctx.fillText(String(index+1).padStart(2,'0')+' · '+part.name.slice(0,22),Math.min(width-165,left),Math.max(16,top-7));
+        });
+        ctx.fillStyle='#8debb0';ctx.font='9px ui-monospace,Consolas,monospace';ctx.fillText('FOG XRAY / SCHEMATIC FALLBACK · '+data.parts.length+' PARTI',12,height-14);
+      };
+      fallbackDraw=draw;draw();
+      const onDown=e=>{dragging=true;lastX=e.clientX;lastY=e.clientY;fallbackCanvas.setPointerCapture?.(e.pointerId);};
+      const onMove=e=>{if(!dragging)return;rotation+=(e.clientX-lastX)*.009;lastX=e.clientX;lastY=e.clientY;draw();};
+      const onUp=()=>{dragging=false;};
+      const onResize=()=>draw();
+      fallbackCanvas.addEventListener('pointerdown',onDown);fallbackCanvas.addEventListener('pointermove',onMove);fallbackCanvas.addEventListener('pointerup',onUp);fallbackCanvas.addEventListener('pointercancel',onUp);window.addEventListener('resize',onResize);
+      fallbackCleanup=()=>{fallbackCanvas.removeEventListener('pointerdown',onDown);fallbackCanvas.removeEventListener('pointermove',onMove);fallbackCanvas.removeEventListener('pointerup',onUp);fallbackCanvas.removeEventListener('pointercancel',onUp);window.removeEventListener('resize',onResize);};
+      overlay.textContent='FOG XRAY / SCHEMA TECNICO · MOTORE 3D NON DISPONIBILE';
+      modelStatus.textContent='WEBGL/CDN NON DISPONIBILE · ATTIVA VISTA SCHEMATICA 2D INTERATTIVA · '+String(error?.message||error).slice(0,120);
+    }
     async function renderModel(data){
       disposeScene();overlay.textContent='INIZIALIZZAZIONE MOTORE 3D…';
-      const THREE=await import('three');const {OrbitControls}=await import('three/addons/controls/OrbitControls.js');three=THREE;
-      scene=new THREE.Scene();scene.background=new THREE.Color('#020906');camera=new THREE.PerspectiveCamera(42,1,.01,100);camera.position.set(3.2,2.4,4.4);
-      renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false});renderer.setPixelRatio(Math.min(1.7,window.devicePixelRatio||1));renderer.setClearColor(0x020906,1);
-      scene.add(new THREE.AmbientLight(0x9fe5b4,.7));const key=new THREE.DirectionalLight(0xc3ffd2,2.1);key.position.set(4,5,4);scene.add(key);const fill=new THREE.DirectionalLight(0x24b978,1.1);fill.position.set(-4,1,-2);scene.add(fill);
-      const grid=new THREE.GridHelper(6,30,0x23744a,0x10341f);grid.position.y=-1.5;scene.add(grid);
-      group=new THREE.Group();scene.add(group);const palette=[0x71e5a1,0x43b981,0x9bf2c1,0x2d9365,0xb7e9c5,0x55c98b];
-      const maxW=Math.max(...data.parts.map(p=>p.width_mm),1),scale=1.8/maxW;
-      for(let index=0;index<data.parts.length;index++){
-        const part=data.parts[index],w=part.width_mm*scale,h=part.height_mm*scale,d=part.depth_mm*scale;
-        let geometry;if(part.shape==='cylinder')geometry=new THREE.CylinderGeometry(Math.max(w,d)/2,Math.max(w,d)/2,h,24);else if(part.shape==='sphere')geometry=new THREE.SphereGeometry(Math.max(w,h,d)/2,24,16);else geometry=new THREE.BoxGeometry(w,h,d);
-        const material=new THREE.MeshStandardMaterial({color:palette[index%palette.length],metalness:.52,roughness:.34,transparent:true,opacity:.9,emissive:palette[index%palette.length],emissiveIntensity:.13});
-        const mesh=new THREE.Mesh(geometry,material);const pos=new THREE.Vector3(part.x,part.y,part.z);if(pos.length()<.05){pos.set((index%3)-1,(Math.floor(index/3)%3)-1,(index%2?1:-1)*.25);}pos.multiplyScalar(.34);mesh.position.copy(pos);
-        const edges=new THREE.LineSegments(new THREE.EdgesGeometry(geometry),new THREE.LineBasicMaterial({color:0xb0ffd0,transparent:true,opacity:.78}));mesh.add(edges);group.add(mesh);
-        const direction=pos.clone();if(direction.length()<.05)direction.set(0,index%2?1:-1,0);direction.normalize();partObjects.push({mesh,base:pos.clone(),direction,distance:Math.max(w,h,d)*1.25,part});
-      }
-      controls3d=new OrbitControls(camera,renderer.domElement);controls3d.enableDamping=true;controls3d.dampingFactor=.075;controls3d.minDistance=1.4;controls3d.maxDistance=12;
-      const resize=()=>{const width=Math.max(280,stage.clientWidth),height=Math.max(300,stage.clientHeight);camera.aspect=width/height;camera.updateProjectionMatrix();renderer.setSize(width,height,false);};resizeObserver=new ResizeObserver(resize);resizeObserver.observe(stage);resize();
-      const animate=()=>{animation=requestAnimationFrame(animate);controls3d?.update();renderer?.render(scene,camera);};animate();
-      updateExplosion();overlay.textContent='FOG XRAY / LIVE · '+data.parts.length+' COMPONENTI · ROTAZIONE TRASCINANDO';
+      try{
+        // Absolute pinned URLs avoid relying on a late/blocked import-map resolution.
+        const base='https://cdn.jsdelivr.net/npm/three@0.170.0/';
+        const THREE=await import(base+'build/three.module.js');
+        const {OrbitControls}=await import(base+'examples/jsm/controls/OrbitControls.js');three=THREE;
+        scene=new THREE.Scene();scene.background=new THREE.Color('#020906');camera=new THREE.PerspectiveCamera(42,1,.01,100);camera.position.set(3.2,2.4,4.4);
+        renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false});renderer.setPixelRatio(Math.min(1.7,window.devicePixelRatio||1));renderer.setClearColor(0x020906,1);
+        scene.add(new THREE.AmbientLight(0x9fe5b4,.7));const key=new THREE.DirectionalLight(0xc3ffd2,2.1);key.position.set(4,5,4);scene.add(key);const fill=new THREE.DirectionalLight(0x24b978,1.1);fill.position.set(-4,1,-2);scene.add(fill);
+        const grid=new THREE.GridHelper(6,30,0x23744a,0x10341f);grid.position.y=-1.5;scene.add(grid);
+        group=new THREE.Group();scene.add(group);const palette=[0x71e5a1,0x43b981,0x9bf2c1,0x2d9365,0xb7e9c5,0x55c98b];
+        const maxW=Math.max(...data.parts.map(p=>p.width_mm),1),scale=1.8/maxW;
+        for(let index=0;index<data.parts.length;index++){
+          const part=data.parts[index],w=part.width_mm*scale,h=part.height_mm*scale,d=part.depth_mm*scale;
+          let geometry;if(part.shape==='cylinder')geometry=new THREE.CylinderGeometry(Math.max(w,d)/2,Math.max(w,d)/2,h,24);else if(part.shape==='sphere')geometry=new THREE.SphereGeometry(Math.max(w,h,d)/2,24,16);else geometry=new THREE.BoxGeometry(w,h,d);
+          const material=new THREE.MeshStandardMaterial({color:palette[index%palette.length],metalness:.52,roughness:.34,transparent:true,opacity:.9,emissive:palette[index%palette.length],emissiveIntensity:.13});
+          const mesh=new THREE.Mesh(geometry,material);const pos=new THREE.Vector3(part.x,part.y,part.z);if(pos.length()<.05){pos.set((index%3)-1,(Math.floor(index/3)%3)-1,(index%2?1:-1)*.25);}pos.multiplyScalar(.34);mesh.position.copy(pos);
+          const edges=new THREE.LineSegments(new THREE.EdgesGeometry(geometry),new THREE.LineBasicMaterial({color:0xb0ffd0,transparent:true,opacity:.78}));mesh.add(edges);group.add(mesh);
+          const direction=pos.clone();if(direction.length()<.05)direction.set(0,index%2?1:-1,0);direction.normalize();partObjects.push({mesh,base:pos.clone(),direction,distance:Math.max(w,h,d)*1.25,part});
+        }
+        controls3d=new OrbitControls(camera,renderer.domElement);controls3d.enableDamping=true;controls3d.dampingFactor=.075;controls3d.minDistance=1.4;controls3d.maxDistance=12;
+        const resize=()=>{const width=Math.max(280,stage.clientWidth),height=Math.max(300,stage.clientHeight);camera.aspect=width/height;camera.updateProjectionMatrix();renderer.setSize(width,height,false);};resizeObserver=new ResizeObserver(resize);resizeObserver.observe(stage);resize();
+        const animate=()=>{animation=requestAnimationFrame(animate);controls3d?.update();renderer?.render(scene,camera);};animate();
+        updateExplosion();overlay.textContent='FOG XRAY / LIVE 3D · '+data.parts.length+' COMPONENTI · TRASCINA PER RUOTARE';
+      }catch(error){disposeScene();drawSchematicFallback(data,error);}
     }
-    function updateExplosion(){const factor=Number(slider.value)/100;for(const item of partObjects)item.mesh.position.copy(item.base).addScaledVector(item.direction,item.distance*factor);}
+    function updateExplosion(){const factor=Number(slider.value)/100;if(fallbackDraw){fallbackDraw();return;}for(const item of partObjects)item.mesh.position.copy(item.base).addScaledVector(item.direction,item.distance*factor);} 
     function drawParts(data){partsList.replaceChildren();for(const [index,part] of data.parts.entries()){const row=el('article',{class:'prime-workspace-item'});row.append(el('b',{},String(index+1).padStart(2,'0')+' · '+part.name));row.append(el('p',{},`${part.shape.toUpperCase()} · ${part.width_mm.toFixed(1)} × ${part.height_mm.toFixed(1)} × ${part.depth_mm.toFixed(1)} mm`));row.append(el('p',{},part.description));const flags=[];flags.push('CONFIDENZA '+Math.round(part.confidence*100)+'%');if(part.inferred)flags.push('COMPONENTE INFERITO');row.append(el('small',{class:'prime-tool-note'},flags.join(' · ')));partsList.append(row);}}
     async function analyse(){
       if(!sourceDataUrl)throw new Error('Carica prima una foto dell’oggetto.');const references={width:Number(dimension.value),height:dimensionHeight.value.trim()?Number(dimensionHeight.value):null,depth:dimensionDepth.value.trim()?Number(dimensionDepth.value):null};if(!Number.isFinite(references.width)||references.width<=0||references.width>5000)throw new Error('Inserisci una larghezza di riferimento valida, in millimetri.');for(const key of ['height','depth'])if(references[key]!==null&&(!Number.isFinite(references[key])||references[key]<=0||references[key]>5000))throw new Error('Le dimensioni facoltative devono essere numeri positivi in millimetri.');
-      const profiles=JSON.parse(localStorage.getItem(AI_PROFILES_KEY)||'{}');const horde=profiles.aihorde||{};const apiKey=String(horde.api_key||'').trim();if(!apiKey)throw new Error('Configura lo slot AI Horde in CONNESSIONE AI prima di avviare l’analisi.');
-      if(!model.options.length||!model.value)await loadModels();if(!model.value)throw new Error('Seleziona un modello vision AI con worker online.');
+      const profiles=JSON.parse(localStorage.getItem(AI_PROFILES_KEY)||'{}');const activeId=String(localStorage.getItem(AI_ACTIVE_KEY)||'').trim();const activeProfile=profiles[activeId]||{};const connectedProfile=(typeof remoteAIProfile!=='undefined'&&remoteAIProfile?.provider==='aihorde')?remoteAIProfile:{};const horde=profiles.aihorde?.api_key?profiles.aihorde:(activeId==='aihorde'&&activeProfile.api_key?activeProfile:connectedProfile);const apiKey=String(horde.api_key||'').trim();if(!apiKey)throw new Error('FOG XRAY richiede una chiave nello slot AI Horde. Apri CONNESSIONE AI, salva lo slot “AI Horde” con la sua API key e riprova. Gli altri provider attivi non vengono usati da questo endpoint Vision.');
+      if(!model.options.length||!model.value)await loadModels();if(!model.value)throw new Error('Non è disponibile un modello compatibile con immagini. Riprova il caricamento dei modelli AI Horde.');
       run.disabled=true;overlay.textContent='ANALISI VISIONE AI · RICONOSCIMENTO PARTI…';explanation.textContent='Il modello sta analizzando la foto e stimando i rapporti dimensionali…';
       try{
         const prompt='Analizza questa foto come supporto a una vista esplosa tecnica. Restituisci SOLO JSON valido e nessun markdown con schema: {"object_name":"nome oggetto","description":"spiegazione sintetica di cosa è e cosa fa","parts":[{"name":"parte","shape":"box|cylinder|sphere|board","width_ratio":0.3,"height_ratio":0.2,"depth_ratio":0.1,"x":0,"y":0,"z":0,"description":"funzione visibile o probabile","confidence":0.7,"inferred":false}]}. Massimo 14 parti. I rapporti dimensionali sono riferiti alla LARGHEZZA TOTALE DI RIFERIMENTO fornita dall’utente pari a '+references.width+' mm di larghezza, '+(references.height||'altezza non fornita')+' mm di altezza e '+(references.depth||'profondità non fornita')+' mm di profondità: width_ratio è relativo alla larghezza complessiva; height_ratio all’altezza complessiva; depth_ratio alla profondità complessiva. Se altezza o profondità non sono fornite, stimale con bassa confidenza. Non inventare unità diverse. x,y,z sono posizioni normalizzate tra -1 e 1 rispetto al centro dell’oggetto. Stima profondità solo quando supportata; se un componente è nascosto/non visibile impostalo inferred=true e abbassa confidence. Distingui sempre osservazione e ipotesi. Non affermare che le quote sono accurate o idonee alla produzione. Non identificare persone o caratteristiche personali. Contesto utente: '+details.value.trim().slice(0,700);
-        const response=await fetch('/api/ai/vision',{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({provider:'aihorde',model:model.value,api_key:apiKey,image_data_url:sourceDataUrl,prompt})});const result=await response.json().catch(()=>({}));if(!response.ok||!result.ok)throw new Error(result.error||'Analisi AI non riuscita.');
-        const match=String(result.content||'').match(/\{[\s\S]*\}/);if(!match)throw new Error('Il modello ha restituito una descrizione senza dati strutturati: scegli un modello vision JSON-capable o riprova.');let parsed;try{parsed=JSON.parse(match[0]);}catch{throw new Error('Risposta AI non valida: JSON incompleto.');}
-        analysis=cleanAnalysis(parsed,references);drawParts(analysis);explanation.textContent=analysis.object_name+'\n\n'+analysis.description+'\n\n'+analysis.measurement_basis+'\n\nATTENZIONE: profondità, parti non visibili e geometrie ricostruite sono approssimazioni. Per quote di produzione usa misure reali o CAD.';
-        scaleInfo.textContent='RIFERIMENTI · L '+references.width.toFixed(1)+' mm · H '+(references.height?references.height.toFixed(1):'STIMATA')+' · P '+(references.depth?references.depth.toFixed(1):'STIMATA')+' · '+analysis.parts.length+' PARTI · QUOTE IA NON CERTIFICATE';saveBtn.disabled=false;await renderModel(analysis);notice('Vista esplosa generata. Controlla quote, parti inferite e confidenza prima di riutilizzare i dati.');
-      }finally{run.disabled=false;}
+        const selectedOption=model.selectedOptions?.[0];const maxTokens=Math.min(2200,Math.max(256,Number(selectedOption?.dataset.maxTokens)||1600));
+        const requestVision=async(promptText)=>{const payload={provider:'aihorde',model:model.value,api_key:apiKey,image_data_url:sourceDataUrl,prompt:promptText,max_tokens:maxTokens};if(selectedOption?.dataset.json==='1')payload.response_format={type:'json_object'};const response=await fetch('/api/ai/vision',{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(payload)});const result=await response.json().catch(()=>({}));if(!response.ok||!result.ok)throw new Error(result.error||'Analisi AI non riuscita (HTTP '+response.status+').');return result;};
+        let parsed=null,analysisCandidate=null,lastParseError=null;
+        for(let attempt=0;attempt<2&&!analysisCandidate;attempt++){
+          const attemptPrompt=attempt===0?prompt:prompt+'\n\nRIPROVA: la risposta precedente non rispettava lo schema. Restituisci un solo oggetto JSON valido, senza markdown o testo prima/dopo. Usa al massimo 8 parti visibili, chiavi esatte object_name, description, parts, name, shape, width_ratio, height_ratio, depth_ratio, x, y, z, description, confidence, inferred. I rapporti devono essere numeri decimali; non usare null. Se un dato non è noto, usa un valore stimato e imposta inferred=true.';
+          const result=await requestVision(attemptPrompt);const jsonText=extractJsonObject(result.content);
+          try{if(!jsonText)throw new Error('Il modello non ha restituito un oggetto JSON completo.');parsed=JSON.parse(jsonText);analysisCandidate=cleanAnalysis(parsed,references);}
+          catch(error){lastParseError=error;}
+        }
+        if(!analysisCandidate)throw new Error('FOG XRAY: la risposta del modello non contiene una lista componenti valida anche dopo un secondo tentativo. '+String(lastParseError?.message||'JSON incompleto')+' Prova un altro modello vision con worker online e una foto più nitida.');
+        analysis=analysisCandidate;drawParts(analysis);explanation.textContent=analysis.object_name+'\n\n'+analysis.description+'\n\n'+analysis.measurement_basis+'\n\nATTENZIONE: profondità, parti non visibili e geometrie ricostruite sono approssimazioni. Per quote di produzione usa misure reali o CAD.';
+        scaleInfo.textContent='RIFERIMENTI · L '+references.width.toFixed(1)+' mm · H '+(references.height?references.height.toFixed(1):'STIMATA')+' · P '+(references.depth?references.depth.toFixed(1):'STIMATA')+' · '+analysis.parts.length+' PARTI · QUOTE IA NON CERTIFICATE';saveBtn.disabled=false;await renderModel(analysis);notice(fallbackDraw?'Analisi IA completata: è attiva la vista schematica 2D di riserva. Controlla quote e confidenza.':'Analisi completata e modello 3D generato. Controlla quote, parti inferite e confidenza prima di riutilizzare i dati.');
+      }catch(error){overlay.textContent='XRAY / ERRORE · '+String(error?.message||error).slice(0,150);explanation.textContent='L’analisi non è stata completata. '+String(error?.message||error);throw error;}finally{run.disabled=false;}
     }
     file.addEventListener('change',async()=>{analysis=null;saveBtn.disabled=true;const selected=[...(file.files||[])];if(!selected.length){preview.hidden=true;sourceDataUrl='';return;}try{if(selected.length>4)throw new Error('Puoi caricare al massimo quattro viste per analisi.');if(selected.some(item=>!item.type.startsWith('image/')))throw new Error('Seleziona soltanto file immagine.');sourceDataUrl=await readImage(selected);preview.src=sourceDataUrl;preview.hidden=false;overlay.textContent='IMMAGINI CARICATE · IMPOSTA LA SCALA E AVVIA L’ANALISI';}catch(error){sourceDataUrl='';preview.hidden=true;overlay.textContent='ERRORE INPUT · '+String(error.message||error);notice(String(error.message||error),true);}});
     slider.addEventListener('input',updateExplosion);void loadModels();

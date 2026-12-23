@@ -56,7 +56,7 @@ async function fetchWithTimeout(url, init, timeoutMs = 300_000) {
   const timer = setTimeout(() => controller.abort('timeout'), timeoutMs);
   try { return await fetch(url, { ...init, signal: controller.signal }); }
   catch (error) {
-    if (error?.name === 'AbortError') throw new Error('Il provider AI non ha risposto entro 70 secondi.');
+    if (error?.name === 'AbortError') throw new Error(`Il provider AI non ha risposto entro ${Math.ceil(timeoutMs / 1000)} secondi.`);
     throw new Error(`Connessione al provider non riuscita: ${String(error?.message || error).slice(0, 240)}`);
   } finally { clearTimeout(timer); }
 }
@@ -128,6 +128,14 @@ export async function onRequestPost({ request }) {
     const data = await request.json();
     const provider = String(data.provider || '').toLowerCase();
     const model = String(data.model || '').trim().slice(0, 180);
+    let hordeModels = [];
+    if (provider === 'aihorde' && Array.isArray(data.models)) {
+      const submittedModels = data.models.map(value => String(value ?? '').trim().slice(0, 180));
+      if (!submittedModels.length || submittedModels.length > 5 || submittedModels.some(value => !value) || new Set(submittedModels).size !== submittedModels.length) {
+        return json({ error: 'Pool AI Horde non valido: usa da 1 a 5 Model ID non vuoti e distinti.' }, 400);
+      }
+      hordeModels = submittedModels;
+    }
     const apiKey = String(data.api_key || '').trim().slice(0, 600);
     const baseUrl = String(data.base_url || '').trim().slice(0, 500);
     const maxTokens = Math.max(32, Math.min(1800, Number(data.max_tokens) || 500));
@@ -137,7 +145,7 @@ export async function onRequestPost({ request }) {
     const thinkingLevel = ['LOW', 'MEDIUM', 'HIGH'].includes(requestedThinking) ? requestedThinking : 'MEDIUM';
     const messages = cleanMessages(data.messages);
     if (!apiKey) return json({ error: 'Chiave API mancante. Inseriscila nelle impostazioni AI del browser.' }, 400);
-    if (!model) return json({ error: 'Model ID mancante.' }, 400);
+    if (!model && !hordeModels.length) return json({ error: 'Model ID mancante.' }, 400);
 
     let response;
     if (provider === 'anthropic') {
@@ -181,11 +189,21 @@ export async function onRequestPost({ request }) {
     if (CUSTOM_IDS.has(provider)) base = customEndpoint(baseUrl).replace(/\/chat\/completions$/, '');
     if (!base) return json({ error: 'Provider non supportato da Cloudflare.' }, 400);
     const endpoint = CUSTOM_IDS.has(provider) ? `${base}/chat/completions` : `${base}/chat/completions`;
+    const chatPayload = { messages, max_tokens: maxTokens, temperature, stream: streamRequested };
+    if (provider === 'aihorde') {
+      const requestedAvailability = String(data.horde?.availability_mode || '').toLowerCase();
+      chatPayload.horde = {
+        include_reasoning: false,
+        ...(requestedAvailability === 'fail_fast' ? { availability_mode: 'fail_fast' } : {})
+      };
+    }
+    if (provider === 'aihorde' && hordeModels.length) chatPayload.models = hordeModels;
+    else chatPayload.model = model;
     response = await fetchWithTimeout(endpoint, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}`, ...(provider === 'aihorde' ? { 'X-Title': 'AETHER JARVIS' } : {}) },
-      body: JSON.stringify({ model, messages, max_tokens: maxTokens, temperature, stream: streamRequested }),
-    });
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}`, ...(provider === 'aihorde' ? { 'X-Title': 'AETHER JARVIS', Accept: streamRequested ? 'text/event-stream, application/json' : 'application/json' } : {}) },
+      body: JSON.stringify(chatPayload),
+    }, provider === 'aihorde' && streamRequested ? 600_000 : (provider === 'aihorde' ? 300_000 : 90_000));
     if (!response.ok) return json({ error: await readProviderError(response) }, 502);
     const contentType = String(response.headers.get('Content-Type') || '').toLowerCase();
     if (streamRequested && contentType.includes('text/event-stream') && response.body) {

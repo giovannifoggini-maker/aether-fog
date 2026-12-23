@@ -40,7 +40,7 @@ class AIMessageOrderTests(unittest.TestCase):
     def test_browser_completion_uses_single_system_message_normalizer(self):
         html = (ROOT / "index.html").read_text(encoding="utf-8")
         self.assertIn("function normalizeChatMessages(messages,additionalSystemMessage='')", html)
-        self.assertIn("const requestMessages=normalizeChatMessages(messages,currentTemporalSystemMessage())", html)
+        self.assertIn("let requestMessages=normalizeChatMessages(messages,currentTemporalSystemMessage())", html)
         self.assertNotIn("requestMessages.splice(firstSystem", html)
         helper = html.split("function normalizeChatMessages(", 1)[1].split("async function browserCompletion", 1)[0]
         self.assertIn("if(role==='system')", helper)

@@ -22,8 +22,9 @@ class Release5262PersistentCameraTests(unittest.TestCase):
         self.assertIn('function smoothHandLandmarkSets(rawHands,alpha=.88)',self.html)
         self.assertIn('const adaptiveAlpha=Math.max(.58,Math.min(.94,alpha+motion*3.2))',self.html)
         self.assertIn('smoothHandLandmarkSets(result.landmarks||[],.88)',self.html)
-        self.assertIn('now-lastTrack>=40',self.html)
-        self.assertIn('frameRate:{ideal:24,max:24}',self.html)
+        self.assertIn('now-lastTrack>=trackInterval',self.html)
+        self.assertIn('perf.trackInterval+Math.max(0,cameraTrackingAverageMs-48)*1.35',self.html)
+        self.assertIn('frameRate:{ideal:p.fps,max:p.fps}',self.html)
     def test_3d_viewer_is_embedded_so_parent_camera_context_survives(self):
         self.assertIn('function ensurePrimeViewerShell()',self.html)
         self.assertIn("frame.src=next",self.html)

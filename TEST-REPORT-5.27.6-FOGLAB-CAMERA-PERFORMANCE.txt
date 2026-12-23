@@ -1,0 +1,30 @@
+JARVIS PRIME 5.27.6 — FOG LAB CAMERA PERFORMANCE
+Data verifica: 23/12/2026
+
+ESITO: SUPERATO
+
+Test Python unittest: 388 superati.
+Test JavaScript Node: 67 superati.
+Totale test automatici: 455 superati, 0 falliti.
+
+Controlli aggiuntivi superati:
+- py_compile per server.py, launcher.py, stop.py, morsechat_bridge.py e desktop_agent.py
+- node --check dei moduli JavaScript
+- parsing degli script inline in index.html
+- parsing dello script inline phone-camera.html
+- sincronizzazione Cloudflare Pages: 15 asset verificati
+- sincronizzazione dei file index.html, phone-camera.html, sw.js e manifest.webmanifest fra root e public
+
+Interventi verificati staticamente e con test:
+- profili camera AUTO, RISPARMIO, EQUILIBRATO e QUALITÀ
+- richiesta di risoluzione e frequenza video ridotte in base al profilo
+- tracking MediaPipe con cadenza adattiva al tempo di inferenza
+- inferenze tracking e object detection non sovrapposte
+- COCO-SSD non viene più caricato automaticamente all'apertura dell'anteprima
+- analisi oggetti soltanto dopo attivazione esplicita dell'utente
+- reattore grafico limitato a circa 20–25 FPS durante l'uso della camera
+- camera telefono a 640x360 circa, 12 FPS, bitrate target 100 kbit/s e segmenti da 5 secondi
+- coda remota ridotta a 4 segmenti e polling stato a 2,2 secondi
+
+LIMITI DELLA VERIFICA:
+Non è stato possibile misurare FPS, CPU, GPU, temperatura o autonomia su PC e telefono fisici dell'utente. I limiti width/frameRate sono richieste al browser e possono essere negoziati dal dispositivo. Il guadagno effettivo dipende da browser, GPU, driver, camera e carico del sistema.

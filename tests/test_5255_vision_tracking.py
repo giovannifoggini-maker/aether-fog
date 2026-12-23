@@ -23,7 +23,9 @@ class VisionTracking5255Tests(unittest.TestCase):
         self.assertIn('@mediapipe/tasks-vision@1.4.0/vision_bundle.mjs', self.html)
         camera_start = self.html[self.html.index('async function startCamera(options={})'):self.html.index('let visionFrame=0;', self.html.index('async function startCamera(options={})'))]
         self.assertIn('PREPARAZIONE TRACKING MANI/CORPO', camera_start)
-        self.assertIn('if(previewRequested||backgroundObjectAnalysisEnabled){void getCocoModel()', camera_start)
+        self.assertIn('if(backgroundObjectAnalysisEnabled){void getCocoModel()', camera_start)
+        self.assertNotIn('if(previewRequested||backgroundObjectAnalysisEnabled){void getCocoModel()', camera_start)
+        self.assertIn('Do not load TensorFlow/COCO-SSD just because the preview is opened.', self.html)
         self.assertNotIn('await getCocoModel()', camera_start)
 
     def test_landmark_topologies_and_live_overlay_are_present(self):
@@ -35,7 +37,7 @@ class VisionTracking5255Tests(unittest.TestCase):
 
     def test_tracking_does_not_send_camera_frames_to_server(self):
         self.assertIn('VIDEO NON INVIATO', self.html)
-        self.assertIn('I punti e i collegamenti vengono elaborati sul dispositivo.', self.html)
+        self.assertIn('I punti e i collegamenti vengono elaborati sul dispositivo a frequenza adattiva', self.html)
         self.assertNotIn("fetch('/api/ai/vision-tracking'", self.html)
 
     def test_camera_stop_clears_tracking_state(self):

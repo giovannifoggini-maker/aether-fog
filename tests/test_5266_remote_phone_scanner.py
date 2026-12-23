@@ -24,7 +24,8 @@ class RemotePhoneScanner5266Tests(unittest.TestCase):
     def test_remote_phone_images_are_on_demand_and_compressed(self):
         self.assertIn('SCATTA E INVIA', self.phone)
         self.assertIn('SCANSIONE AUTOMATICA', self.phone)
-        self.assertIn('340000', self.phone)
+        self.assertIn('220000', self.phone)
+        self.assertIn('250000', self.phone)
         self.assertIn('frame_data_url=NULL', self.api)
         self.assertIn('frame_data_url', self.migration)
 

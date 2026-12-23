@@ -21,5 +21,5 @@ export async function onRequestGet({ request }) {
   const requested = url.searchParams.get('focusLevel') || 'normal';
   const focusLevel = Object.hasOwn(FOCUS, requested) ? requested : 'normal';
   const developer = url.searchParams.get('developer') === '1';
-  return json({ system: SYSTEM, focus: FOCUS[focusLevel], mode: developer ? 'Modalità DEV LAB. Nella distribuzione Cloudflare DEV LAB non è abilitato; per lo sviluppo usa la versione desktop locale.' : '', focusLevel, developer });
+  return json({ system: SYSTEM, focus: FOCUS[focusLevel], mode: developer ? 'Modalità DEV LAB. Nella distribuzione Cloudflare DEV LAB non è abilitato; per lo sviluppo usa la versione desktop locale.' : '', focusLevel, developer }, 200, { 'Cache-Control': 'public, max-age=300, s-maxage=1800' });
 }

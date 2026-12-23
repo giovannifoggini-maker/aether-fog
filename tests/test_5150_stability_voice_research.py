@@ -29,7 +29,9 @@ class StableVoiceResearchTests(unittest.TestCase):
         self.assertIn("if(wantsResearch){",section)
     def test_chat_is_non_streaming_by_default(self):
         html=(ROOT/"index.html").read_text(encoding="utf-8")
-        self.assertIn("const useStreaming=options.stream===true&&!mobile",html)
+        self.assertIn("const useStreaming=isHorde?!isLocalAetherNode():(options.stream===true&&!mobile)",html)
+        self.assertIn("const useStreaming=isHorde?!isLocalAetherNode():(options.stream===true&&!mobile)",html)
+        self.assertIn("AI Horde's chat front relays worker deltas when stream=true",html)
         self.assertIn("stream:false",html)
         self.assertIn("Mobile: JSON completion",html) if "Mobile: JSON completion" in html else self.assertIn("stream:false",html)
         self.assertIn("mobileBudgets={rapid:300,normal:620,focus:760,maximum:900}",html)

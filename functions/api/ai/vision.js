@@ -24,6 +24,9 @@ export async function onRequestPost({ request }) {
     const model=String(data.model||'').trim().slice(0,180);
     const prompt=String(data.prompt||'').trim().slice(0,2500);
     const image=String(data.image_data_url||'');
+    const requestedTokens=Number(data.max_tokens||1500);
+    const maxTokens=Number.isFinite(requestedTokens)?Math.max(256,Math.min(2400,Math.floor(requestedTokens))):1500;
+    const responseFormat=data.response_format?.type==='json_object'?{type:'json_object'}:null;
     if (!apiKey) return json({ ok:false, error:'Chiave AI Horde assente nello slot salvato in AETHER.' }, 400);
     if (!model) return json({ ok:false, error:'Seleziona un modello vision.' }, 400);
     const match=image.match(/^data:image\/(jpeg|png|webp);base64,([A-Za-z0-9+/]+={0,2})$/);
@@ -33,15 +36,16 @@ export async function onRequestPost({ request }) {
     if (estimatedBytes<1 || estimatedBytes>MAX_IMAGE_BYTES) return json({ ok:false, error:'Immagine oltre il limite di 5 MiB.' }, 413);
     const upstream=await fetch('https://oai.aihorde.net/v1/chat/completions', {
       method:'POST',
-      headers:{'Content-Type':'application/json','Accept':'application/json','Authorization':`Bearer ${apiKey}`,'Client-Agent':'AETHER-JARVIS:5.25.2:FOGLABS'},
+      headers:{'Content-Type':'application/json','Accept':'application/json','Authorization':`Bearer ${apiKey}`,'Client-Agent':'AETHER-JARVIS:5.27.5:FOGLABS'},
       body:JSON.stringify({
         model,
         messages:[
           { role:'system', content:'Sei il modulo di analisi visiva di AETHER/JARVIS. Descrivi solo ciò che è visibile, segnala incertezza, non identificare persone e non inferire caratteristiche sensibili o diagnosi. Non inventare dettagli.' },
           { role:'user', content:[ {type:'text',text:prompt||'Descrivi gli elementi visibili nell’immagine.'}, {type:'image_url',image_url:{url:image,detail:'high'}} ] }
         ],
-        max_tokens:850,
-        temperature:0.25,
+        max_tokens:maxTokens,
+        temperature:0.15,
+        ...(responseFormat?{response_format:responseFormat}:{}),
         stream:false
       }),
       signal:AbortSignal.timeout(90_000)

@@ -191,7 +191,7 @@ class IntegrationContractTests(unittest.TestCase):
         self.assertFalse((self.root / 'requirements-voice.txt').exists())
 
     def test_server_build_id_is_5270(self):
-        self.assertEqual(server.BUILD_ID, '5.27.4-FOGLAB-XRAY-REMOTE-VIDEO')
+        self.assertEqual(server.BUILD_ID, '5.27.7-AIHORDE-LATENCY-OPTIMIZATION')
 
     def test_push_to_talk_keeps_interim_text_and_sends_to_ai(self):
         self.assertIn("captureInterim=text", self.html)
@@ -378,7 +378,7 @@ class IntegrationContractTests(unittest.TestCase):
 
     def test_ai_function_directory_exposes_secure_chat_and_transcription_routes(self):
         names = sorted(path.name for path in (self.root / 'functions/api/ai').iterdir())
-        self.assertEqual(names, ['chat.js', 'elevenlabs.js', 'prompts.js', 'transcribe.js', 'tts-voices.js', 'tts.js', 'vision-models.js', 'vision.js'])
+        self.assertEqual(names, ['chat.js', 'elevenlabs.js', 'horde', 'prompts.js', 'transcribe.js', 'tts-voices.js', 'tts.js', 'vision-models.js', 'vision.js'])
         chat = (self.root / 'functions/api/ai/chat.js').read_text(encoding='utf-8')
         transcribe = (self.root / 'functions/api/ai/transcribe.js').read_text(encoding='utf-8')
         tts = (self.root / 'functions/api/ai/tts.js').read_text(encoding='utf-8')
