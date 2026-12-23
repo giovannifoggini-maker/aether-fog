@@ -1,9 +1,9 @@
 {
   "name": "aether-jarvis-foglabs",
-  "version": "5.27.7",
+  "version": "5.27.9",
   "private": true,
   "type": "module",
-  "description": "JARVIS and FOG LAB 5.27.7 with AI Horde streaming, background warmup, worker-pool routing, lower response budgets and optional fast queue mode.",
+  "description": "AETHER and FOG LAB 5.27.9 with Aether voice identity and wake-word-safe spoken introduction.",
   "scripts": {
     "check:python": "python -m py_compile server.py launcher.py stop.py morsechat_bridge.py desktop_agent.py",
     "test": "python -m unittest discover -s tests -v && node --test tests/*.test.mjs",

@@ -12,7 +12,7 @@ import webbrowser
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-BUILD_ID = "5.27.7-AIHORDE-LATENCY-OPTIMIZATION"
+BUILD_ID = "5.27.9-FOGLAB-VOICE-MODULE-INTEGRATION"
 PORT_FILE = ROOT / "aether.port"
 SERVER_LOG = ROOT / "aether-server.log"
 

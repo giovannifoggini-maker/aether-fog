@@ -64,7 +64,7 @@ class AIHordeLatencyOptimizationTests(unittest.TestCase):
         self.assertIn('if(genericRefusal&&!isSafetySensitiveActionRequest(message)&&!hordeActive)', self.html)
 
     def test_prompt_packs_are_cached_per_release_and_warmed_in_background(self):
-        self.assertIn("aether.prompt-pack.5277.", self.html)
+        self.assertIn("aether.prompt-pack.5278.", self.html)
         self.assertIn("void getPromptPack('normal',false,'auto').catch(()=>{})", self.html)
         self.assertIn("'Cache-Control': 'public, max-age=300, s-maxage=1800'", self.prompts)
 

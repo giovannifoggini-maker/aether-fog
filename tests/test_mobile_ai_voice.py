@@ -73,6 +73,9 @@ class MobileAIAndVoiceTests(unittest.TestCase):
         prompt = (ROOT / "functions/api/ai/prompts.js").read_text(encoding="utf-8")
         self.assertIn("vocativo «Signore,»", prompt)
         self.assertIn("STILE E FORMATTAZIONE", prompt)
+        self.assertIn("Sei AETHER, l'assistente personale AI di FogLabs", prompt)
+        self.assertIn("dì esclusivamente «Sono Aether, l'assistente AI di FogLabs»", prompt)
+        self.assertNotIn('Sei JARVIS', prompt)
 
 if __name__ == "__main__":
     unittest.main()

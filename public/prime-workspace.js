@@ -4,7 +4,7 @@
   const AI_PROFILES_KEY = 'aether.cloud.ai.profiles.v2';
   const AI_ACTIVE_KEY = 'aether.cloud.ai.active.v2';
   const $ = (id) => document.getElementById(id);
-  const state = { surface: 'prime', active: '', items: [], panel: null, working: false, pendingRadarQuery: '', pendingMemoryQuery: '', pendingKnowledgeQuery: '', pendingDesignTitle: '', pendingUniversalQuery: '', automationCache: [], automationCacheUntil: 0, scanner: null, qr: null, imageLab: null, pdfLab: null, converter: null, morsechat: null, exploded: null };
+  const state = { surface: 'prime', active: '', items: [], panel: null, working: false, pendingRadarQuery: '', pendingMemoryQuery: '', pendingKnowledgeQuery: '', pendingDesignTitle: '', pendingUniversalQuery: '', pendingResearchQuery: '', pendingMicroProject: null, pendingMicroGenerate: '', lastResearchReport: null, automationCache: [], automationCacheUntil: 0, scanner: null, qr: null, imageLab: null, pdfLab: null, converter: null, morsechat: null, exploded: null, microLab: null };
   const MODULES = {
     'agent-orchestrator': ['AGENT ORCHESTRATOR', 'Pianifica attività in passi verificabili. Le azioni esterne richiedono un modulo autorizzato.'],
     'cad-lab': ['FOG CAD LAB', 'Modellazione parametrica di solidi, trasformazioni, salvataggio D1 ed esportazione STL/GLB.'],
@@ -31,6 +31,8 @@
     'morsechat': ['FOG MORSECHAT BRIDGE', 'Apre MorseChat in una finestra Chrome dedicata e riporta automaticamente la pagina in primo piano prima di ogni invio.'] ,
     'fog-lab': ['FOG LAB', 'Centro operativo FogLabs: progetti, esperimenti, inventario, attrezzature e accesso rapido agli strumenti tecnici.'],
     'foglab-xray': ['FOG XRAY · AI EXPLODED VIEW', 'Analisi visuale assistita da IA e vista esplosa 3D schematica con scala di riferimento, quote derivate e confidenza esplicita.'],
+    'fog-micro-lab': ['FOG MICRO LAB', 'Ambiente firmware per microcontrollori: progetti multi-file, sketch Arduino, C/C++, ESP-IDF, controllo statico ed esportazione.'],
+    'fog-research': ['FOG RESEARCH', 'Ricerca web documentata, fonti cliccabili, sintesi assistita da AI e brainstorm basato sui risultati.'],
     'agent-factory': ['FOG AGENT FACTORY', 'Catalogo privato di profili e istruzioni per agenti specializzati.'],
     'personal-manager': ['FOG PERSONAL MANAGER', 'Attività, priorità e scadenze personali salvate in D1.'],
     'universal-search': ['FOG UNIVERSAL SEARCH', 'Ricerca trasversale nel workspace PRIME proprietario.'],
@@ -216,10 +218,11 @@
     if (state.morsechat?.dispose) { try { state.morsechat.dispose(); } catch {} state.morsechat = null; }
     if (state.exploded?.dispose) { try { state.exploded.dispose(); } catch {} state.exploded = null; }
     for (const key of ['scanner','qr','imageLab','pdfLab']) { try { state[key]?.dispose?.(); } catch {} state[key] = null; }
+    state.microLab = null; state.research = null; state.circuits = null;
     const panel = addPanel(); panel.classList.toggle('foglab-panel', state.surface === 'foglab'); panel.replaceChildren(); panel.hidden = false; state.active = id;
     const head = el('header', { class: 'prime-workspace-head' });
     const title = el('div'); title.append(el('h3', {}, MODULES[id][0]), el('p', {}, MODULES[id][1]));
-    head.append(title, button('CHIUDI MODULO', () => { if (state.cad?.dispose) { try { state.cad.dispose(); } catch {} state.cad = null; } if (state.morsechat?.dispose) { try { state.morsechat.dispose(); } catch {} state.morsechat = null; } if (state.exploded?.dispose) { try { state.exploded.dispose(); } catch {} state.exploded = null; } for (const key of ['scanner','qr','imageLab','pdfLab']) { try { state[key]?.dispose?.(); } catch {} state[key] = null; } panel.hidden = true; state.active = ''; })); panel.append(head);
+    head.append(title, button('CHIUDI MODULO', () => { if (state.cad?.dispose) { try { state.cad.dispose(); } catch {} state.cad = null; } if (state.morsechat?.dispose) { try { state.morsechat.dispose(); } catch {} state.morsechat = null; } if (state.exploded?.dispose) { try { state.exploded.dispose(); } catch {} state.exploded = null; } for (const key of ['scanner','qr','imageLab','pdfLab']) { try { state[key]?.dispose?.(); } catch {} state[key] = null; } panel.hidden = true; state.active = ''; state.microLab = null; state.research = null; state.circuits = null; })); panel.append(head);
     const noticeBox = el('div', { id: 'primeWorkspaceNotice', class: 'prime-workspace-notice', hidden: true }); panel.append(noticeBox);
     const body = el('div', { id: 'primeWorkspaceBody', class: state.surface === 'foglab' ? 'foglab-workspace' : '' }); panel.append(body);
     panel.scrollIntoView({ behavior: 'smooth', block: 'start' }); return body;
@@ -348,6 +351,160 @@
     const results = el('div', { class: 'prime-workspace-list' }); form.append(results);
     form.append(button('AVVIA RICERCA', () => executeRadarSearch(query.value, results)));
     if (pending) await executeRadarSearch(pending, results);
+  }
+
+  const MICRO_LOCAL_KEY = 'foglabs.microLab.projects.v1';
+  const MICRO_ACTIVE_PROJECT_KEY = 'foglabs.microLab.activeProject.v1';
+  const MICRO_TEXT_EXTENSIONS = new Set(['.ino','.cpp','.c','.h','.hpp','.cc','.cxx','.s','.asm','.yaml','.yml','.json','.md','.txt','.ini','.xml','.toml','.cmake']);
+  const MICRO_SPECIAL_FILES = new Set(['cmakelists.txt','sdkconfig.defaults','platformio.ini','partitions.csv','idf_component.yml','sketch.yaml']);
+  function microSafeFileName(value) {
+    const name=String(value||'').trim().replace(/\\/g,'/');
+    if(!name||name.length>120||name.startsWith('/')||name.split('/').some(part=>!part||part==='.'||part==='..'||part.startsWith('.')))return false;
+    const base=name.split('/').pop().toLowerCase();
+    const dot=base.lastIndexOf('.');
+    return MICRO_SPECIAL_FILES.has(base)||(dot>=0&&MICRO_TEXT_EXTENSIONS.has(base.slice(dot)));
+  }
+  function microBoardLabel(id) {
+    return ({'esp32s3':'ESP32-S3 / LilyGO T-Embed','uno':'Arduino Uno','mega':'Arduino Mega 2560','pico':'Raspberry Pi Pico / RP2040','mbot':'Makeblock mCore / mBot'})[id]||'Scheda non selezionata';
+  }
+  function microStarterSketch(board='esp32s3') {
+    const boardName=microBoardLabel(board);
+    return `// FOG LAB · FOG MICRO LAB
+// Scheda selezionata: ${boardName}
+// Sketch iniziale: comunicazione seriale di prova.
+// Verifica pinout, alimentazione e librerie della tua revisione hardware prima del collegamento.
+
+void setup() {
+  Serial.begin(115200);
+  delay(200);
+  Serial.println(\"FOGLABS MICRO LAB READY\");
+}
+
+void loop() {
+  Serial.println(\"Heartbeat\");
+  delay(1000);
+}
+`;
+  }
+  function readMicroLocal(){try{const data=JSON.parse(localStorage.getItem(MICRO_LOCAL_KEY)||'[]');return Array.isArray(data)?data:[];}catch{return [];}}
+  function writeMicroLocal(items){try{localStorage.setItem(MICRO_LOCAL_KEY,JSON.stringify(items.slice(-60)));return true;}catch{return false;}}
+  function normalizeMicroProject(item){
+    let raw;try{raw=typeof item?.content==='string'?JSON.parse(item.content):item?.content;}catch{return null;}
+    if(!raw||!Array.isArray(raw.files))return null;
+    const files=raw.files.filter(file=>microSafeFileName(file?.name)&&typeof file.content==='string').slice(0,40).map(file=>({name:String(file.name),content:String(file.content).slice(0,60000)}));
+    if(!files.length)return null;
+    return {id:String(item.id||raw.id||''),title:String(item.title||raw.title||'Progetto firmware').slice(0,120),board:String(raw.board||'esp32s3'),files,mainFile:String(raw.mainFile||files.find(file=>file.name.endsWith('.ino'))?.name||files[0].name),createdAt:item.createdAt||raw.createdAt||new Date().toISOString(),updatedAt:item.updatedAt||raw.updatedAt||new Date().toISOString(),storage:item.storage||'D1'};
+  }
+  async function listMicroProjects(){
+    try{const cloud=(await list('knowledge')).filter(item=>item.meta?.module==='fog-micro-lab').map(normalizeMicroProject).filter(Boolean);const local=readMicroLocal();const merged=new Map();for(const item of [...local,...cloud])merged.set(item.id,item);return [...merged.values()].sort((a,b)=>String(b.updatedAt).localeCompare(String(a.updatedAt)));}
+    catch{return readMicroLocal().map(normalizeMicroProject).filter(Boolean);}
+  }
+  async function requestWorkspaceAI(system,user,maxTokens=900){
+    const profiles=JSON.parse(localStorage.getItem(AI_PROFILES_KEY)||'{}');
+    const activeId=String(localStorage.getItem(AI_ACTIVE_KEY)||'aihorde');
+    const config=profiles?.[activeId]||{};
+    if(!config.model||!config.api_key)throw new Error('Provider AI non configurato nello slot attivo. Apri CONNESSIONE AI e salva modello e credenziale prima di generare codice o sintesi.');
+    const response=await fetch('/api/ai/chat',{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({provider:activeId,model:config.model,api_key:config.api_key,base_url:config.base_url||'',messages:[{role:'system',content:system},{role:'user',content:user}],max_tokens:Math.max(128,Math.min(1400,Number(maxTokens)||900)),temperature:0.2,stream:false})});
+    const data=await response.json().catch(()=>({}));if(!response.ok||!data.content)throw new Error(data.error||data.message||'Il provider AI non ha restituito una risposta utilizzabile.');
+    return {content:String(data.content),provider:String(data.provider||activeId),model:String(data.model||config.model)};
+  }
+  function cleanGeneratedCode(text){
+    const value=String(text||'').trim();
+    const fenced=value.match(/```(?:ino|arduino|cpp|c\+\+|c)?\s*\n([\s\S]*?)\n```/i);
+    return (fenced?fenced[1]:value).replace(/^\uFEFF/,'').trim();
+  }
+  function microPreflight(project){
+    const problems=[],warnings=[],files=project.files||[];
+    const main=files.find(file=>file.name===project.mainFile)||files.find(file=>file.name.endsWith('.ino'));
+    if(!main)problems.push('Nessun file .ino principale selezionato.');
+    else{
+      if(!/\bvoid\s+setup\s*\(/.test(main.content))problems.push('setup() non trovato nello sketch principale.');
+      if(!/\bvoid\s+loop\s*\(/.test(main.content))problems.push('loop() non trovato nello sketch principale.');
+    }
+    for(const file of files){
+      const code=file.content;
+      if(!microSafeFileName(file.name))problems.push('Nome file non consentito: '+file.name);
+      if((code.match(/{/g)||[]).length!==(code.match(/}/g)||[]).length)problems.push(file.name+': parentesi graffe non bilanciate.');
+      if((code.match(/\(/g)||[]).length!==(code.match(/\)/g)||[]).length)warnings.push(file.name+': controlla il bilanciamento delle parentesi tonde.');
+      if(/\b(?:TODO|FIXME)\b/.test(code))warnings.push(file.name+': contiene TODO/FIXME.');
+    }
+    if(!files.some(file=>file.name==='README.md'))warnings.push('README.md assente: aggiungi descrizione e collegamenti del progetto.');
+    return {ok:problems.length===0,problems,warnings,summary:problems.length?'PRE-CHECK NON SUPERATO':'PRE-CHECK SUPERATO · nessun errore strutturale rilevato'};
+  }
+  async function renderMicroLab(body){
+    const intro=box(body,'FOG MICRO LAB · EMBEDDED DEVELOPMENT');intro.append(el('p',{class:'prime-tool-note'},'Editor multi-file per firmware Arduino, ESP32-S3, T-Embed, mCore e RP2040. I progetti vengono salvati nel workspace D1, con ripiego locale. Il controllo statico non sostituisce una compilazione con il toolchain ufficiale.'));
+    const layout=el('div',{class:'fog-micro-layout'});body.append(layout);
+    const left=box(layout,'01 / PROGETTO E BOARD');
+    const projectName=addField(left,'NOME PROGETTO',nodeInput('FogLabs_Controller'));
+    const board=el('select',{class:'prime-workspace-input'});for(const [id,label] of [['esp32s3','ESP32-S3 / LilyGO T-Embed'],['uno','Arduino Uno'],['mega','Arduino Mega 2560'],['pico','Raspberry Pi Pico / RP2040'],['mbot','Makeblock mCore / mBot']])board.append(el('option',{value:id},label));left.append(el('label',{class:'prime-workspace-field'}),board);left.lastChild.insertBefore(el('span',{},'SCHEDA TARGET'),board);
+    const savedList=el('select',{class:'prime-workspace-input'});savedList.append(el('option',{value:''},'Seleziona un progetto salvato…'));addField(left,'PROGETTI ARCHIVIATI',savedList);
+    function createProject(name=projectName.value.trim()||'Nuovo progetto',targetBoard=board.value){
+      const stamp=new Date().toISOString();
+      project={id:'micro-'+(crypto.randomUUID?.()||Date.now()),title:String(name||'Nuovo progetto').slice(0,120),board:targetBoard,mainFile:'src/main.ino',files:[{name:'src/main.ino',content:microStarterSketch(targetBoard)},{name:'README.md',content:'# '+String(name||'Nuovo progetto')+'\n\nProgetto FOG MICRO LAB.\nScheda: '+microBoardLabel(targetBoard)+'\n'}],createdAt:stamp,updatedAt:stamp};
+      projectName.value=project.title;board.value=targetBoard;selectFile(project.mainFile);void refreshProjectList();notice('Sketch creato. Puoi dettare le modifiche, generare codice, controllare e salvare.');return project;
+    }
+    const newProject=button('NUOVO SKETCH .INO',()=>createProject());left.append(newProject);
+    const fileName=addField(left,'NUOVO FILE (es. src/sensors.cpp)',nodeInput('src/sensors.cpp'));
+    left.append(button('AGGIUNGI FILE',()=>{const name=fileName.value.trim();if(!microSafeFileName(name))throw new Error('Estensione non supportata. Usa .ino, .cpp, .h, .c, .hpp, .yaml, .json, .ini, .md o CMakeLists.txt.');if(!project)throw new Error('Crea o carica prima un progetto.');if(project.files.some(file=>file.name===name))throw new Error('Il file esiste già nel progetto.');project.files.push({name,content:''});project.updatedAt=new Date().toISOString();fileName.value='';selectFile(name);notice('File aggiunto al progetto.');}));
+    const right=box(layout,'02 / CODE EDITOR');
+    const fileSelect=el('select',{class:'prime-workspace-input'});addField(right,'FILE ATTIVO',fileSelect);
+    const editor=nodeArea('Codice sorgente…');editor.classList.add('fog-micro-editor');editor.rows=18;right.append(editor);
+    const prompt=addField(right,'ISTRUZIONE PER AETHER AI',nodeArea('Descrivi cosa deve fare il firmware, indicando sensori, pin già verificati e comportamento atteso…'));
+    const status=el('p',{class:'prime-tool-note'},'NESSUN PROGETTO CARICATO');right.append(status);
+    const output=box(body,'03 / BUILD PREFLIGHT · NON È UNA COMPILAZIONE');
+    const report=el('div',{class:'prime-workspace-list'});output.append(report);
+    const actions=el('div',{class:'prime-workspace-actions'});right.append(actions);
+    let project=null,activeFile='';
+    function syncEditor(){if(!project||!activeFile)return;const item=project.files.find(file=>file.name===activeFile);if(item)item.content=editor.value;}
+    function selectFile(name){syncEditor();activeFile=name;fileSelect.replaceChildren(...(project?.files||[]).map(file=>el('option',{value:file.name},file.name)));fileSelect.value=name;editor.value=project?.files.find(file=>file.name===name)?.content||'';status.textContent=project?project.title+' · '+microBoardLabel(project.board)+' · '+project.files.length+' FILE':'NESSUN PROGETTO';}
+    fileSelect.addEventListener('change',()=>selectFile(fileSelect.value));editor.addEventListener('input',()=>{syncEditor();if(project){project.updatedAt=new Date().toISOString();status.textContent='MODIFICHE NON SALVATE · '+activeFile;}});
+    board.addEventListener('change',()=>{if(project){project.board=board.value;project.updatedAt=new Date().toISOString();}});
+    async function refreshProjectList(){const projects=await listMicroProjects();savedList.replaceChildren(el('option',{value:''},'Seleziona un progetto salvato…'));for(const item of projects)savedList.append(el('option',{value:item.id},item.title+' · '+microBoardLabel(item.board)));return projects;}
+    async function loadProject(id){const item=(await listMicroProjects()).find(row=>row.id===id);if(!item)throw new Error('Progetto non trovato.');project=JSON.parse(JSON.stringify(item));try{localStorage.setItem(MICRO_ACTIVE_PROJECT_KEY,project.id);}catch{}projectName.value=project.title;board.value=project.board;selectFile(project.mainFile||project.files[0].name);notice('Progetto caricato: '+project.title);return project;}
+    savedList.addEventListener('change',()=>{if(savedList.value)void loadProject(savedList.value).catch(error=>notice(error.message,true));});
+    async function saveProject(){if(!project)throw new Error('Crea o carica prima un progetto.');syncEditor();project.title=projectName.value.trim().slice(0,120)||'Progetto firmware';project.board=board.value;project.updatedAt=new Date().toISOString();const serialized=JSON.stringify({...project,files:project.files.map(file=>({name:file.name,content:file.content}))});const item={id:project.id,kind:'knowledge',title:'[FOG MICRO LAB] '+project.title,content:serialized,meta:{module:'fog-micro-lab',board:project.board,mainFile:project.mainFile,fileCount:project.files.length},createdAt:project.createdAt||project.updatedAt,updatedAt:project.updatedAt};try{await save(item);project.storage='D1';try{localStorage.setItem(MICRO_ACTIVE_PROJECT_KEY,project.id);}catch{}status.textContent='SALVATO SU WORKSPACE D1 · '+project.files.length+' FILE';notice('Progetto firmware salvato su D1.');}catch(error){const local=readMicroLocal().filter(row=>row.id!==project.id);local.push({...item,storage:'LOCAL'});if(!writeMicroLocal(local))throw error;project.storage='LOCAL';try{localStorage.setItem(MICRO_ACTIVE_PROJECT_KEY,project.id);}catch{}status.textContent='SALVATO LOCALMENTE · '+project.files.length+' FILE';notice('D1 non disponibile: progetto salvato nel browser corrente.',true);}await refreshProjectList();return project;}
+    async function exportProject(){if(!project)throw new Error('Crea o carica prima un progetto.');syncEditor();const payload={format:'FOGLABS-MICRO-PROJECT',version:1,project:{...project,files:project.files.map(file=>({name:file.name,content:file.content}))},exportedAt:new Date().toISOString()};downloadText((project.title||'fog-micro-project').replace(/[^a-z0-9_-]/gi,'-')+'.fogmicro.json',JSON.stringify(payload,null,2),'application/json');notice('Progetto esportato in JSON con tutti i sorgenti. Non è un firmware compilato.');}
+    async function preflight(){if(!project)throw new Error('Crea o carica prima un progetto.');syncEditor();const result=microPreflight(project);report.replaceChildren(el('p',{class:'prime-tool-note'},result.summary));for(const item of result.problems)report.append(el('p',{class:'prime-tool-note'},'ERRORE · '+item));for(const item of result.warnings)report.append(el('p',{class:'prime-tool-note'},'ATTENZIONE · '+item));if(!result.problems.length&&!result.warnings.length)report.append(el('p',{class:'prime-tool-note'},'Nessuna anomalia strutturale rilevata. Serve comunque la compilazione con Arduino CLI/ESP-IDF per verificare librerie e toolchain.'));return result;}
+    async function generateCode(description){if(!project)throw new Error('Crea o carica prima un progetto.');const target=project.files.find(file=>file.name===activeFile)||project.files[0];if(!target)throw new Error('Nessun file sorgente selezionato.');const system='Sei un ingegnere embedded. Genera o modifica codice C/C++ per la scheda indicata. Conserva le funzioni utili del codice esistente, non inventare pinout o periferiche non specificate. Per ESP32-S3/T-Embed ricorda che i GPIO sono a 3,3 V e non tollerano 5 V; non proporre collegamenti alla tensione di rete. Se un pin non è noto, usa una costante configurabile e segnala il controllo necessario. Usa i file di contesto senza riscriverli se non richiesto. Restituisci SOLO il codice completo del file target, senza Markdown e senza dichiarare compilazioni non eseguite.';const related=project.files.filter(file=>file.name!==target.name).slice(0,5).map(file=>'--- '+file.name+' ---\n'+file.content.slice(0,2500)).join('\n\n');const user='Scheda: '+microBoardLabel(project.board)+'\nFile target: '+target.name+'\nRichiesta: '+description+'\nCodice attuale da aggiornare: \n'+target.content.slice(0,10000)+'\n\nALTRI FILE DEL PROGETTO (contesto):\n'+related;const generated=await requestWorkspaceAI(system,user,1300);target.content=cleanGeneratedCode(generated.content);project.updatedAt=new Date().toISOString();editor.value=target.content;status.textContent='CODICE GENERATO DA '+generated.provider+' · NON ANCORA COMPILATO';notice('Codice generato e inserito in '+target.name+'. Esegui BUILD PREFLIGHT e verifica il pinout prima di collegare hardware.');return generated;}
+    async function explainCode(){if(!project)throw new Error('Crea o carica prima un progetto.');syncEditor();const target=project.files.find(file=>file.name===activeFile)||project.files[0];if(!target?.content.trim())throw new Error('Il file attivo è vuoto.');const ai=await requestWorkspaceAI('Sei un tutor di sistemi embedded. Spiega in italiano il codice fornito, il flusso di esecuzione, le librerie, gli ingressi/uscite, i rischi di compatibilità e i controlli da fare. Non dichiarare che il codice è stato compilato.','Scheda: '+microBoardLabel(project.board)+'\nFile: '+target.name+'\nCodice:\n'+target.content.slice(0,12000),760);report.replaceChildren(el('pre',{class:'prime-tool-note'},ai.content));notice('Spiegazione del file '+target.name+' pronta.');return ai.content;}
+    function addProjectFile(name){if(!project)throw new Error('Crea prima un progetto.');if(!microSafeFileName(name))throw new Error('Nome file non consentito.');if(project.files.some(file=>file.name===name))throw new Error('Il file esiste già.');project.files.push({name,content:''});project.updatedAt=new Date().toISOString();selectFile(name);return name;}
+    async function loadProjectByName(query){const rows=await listMicroProjects();const q=normalize(query);const matches=rows.filter(row=>normalize(row.title).includes(q));if(!matches.length)throw new Error('Nessun progetto firmware corrisponde a “'+query+'”.');if(matches.length>1)throw new Error('Ho trovato più progetti: '+matches.slice(0,4).map(row=>row.title).join(', ')+'. Specifica un nome più preciso.');await loadProject(matches[0].id);return project;}
+    async function explainProject(){if(!project)throw new Error('Nessun progetto caricato.');return explainCode();}
+    actions.append(button('SALVA PROGETTO',saveProject,'subbtn primary'),button('GENERA CODICE CON AI',async()=>{if(!prompt.value.trim())throw new Error('Descrivi la modifica o la funzione firmware.');await generateCode(prompt.value.trim());prompt.value='';}),button('BUILD PREFLIGHT',preflight),button('ESPORTA JSON',exportProject),button('APRI CIRCUITS / SCHEMATIC',()=>open('circuits',{surface:'foglab'})));
+    if(state.pendingMicroProject){const pending=state.pendingMicroProject;state.pendingMicroProject=null;project={id:'micro-'+(crypto.randomUUID?.()||Date.now()),title:pending.name||'Nuovo progetto',board:pending.board||'esp32s3',mainFile:'src/main.ino',files:[{name:'src/main.ino',content:microStarterSketch(pending.board||'esp32s3')},{name:'README.md',content:'# '+(pending.name||'Nuovo progetto')+'\n\nScheda: '+microBoardLabel(pending.board||'esp32s3')+'\n'}],createdAt:new Date().toISOString(),updatedAt:new Date().toISOString()};projectName.value=project.title;board.value=project.board;selectFile(project.mainFile);await saveProject();}
+    else if(state.pendingMicroGenerate){const pending=state.pendingMicroGenerate;state.pendingMicroGenerate='';const promptText=typeof pending==='string'?pending:String(pending.description||'');const targetBoard=typeof pending==='object'&&pending.board?pending.board:'esp32s3';createProject('Firmware · '+promptText.slice(0,64),targetBoard);await generateCode(promptText);await saveProject();}
+    const availableProjects=await refreshProjectList();
+    if(!project&&availableProjects.length){let activeId='';try{activeId=localStorage.getItem(MICRO_ACTIVE_PROJECT_KEY)||'';}catch{}const preferred=availableProjects.find(row=>row.id===activeId)||availableProjects[0];await loadProject(preferred.id);status.textContent='PROGETTO RIPRISTINATO · '+project.title+' · '+project.files.length+' FILE';}
+    state.microLab={create:createProject,save:saveProject,export:exportProject,preflight,generate:generateCode,explain:explainCode,addFile:addProjectFile,load:loadProject,loadByName:loadProjectByName,list:async()=>listMicroProjects().then(rows=>rows.map(row=>({id:row.id,title:row.title,board:row.board,updatedAt:row.updatedAt}))),getProject:()=>project,getActiveFile:()=>activeFile,selectFile(name){if(!project)throw new Error('Nessun progetto caricato.');if(!project.files.some(file=>file.name===name))throw new Error('Il file '+name+' non esiste nel progetto.');selectFile(name);return name;}};
+  }
+  async function executeFogResearch(query,resultsBox,analysisBox,kind='topic'){
+    const searchQuery=String(query||'').trim();if(searchQuery.length<3)throw new Error('Inserisci almeno tre caratteri per la ricerca.');
+    resultsBox.replaceChildren(el('p',{class:'prime-tool-note'},'RICERCA WEB IN CORSO…'));
+    const response=await fetch('/api/research',{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({query:searchQuery,limit:5})});
+    const data=await response.json().catch(()=>({}));if(!response.ok||!data.ok||!Array.isArray(data.results)||!data.results.length)throw new Error(data.error||data.message||'Nessuna fonte web utilizzabile.');
+    const sources=data.results.slice(0,5).map((item,index)=>({index:index+1,title:String(item.title||'Fonte '+(index+1)).slice(0,180),url:String(item.url||''),snippet:String(item.snippet||'').slice(0,420)}));
+    resultsBox.replaceChildren();for(const source of sources){const row=el('article',{class:'prime-workspace-item'});row.append(el('b',{},'['+source.index+'] '+source.title),el('p',{},source.snippet));try{const parsed=new URL(source.url);if(['https:','http:'].includes(parsed.protocol)){row.append(el('a',{href:parsed.href,target:'_blank',rel:'noopener noreferrer'},'APRI FONTE'));}}catch{}resultsBox.append(row);}
+    analysisBox.replaceChildren(el('p',{class:'prime-tool-note'},'SINTESI AI IN CORSO…'));
+    const scope=kind==='public-person'?'La richiesta riguarda una persona pubblica/professionista: limita la sintesi a biografia, ruolo, opere, pubblicazioni e attività professionali pubblicamente documentate. Non raccogliere indirizzi, recapiti, dati personali sensibili, familiari o dettagli privati. Se non è chiaramente una figura pubblica, limita la risposta alle pagine professionali esplicitamente pubbliche e segnala l’incertezza.':'Analizza l’argomento usando solo le fonti elencate.';
+    let synthesis='',provider='';
+    try{const ai=await requestWorkspaceAI('Sei FOG RESEARCH di FogLabs. Produci una sintesi in italiano con: fatti supportati, punti che le fonti non concordano, domande per approfondire e un breve brainstorm. Cita le fonti nel testo con [1], [2] eccetera. Non inventare dettagli. '+scope,'Query: '+searchQuery+'\nFonti:\n'+sources.map(source=>'['+source.index+'] '+source.title+'\nURL: '+source.url+'\nEstratto: '+source.snippet).join('\n\n'),760);synthesis=ai.content;provider=ai.provider;}
+    catch(error){synthesis='Sintesi AI non disponibile: '+String(error.message||error)+'\nLe fonti sopra sono state recuperate; puoi aprirle e verificare manualmente i contenuti.';}
+    analysisBox.replaceChildren(el('pre',{class:'prime-tool-note fog-research-synthesis'},synthesis));
+    state.lastResearchReport={query:searchQuery,kind,sources,synthesis,provider,createdAt:new Date().toISOString()};
+    notice('FOG RESEARCH: '+sources.length+' fonti raccolte. '+(provider?'Sintesi generata con '+provider+'.':'Sintesi AI non disponibile: fonti comunque consultabili.'));
+    return state.lastResearchReport;
+  }
+  async function renderFogResearch(body){
+    const intro=box(body,'FOG RESEARCH · WEB INTELLIGENCE');intro.append(el('p',{class:'prime-tool-note'},'Ricerca web su argomenti, aziende, tecnologie e figure pubbliche/professionisti. I risultati sono fonti da verificare: la sintesi distingue fatti documentati, incongruenze e ipotesi. Non è uno strumento per dossier su privati.'));
+    const form=box(body,'01 / QUERY');const query=addField(form,'ARGOMENTO / AZIENDA / NOME PUBBLICO / USERNAME PROFESSIONALE',nodeInput('Es. ESP32-S3 technical datasheet',state.pendingResearchQuery||''));const pendingQuery=state.pendingResearchQuery;state.pendingResearchQuery='';
+    const kind=el('select',{class:'prime-workspace-input'});kind.append(el('option',{value:'topic'},'Argomento / tecnologia / azienda'),el('option',{value:'public-person'},'Persona pubblica / professionista'));kind.value=state.pendingResearchKind||'topic';state.pendingResearchKind='';addField(form,'TIPO RICERCA',kind);
+    const sources=el('div',{class:'prime-workspace-list'});const analysis=box(body,'02 / BRAINSTORM E SINTESI');analysis.append(el('p',{class:'prime-tool-note'},'La sintesi apparirà qui dopo la ricerca.'));const synth=analysis.lastChild;
+    form.append(button('CERCA E ANALIZZA',async()=>{await executeFogResearch(query.value,sources,synth,kind.value);}));const sourceBox=box(body,'03 / FONTI E COLLEGAMENTI');sourceBox.append(sources);
+    async function saveResearchReport(){const report=state.lastResearchReport;if(!report)throw new Error('Prima esegui una ricerca.');const id='research-'+(crypto.randomUUID?.()||Date.now());await save({id,kind:'knowledge',title:'[FOG RESEARCH] '+report.query,content:JSON.stringify(report,null,2),meta:{module:'fog-research',researchKind:report.kind,sourceCount:report.sources.length,provider:report.provider}});notice('Rapporto di ricerca salvato nel workspace privato.');return report;}
+    async function runResearch(queryText,researchKind='topic'){kind.value=researchKind;query.value=String(queryText||'');return executeFogResearch(query.value,sources,synth,researchKind);}
+    archive.append(button('SALVA ULTIMO RAPPORTO',saveResearchReport));
+    state.research={search:runResearch,save:saveResearchReport,last:()=>state.lastResearchReport};
+    if(pendingQuery)await executeFogResearch(pendingQuery,sources,synth,kind.value);
   }
   async function renderAutomation(body) {
     const form = box(body, 'CREA AUTOMAZIONE VOCALE');
@@ -1553,8 +1710,10 @@
     const quick=box(body,'ACCESSO RAPIDO · STRUMENTI DEL LABORATORIO');
     const quickActions=el('div',{class:'prime-workspace-actions foglab-quick-grid'});
     quickActions.append(
-      button('CAD / MODELLAZIONE',()=>open('cad-lab'),'subbtn primary'),
-      button('CIRCUITI ELETTRONICI',()=>open('circuits')),
+      button('FOG MICRO LAB · CODICE MCU',()=>open('fog-micro-lab',{surface:'foglab'}),'subbtn primary'),
+      button('FOG RESEARCH · RICERCA WEB',()=>open('fog-research',{surface:'foglab'}),'subbtn primary'),
+      button('CAD / MODELLAZIONE',()=>open('cad-lab',{surface:'foglab'}),'subbtn primary'),
+      button('CIRCUITI / SCHEMATIC',()=>open('circuits',{surface:'foglab'})),
       button('DATA LAB',()=>open('data-lab')),
       button('VISUALIZZATORE 3D',()=>window.aetherOpenPrimeModule?.('three-d')),
       button('DISPOSITIVI ESP32',()=>window.aetherOpenPrimeModule?.('control-room')),
@@ -1876,6 +2035,8 @@
       else if (id === 'fog-os') await renderOS(body);
       else if (id === 'fog-lab') await renderFogLab(body);
       else if (id === 'foglab-xray') await renderFogLabXray(body);
+      else if (id === 'fog-micro-lab') await renderMicroLab(body);
+      else if (id === 'fog-research') await renderFogResearch(body);
       else if (id === 'universal-search') await renderUniversalSearch(body);
       else if (id === 'activity-stream') await renderActivityStream(body);
       else if (id === 'trust-layer') await renderTrustLayer(body);
@@ -1921,7 +2082,7 @@
     return item;
   }
   async function handleVoiceCommand(text) {
-    const value = String(text || '').trim(); let match;
+    const value = String(text || '').trim().replace(/^(?:aether|jarvis)[, :.!-]*\s*/i, ''); let match;
     if (/^(?:jarvis[, :.!-]*\s*)?(?:apri|mostra|visualizza|vai (?:a|alla))\s+(?:(?:la|il)\s+)?(?:(?:pagina|sito)\s+(?:di\s+)?)?morse\s*chat(?:\s+bridge)?[.!?]*$/i.test(value)) {
       const panelResult=await open('morsechat');
       if(!panelResult?.ok)return {handled:true,reply:panelResult?.message||'Non riesco ad aprire il Bridge MorseChat.'};
@@ -1957,6 +2118,76 @@
       const result = window.aetherPrimeEmergencyStop?.();
       return { handled:true, reply:result?.message || 'Arresto di emergenza eseguito.' };
     }
+    if ((match=value.match(/^(?:jarvis[, :.!-]*\s*)?(?:crea|inizia)\s+(?:un\s+)?(?:nuovo\s+)?progetto\s+(?:per\s+)?(esp32(?:[- ]s3)?|t[- ]?embed|arduino\s+uno|arduino\s+mega|rp2040|raspberry\s+pi\s+pico|mbot|microcontrollore)(?:\s+(?:chiamato|dal\s+nome))?\s+(.+)[.!?]*$/i))) {
+      const boardToken=normalize(match[1]);const board=boardToken.includes('uno')?'uno':boardToken.includes('mega')?'mega':boardToken.includes('pico')||boardToken.includes('rp2040')?'pico':boardToken.includes('mbot')?'mbot':'esp32s3';
+      const projectName=match[2].trim().slice(0,100);let created;
+      if(state.active==='fog-micro-lab'&&state.microLab?.create){created=state.microLab.create(projectName,board);await state.microLab.save();}
+      else{state.pendingMicroProject={name:projectName,board};const result=await open('fog-micro-lab',{surface:'foglab'});if(!result?.ok)return {handled:true,reply:'Non sono riuscito a creare il progetto: '+(result?.message||'modulo non disponibile.')};created={title:projectName};}
+      return {handled:true,reply:'Ho creato il progetto '+created.title+' per '+microBoardLabel(board)+' e salvato lo sketch iniziale nel workspace FOG LAB.'};
+    }
+    if ((match=value.match(/^(?:genera|scrivi|prepara|modifica|aggiorna|correggi)\s+(?:il\s+)?(?:codice|programma|sketch|firmware)(?:\s+arduino)?(?:\s+per)?\s+(.+)$/i))) {
+      const description=match[1].trim().slice(0,1200);const boardText=normalize(description);const hasBoard=/\b(?:arduino(?:\s+(?:uno|mega))?|esp32(?:[- ]s3)?|t[- ]?embed|microcontrollore|mbot|rp2040|pico)\b/i.test(description);const targetBoard=boardText.includes('uno')?'uno':boardText.includes('mega')?'mega':boardText.includes('pico')||boardText.includes('rp2040')?'pico':boardText.includes('mbot')?'mbot':'esp32s3';
+      if(state.active==='fog-micro-lab'&&state.microLab?.getProject?.()){
+        const current=state.microLab.getProject();if(hasBoard&&current.board!==targetBoard)return {handled:true,reply:'Il progetto aperto usa '+microBoardLabel(current.board)+', mentre la richiesta indica '+microBoardLabel(targetBoard)+'. Carica il progetto corretto oppure crea un nuovo progetto per quella scheda.'};
+        await state.microLab.generate(description);await state.microLab.save();return {handled:true,reply:'Ho aggiornato il file '+state.microLab.getActiveFile()+' del progetto '+current.title+' e salvato le modifiche. Il codice non è ancora compilato: esegui il pre-check e verifica le librerie.'};
+      }
+      if(!hasBoard)return {handled:true,reply:'Per creare un nuovo firmware dimmi prima la scheda, per esempio ESP32-S3, Arduino Uno, T-Embed o RP2040.'};
+      state.pendingMicroGenerate={description,board:targetBoard};const result=await open('fog-micro-lab',{surface:'foglab'});
+      return {handled:true,reply:result?.ok?'Ho creato un progetto '+microBoardLabel(targetBoard)+', generato il firmware e salvato i sorgenti. Non ho ancora eseguito una compilazione reale.':(result?.message||'FOG MICRO LAB non disponibile.')};
+    }
+    if (/^(?:jarvis[, :.!-]*\s*)?(?:salva|archivia)\s+(?:il\s+)?progetto\s+(?:micro|microcontrollore|firmware|arduino)[.!?]*$/i.test(value)) {
+      if(!state.microLab){const result=await open('fog-micro-lab',{surface:'foglab'});if(!result?.ok)return {handled:true,reply:result.message||'FOG MICRO LAB non disponibile.'};}
+      try{await state.microLab.save();return {handled:true,reply:'Progetto microcontrollore salvato nel workspace FogLabs.'};}catch(error){return {handled:true,reply:'Salvataggio non riuscito: '+String(error.message||error)};}
+    }
+    if (/^(?:jarvis[, :.!-]*\s*)?(?:controlla|verifica)\s+(?:il\s+)?codice\s+(?:micro|microcontrollore|firmware)[.!?]*$/i.test(value)) {
+      if(!state.microLab){const result=await open('fog-micro-lab',{surface:'foglab'});if(!result?.ok)return {handled:true,reply:result.message||'FOG MICRO LAB non disponibile.'};}
+      const check=await state.microLab.preflight();return {handled:true,reply:check.ok?'Pre-check statico superato. Non è una compilazione: restano da verificare librerie e toolchain.':('Pre-check non superato: '+check.problems.join(' '))};
+    }
+    if (/^(?:jarvis[, :.!-]*\s*)?(?:esporta|scarica)\s+(?:il\s+)?progetto\s+(?:micro|microcontrollore|firmware|arduino)[.!?]*$/i.test(value)) {
+      if(!state.microLab){const result=await open('fog-micro-lab',{surface:'foglab'});if(!result?.ok)return {handled:true,reply:result.message||'FOG MICRO LAB non disponibile.'};}
+      await state.microLab.export();return {handled:true,reply:'Progetto esportato in JSON con tutti i file sorgente. Non è un firmware compilato.'};
+    }
+    if ((match=value.match(/^(?:seleziona|apri|passa a)\s+(?:il\s+)?file\s+([a-zA-Z0-9_./-]+\.(?:ino|cpp|c|h|hpp|yaml|yml|json|md|txt|ini))$/i))) {
+      if(!state.microLab){const result=await open('fog-micro-lab',{surface:'foglab'});if(!result?.ok)return {handled:true,reply:result.message||'FOG MICRO LAB non disponibile.'};}
+      const selected=state.microLab.selectFile(match[1]);return {handled:true,reply:'File attivo impostato su '+selected+'. Ora puoi dettare la modifica da applicare.'};
+    }
+    if (/^(?:spiega|descrivi)\s+(?:il\s+)?(?:codice|firmware|sketch)(?:\s+attivo)?[.!?]*$/i.test(value)) {
+      if(!state.microLab){const result=await open('fog-micro-lab',{surface:'foglab'});if(!result?.ok)return {handled:true,reply:result.message||'FOG MICRO LAB non disponibile.'};}
+      const explanation=await state.microLab.explain();return {handled:true,reply:'Ho analizzato il file attivo. La spiegazione completa è visualizzata nel pannello FOG MICRO LAB.'};
+    }
+    if ((match=value.match(/^(?:apri|carica)\s+(?:il\s+)?progetto\s+(?:firmware\s+)?(.{2,})$/i))) {
+      if(!state.microLab){const result=await open('fog-micro-lab',{surface:'foglab'});if(!result?.ok)return {handled:true,reply:result.message||'FOG MICRO LAB non disponibile.'};}
+      const item=await state.microLab.loadByName(match[1].trim());return {handled:true,reply:'Ho caricato '+item.title+' su '+microBoardLabel(item.board)+'. Puoi chiedermi di modificare il file attivo.'};
+    }
+    if (/^(?:elenca|mostra)\s+(?:i\s+)?progetti\s+(?:microcontrollore|firmware|arduino)[.!?]*$/i.test(value)) {
+      if(!state.microLab){const result=await open('fog-micro-lab',{surface:'foglab'});if(!result?.ok)return {handled:true,reply:result.message||'FOG MICRO LAB non disponibile.'};}
+      const rows=await state.microLab.list();return {handled:true,reply:rows.length?'Progetti firmware disponibili: '+rows.slice(0,8).map(row=>row.title+' ('+microBoardLabel(row.board)+')').join('; '):'Non ci sono ancora progetti firmware archiviati. Puoi dire “crea progetto per ESP32-S3 chiamato …”.'};
+    }
+    if (/^(?:salva|archivia)\s+(?:(?:l[’']?ultimo|ultimo)\s+)?rapporto\s+(?:di\s+)?ricerca[.!?]*$/i.test(value)) {
+      if(!state.research){const result=await open('fog-research',{surface:'foglab'});if(!result?.ok)return {handled:true,reply:result.message||'FOG RESEARCH non disponibile.'};}
+      await state.research.save();return {handled:true,reply:'Ultimo rapporto FOG RESEARCH archiviato nel workspace privato.'};
+    }
+    if (/^(?:riassumi|leggi)\s+(?:(?:l[’']?ultima|ultima)\s+)?ricerca[.!?]*$/i.test(value)) {
+      const report=state.lastResearchReport;if(!report)return {handled:true,reply:'Non c’è ancora una ricerca da riassumere.'};return {handled:true,reply:'Sintesi dell’ultima ricerca su '+report.query+': '+String(report.synthesis||'Sintesi non disponibile.').slice(0,1200)};
+    }
+    if ((match=value.match(/^(?:mostra|leggi|riepiloga)\s+(?:le\s+)?fonti\s+(?:(?:dell[’']?ultima|ultima)\s+)?ricerca[.!?]*$/i))) {
+      const report=state.lastResearchReport;if(!report)return {handled:true,reply:'Non c’è ancora una ricerca da riepilogare.'};return {handled:true,reply:'Ultima ricerca: '+report.query+'. Fonti: '+report.sources.slice(0,5).map((source,index)=>(index+1)+'. '+source.title+' — '+source.url).join('; ')};
+    }
+    if ((match=value.match(/^(?:jarvis[, :.!-]*\s*)?(?:aggiungi|crea)\s+(?:un\s+)?file\s+([a-zA-Z0-9_./-]+\.(?:ino|cpp|c|h|hpp|yaml|yml|json|md|txt|ini))$/i))) {
+      if(!state.microLab){const result=await open('fog-micro-lab',{surface:'foglab'});if(!result?.ok)return {handled:true,reply:result.message||'FOG MICRO LAB non disponibile.'};}
+      state.microLab.addFile(match[1]);await state.microLab.save();return {handled:true,reply:'Aggiunto e salvato il file '+match[1]+' nel progetto aperto. Puoi dettare cosa deve contenere.'};
+    }
+    if ((match=value.match(/^(?:jarvis[, :.!-]*\s*)?(?:ricerca|cerca|analizza)\s+(?:una\s+)?(?:persona\s+pubblica|il\s+profilo\s+pubblico\s+di|il\s+profilo\s+professionale\s+di)\s+(.{3,})$/i))) {
+      state.pendingResearchQuery=match[1].trim();state.pendingResearchKind='public-person';const result=await open('fog-research',{surface:'foglab'});
+      return {handled:true,reply:result?.ok?'Ho avviato FOG RESEARCH sulle informazioni pubbliche e professionali. Le fonti sono mostrate nel rapporto.':(result?.message||'FOG RESEARCH non disponibile.')};
+    }
+    if ((match=value.match(/^(?:jarvis[, :.!-]*\s*)?(?:ricerca approfondita|avvia ricerca su|cerca sul web|fai una ricerca su|cerca informazioni su|analizza sul web)\s+(.{3,})$/i))) {
+      state.pendingResearchQuery=match[1].trim();state.pendingResearchKind='topic';const result=await open('fog-research',{surface:'foglab'});
+      return {handled:true,reply:result?.ok?'FOG RESEARCH ha raccolto le fonti e preparato la sintesi.':'Ricerca non riuscita: '+(result?.message||'FOG RESEARCH non disponibile.')};
+    }
+    if (/^(?:jarvis[, :.!-]*\s*)?(?:apri|mostra|vai in)\s+(?:il\s+)?(?:monitor\s+seriale|serial\s+monitor)[.!?]*$/i.test(value)) {
+      const result=await open('fog-micro-lab',{surface:'foglab'});return {handled:true,reply:result?.ok?'FOG MICRO LAB aperto. Il monitor seriale richiede una porta USB autorizzata e sarà disponibile soltanto quando il dispositivo e il browser la espongono.':'FOG MICRO LAB non disponibile.'};
+    }
     const ownerModuleAliases = {
       'fog autopilot x':'agent-orchestrator','autopilot x':'agent-orchestrator',
       'fog multi brain':'ai-core','multi brain':'ai-core',
@@ -1980,7 +2211,7 @@
       'fog personal manager':'personal-manager','personal manager':'personal-manager','fog calendar intelligence':'fog-calendar-intelligence','calendar intelligence':'fog-calendar-intelligence',
       'fog mail assistant':'comms','mail assistant':'comms','fog report engine':'comms','report engine':'comms',
       'fog translator live':'translation','translator live':'translation','fog workflow replay':'automation','workflow replay':'automation',
-      'fog holo display':'fog-holo-display','holo display':'fog-holo-display','fog command wall':'fog-os','command wall':'fog-os','fog lab':'fog-lab','laboratorio foglabs':'fog-lab','laboratorio':'fog-lab',
+      'fog holo display':'fog-holo-display','holo display':'fog-holo-display','fog command wall':'fog-os','command wall':'fog-os','fog lab':'fog-lab','laboratorio foglabs':'fog-lab','laboratorio':'fog-lab','fog micro lab':'fog-micro-lab','micro lab':'fog-micro-lab','fog research':'fog-research','research lab':'fog-research','fog schematic':'circuits','schematic':'circuits',
       'fog smart environment':'control-room','smart environment':'control-room','fog prime emergency':'prime-emergency',
       'fog lab':'fog-lab','laboratorio foglabs':'fog-lab','fog universal search':'universal-search','universal search':'universal-search','fog activity stream':'activity-stream','activity stream':'activity-stream',
       'fog trust layer':'trust-layer','trust layer':'trust-layer','fog global radar':'radar','global radar':'radar','fog radar':'radar','radar':'radar','fog voice memory':'memory','voice memory':'memory','fog visual desktop':'fog-visual-desktop','visual desktop':'fog-visual-desktop'
@@ -2031,8 +2262,8 @@
           return { handled:true, reply:'Il modulo richiede ancora un motore o un collegamento esterno.' };
         }
         if (target === 'prime-emergency') { const result=window.aetherPrimeEmergencyStop?.(); return {handled:true,reply:result?.message || 'Arresto di emergenza completato.'}; }
-        const result = await window.aetherOpenPrimeModule?.(target);
-        return { handled:true, reply:result?.ok ? 'Apro il modulo richiesto nel Command Center PRIME.' : (result?.message || 'Il modulo richiesto non è disponibile.') };
+        const result = ['fog-micro-lab','fog-research','fog-lab'].includes(target) ? await open(target,{surface:'foglab'}) : await window.aetherOpenPrimeModule?.(target);
+        return { handled:true, reply:result?.ok ? (target==='fog-micro-lab'?'FOG MICRO LAB aperto. Puoi creare sketch, modificare sorgenti e salvare firmware.':target==='fog-research'?'FOG RESEARCH aperto. Puoi cercare sul web e analizzare le fonti.':'FOG LAB aperto.') : (result?.message || 'Il modulo richiesto non è disponibile.') };
       }
     }
     if (/^(?:jarvis[, :.!-]*\s*)?(?:apri|mostra|attiva|entra in)\s+(?:fog\s+)?(?:scan(?:ner)?(?:\s+lab)?|scanner documenti)[.!?]*$/i.test(value)) {
@@ -2172,11 +2403,11 @@
       return { handled: true, reply: 'Informazione archiviata in Fog Knowledge.' };
     }
     if ((match = value.match(/^(?:jarvis[, :.!-]*\s*)?(?:avvia ricerca|cerca sul web)(?:\s+su|\s+per)?\s+(.{3,})$/i))) {
-      state.pendingRadarQuery = match[1].trim(); await open('radar');
-      return { handled: true, reply: 'Ho avviato Fog Radar e mostrato i risultati della ricerca.' };
+      state.pendingResearchQuery = match[1].trim(); state.pendingResearchKind='topic'; await open('fog-research',{surface:'foglab'});
+      return { handled: true, reply: 'FOG RESEARCH ha avviato la ricerca e mostrato fonti e sintesi.' };
     }
     if (/^(?:jarvis[, :.!-]*\s*)?avvia ricerca$/i.test(value)) {
-      await open('radar'); return { handled: true, reply: 'Fog Radar è pronto. Dimmi l’argomento da cercare.' };
+      await open('fog-research',{surface:'foglab'}); return { handled: true, reply: 'FOG RESEARCH è pronto. Dimmi l’argomento da cercare.' };
     }
     if ((match = value.match(/^(?:jarvis[, :.!-]*\s*)?(?:pianifica|prepara un piano per)\s+(.{8,})$/i))) {
       await list('task'); await generatePlan(match[1]);
@@ -2234,12 +2465,34 @@
     for (const key of ['scanner','qr','imageLab','pdfLab']) { try { state[key]?.dispose?.(); } catch {} state[key] = null; }
     const panel = $('primeWorkspacePanel');
     if (panel) panel.hidden = true;
-    state.active = '';
+    state.active = ''; state.microLab = null; state.research = null; state.circuits = null;
   }
   function isPrimeVoiceIntent(text) {
-    const raw=String(text||'').trim();
-    if(/^(?:jarvis[, :.!-]*\s*)?(?:(?:apri|mostra|visualizza|vai (?:a|alla))\s+(?:(?:la|il)\s+)?(?:(?:pagina|sito)\s+(?:di\s+)?)?morse\s*chat(?:\s+bridge)?|(?:invia|trasmetti|manda)\s+.+?\s+(?:su|in)\s+morse\s*chat|(?:invia|trasmetti|manda)(?:\s+il)?\s+messaggio(?:\s+(?:su|in)\s+morse\s*chat)?)[.!?]*$/i.test(raw))return true;
-    const m = raw.match(/^(?:jarvis[, :.!-]*\s*)?(?:apri|mostra|attiva|avvia|esegui|entra in|vai in) (?:il |la |lo )?(.+?)[.!?]*$/i);
+    const raw=String(text||'').trim().replace(/^(?:aether|jarvis)[, :.!-]*\s*/i,'');
+    const directPatterns=[
+      /^(?:crea|inizia)\s+(?:un\s+)?(?:nuovo\s+)?progetto\s+(?:per\s+)?(?:esp32(?:[- ]s3)?|t[- ]?embed|arduino\s+uno|arduino\s+mega|rp2040|raspberry\s+pi\s+pico|mbot|microcontrollore)(?:\s+(?:chiamato|dal\s+nome))?\s+.+[.!?]*$/i,
+      /^(?:genera|scrivi|prepara|modifica|aggiorna|correggi)\s+(?:il\s+)?(?:codice|programma|sketch|firmware)(?:\s+arduino)?(?:\s+per)?\s+.{3,}[.!?]*$/i,
+      /^(?:salva|archivia)\s+(?:il\s+)?progetto\s+(?:micro|microcontrollore|firmware|arduino)[.!?]*$/i,
+      /^(?:controlla|verifica)\s+(?:il\s+)?codice\s+(?:micro|microcontrollore|firmware)[.!?]*$/i,
+      /^(?:esporta|scarica)\s+(?:il\s+)?progetto\s+(?:micro|microcontrollore|firmware|arduino)[.!?]*$/i,
+      /^(?:aggiungi|crea)\s+(?:un\s+)?file\s+[a-z0-9_./-]+\.(?:ino|cpp|c|h|hpp|yaml|yml|json|md|txt|ini)[.!?]*$/i,
+      /^(?:spiega|descrivi)\s+(?:il\s+)?(?:codice|firmware|sketch)(?:\s+attivo)?[.!?]*$/i,
+      /^(?:seleziona|apri|passa a)\s+(?:il\s+)?file\s+[a-z0-9_./-]+\.(?:ino|cpp|c|h|hpp|yaml|yml|json|md|txt|ini)[.!?]*$/i,
+      /^(?:apri|carica)\s+(?:il\s+)?progetto\s+(?:firmware\s+)?[a-z0-9 _.-]{2,}[.!?]*$/i,
+      /^(?:elenca|mostra)\s+(?:i\s+)?progetti\s+(?:microcontrollore|firmware|arduino)[.!?]*$/i,
+      /^(?:ricerca|cerca|analizza)\s+(?:una\s+)?(?:persona\s+pubblica|il\s+profilo\s+pubblico\s+di|il\s+profilo\s+professionale\s+di)\s+.{3,}[.!?]*$/i,
+      /^avvia ricerca[.!?]*$/i,
+      /^(?:ricerca approfondita|avvia ricerca su|cerca sul web|fai una ricerca su|cerca informazioni su|analizza sul web)\s+.{3,}[.!?]*$/i,
+      /^(?:salva|archivia)\s+(?:(?:l[’']?ultimo|ultimo)\s+)?rapporto\s+(?:di\s+)?ricerca[.!?]*$/i,
+      /^(?:mostra|leggi|riepiloga)\s+(?:le\s+)?fonti\s+(?:(?:dell[’']?ultima|ultima)\s+)?ricerca[.!?]*$/i,
+      /^(?:riassumi|leggi)\s+(?:(?:l[’']?ultima|ultima)\s+)?ricerca[.!?]*$/i,
+      /^(?:apri|mostra|vai in)\s+(?:il\s+)?(?:monitor\s+seriale|serial\s+monitor)[.!?]*$/i,
+      /^(?:calcola)\s+partitore\s+con\s+.+$/i,
+      /^simula\s+circuito\s+rc\s+con\s+.+$/i,
+    ];
+    if(directPatterns.some(pattern=>pattern.test(raw)))return true;
+    if(/^(?:(?:apri|mostra|visualizza|vai (?:a|alla))\s+(?:(?:la|il)\s+)?(?:(?:pagina|sito)\s+(?:di\s+)?)?morse\s*chat(?:\s+bridge)?|(?:invia|trasmetti|manda)\s+.+?\s+(?:su|in)\s+morse\s*chat|(?:invia|trasmetti|manda)(?:\s+il)?\s+messaggio(?:\s+(?:su|in)\s+morse\s*chat)?)[.!?]*$/i.test(raw))return true;
+    const m = raw.match(/^(?:apri|mostra|attiva|avvia|esegui|entra in|vai in) (?:il |la |lo )?(.+?)[.!?]*$/i);
     if (!m) return false;
     const alias = normalize(m[1]);
     if ((window.JarvisPrimeManifest || []).some(module => {
@@ -2247,7 +2500,7 @@
       return voice === alias || normalize(module.title || '') === alias;
     })) return true;
     if (['jarvis prime','prime command center','command center','centro di comando','mission control'].includes(alias)) return true;
-    if (['fog autopilot x','autopilot x','fog multi brain','multi brain','fog memory graph','memory graph','fog reasoning lab','reasoning lab','fog agent factory','agent factory','fog context engine','context engine','fog self diagnostic','self diagnostic','fog cad pro','cad pro','fog electronics sim','electronics sim','fog physics engine','physics engine','fog personal manager','personal manager','fog universal search','universal search','fog activity stream','activity stream','fog trust layer','trust layer','fog global radar','global radar','fog voice memory','voice memory','fog visual desktop','visual desktop','bot scrittura','writer bot','fog writer','morsechat bridge','morse chat bridge','morsechat','fog lab','fog labs','laboratorio foglabs'].includes(alias)) return true;
+    if (['fog autopilot x','autopilot x','fog multi brain','multi brain','fog memory graph','memory graph','fog reasoning lab','reasoning lab','fog agent factory','agent factory','fog context engine','context engine','fog self diagnostic','self diagnostic','fog cad pro','cad pro','fog electronics sim','electronics sim','fog physics engine','physics engine','fog personal manager','personal manager','fog universal search','universal search','fog activity stream','activity stream','fog trust layer','trust layer','fog global radar','global radar','fog voice memory','voice memory','fog visual desktop','visual desktop','bot scrittura','writer bot','fog writer','morsechat bridge','morse chat bridge','morsechat','fog lab','fog labs','laboratorio foglabs','fog micro lab','micro lab','fog research','research lab','fog schematic','schematic'].includes(alias)) return true;
     for (const [id, meta] of Object.entries(window.JarvisProfessionalTools?.config || {})) {
       const stem = normalize(id.replace(/^fog-/, '').replace(/-/g, ' '));
       if (alias === stem || alias === 'fog ' + stem || alias === normalize(meta?.[0] || '')) return true;

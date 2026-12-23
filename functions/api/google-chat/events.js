@@ -144,7 +144,7 @@ export async function onRequestPost({ request, env }) {
 
   if (type === 'ADDED_TO_SPACE') {
     return eventJson(format, {
-      text: 'Ciao! Sono JARVIS di FogLabs. In questo messaggio diretto puoi scrivermi normalmente. Negli spazi di gruppo, menzionami con @JARVIS.'
+      text: 'Ciao! Sono Aether di FogLabs. In questo messaggio diretto puoi scrivermi normalmente. Negli spazi di gruppo, menzionami con @JARVIS.'
     });
   }
   if (type === 'REMOVED_FROM_SPACE' || type === 'OTHER') return json({});
