@@ -43,7 +43,7 @@ test('FOG LAB 3D exploded-view workspace and video analysis are integrated', asy
   const workspace = await readFile(new URL('prime-workspace.js', root), 'utf8');
   assert.match(workspace, /renderFogLabXray/);
   assert.match(workspace, /foglab-xray/);
-  assert.match(workspace, /OSCILLOSCOPE VIEW/);
+  assert.match(workspace, /ASSEMBLY VIEW/);
   assert.match(workspace, /measurement_basis/);
   assert.match(html, /remotePhoneAutoReview/);
   assert.match(html, /receiveRemotePhoneClip/);

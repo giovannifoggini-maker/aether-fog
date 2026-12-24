@@ -65,9 +65,9 @@ class FogLabUnifiedSuiteTests(unittest.TestCase):
     def test_release_metadata_and_public_workspaces_match(self):
         package = json.loads((ROOT / 'package.json').read_text(encoding='utf-8'))
         manifest = json.loads((ROOT / 'manifest.webmanifest').read_text(encoding='utf-8'))
-        self.assertEqual(package['version'], '5.29.4')
-        self.assertEqual(manifest['version'], '5.29.4')
-        self.assertIn('/prime-workspace.js?v=5291', self.index)
+        self.assertEqual(package['version'], '5.29.5')
+        self.assertEqual(manifest['version'], '5.29.5')
+        self.assertIn('/prime-workspace.js?v=5295', self.index)
         self.assertEqual((ROOT / 'prime-workspace.js').read_bytes(), (ROOT / 'public/prime-workspace.js').read_bytes())
         self.assertEqual((ROOT / 'index.html').read_bytes(), (ROOT / 'public/index.html').read_bytes())
 

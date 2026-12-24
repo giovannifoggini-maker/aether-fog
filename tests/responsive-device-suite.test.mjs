@@ -52,9 +52,9 @@ test('Pages public entry points are byte-identical to their source files', () =>
   }
 });
 
-test('release metadata consistently identifies JARVIS 5.29.4', () => {
-  assert.match(read('index.html'), /5\.29\.4/);
-  assert.match(read('manifest.webmanifest'), /"version":\s*"5\.29\.4"/);
-  assert.match(read('package.json'), /"version":\s*"5\.29\.4"/);
-  assert.match(read('sw.js'), /5\.29\.4/);
+test('release metadata consistently identifies JARVIS 5.29.5', () => {
+  assert.match(read('index.html'), /5\.29\.5/);
+  assert.match(read('manifest.webmanifest'), /"version":\s*"5\.29\.5"/);
+  assert.match(read('package.json'), /"version":\s*"5\.29\.5"/);
+  assert.match(read('sw.js'), /5\.29\.5/);
 });

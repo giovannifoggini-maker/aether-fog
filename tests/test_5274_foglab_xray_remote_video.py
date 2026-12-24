@@ -47,7 +47,7 @@ class FogLabXrayRemoteVideo5274Tests(unittest.TestCase):
 
     def test_fog_xray_is_in_the_fog_lab_workspace_and_explains_estimation(self):
         self.assertIn("open('foglab-xray',{surface:'foglab'})", self.workspace)
-        self.assertIn('OSCILLOSCOPE VIEW', self.workspace)
+        self.assertIn('ASSEMBLY VIEW', self.workspace)
         self.assertIn('quote delle parti derivano da rapporti stimati', self.workspace)
         self.assertIn('non sono misure fisiche verificate', self.workspace)
         self.assertIn("labType:'exploded'", self.workspace)

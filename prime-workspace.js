@@ -7,9 +7,9 @@
   const state = { surface: 'prime', active: '', items: [], panel: null, working: false, pendingRadarQuery: '', pendingMemoryQuery: '', pendingKnowledgeQuery: '', pendingDesignTitle: '', pendingUniversalQuery: '', pendingResearchQuery: '', pendingResearchMode: '', pendingMicroProject: null, pendingMicroGenerate: '', pendingWorkflowGoal: '', lastResearchReport: null, lastBriefing: null, workflowSuggest: null, briefingGenerate: null, hardware: null, automationCache: [], automationCacheUntil: 0, scanner: null, qr: null, imageLab: null, pdfLab: null, converter: null, morsechat: null, exploded: null, microLab: null };
   const MODULES = {
     'agent-orchestrator': ['AGENT ORCHESTRATOR', 'Pianifica attività in passi verificabili. Le azioni esterne richiedono un modulo autorizzato.'],
-    'cad-lab': ['FOG CAD LAB', 'Modellazione parametrica di solidi, trasformazioni, salvataggio D1 ed esportazione STL/GLB.'],
+    'cad-lab': ['FOG CAD LAB', 'Modellazione parametrica, assiemi multi-solido, vista esplosa controllabile, salvataggio D1 ed esportazione STL/GLB in configurazione assemblata.'],
     'data-lab': ['FOG DATA LAB', 'Importazione CSV/TSV, statistiche descrittive, grafici ed esportazione dei dati.'],
-    circuits: ['FOG CIRCUITS LAB', 'Calcoli didattici a bassa tensione: partitore resistivo e risposta transitoria RC.'],
+    circuits: ['FOG CIRCUITS LAB', 'Calcoli didattici a bassa tensione: partitore, reti serie/parallelo, LED con limitazione resistiva e transitori RC.'],
     scanner: ['FOG SCAN LAB', 'Acquisizione documenti da fotocamera o file, ritaglio, pulizia immagine, OCR e PDF.'],
     'qr-lab': ['FOG QR LAB', 'Lettura locale di QR e codici a barre da fotocamera o immagini.'],
     'image-lab': ['FOG IMAGE LAB', 'Ridimensionamento, rotazione, compressione e conversione immagini nel browser.'],
@@ -30,7 +30,7 @@
     'writer-bot': ['FOG WRITER BOT', 'Assistente di scrittura per email, messaggi, relazioni, post e revisioni. Salva le bozze nel workspace PRIME.'],
     'morsechat': ['FOG MORSECHAT BRIDGE', 'Apre MorseChat in una finestra Chrome dedicata e riporta automaticamente la pagina in primo piano prima di ogni invio.'] ,
     'fog-lab': ['FOG LAB', 'Centro operativo FogLabs: progetti, esperimenti, inventario, attrezzature e accesso rapido agli strumenti tecnici.'],
-    'foglab-xray': ['FOG XRAY · AI EXPLODED VIEW', 'Analisi visuale assistita da IA e vista esplosa 3D schematica con scala di riferimento, quote derivate e confidenza esplicita.'],
+    'foglab-xray': ['FOG XRAY · AI EXPLODED VIEW', 'Analisi multi-vista assistita da IA, componenti selezionabili, etichette 3D, isolamento, animazione esplosa, distinta CSV ed esportazione GLB concettuale. Quote e confidenza restano esplicitamente stimate.'],
     'fog-micro-lab': ['FOG MICRO LAB', 'Ambiente firmware per microcontrollori: progetti multi-file, sketch Arduino, C/C++, ESP-IDF, controllo statico ed esportazione.'],
     'fog-research': ['FOG RESEARCH', 'Ricerca web documentata, fonti cliccabili, sintesi assistita da AI e brainstorm basato sui risultati.'],
     'fog-core': ['AETHER CORE', 'Centro di controllo: diagnostica reale, stato servizi, risorse browser, attività recenti e recupero guidato.'],
@@ -177,6 +177,13 @@
       .foglab-xray-metrics{margin-top:9px;padding:10px;border:1px solid rgba(95,227,147,.2);border-radius:6px;background:rgba(12,48,27,.28);color:#9fe8b7;font:10px/1.5 ui-monospace,monospace;overflow-wrap:anywhere}
       .foglab-xray-parts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:9px}.foglab-xray-parts .prime-workspace-item{border-color:rgba(93,220,145,.18);background:rgba(10,36,22,.34)}
       .foglab-xray-parts .prime-workspace-item b{color:#a7eabe}.foglab-xray-parts .prime-tool-note{display:block;margin-top:7px;color:#7dc995;font:9px/1.45 ui-monospace,monospace}
+      .foglab-xray-parts .prime-workspace-item[aria-pressed="true"]{border-color:rgba(255,190,92,.85);box-shadow:0 0 0 1px rgba(255,190,92,.22),0 0 18px rgba(255,190,92,.08)}
+      .foglab-xray-label-layer{position:absolute;inset:0;z-index:3;pointer-events:none;overflow:hidden}
+      .foglab-xray-part-label{position:absolute;transform:translate(-50%,-50%);padding:3px 6px;border:1px solid rgba(111,239,164,.58);border-radius:4px;background:rgba(1,12,6,.86);color:#c8f8d7;font:9px/1.3 ui-monospace,Consolas,monospace;white-space:nowrap;box-shadow:0 0 12px rgba(61,205,121,.12)}
+      .foglab-xray-part-label[data-selected="true"]{border-color:#ffc36f;color:#ffe0ad;background:rgba(25,16,5,.9)}
+      .foglab-xray-selected{margin-top:9px;padding:10px;border:1px solid rgba(255,190,92,.28);border-radius:7px;background:rgba(50,34,12,.18);color:#e8d4b5;font:10px/1.5 ui-monospace,monospace;white-space:pre-wrap}
+      .foglab-xray-actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px}
+      .foglab-xray-actions .subbtn{min-width:0;flex:1 1 118px;white-space:normal}
       .foglab-xray-intro .prime-tool-note{color:#b4cfbb}
       @media(max-width:850px){.foglab-xray-layout{grid-template-columns:1fr}.foglab-xray-stage{height:clamp(300px,48vh,480px)}}
       @media(max-width:520px){.foglab-xray-toolbar{grid-template-columns:1fr 1fr}.foglab-xray-toolbar .prime-workspace-field{grid-column:1/-1}.foglab-xray-stage{height:320px}}
@@ -1061,6 +1068,7 @@ void loop() {
     transformRow.append(button('APPLICA MODIFICHE', applySelected), button('DUPLICA', duplicateSelected), button('ELIMINA', deleteSelected));
     const viewRow = el('div', { class: 'prime-cad-toolbar' }); tools.append(viewRow);
     viewRow.append(button('CENTRA SCENA', frameScene), button('GRIGLIA ON/OFF', toggleGrid), button('WIRE ON/OFF', toggleWire), button('SCREENSHOT', screenshot));
+    const assemblyRow=el('div',{class:'prime-cad-toolbar'});tools.append(assemblyRow);const assemblySliderControl=el('input',{type:'range',min:0,max:100,value:0,class:'prime-tool-range'});assemblySliderControl.setAttribute('aria-label','Esplosione assieme CAD');addField(assemblyRow,'ESPLOSIONE ASSIEME · 0% ↔ 100%',assemblySliderControl);assemblyRow.append(button('ESPLODI ASSIEME',()=>animateAssembly(82)),button('RICOMPONI',()=>animateAssembly(0)));
     const handRow = el('div', { class: 'prime-cad-toolbar' }); tools.append(handRow);
     const handControlButton = button('CONTROLLO MANI · OFF', toggleHandControl); handRow.append(handControlButton);
     const handHelp = el('p', { class: 'prime-cad-hand-hint' }, 'CAMERA: in attesa · PINZA = SPOSTA · PALMO = RUOTA · DUE MANI APERTE = SCALA'); tools.append(handHelp);
@@ -1068,11 +1076,19 @@ void loop() {
     const projectSelect = el('select', { class: 'prime-workspace-input' }); projectSelect.append(el('option', { value:'' }, 'Seleziona un progetto salvato…')); projectBox.append(projectSelect);
     const projectRow = el('div', { class: 'prime-cad-toolbar' }); projectBox.append(projectRow);
     const exportRow = el('div', { class: 'prime-cad-toolbar' }); projectBox.append(exportRow);
-    let THREE, OrbitControls, STLExporter, GLTFExporter, renderer, controls, scene, camera, modelRoot, grid, axes, observer;
-    let parts = [], selectedId = '', serial = 0, wire = false, disposed = false, savedId = '';
+    let THREE, OrbitControls, STLExporter, GLTFExporter, renderer, controls, scene, camera, modelRoot, grid, axes, observer, assemblySlider=assemblySliderControl, assemblyAnimation=0, assemblyFactor=0;
+    let parts = [], selectedId = '', serial = 0, wire = false, disposed = false, savedId = '', assemblyBases=new Map();
     let cameraLive=!!window.__jarvisCameraActive,handControlEnabled=cameraLive,handControlManuallyDisabled=false,handMode='',handAnchor=null,lastHandUiUpdate=0,lastHandStatusUpdate=0;
     const makeId = () => 'cad-' + crypto.randomUUID();
     const selected = () => parts.find(item => item.userData.cadId === selectedId) || null;
+    function updateAssemblyExplode(){
+      assemblyFactor=Math.max(0,Math.min(1,Number(assemblySlider?.value||0)/100));if(!THREE||!parts.length)return;
+      const bases=parts.map(part=>assemblyBases.get(part.userData.cadId)||part.position.clone());const center=bases.reduce((sum,pos)=>sum.add(pos),new THREE.Vector3()).multiplyScalar(1/bases.length);
+      parts.forEach((part,index)=>{const base=bases[index],direction=base.clone().sub(center);if(direction.length()<.001){const y=1-2*(index+.5)/parts.length,r=Math.sqrt(Math.max(0,1-y*y)),a=index*2.399963229728653;direction.set(Math.cos(a)*r,y,Math.sin(a)*r);}direction.normalize();const dims=part.userData.cadParams||{a:30,b:30,c:30};const distance=Math.max(dims.a||30,dims.b||30,dims.c||30)*.9+12;part.position.copy(base).addScaledVector(direction,distance*assemblyFactor);});
+      if(renderer&&scene&&camera)renderer.render(scene,camera);
+    }
+    function clearAssemblyExplode(){if(assemblyAnimation)cancelAnimationFrame(assemblyAnimation);assemblyAnimation=0;if(assemblySlider)assemblySlider.value='0';assemblyFactor=0;for(const part of parts){const base=assemblyBases.get(part.userData.cadId);if(base)part.position.copy(base);}if(renderer&&scene&&camera)renderer.render(scene,camera);}
+    function animateAssembly(target){if(assemblyAnimation)cancelAnimationFrame(assemblyAnimation);const from=Number(assemblySlider?.value||0),to=Math.max(0,Math.min(100,Number(target)||0)),started=performance.now(),duration=560;const step=now=>{const t=Math.min(1,(now-started)/duration),ease=t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;if(assemblySlider){assemblySlider.value=String(Math.round(from+(to-from)*ease));updateAssemblyExplode();}if(t<1)assemblyAnimation=requestAnimationFrame(step);else assemblyAnimation=0;};assemblyAnimation=requestAnimationFrame(step);}
     const geometryFor = (type, p) => {
       const a = p.a, b = p.b, c = p.c;
       if (type === 'box') return new THREE.BoxGeometry(a,b,c);
@@ -1104,34 +1120,34 @@ void loop() {
       partSelect.value=part.userData.cadId;
     }
     function addPrimitive(type, params = null, saved = null) {
-      const p = params || parameters();
+      clearAssemblyExplode();const p = params || parameters();
       const mesh = new THREE.Mesh(geometryFor(type,p),new THREE.MeshStandardMaterial({color:saved?.color||colorValid(),metalness:.32,roughness:.38}));
       mesh.name = saved?.name || (type.toUpperCase()+'-'+(++serial));
       mesh.userData = {cadId:saved?.id||makeId(),cadName:mesh.name,cadType:type,cadParams:{...p},cadColor:saved?.color||colorValid()};
       if (saved?.transform) {
         mesh.position.set(...saved.transform.position); mesh.rotation.set(...saved.transform.rotation); mesh.scale.setScalar(saved.transform.scale||1);
       } else mesh.position.set((parts.length%4-1.5)*55,0,Math.floor(parts.length/4)*55);
-      modelRoot.add(mesh); parts.push(mesh); selectedId=mesh.userData.cadId; updateSelect(); syncFields(mesh); stageStatus.textContent=parts.length+' solidi nella scena · unità mm';
+      modelRoot.add(mesh); parts.push(mesh); assemblyBases.set(mesh.userData.cadId,mesh.position.clone());selectedId=mesh.userData.cadId; updateSelect(); syncFields(mesh); stageStatus.textContent=parts.length+' solidi nella scena · unità mm';
       return mesh;
     }
     function applySelected() {
-      const part=selected(); if(!part)throw new Error('Seleziona un solido.');
+      clearAssemblyExplode();const part=selected(); if(!part)throw new Error('Seleziona un solido.');
       const p=parameters(), values=[px.value,py.value,pz.value,rx.value,ry.value,rz.value,scale.value].map(Number);
       if(!values.every(Number.isFinite)||values.slice(0,3).some(v=>Math.abs(v)>100000)||values.slice(3,6).some(v=>Math.abs(v)>36000)||values[6]<=0||values[6]>1000)throw new Error('Trasformazione non valida.');
       part.geometry.dispose(); part.geometry=geometryFor(part.userData.cadType,p);
       part.material.color.set(colorValid()); part.userData.cadParams=p; part.userData.cadColor=colorValid();
       part.userData.cadName=partName.value.trim().slice(0,64)||part.userData.cadName;part.name=part.userData.cadName;
-      part.position.set(values[0],values[1],values[2]);part.rotation.set(...values.slice(3,6).map(THREE.MathUtils.degToRad));part.scale.setScalar(values[6]);
+      part.position.set(values[0],values[1],values[2]);assemblyBases.set(part.userData.cadId,part.position.clone());part.rotation.set(...values.slice(3,6).map(THREE.MathUtils.degToRad));part.scale.setScalar(values[6]);
       updateSelect();syncFields(part);stageStatus.textContent='Componente aggiornato · '+part.name;renderer.render(scene,camera);
     }
     function deleteSelected() {
-      const part=selected();if(!part)throw new Error('Nessun solido selezionato.');modelRoot.remove(part);part.geometry.dispose();part.material.dispose();parts=parts.filter(p=>p!==part);selectedId=parts.at(-1)?.userData.cadId||'';updateSelect();syncFields(selected());stageStatus.textContent='Componente eliminato · '+parts.length+' solidi rimanenti';renderer.render(scene,camera);
+      clearAssemblyExplode();const part=selected();if(!part)throw new Error('Nessun solido selezionato.');modelRoot.remove(part);part.geometry.dispose();part.material.dispose();assemblyBases.delete(part.userData.cadId);parts=parts.filter(p=>p!==part);selectedId=parts.at(-1)?.userData.cadId||'';updateSelect();syncFields(selected());stageStatus.textContent='Componente eliminato · '+parts.length+' solidi rimanenti';renderer.render(scene,camera);
     }
     function duplicateSelected() {
-      const part=selected();if(!part)throw new Error('Seleziona un solido da duplicare.');
+      clearAssemblyExplode();const part=selected();if(!part)throw new Error('Seleziona un solido da duplicare.');
       const spec=serializePart(part);spec.id=makeId();spec.name=part.userData.cadName+' COPIA';spec.transform.position[0]+=part.userData.cadParams.a+10;addPrimitive(spec.type,spec.params,spec);stageStatus.textContent='Componente duplicato.';
     }
-    function serializePart(part) { return {id:part.userData.cadId,name:part.userData.cadName,type:part.userData.cadType,params:{...part.userData.cadParams},color:part.userData.cadColor,transform:{position:part.position.toArray(),rotation:part.rotation.toArray().slice(0,3),scale:part.scale.x}}; }
+    function serializePart(part) { const base=assemblyBases.get(part.userData.cadId)||part.position;return {id:part.userData.cadId,name:part.userData.cadName,type:part.userData.cadType,params:{...part.userData.cadParams},color:part.userData.cadColor,transform:{position:base.toArray(),rotation:part.rotation.toArray().slice(0,3),scale:part.scale.x}}; }
     function frameScene() {
       if(!parts.length){camera.position.set(260,220,320);camera.near=.1;camera.far=10000;camera.updateProjectionMatrix();controls.target.set(0,0,0);controls.update();return;}
       modelRoot.updateMatrixWorld(true);
@@ -1164,14 +1180,14 @@ void loop() {
       if(!projectSelect.value)throw new Error('Seleziona un progetto CAD salvato.');
       const items=await list('knowledge');const item=items.find(x=>x.id===projectSelect.value);if(!item)throw new Error('Progetto non trovato.');
       const data=JSON.parse(item.content);if(data.format!=='FOGLABS-CAD-PROJECT'||data.version!==1||!Array.isArray(data.objects)||data.objects.length>80)throw new Error('Formato progetto CAD non valido.');
-      for(const part of [...parts]){modelRoot.remove(part);part.geometry.dispose();part.material.dispose();}parts=[];selectedId='';
+      clearAssemblyExplode();for(const part of [...parts]){modelRoot.remove(part);part.geometry.dispose();part.material.dispose();}parts=[];assemblyBases.clear();selectedId='';
       for(const spec of data.objects){if(!['box','cylinder','sphere','cone','torus'].includes(spec.type))continue;addPrimitive(spec.type,spec.params,spec);}
       savedId=item.id;projectName.value=item.title.replace(/^CAD LAB · /,'');frameScene();notice('Progetto CAD caricato · '+parts.length+' solidi.');
     }
     function moveSelected(axis, delta) {
-      const part=selected();if(!part)throw new Error('Seleziona un solido.');
+      clearAssemblyExplode();const part=selected();if(!part)throw new Error('Seleziona un solido.');
       if(!['x','y','z'].includes(axis)||!Number.isFinite(delta)||Math.abs(delta)>10000)throw new Error('Spostamento non valido.');
-      part.position[axis]+=delta;syncFields(part);renderer.render(scene,camera);stageStatus.textContent='Spostato '+part.name+' · '+axis.toUpperCase()+' '+delta+' mm';
+      part.position[axis]+=delta;assemblyBases.set(part.userData.cadId,part.position.clone());syncFields(part);renderer.render(scene,camera);stageStatus.textContent='Spostato '+part.name+' · '+axis.toUpperCase()+' '+delta+' mm';
     }
     function setDimensions(a,b,c) {
       const part=selected();if(!part)throw new Error('Seleziona un solido.');
@@ -1183,8 +1199,8 @@ void loop() {
       const hex=palette[String(name||'').toLocaleLowerCase('it-IT')];if(!hex)throw new Error('Colore non riconosciuto.');
       color.value=hex;part.material.color.set(hex);part.userData.cadColor=hex;renderer.render(scene,camera);stageStatus.textContent='Materiale '+name+' applicato a '+part.name;
     }
-    function exportSTL(){if(!parts.length)throw new Error('La scena è vuota.');const data=new STLExporter().parse(modelRoot,{binary:true});downloadBlob((projectName.value.trim()||'foglabs-model').replace(/[^a-z0-9_-]+/gi,'-')+'.stl',new Blob([data],{type:'model/stl'}));notice('Esportazione STL completata.');}
-    async function exportGLB(){if(!parts.length)throw new Error('La scena è vuota.');const exporter=new GLTFExporter();const result=await new Promise((resolve,reject)=>exporter.parse(modelRoot,resolve,reject,{binary:true,onlyVisible:true}));const blob=new Blob([result],{type:'model/gltf-binary'});downloadBlob((projectName.value.trim()||'foglabs-model').replace(/[^a-z0-9_-]+/gi,'-')+'.glb',blob);notice('Modello GLB esportato.');}
+    function exportSTL(){if(!parts.length)throw new Error('La scena è vuota.');const previous=assemblyFactor;clearAssemblyExplode();try{const data=new STLExporter().parse(modelRoot,{binary:true});downloadBlob((projectName.value.trim()||'foglabs-model').replace(/[^a-z0-9_-]+/gi,'-')+'.stl',new Blob([data],{type:'model/stl'}));notice('Esportazione STL completata in configurazione assemblata.');}finally{if(assemblySlider){assemblySlider.value=String(Math.round(previous*100));updateAssemblyExplode();}}}
+    async function exportGLB(){if(!parts.length)throw new Error('La scena è vuota.');const previous=assemblyFactor;clearAssemblyExplode();try{const exporter=new GLTFExporter();const result=await new Promise((resolve,reject)=>exporter.parse(modelRoot,resolve,reject,{binary:true,onlyVisible:true}));const blob=new Blob([result],{type:'model/gltf-binary'});downloadBlob((projectName.value.trim()||'foglabs-model').replace(/[^a-z0-9_-]+/gi,'-')+'.glb',blob);notice('Modello GLB esportato in configurazione assemblata.');}finally{if(assemblySlider){assemblySlider.value=String(Math.round(previous*100));updateAssemblyExplode();}}}
     function updateHandButton(){
       const buttonText='CONTROLLO MANI · '+(handControlEnabled?'ATTIVO':'OFF');
       if(handControlButton.textContent!==buttonText)handControlButton.textContent=buttonText;
@@ -1209,6 +1225,7 @@ void loop() {
       if(!wasLive&&!handControlManuallyDisabled)handControlEnabled=true;
       updateHandButton();
       if(!handControlEnabled)return;
+      if(assemblyFactor>0){clearAssemblyExplode();handMode='';handAnchor=null;}
       const hands=(Array.isArray(detail.hands)?detail.hands:[]).filter(hand=>Array.isArray(hand)&&hand.length>=21),part=selected();
       if(!part){handMode='';handAnchor=null;return;}
       const now=performance.now();
@@ -1228,6 +1245,7 @@ void loop() {
         }else{handMode='';handAnchor=null;}
       }else{handMode='';handAnchor=null;}
       if(handMode){
+        assemblyBases.set(part.userData.cadId,part.position.clone());
         if(now-lastHandUiUpdate>90){syncFields(part);lastHandUiUpdate=now;}
         if(now-lastHandStatusUpdate>350){const label=handMode==='move'?'PINZA · SPOSTAMENTO':handMode==='rotate'?'PALMO APERTO · ROTAZIONE':'DUE MANI · SCALA';stageStatus.textContent='GESTIONE MANI · '+label+' · '+part.name;lastHandStatusUpdate=now;}
       }
@@ -1248,14 +1266,14 @@ void loop() {
       grid=new THREE.GridHelper(500,50,0x805b30,0x33302a);grid.position.y=-.2;scene.add(grid);axes=new THREE.AxesHelper(90);scene.add(axes);modelRoot=new THREE.Group();scene.add(modelRoot);
       observer=new ResizeObserver(()=>{if(disposed)return;const w=Math.max(1,stage.clientWidth),h=Math.max(1,stage.clientHeight);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();if(parts.length)frameScene();});observer.observe(stage);
       const animate=()=>{if(disposed)return;controls.update();renderer.render(scene,camera);state.cadFrame=requestAnimationFrame(animate);};state.cadFrame=requestAnimationFrame(animate);
-      addPrimitive('box',{a:30,b:30,c:30});frameScene();updateHandButton();
+      addPrimitive('box',{a:30,b:30,c:30});assemblySlider.addEventListener('input',updateAssemblyExplode);frameScene();updateHandButton();
       partSelect.addEventListener('change',()=>{selectedId=partSelect.value;syncFields(selected());});
       const updateOnPrimitive=()=>{if(primitive.value==='sphere'){dimB.disabled=true;dimC.disabled=true;}else{dimB.disabled=false;dimC.disabled=false;}};primitive.addEventListener('change',updateOnPrimitive);updateOnPrimitive();
       projectRow.append(button('SALVA PROGETTO D1',saveProject),button('CARICA PROGETTO',loadProject));
       exportRow.append(button('ESPORTA STL',exportSTL),button('ESPORTA GLB',exportGLB));
       exportRow.append(button('ESPORTA JSON',()=>downloadText('foglabs-cad-project.json',JSON.stringify({format:'FOGLABS-CAD-PROJECT',version:1,units:'mm',objects:parts.map(serializePart)},null,2),'application/json')));
       try{await refreshProjects();}catch(error){notice('D1 non disponibile: puoi comunque modellare ed esportare; per salvare online configura AETHER_DB. '+error.message,true);}
-      state.cad={addPrimitive,deleteSelected,duplicateSelected,saveProject,exportSTL,exportGLB,moveSelected,setDimensions,setMaterial,frameScene,setHandControlEnabled(value){handControlEnabled=!!value;handControlManuallyDisabled=!handControlEnabled;updateHandButton();},dispose(){disposed=true;disposeCadHandControl();cancelAnimationFrame(state.cadFrame);observer?.disconnect();controls?.dispose();renderer?.dispose();for(const part of parts){part.geometry.dispose();part.material.dispose();}grid?.geometry?.dispose();if(Array.isArray(grid?.material))grid.material.forEach(m=>m.dispose());else grid?.material?.dispose();axes?.geometry?.dispose();renderer?.forceContextLoss?.();renderer?.domElement?.remove();}};
+      state.cad={addPrimitive,deleteSelected,duplicateSelected,saveProject,exportSTL,exportGLB,moveSelected,setDimensions,setMaterial,frameScene,setHandControlEnabled(value){handControlEnabled=!!value;handControlManuallyDisabled=!handControlEnabled;updateHandButton();},dispose(){disposed=true;disposeCadHandControl();if(assemblyAnimation)cancelAnimationFrame(assemblyAnimation);cancelAnimationFrame(state.cadFrame);observer?.disconnect();controls?.dispose();renderer?.dispose();for(const part of parts){part.geometry.dispose();part.material.dispose();}grid?.geometry?.dispose();if(Array.isArray(grid?.material))grid.material.forEach(m=>m.dispose());else grid?.material?.dispose();axes?.geometry?.dispose();renderer?.forceContextLoss?.();renderer?.domElement?.remove();}};
       stageStatus.textContent='CAD READY · primitive parametriche · '+parts.length+' solido';
     } catch(error) {stageStatus.textContent='ERRORE INIZIALIZZAZIONE CAD';notice('Inizializzazione CAD non riuscita: '+String(error?.message||error).slice(0,240),true);}
   }
@@ -1327,7 +1345,17 @@ void loop() {
     const result=el('div',{class:'prime-workspace-list'});rc.append(result);
     const runRC=()=>{const r=Number(rv.value),c=Number(cv.value),v=Number(rvin.value);if(!(r>=1&&r<=1e7&&c>=.01&&c<=1e7&&v>0&&v<=24))throw new Error('Parametri non validi. Verifica R, C e tensione massima 24 V.');const tau=r*c*1e-6,total=5*tau,samples=[];for(let i=0;i<=200;i++){const t=total*i/200,vo=v*(1-Math.exp(-t/tau));samples.push({t,vo});}const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 720 240');svg.setAttribute('class','prime-workspace-chart');const path=document.createElementNS(svg.namespaceURI,'polyline');path.setAttribute('fill','none');path.setAttribute('stroke','#e3ad60');path.setAttribute('stroke-width','2.5');path.setAttribute('points',samples.map(p=>(20+p.t/total*680).toFixed(1)+','+(215-p.vo/v*190).toFixed(1)).join(' '));svg.append(path);result.replaceChildren(el('p',{},'Costante di tempo τ: '+tau.toFixed(6)+' s · 5τ: '+total.toFixed(6)+' s · valore a 5τ: '+(samples.at(-1).vo).toFixed(4)+' V'),svg,button('ESPORTA CURVA CSV',()=>downloadText('foglabs-rc-response.csv','time_s,voltage_v\n'+samples.map(p=>p.t.toFixed(6)+','+p.vo.toFixed(6)).join('\n'),'text/csv')));};
     rc.append(button('SIMULA CARICA RC',runRC));runRC();
-    state.circuits={runDivider(values){vin.value=String(values.v);r1.value=String(values.r1);r2.value=String(values.r2);runDivider();},runRC(values){rv.value=String(values.r);cv.value=String(values.c);rvin.value=String(values.v);runRC();}};
+    const network=box(body,'RETE RESISTIVA · SERIE E PARALLELO');network.append(el('p',{class:'prime-tool-note'},'Calcolo teorico per circuiti didattici a bassa tensione. Non è una verifica di sicurezza o certificazione del circuito.'));
+    const nr1=addField(network,'RESISTENZA R1 (Ω)',nodeInput('1000','1000','number')),nr2=addField(network,'RESISTENZA R2 (Ω)',nodeInput('2200','2200','number')),nv=addField(network,'TENSIONE APPLICATA (V · MAX 24)',nodeInput('5','5','number'));const networkResult=el('div',{class:'prime-workspace-list'});network.append(networkResult);
+    function runNetwork(){const a=Number(nr1.value),b=Number(nr2.value),v=Number(nv.value);if(!(a>=1&&a<=1e7&&b>=1&&b<=1e7&&v>0&&v<=24))throw new Error('Inserisci resistenze tra 1 Ω e 10 MΩ e tensione tra 0 e 24 V.');const series=a+b,parallel=1/(1/a+1/b);networkResult.replaceChildren(el('p',{},'SERIE · R equivalente '+series.toFixed(2)+' Ω · corrente '+(v/series*1000).toFixed(3)+' mA'),el('p',{},'PARALLELO · R equivalente '+parallel.toFixed(2)+' Ω · corrente totale '+(v/parallel*1000).toFixed(3)+' mA'),el('p',{},'Potenza totale in serie '+(v*v/series*1000).toFixed(3)+' mW · in parallelo '+(v*v/parallel*1000).toFixed(3)+' mW'));
+    }
+    network.append(button('CALCOLA RETE',runNetwork));runNetwork();
+    const led=box(body,'CALCOLATORE LED · BASSA TENSIONE');led.append(el('p',{class:'prime-tool-note'},'Stima didattica per alimentazioni DC fino a 12 V e correnti LED fino a 20 mA. Verifica sempre le specifiche del componente e la potenza nominale del resistore.'));
+    const supply=addField(led,'ALIMENTAZIONE DC (V · MAX 12)',nodeInput('5','5','number')),forward=addField(led,'CADUTA LED Vf (V)',nodeInput('2','2','number')),current=addField(led,'CORRENTE DESIDERATA (mA · MAX 20)',nodeInput('10','10','number'));const ledResult=el('div',{class:'prime-workspace-list'});led.append(ledResult);
+    function runLed(){const vs=Number(supply.value),vf=Number(forward.value),ma=Number(current.value);if(!(vs>0&&vs<=12&&vf>0&&vf<vs&&ma>0&&ma<=20))throw new Error('Valori non validi: alimentazione 0–12 V, Vf positiva e inferiore all’alimentazione, corrente 0–20 mA.');const ohms=(vs-vf)/(ma/1000),decade=Math.pow(10,Math.floor(Math.log10(ohms))),e12=[10,12,15,18,22,27,33,39,47,56,68,82],normalized=ohms/decade,next=e12.find(value=>value>=normalized),standard=(next||100)*decade,actualCurrent=(vs-vf)/standard,power=actualCurrent*actualCurrent*standard;ledResult.replaceChildren(el('p',{},'Resistenza teorica: '+ohms.toFixed(1)+' Ω'),el('p',{},'Primo valore E12 non inferiore: '+standard.toFixed(1)+' Ω'),el('p',{},'Corrente stimata con il valore E12: '+(actualCurrent*1000).toFixed(2)+' mA · dissipazione: '+(power*1000).toFixed(2)+' mW. Scegli un componente con margine di potenza adeguato.'));
+    }
+    led.append(button('CALCOLA RESISTENZA LED',runLed));runLed();
+    state.circuits={runDivider(values){vin.value=String(values.v);r1.value=String(values.r1);r2.value=String(values.r2);runDivider();},runRC(values){rv.value=String(values.r);cv.value=String(values.c);rvin.value=String(values.v);runRC();},runNetwork,runLed};
   }
   function loadScriptOnce(src, globalName) {
     if (globalName && window[globalName]) return Promise.resolve(window[globalName]);
@@ -1582,15 +1610,17 @@ void loop() {
     const details=nodeArea('Materiale noto, vista, componenti sospetti, modello o contesto…');addField(controls,'NOTE TECNICHE (FACOLTATIVE)',details);
     const run=button('ANALIZZA IMMAGINE + GENERA ESPLOSO 3D',async()=>{await analyse();},'subbtn primary');controls.append(run);
     const modelStatus=el('p',{class:'prime-tool-note'},'AI HORDE · modelli caricati su richiesta.');controls.append(modelStatus);
-    const stageBox=box(layout,'02 / OSCILLOSCOPE VIEW · MODELLO 3D');stageBox.classList.add('foglab-xray-stagebox');
-    const stage=el('div',{class:'foglab-xray-stage'});const canvas=el('canvas',{class:'foglab-xray-canvas','aria-label':'Modello 3D esploso interattivo'});const fallbackCanvas=el('canvas',{class:'foglab-xray-fallback','aria-label':'Schema esploso tecnico di riserva'});fallbackCanvas.hidden=true;stage.append(canvas,fallbackCanvas);
+    const stageBox=box(layout,'02 / ASSEMBLY VIEW · MODELLO 3D');stageBox.classList.add('foglab-xray-stagebox');
+    const stage=el('div',{class:'foglab-xray-stage'});const canvas=el('canvas',{class:'foglab-xray-canvas','aria-label':'Modello 3D esploso interattivo'});const fallbackCanvas=el('canvas',{class:'foglab-xray-fallback','aria-label':'Schema esploso tecnico di riserva'});fallbackCanvas.hidden=true;const labelLayer=el('div',{class:'foglab-xray-label-layer','aria-hidden':'true'});stage.append(canvas,fallbackCanvas,labelLayer);
     const overlay=el('div',{class:'foglab-xray-overlay'},'FOG XRAY / STANDBY · IN ATTESA DI ANALISI');stage.append(overlay);stageBox.append(stage);
-    const toolbar=el('div',{class:'foglab-xray-toolbar'});const slider=el('input',{type:'range',min:0,max:100,value:72,class:'prime-tool-range'});addField(toolbar,'ESPLOSIONE · 0% ↔ 100%',slider);const reset=button('RICOMPONI',()=>{slider.value='0';updateExplosion();});const explode=button('ESPLODI PARTI',()=>{slider.value='72';updateExplosion();});toolbar.append(reset,explode);stageBox.append(toolbar);
+    const toolbar=el('div',{class:'foglab-xray-toolbar'});const slider=el('input',{type:'range',min:0,max:100,value:0,class:'prime-tool-range'});addField(toolbar,'ESPLOSIONE · 0% ↔ 100%',slider);const reset=button('RICOMPONI',()=>animateExplosion(0));const explode=button('ESPLODI PARTI',()=>animateExplosion(78));toolbar.append(reset,explode);stageBox.append(toolbar);
+    const actionRow=el('div',{class:'foglab-xray-actions'});const labelToggle=button('ETICHETTE · ON',toggleLabels);const wireToggle=button('WIRE · OFF',toggleWireframe);const isolateToggle=button('ISOLA COMPONENTE',toggleIsolation);const showAllButton=button('MOSTRA TUTTO',showAllParts);const viewButton=button('CENTRA MODELLO',frameXrayModel);actionRow.append(labelToggle,wireToggle,isolateToggle,showAllButton,viewButton);stageBox.append(actionRow);
     const scaleInfo=el('div',{class:'foglab-xray-metrics'},'SCALA NON ANCORA CALCOLATA');stageBox.append(scaleInfo);
-    const partsBox=box(body,'03 / COMPONENTI · QUOTE · CONFIDENZA');const partsList=el('div',{class:'foglab-xray-parts'},'Nessuna parte analizzata.');partsBox.append(partsList);
+    const partsBox=box(body,'03 / COMPONENTI · QUOTE · CONFIDENZA');const partsList=el('div',{class:'foglab-xray-parts'},'Nessuna parte analizzata.');partsBox.append(partsList);const selectedInfo=el('div',{class:'foglab-xray-selected'},'Seleziona un componente per isolarlo e consultarne i dati.');partsBox.append(selectedInfo);
     const resultBox=box(body,'04 / SPIEGAZIONE TECNICA');const explanation=el('div',{class:'prime-tool-output'},'Carica un’immagine per ricevere una descrizione tecnica, una lista dei componenti e una vista esplosa schematica.');resultBox.append(explanation);
+    const exportRow=el('div',{class:'foglab-xray-actions'});const exportGlbButton=button('ESPORTA MODELLO GLB',exportXrayGlb);const exportBomButton=button('ESPORTA DISTINTA CSV',exportXrayBom);const exportJsonButton=button('ESPORTA ANALISI JSON',exportXrayJson);exportRow.append(exportGlbButton,exportBomButton,exportJsonButton);resultBox.append(exportRow);
     const saveBtn=button('SALVA NEL REGISTRO FOG LAB',async()=>{if(!analysis)throw new Error('Prima genera una vista esplosa.');const id='foglab-xray-'+(crypto.randomUUID?.()||Date.now());const now=new Date().toISOString();const item={id,kind:'knowledge',title:'[FOG LAB] VISTA ESPLOSA AI · '+(analysis.object_name||'Oggetto analizzato'),content:JSON.stringify(analysis,null,2),meta:{labType:'exploded',referenceMm:{width:Number(dimension.value),height:Number(dimensionHeight.value)||null,depth:Number(dimensionDepth.value)||null},measurementBasis:'user-reference-dimensions-and-ai-ratios',approximate:true,partsCount:analysis.parts.length},createdAt:now,updatedAt:now};try{await save(item);notice('Analisi e vista esplosa salvate nel workspace D1.');}catch(error){const key='foglabs.fogLab.records.v1';const rows=JSON.parse(localStorage.getItem(key)||'[]');rows.push({...item,title:item.title.replace(/^\[FOG LAB\]\s*/,''),storage:'LOCAL'});localStorage.setItem(key,JSON.stringify(rows.slice(-300)));notice('Salvata localmente; D1 non disponibile: '+String(error.message||error).slice(0,100),true);}},'subbtn primary');saveBtn.disabled=true;resultBox.append(saveBtn);
-    let sourceDataUrl='',analysis=null,three=null,renderer=null,scene=null,camera=null,controls3d=null,group=null,animation=0,resizeObserver=null,partObjects=[],fallbackCleanup=null,fallbackDraw=null;
+    let sourceDataUrl='',analysis=null,three=null,renderer=null,scene=null,camera=null,controls3d=null,group=null,animation=0,resizeObserver=null,partObjects=[],fallbackCleanup=null,rendererCleanup=null,fallbackDraw=null,labelsVisible=true,wireframeEnabled=false,selectedPartIndex=-1,isolatedPartIndex=-1,explosionAnimation=0,GLTFExporterClass=null,raycaster=null,pointerDown=null;
     async function readImage(fileValues){const files=[...fileValues].slice(0,4);if(!files.length)return '';const bitmaps=[];try{for(const imageFile of files){if(!imageFile.type.startsWith('image/'))throw new Error('Tutti i file devono essere immagini.');bitmaps.push(await createImageBitmap(imageFile));}const cellW=680,cellH=480,cols=Math.min(2,bitmaps.length),rows=Math.ceil(bitmaps.length/2),c=document.createElement('canvas');c.width=cellW*cols;c.height=cellH*rows;const ctx=c.getContext('2d',{alpha:false});ctx.fillStyle='#06110b';ctx.fillRect(0,0,c.width,c.height);bitmaps.forEach((bitmap,index)=>{const scale=Math.min((cellW-24)/bitmap.width,(cellH-24)/bitmap.height);const w=bitmap.width*scale,h=bitmap.height*scale,x=(index%2)*cellW+(cellW-w)/2,y=Math.floor(index/2)*cellH+(cellH-h)/2;ctx.drawImage(bitmap,x,y,w,h);ctx.strokeStyle='#4aa977';ctx.lineWidth=2;ctx.strokeRect((index%2)*cellW+8,Math.floor(index/2)*cellH+8,cellW-16,cellH-16);});const data=c.toDataURL('image/jpeg',.72);if(data.length>700000)throw new Error('Immagini troppo pesanti: riduci numero o risoluzione delle viste.');return data;}finally{bitmaps.forEach(bitmap=>bitmap.close?.());}}
     async function loadModels(){model.disabled=true;modelStatus.textContent='RICERCA MODELLI VISION AI HORDE…';try{const response=await fetch('/api/ai/vision-models',{credentials:'same-origin',cache:'no-store'});const data=await response.json().catch(()=>({}));if(!response.ok||!data.ok)throw new Error(data.error||'Catalogo modelli vision non disponibile (HTTP '+response.status+').');const available=Array.isArray(data.models)?data.models:[];model.replaceChildren(el('option',{value:''},'Seleziona modello vision…'));for(const m of available){const option=el('option',{value:m.id},m.id+' · '+m.workers+' worker · coda '+m.queued);option.dataset.maxTokens=String(m.max_tokens||1200);option.dataset.json=m.supports_json?'1':'0';model.append(option);}if(available.length){const preferred=available.find(m=>m.supports_json&&m.max_tokens>=1200)||available.find(m=>m.max_tokens>=900)||available[0];model.value=preferred.id;modelStatus.textContent=available.length+' MODELLI VISION ONLINE · PRESELEZIONATO '+preferred.id+(preferred.supports_json?' · JSON STRUTTURATO':' · JSON DA PROMPT')+'.';}else modelStatus.textContent='NESSUN WORKER VISION ONLINE: AI HORDE non ha al momento un modello con ingresso immagine disponibile.';}catch(error){modelStatus.textContent='CATALOGO VISION NON DISPONIBILE · '+String(error.message||error).slice(0,220);}finally{model.disabled=false;}}
     function extractJsonObject(rawText){
@@ -1610,24 +1640,25 @@ void loop() {
         const ratio=(n,fallback)=>Math.min(1.8,Math.max(.03,Number.isFinite(Number(n))?Number(n):fallback));
         const widthRatio=ratio(part.width_ratio,.25),heightRatio=ratio(part.height_ratio,.16),depthRatio=ratio(part.depth_ratio,.12);const widthMm=references.width*widthRatio,heightMm=(references.height||references.width)*heightRatio,depthMm=(references.depth||references.width)*depthRatio;
         const confidence=Math.max(0,Math.min(1,Number(part.confidence)||.35));
-        return {name:String(part.name||'Componente '+(index+1)).slice(0,90),shape:['box','cylinder','sphere','board'].includes(String(part.shape))?String(part.shape):'box',width_ratio:widthRatio,height_ratio:heightRatio,depth_ratio:depthRatio,width_mm:widthMm,height_mm:heightMm,depth_mm:depthMm,x:Math.max(-1,Math.min(1,Number(part.x)||0)),y:Math.max(-1,Math.min(1,Number(part.y)||0)),z:Math.max(-1,Math.min(1,Number(part.z)||0)),description:String(part.description||'Descrizione non disponibile').slice(0,280),confidence,inferred:part.inferred===true||part.hidden===true};
+        return {name:String(part.name||'Componente '+(index+1)).slice(0,90),shape:['box','cylinder','sphere','board','cone','torus'].includes(String(part.shape))?String(part.shape):'box',width_ratio:widthRatio,height_ratio:heightRatio,depth_ratio:depthRatio,width_mm:widthMm,height_mm:heightMm,depth_mm:depthMm,x:Math.max(-1,Math.min(1,Number(part.x)||0)),y:Math.max(-1,Math.min(1,Number(part.y)||0)),z:Math.max(-1,Math.min(1,Number(part.z)||0)),description:String(part.description||'Descrizione non disponibile').slice(0,280),confidence,inferred:part.inferred===true||part.hidden===true};
       }).filter(part=>part.width_mm>0&&part.height_mm>0&&part.depth_mm>0);
       if(!parts.length)throw new Error('Il modello non ha restituito parti utilizzabili. Riprova con una foto più nitida e una dimensione di riferimento.');
       return {object_name:objectName,description:String(value.description||'Scomposizione visiva approssimativa.').slice(0,1400),measurement_basis:'Dimensioni note fornite dall’utente: larghezza '+references.width+' mm; altezza '+(references.height||'non fornita')+' mm; profondità '+(references.depth||'non fornita')+' mm. Le quote delle parti derivano da rapporti stimati dall’IA e non sono misure fisiche verificate. Se altezza o profondità non sono fornite, sono stime basate sulla larghezza.',reference_dimensions_mm:references,parts};
     }
     function disposeScene(){
-      if(animation)cancelAnimationFrame(animation);animation=0;
+      if(animation)cancelAnimationFrame(animation);animation=0;if(explosionAnimation)cancelAnimationFrame(explosionAnimation);explosionAnimation=0;
       if(resizeObserver)resizeObserver.disconnect();resizeObserver=null;
-      if(fallbackCleanup){try{fallbackCleanup();}catch{}fallbackCleanup=null;}fallbackDraw=null;
+      if(fallbackCleanup){try{fallbackCleanup();}catch{}fallbackCleanup=null;}if(rendererCleanup){try{rendererCleanup();}catch{}rendererCleanup=null;}fallbackDraw=null;
       if(controls3d)controls3d.dispose();controls3d=null;
+      for(const item of partObjects){if(item.connector){scene?.remove(item.connector);item.connector.geometry?.dispose?.();item.connector.material?.dispose?.();}item.label?.remove?.();}
       if(group){group.traverse(o=>{o.geometry?.dispose?.();if(Array.isArray(o.material))o.material.forEach(m=>m.dispose?.());else o.material?.dispose?.();});}
       if(renderer){try{renderer.dispose();}catch{}renderer=null;}
-      scene=null;camera=null;group=null;partObjects=[];three=null;
+      labelLayer.replaceChildren();labelLayer.hidden=false;labelsVisible=true;labelToggle.textContent='ETICHETTE · ON';wireToggle.textContent='WIRE · OFF';isolateToggle.textContent='ISOLA COMPONENTE';scene=null;camera=null;group=null;partObjects=[];three=null;raycaster=null;GLTFExporterClass=null;selectedPartIndex=-1;isolatedPartIndex=-1;wireframeEnabled=false;
       canvas.hidden=false;fallbackCanvas.hidden=true;
     }
     function drawSchematicFallback(data,error){
       const ctx=fallbackCanvas.getContext('2d');if(!ctx)throw new Error('Canvas 2D non disponibile per lo schema di riserva.');
-      canvas.hidden=true;fallbackCanvas.hidden=false;
+      canvas.hidden=true;fallbackCanvas.hidden=false;labelLayer.hidden=true;
       let rotation=0,dragging=false,lastX=0,lastY=0;
       const draw=()=>{
         const rect=stage.getBoundingClientRect(),width=Math.max(300,rect.width),height=Math.max(280,rect.height),dpr=Math.min(2,window.devicePixelRatio||1);
@@ -1665,44 +1696,113 @@ void loop() {
     async function renderModel(data){
       disposeScene();overlay.textContent='INIZIALIZZAZIONE MOTORE 3D…';
       try{
-        // Absolute pinned URLs avoid relying on a late/blocked import-map resolution.
         const base='https://cdn.jsdelivr.net/npm/three@0.170.0/';
         const THREE=await import(base+'build/three.module.js');
-        const {OrbitControls}=await import(base+'examples/jsm/controls/OrbitControls.js');three=THREE;
+        const {OrbitControls}=await import(base+'examples/jsm/controls/OrbitControls.js');
+        const {GLTFExporter}=await import(base+'examples/jsm/exporters/GLTFExporter.js');
+        three=THREE;GLTFExporterClass=GLTFExporter;
+        const deviceMode=document.documentElement.dataset.deviceMode||'full',liteRender=deviceMode==='lite',balancedRender=deviceMode==='balanced';
         scene=new THREE.Scene();scene.background=new THREE.Color('#020906');camera=new THREE.PerspectiveCamera(42,1,.01,100);camera.position.set(3.2,2.4,4.4);
-        renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false});renderer.setPixelRatio(Math.min(1.7,window.devicePixelRatio||1));renderer.setClearColor(0x020906,1);
-        scene.add(new THREE.AmbientLight(0x9fe5b4,.7));const key=new THREE.DirectionalLight(0xc3ffd2,2.1);key.position.set(4,5,4);scene.add(key);const fill=new THREE.DirectionalLight(0x24b978,1.1);fill.position.set(-4,1,-2);scene.add(fill);
-        const grid=new THREE.GridHelper(6,30,0x23744a,0x10341f);grid.position.y=-1.5;scene.add(grid);
+        renderer=new THREE.WebGLRenderer({canvas,antialias:!liteRender&&!balancedRender,alpha:false,powerPreference:'low-power'});renderer.setPixelRatio(Math.min(liteRender ? 0.78 : (balancedRender ? 1 : 1.35),window.devicePixelRatio||1));renderer.setClearColor(0x020906,1);
+        scene.add(new THREE.AmbientLight(0x9fe5b4,.82));const key=new THREE.DirectionalLight(0xc3ffd2,2.0);key.position.set(4,5,4);scene.add(key);const fill=new THREE.DirectionalLight(0x24b978,.9);fill.position.set(-4,1,-2);scene.add(fill);
+        const grid=new THREE.GridHelper(6,24,0x23744a,0x10341f);grid.position.y=-1.5;scene.add(grid);
         group=new THREE.Group();scene.add(group);const palette=[0x71e5a1,0x43b981,0x9bf2c1,0x2d9365,0xb7e9c5,0x55c98b];
         const maxW=Math.max(...data.parts.map(p=>p.width_mm),1),scale=1.8/maxW;
+        const fallbackDirection=index=>{const y=1-2*(index+.5)/data.parts.length;const radius=Math.sqrt(Math.max(0,1-y*y));const angle=index*2.399963229728653;return new THREE.Vector3(Math.cos(angle)*radius,y,Math.sin(angle)*radius);};
         for(let index=0;index<data.parts.length;index++){
           const part=data.parts[index],w=part.width_mm*scale,h=part.height_mm*scale,d=part.depth_mm*scale;
-          let geometry;if(part.shape==='cylinder')geometry=new THREE.CylinderGeometry(Math.max(w,d)/2,Math.max(w,d)/2,h,24);else if(part.shape==='sphere')geometry=new THREE.SphereGeometry(Math.max(w,h,d)/2,24,16);else geometry=new THREE.BoxGeometry(w,h,d);
-          const material=new THREE.MeshStandardMaterial({color:palette[index%palette.length],metalness:.52,roughness:.34,transparent:true,opacity:.9,emissive:palette[index%palette.length],emissiveIntensity:.13});
-          const mesh=new THREE.Mesh(geometry,material);const pos=new THREE.Vector3(part.x,part.y,part.z);if(pos.length()<.05){pos.set((index%3)-1,(Math.floor(index/3)%3)-1,(index%2?1:-1)*.25);}pos.multiplyScalar(.34);mesh.position.copy(pos);
-          const edges=new THREE.LineSegments(new THREE.EdgesGeometry(geometry),new THREE.LineBasicMaterial({color:0xb0ffd0,transparent:true,opacity:.78}));mesh.add(edges);group.add(mesh);
-          const direction=pos.clone();if(direction.length()<.05)direction.set(0,index%2?1:-1,0);direction.normalize();partObjects.push({mesh,base:pos.clone(),direction,distance:Math.max(w,h,d)*1.25,part});
+          let geometry;
+          if(part.shape==='cylinder')geometry=new THREE.CylinderGeometry(Math.max(w,d)/2,Math.max(w,d)/2,h,28);
+          else if(part.shape==='sphere')geometry=new THREE.SphereGeometry(Math.max(w,h,d)/2,24,16);
+          else if(part.shape==='cone')geometry=new THREE.ConeGeometry(Math.max(w,d)/2,h,24);
+          else if(part.shape==='torus')geometry=new THREE.TorusGeometry(Math.max(w,d)*.34,Math.max(.018,Math.min(w,h,d)*.12),10,28);
+          else if(part.shape==='board')geometry=new THREE.BoxGeometry(w,Math.max(.035,Math.min(h,Math.max(w,d)*.09)),d);
+          else geometry=new THREE.BoxGeometry(w,h,d);
+          const color=palette[index%palette.length];
+          const material=new THREE.MeshStandardMaterial({color,metalness:.28,roughness:.48,transparent:true,opacity:.94,emissive:color,emissiveIntensity:.1});
+          const mesh=new THREE.Mesh(geometry,material);mesh.name=part.name;
+          const pos=new THREE.Vector3(part.x,part.y,part.z);
+          if(pos.length()<.08)pos.copy(fallbackDirection(index)).multiplyScalar(.22+index%3*.035);else pos.multiplyScalar(.34);
+          mesh.position.copy(pos);
+          const edges=new THREE.LineSegments(new THREE.EdgesGeometry(geometry),new THREE.LineBasicMaterial({color:0xb0ffd0,transparent:true,opacity:.72}));mesh.add(edges);group.add(mesh);
+          const direction=pos.clone();if(direction.length()<.05)direction.copy(fallbackDirection(index));direction.normalize();
+          const distance=Math.max(w,h,d)*1.35+.12;
+          const connectorGeometry=new THREE.BufferGeometry().setFromPoints([pos,pos.clone()]);
+          const connector=new THREE.Line(connectorGeometry,new THREE.LineDashedMaterial({color:0x78dca0,dashSize:.045,gapSize:.035,transparent:true,opacity:.6}));connector.computeLineDistances();scene.add(connector);
+          const label=el('div',{class:'foglab-xray-part-label'},String(index+1).padStart(2,'0')+' · '+part.name.slice(0,28));label.dataset.selected='false';labelLayer.append(label);
+          partObjects.push({mesh,base:pos.clone(),direction,distance,part,connector,label,color});
         }
-        controls3d=new OrbitControls(camera,renderer.domElement);controls3d.enableDamping=true;controls3d.dampingFactor=.075;controls3d.minDistance=1.4;controls3d.maxDistance=12;
-        const resize=()=>{const width=Math.max(280,stage.clientWidth),height=Math.max(300,stage.clientHeight);camera.aspect=width/height;camera.updateProjectionMatrix();renderer.setSize(width,height,false);};resizeObserver=new ResizeObserver(resize);resizeObserver.observe(stage);resize();
-        const animate=()=>{animation=requestAnimationFrame(animate);controls3d?.update();renderer?.render(scene,camera);};animate();
-        updateExplosion();overlay.textContent='FOG XRAY / LIVE 3D · '+data.parts.length+' COMPONENTI · TRASCINA PER RUOTARE';
+        controls3d=new OrbitControls(camera,renderer.domElement);controls3d.enableDamping=!liteRender;controls3d.dampingFactor=.075;controls3d.minDistance=.6;controls3d.maxDistance=18;
+        raycaster=new THREE.Raycaster();pointerDown=null;
+        const onPointerDown=e=>{pointerDown={x:e.clientX,y:e.clientY};};
+        const onPointerUp=e=>{if(!pointerDown||Math.hypot(e.clientX-pointerDown.x,e.clientY-pointerDown.y)>6){pointerDown=null;return;}pointerDown=null;const rect=renderer.domElement.getBoundingClientRect();const pointer=new THREE.Vector2(((e.clientX-rect.left)/rect.width)*2-1,-((e.clientY-rect.top)/rect.height)*2+1);raycaster.setFromCamera(pointer,camera);const hits=raycaster.intersectObjects(partObjects.map(x=>x.mesh),false);if(hits.length){const index=partObjects.findIndex(x=>x.mesh===hits[0].object);if(index>=0)selectXrayPart(index);}};
+        renderer.domElement.addEventListener('pointerdown',onPointerDown);renderer.domElement.addEventListener('pointerup',onPointerUp);
+        const resize=()=>{const width=Math.max(280,stage.clientWidth),height=Math.max(260,stage.clientHeight);camera.aspect=width/height;camera.updateProjectionMatrix();renderer.setSize(width,height,false);updateXrayLabels();};resizeObserver=new ResizeObserver(resize);resizeObserver.observe(stage);resize();
+        frameXrayModel();selectXrayPart(0);
+        const renderGap=liteRender?85:(balancedRender?32:0),labelGap=liteRender?210:(balancedRender?130:85);let lastRender=0,lastLabelUpdate=0;
+        const animate=now=>{if(document.hidden){animation=0;return;}animation=requestAnimationFrame(animate);controls3d?.update();if(now-lastRender>=renderGap){renderer?.render(scene,camera);lastRender=now;}if(now-lastLabelUpdate>labelGap){updateXrayLabels();lastLabelUpdate=now;}};
+        const startAnimation=()=>{if(!animation&&!document.hidden)animation=requestAnimationFrame(animate);};
+        const onVisibilityChange=()=>{if(document.hidden){if(animation)cancelAnimationFrame(animation);animation=0;}else startAnimation();};
+        document.addEventListener('visibilitychange',onVisibilityChange);
+        rendererCleanup=()=>{renderer?.domElement?.removeEventListener('pointerdown',onPointerDown);renderer?.domElement?.removeEventListener('pointerup',onPointerUp);document.removeEventListener('visibilitychange',onVisibilityChange);};
+        startAnimation();
+        updateExplosion();overlay.textContent='FOG XRAY / LIVE 3D · '+data.parts.length+' COMPONENTI · SELEZIONA UNA PARTE O TRASCINA PER RUOTARE · PROFILO '+deviceMode.toUpperCase();
       }catch(error){disposeScene();drawSchematicFallback(data,error);}
     }
-    function updateExplosion(){const factor=Number(slider.value)/100;if(fallbackDraw){fallbackDraw();return;}for(const item of partObjects)item.mesh.position.copy(item.base).addScaledVector(item.direction,item.distance*factor);} 
-    function drawParts(data){partsList.replaceChildren();for(const [index,part] of data.parts.entries()){const row=el('article',{class:'prime-workspace-item'});row.append(el('b',{},String(index+1).padStart(2,'0')+' · '+part.name));row.append(el('p',{},`${part.shape.toUpperCase()} · ${part.width_mm.toFixed(1)} × ${part.height_mm.toFixed(1)} × ${part.depth_mm.toFixed(1)} mm`));row.append(el('p',{},part.description));const flags=[];flags.push('CONFIDENZA '+Math.round(part.confidence*100)+'%');if(part.inferred)flags.push('COMPONENTE INFERITO');row.append(el('small',{class:'prime-tool-note'},flags.join(' · ')));partsList.append(row);}}
+    function updateExplosion(){
+      const factor=Number(slider.value)/100;if(fallbackDraw){fallbackDraw();return;}
+      for(const item of partObjects){
+        const position=item.base.clone().addScaledVector(item.direction,item.distance*factor);item.mesh.position.copy(position);
+        if(item.connector){const attr=item.connector.geometry.attributes.position;attr.setXYZ(0,item.base.x,item.base.y,item.base.z);attr.setXYZ(1,position.x,position.y,position.z);attr.needsUpdate=true;item.connector.computeLineDistances();item.connector.visible=factor>.025&&item.mesh.visible;}
+      }
+      updateXrayLabels();
+    }
+    function animateExplosion(target){
+      if(explosionAnimation)cancelAnimationFrame(explosionAnimation);const from=Number(slider.value),to=Math.max(0,Math.min(100,Number(target)||0)),started=performance.now(),duration=620;
+      const step=now=>{const t=Math.min(1,(now-started)/duration),ease=t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;slider.value=String(Math.round(from+(to-from)*ease));updateExplosion();if(t<1)explosionAnimation=requestAnimationFrame(step);else explosionAnimation=0;};explosionAnimation=requestAnimationFrame(step);
+    }
+    function updateXrayLabels(){
+      if(!three||!camera||!partObjects.length||!labelsVisible||labelLayer.hidden)return;const rect=stage.getBoundingClientRect(),width=rect.width,height=rect.height;if(!width||!height)return;
+      const point=new three.Vector3();for(const item of partObjects){if(!item.mesh.visible){item.label.hidden=true;continue;}item.mesh.getWorldPosition(point);point.project(camera);const visible=point.z>-1&&point.z<1&&Math.abs(point.x)<1.12&&Math.abs(point.y)<1.12;item.label.hidden=!visible;if(visible){item.label.style.left=((point.x*.5+.5)*width)+'px';item.label.style.top=((-point.y*.5+.5)*height)+'px';}}
+    }
+    function selectXrayPart(index){
+      if(!Number.isInteger(index)||index<0||index>=partObjects.length)return;selectedPartIndex=index;
+      for(let i=0;i<partObjects.length;i++){const item=partObjects[i],selected=i===index;item.mesh.material.emissiveIntensity=selected?.48:.1;item.mesh.material.emissive.setHex(selected?0x9b6b27:item.color);item.label.dataset.selected=selected?'true':'false';}
+      const part=partObjects[index].part;selectedInfo.textContent=String(index+1).padStart(2,'0')+' · '+part.name+'\nFORMA: '+part.shape.toUpperCase()+'\nDIMENSIONI STIMATE: '+part.width_mm.toFixed(1)+' × '+part.height_mm.toFixed(1)+' × '+part.depth_mm.toFixed(1)+' mm\nCONFIDENZA: '+Math.round(part.confidence*100)+'%'+(part.inferred?' · COMPONENTE INFERITO':' · COMPONENTE OSSERVATO')+'\n'+part.description;
+      [...partsList.children].forEach((row,i)=>row.setAttribute('aria-pressed',i===index?'true':'false'));updateXrayLabels();
+    }
+    function toggleLabels(){labelsVisible=!labelsVisible;labelToggle.textContent='ETICHETTE · '+(labelsVisible?'ON':'OFF');labelLayer.hidden=!labelsVisible;updateXrayLabels();}
+    function toggleWireframe(){wireframeEnabled=!wireframeEnabled;for(const item of partObjects)item.mesh.material.wireframe=wireframeEnabled;wireToggle.textContent='WIRE · '+(wireframeEnabled?'ON':'OFF');}
+    function toggleIsolation(){if(selectedPartIndex<0||!partObjects.length)throw new Error('Seleziona prima un componente.');isolatedPartIndex=isolatedPartIndex===selectedPartIndex?-1:selectedPartIndex;for(let i=0;i<partObjects.length;i++){const visible=isolatedPartIndex<0||i===isolatedPartIndex;partObjects[i].mesh.visible=visible;if(partObjects[i].connector)partObjects[i].connector.visible=visible&&Number(slider.value)>2;}isolateToggle.textContent=isolatedPartIndex<0?'ISOLA COMPONENTE':'RIPRISTINA ASSIEME';updateXrayLabels();}
+    function showAllParts(){isolatedPartIndex=-1;for(const item of partObjects){item.mesh.visible=true;if(item.connector)item.connector.visible=Number(slider.value)>2;}isolateToggle.textContent='ISOLA COMPONENTE';updateXrayLabels();}
+    function frameXrayModel(){if(!group||!camera||!three)return;const bounds=new three.Box3().setFromObject(group);if(bounds.isEmpty())return;const sphere=bounds.getBoundingSphere(new three.Sphere()),radius=Math.max(.2,sphere.radius),distance=radius/(2*Math.tan(three.MathUtils.degToRad(camera.fov*.5)))*1.75;camera.position.copy(sphere.center).add(new three.Vector3(distance*.9,distance*.68,distance));camera.near=Math.max(.005,radius/1000);camera.far=Math.max(100,radius*40);camera.updateProjectionMatrix();controls3d?.target.copy(sphere.center);if(controls3d){controls3d.minDistance=radius*.12;controls3d.maxDistance=radius*30;controls3d.update();}}
+    async function exportXrayGlb(){
+      if(!analysis||!group||!GLTFExporterClass)throw new Error('Prima completa un’analisi con motore 3D WebGL disponibile.');const previous=Number(slider.value),previousIsolation=isolatedPartIndex;
+      try{showAllParts();slider.value='0';updateExplosion();const exporter=new GLTFExporterClass();const result=await new Promise((resolve,reject)=>exporter.parse(group,resolve,reject,{binary:true,onlyVisible:true}));downloadBlob('fog-xray-'+(analysis.object_name||'modello').toLowerCase().replace(/[^a-z0-9]+/g,'-')+'.glb',new Blob([result],{type:'model/gltf-binary'}));notice('GLB esportato. È una ricostruzione concettuale derivata dall’analisi, non una scansione metrologica.');}finally{slider.value=String(previous);updateExplosion();if(previousIsolation>=0){isolatedPartIndex=previousIsolation;for(let i=0;i<partObjects.length;i++){partObjects[i].mesh.visible=i===previousIsolation;if(partObjects[i].connector)partObjects[i].connector.visible=i===previousIsolation&&Number(slider.value)>2;}isolateToggle.textContent='RIPRISTINA ASSIEME';}else isolateToggle.textContent='ISOLA COMPONENTE';updateXrayLabels(); }
+    }
+    function exportXrayBom(){if(!analysis)throw new Error('Prima genera una vista esplosa.');const rows=[['Componente','Forma','Larghezza stimata mm','Altezza stimata mm','Profondita stimata mm','Confidenza','Inferito','Descrizione'],...analysis.parts.map(part=>[part.name,part.shape,part.width_mm.toFixed(2),part.height_mm.toFixed(2),part.depth_mm.toFixed(2),Math.round(part.confidence*100)+'%',part.inferred?'SI':'NO',part.description])];const csv=rows.map(row=>row.map(value=>{const text=String(value??'');return /[",\r\n]/.test(text)?'"'+text.replace(/"/g,'""')+'"':text;}).join(',')).join('\r\n');downloadText('fog-xray-distinta-componenti.csv',csv,'text/csv');}
+    function exportXrayJson(){if(!analysis)throw new Error('Prima genera una vista esplosa.');downloadText('fog-xray-analysis.json',JSON.stringify({format:'FOGLABS-FOG-XRAY',version:2,generatedAt:new Date().toISOString(),notice:'Quote e geometrie sono stime da immagini e non sono certificate.',...analysis},null,2),'application/json');}
+    function drawParts(data){
+      partsList.replaceChildren();for(const [index,part] of data.parts.entries()){
+        const row=el('article',{class:'prime-workspace-item',role:'button',tabindex:'0','aria-pressed':index===selectedPartIndex?'true':'false'});
+        row.append(el('b',{},String(index+1).padStart(2,'0')+' · '+part.name));row.append(el('p',{},`${part.shape.toUpperCase()} · ${part.width_mm.toFixed(1)} × ${part.height_mm.toFixed(1)} × ${part.depth_mm.toFixed(1)} mm`));row.append(el('p',{},part.description));
+        const flags=['CONFIDENZA '+Math.round(part.confidence*100)+'%'];if(part.inferred)flags.push('COMPONENTE INFERITO');row.append(el('small',{class:'prime-tool-note'},flags.join(' · ')));
+        row.addEventListener('click',()=>selectXrayPart(index));row.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();selectXrayPart(index);}});partsList.append(row);
+      }
+      if(data.parts.length)selectXrayPart(0);
+    }
     async function analyse(){
       if(!sourceDataUrl)throw new Error('Carica prima una foto dell’oggetto.');const references={width:Number(dimension.value),height:dimensionHeight.value.trim()?Number(dimensionHeight.value):null,depth:dimensionDepth.value.trim()?Number(dimensionDepth.value):null};if(!Number.isFinite(references.width)||references.width<=0||references.width>5000)throw new Error('Inserisci una larghezza di riferimento valida, in millimetri.');for(const key of ['height','depth'])if(references[key]!==null&&(!Number.isFinite(references[key])||references[key]<=0||references[key]>5000))throw new Error('Le dimensioni facoltative devono essere numeri positivi in millimetri.');
       const profiles=JSON.parse(localStorage.getItem(AI_PROFILES_KEY)||'{}');const activeId=String(localStorage.getItem(AI_ACTIVE_KEY)||'').trim();const activeProfile=profiles[activeId]||{};const connectedProfile=(typeof remoteAIProfile!=='undefined'&&remoteAIProfile?.provider==='aihorde')?remoteAIProfile:{};const horde=profiles.aihorde?.api_key?profiles.aihorde:(activeId==='aihorde'&&activeProfile.api_key?activeProfile:connectedProfile);const apiKey=String(horde.api_key||'').trim();if(!apiKey)throw new Error('FOG XRAY richiede una chiave nello slot AI Horde. Apri CONNESSIONE AI, salva lo slot “AI Horde” con la sua API key e riprova. Gli altri provider attivi non vengono usati da questo endpoint Vision.');
       if(!model.options.length||!model.value)await loadModels();if(!model.value)throw new Error('Non è disponibile un modello compatibile con immagini. Riprova il caricamento dei modelli AI Horde.');
       run.disabled=true;overlay.textContent='ANALISI VISIONE AI · RICONOSCIMENTO PARTI…';explanation.textContent='Il modello sta analizzando la foto e stimando i rapporti dimensionali…';
       try{
-        const prompt='Analizza questa foto come supporto a una vista esplosa tecnica. Restituisci SOLO JSON valido e nessun markdown con schema: {"object_name":"nome oggetto","description":"spiegazione sintetica di cosa è e cosa fa","parts":[{"name":"parte","shape":"box|cylinder|sphere|board","width_ratio":0.3,"height_ratio":0.2,"depth_ratio":0.1,"x":0,"y":0,"z":0,"description":"funzione visibile o probabile","confidence":0.7,"inferred":false}]}. Massimo 14 parti. I rapporti dimensionali sono riferiti alla LARGHEZZA TOTALE DI RIFERIMENTO fornita dall’utente pari a '+references.width+' mm di larghezza, '+(references.height||'altezza non fornita')+' mm di altezza e '+(references.depth||'profondità non fornita')+' mm di profondità: width_ratio è relativo alla larghezza complessiva; height_ratio all’altezza complessiva; depth_ratio alla profondità complessiva. Se altezza o profondità non sono fornite, stimale con bassa confidenza. Non inventare unità diverse. x,y,z sono posizioni normalizzate tra -1 e 1 rispetto al centro dell’oggetto. Stima profondità solo quando supportata; se un componente è nascosto/non visibile impostalo inferred=true e abbassa confidence. Distingui sempre osservazione e ipotesi. Non affermare che le quote sono accurate o idonee alla produzione. Non identificare persone o caratteristiche personali. Contesto utente: '+details.value.trim().slice(0,700);
+        const prompt='Analizza questa foto come supporto a una vista esplosa tecnica. Restituisci SOLO JSON valido e nessun markdown con schema: {"object_name":"nome oggetto","description":"spiegazione sintetica di cosa è e cosa fa","parts":[{"name":"parte","shape":"box|cylinder|sphere|board|cone|torus","width_ratio":0.3,"height_ratio":0.2,"depth_ratio":0.1,"x":0,"y":0,"z":0,"description":"funzione visibile o probabile","confidence":0.7,"inferred":false}]}. Massimo 18 parti. Preferisci nomi tecnici leggibili, separa parti realmente distinte e assegna posizioni 3D diverse evitando sovrapposizioni; usa board per PCB o piastre sottili, cylinder per alberi o distanziali, cone o torus solo quando la forma è evidente. I rapporti dimensionali sono riferiti alla LARGHEZZA TOTALE DI RIFERIMENTO fornita dall’utente pari a '+references.width+' mm di larghezza, '+(references.height||'altezza non fornita')+' mm di altezza e '+(references.depth||'profondità non fornita')+' mm di profondità: width_ratio è relativo alla larghezza complessiva; height_ratio all’altezza complessiva; depth_ratio alla profondità complessiva. Se altezza o profondità non sono fornite, stimale con bassa confidenza. Non inventare unità diverse. x,y,z sono posizioni normalizzate tra -1 e 1 rispetto al centro dell’oggetto. Stima profondità solo quando supportata; se un componente è nascosto/non visibile impostalo inferred=true e abbassa confidence. Distingui sempre osservazione e ipotesi. Non affermare che le quote sono accurate o idonee alla produzione. Non identificare persone o caratteristiche personali. Contesto utente: '+details.value.trim().slice(0,700);
         const selectedOption=model.selectedOptions?.[0];const maxTokens=Math.min(2200,Math.max(256,Number(selectedOption?.dataset.maxTokens)||1600));
         const requestVision=async(promptText)=>{const payload={provider:'aihorde',model:model.value,api_key:apiKey,image_data_url:sourceDataUrl,prompt:promptText,max_tokens:maxTokens};if(selectedOption?.dataset.json==='1')payload.response_format={type:'json_object'};const response=await fetch('/api/ai/vision',{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(payload)});const result=await response.json().catch(()=>({}));if(!response.ok||!result.ok)throw new Error(result.error||'Analisi AI non riuscita (HTTP '+response.status+').');return result;};
         let parsed=null,analysisCandidate=null,lastParseError=null;
         for(let attempt=0;attempt<2&&!analysisCandidate;attempt++){
-          const attemptPrompt=attempt===0?prompt:prompt+'\n\nRIPROVA: la risposta precedente non rispettava lo schema. Restituisci un solo oggetto JSON valido, senza markdown o testo prima/dopo. Usa al massimo 8 parti visibili, chiavi esatte object_name, description, parts, name, shape, width_ratio, height_ratio, depth_ratio, x, y, z, description, confidence, inferred. I rapporti devono essere numeri decimali; non usare null. Se un dato non è noto, usa un valore stimato e imposta inferred=true.';
+          const attemptPrompt=attempt===0?prompt:prompt+'\n\nRIPROVA: la risposta precedente non rispettava lo schema. Restituisci un solo oggetto JSON valido, senza markdown o testo prima/dopo. Usa al massimo 14 parti visibili, chiavi esatte object_name, description, parts, name, shape, width_ratio, height_ratio, depth_ratio, x, y, z, description, confidence, inferred; shape deve essere box, cylinder, sphere, board, cone oppure torus. Le posizioni devono separare i componenti. I rapporti devono essere numeri decimali; non usare null. Le posizioni x,y,z devono differenziare i componenti lungo il loro asse di montaggio, evitando di assegnare (0,0,0) a tutte le parti. Se un dato non è noto, usa un valore stimato e imposta inferred=true.';
           const result=await requestVision(attemptPrompt);const jsonText=extractJsonObject(result.content);
           try{if(!jsonText)throw new Error('Il modello non ha restituito un oggetto JSON completo.');parsed=JSON.parse(jsonText);analysisCandidate=cleanAnalysis(parsed,references);}
           catch(error){lastParseError=error;}

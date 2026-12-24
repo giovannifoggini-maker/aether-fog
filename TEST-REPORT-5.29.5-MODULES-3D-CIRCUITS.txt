@@ -1,0 +1,22 @@
+JARVIS PRIME 5.29.5 — MODULES 3D & CIRCUITS EXPANSION
+
+AUTOMATED VERIFICATION
+- Python unittest: 426 passed, 0 failed.
+- Node test suite: 109 passed, 0 failed.
+- Focused module tests: 6 passed, 0 failed.
+- JavaScript syntax, inline scripts and 3D ES module: passed.
+- Python compilation: passed.
+- Cloudflare Pages build/synchronization: passed (17 synchronized assets).
+
+CHANGES
+- FOG XRAY: multiple input views, selectable parts, projected labels, isolation, wireframe, animated explosion, recentering, GLB/BOM CSV/JSON export, and 2D fallback.
+- FOG CAD LAB: multi-solid exploded assembly with stable base transforms; project save and STL/GLB export use assembled positions.
+- FOG 3D Viewer: exploded view for multi-mesh models; single-mesh limitation is explained. FOG XRAY renderer now follows local device performance mode and pauses when the tab is hidden.
+- FOG CIRCUITS: series/parallel resistor and low-voltage LED resistor educational calculators.
+- Existing account identities, owner/semi-owner permissions, and device optimization setting are preserved.
+
+LIMITS
+- AI-derived XRAY geometry and dimensions are conceptual estimates, not metrological scans or manufacturing drawings. Vision analysis still requires a configured AI Horde Vision model/key.
+- 3D Viewer exploded view requires an imported model containing multiple meshes. A monolithic STL file cannot be disassembled into parts that are not in the file.
+- Circuit calculators are educational only, not safety certification.
+- No Cloudflare deployment or physical-device test was performed.
