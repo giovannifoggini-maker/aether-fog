@@ -1,0 +1,23 @@
+JARVIS PRIME 5.29.4 — ACCOUNT IDENTITY GIOVANNI / GREG
+
+AUTOMATED VERIFICATION
+- Python unit tests: 426 passed
+- Node.js tests: 103 passed
+- Inline JavaScript syntax: passed (5 scripts)
+- Phone camera inline JavaScript syntax: passed
+- Cloudflare Pages asset/function check: passed (17 synchronized assets)
+- Python compilation: passed
+
+IDENTITY CHECKS
+- Main owner registration maps the verified owner role to Giovanni / Fondatore di FogLabs.
+- Semi-owner registration maps the verified semi_owner role to Greg.
+- /api/owner/status returns canonical identity only after HMAC session verification.
+- Browser refreshes identity from the authorized server endpoint.
+- AI context is added only after the account role and token are verified.
+- Owner login identifier, session token format, role permissions, D1 data boundaries, Gmail and Google Chat restrictions are unchanged.
+
+DEPLOYMENT STATUS
+- Package created and verified locally.
+- Cloudflare Pages deployment not performed.
+- No new Cloudflare Secrets required.
+- No D1 migration required.

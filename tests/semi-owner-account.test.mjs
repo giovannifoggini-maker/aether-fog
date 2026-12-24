@@ -6,6 +6,7 @@ globalThis.crypto ??= webcrypto;
 import { onRequestPost } from '../functions/api/profile/register.js';
 import { issueOwnerSession, verifyOwnerSession, verifyPrimeSession } from '../functions/api/_shared.js';
 import { onRequestGet as manifestGet } from '../functions/api/owner/manifest.js';
+import { onRequestGet as ownerStatusGet } from '../functions/api/owner/status.js';
 import { onRequestPost as gmailSend } from '../functions/api/gmail/send.js';
 import { onRequestPost as googleChatSend } from '../functions/api/google-chat/send.js';
 import { onRequestPost as viewerTicket } from '../functions/api/owner/viewer-ticket.js';
@@ -19,7 +20,7 @@ const env = {
   FOGLABS_OWNER_CLAIM_SECRET: 'owner-claim-secret-for-tests-0123456789'
 };
 
-function registrationRequest(username, semiOwnerPassword, ip = '192.0.2.77') {
+function registrationRequest(username, semiOwnerPassword, ip = '192.0.2.77', ownerClaimSecret = '') {
   return new Request('https://jarvis-6c5.pages.dev/api/profile/register', {
     method: 'POST',
     headers: {
@@ -27,7 +28,7 @@ function registrationRequest(username, semiOwnerPassword, ip = '192.0.2.77') {
       'Content-Type': 'application/json',
       'CF-Connecting-IP': ip
     },
-    body: JSON.stringify({ username, semiOwnerPassword })
+    body: JSON.stringify({ username, semiOwnerPassword, ownerClaimSecret })
   });
 }
 
@@ -37,6 +38,12 @@ test('greg registration issues a scoped semi_owner token', async () => {
   const data = await response.json();
   assert.equal(data.profile.username, 'greg');
   assert.equal(data.profile.role, 'semi_owner');
+  assert.deepEqual(data.profile.identity, {
+    role: 'semi_owner',
+    displayName: 'Greg',
+    title: 'Semi-proprietario',
+    assistantContext: 'L’account semi-proprietario attualmente attivo appartiene a Greg. Rivolgiti a lui come Greg quando il nome è pertinente. Greg è distinto da Giovanni, fondatore di FogLabs e titolare dell’account proprietario principale.'
+  });
   assert.ok(data.sessionToken);
   const verified = await verifyPrimeSession(data.sessionToken, env);
   assert.equal(verified?.sub, 'greg');
@@ -69,6 +76,38 @@ test('semi-owner manifest excludes owner-only connectors and panels', async () =
   const ids = new Set(data.modules.map(item => item.id));
   for (const id of ['mission-control', 'fog-workflow-studio', 'knowledge', 'fog-hardware-command']) assert.ok(ids.has(id), id);
   for (const id of ['three-d', 'comms', 'control-room', 'fog-mail-assistant', 'fog-report-engine', 'fog-deploy-control']) assert.ok(!ids.has(id), id);
+});
+
+test('main owner registration identifies Giovanni as FogLabs founder', async () => {
+  const response = await onRequestPost({
+    request: registrationRequest(env.FOGLABS_OWNER_CODE, '', '192.0.2.84', env.FOGLABS_OWNER_CLAIM_SECRET),
+    env
+  });
+  assert.equal(response.status, 200);
+  const data = await response.json();
+  assert.equal(data.profile.role, 'owner');
+  assert.equal(data.profile.identity.displayName, 'Giovanni');
+  assert.equal(data.profile.identity.title, 'Fondatore di FogLabs');
+  assert.match(data.profile.identity.assistantContext, /Giovanni, fondatore di FogLabs/);
+  assert.ok(data.sessionToken);
+});
+
+test('verified account status returns canonical identity for greg and owner', async () => {
+  const semiRegistration = await onRequestPost({ request: registrationRequest('greg', SEMI_PASSWORD, '192.0.2.85'), env });
+  const semiData = await semiRegistration.json();
+  const ownerToken = await issueOwnerSession(env.FOGLABS_OWNER_CODE, SESSION_SECRET);
+  const makeStatusRequest = token => new Request('https://jarvis-6c5.pages.dev/api/owner/status', {
+    headers: { Origin: 'https://jarvis-6c5.pages.dev', Authorization: 'Bearer ' + token }
+  });
+  const [semiResponse, ownerResponse] = await Promise.all([
+    ownerStatusGet({ request: makeStatusRequest(semiData.sessionToken), env }),
+    ownerStatusGet({ request: makeStatusRequest(ownerToken), env })
+  ]);
+  const [semiStatus, ownerStatus] = await Promise.all([semiResponse.json(), ownerResponse.json()]);
+  assert.equal(semiStatus.owner.identity.displayName, 'Greg');
+  assert.equal(semiStatus.owner.identity.role, 'semi_owner');
+  assert.equal(ownerStatus.owner.identity.displayName, 'Giovanni');
+  assert.equal(ownerStatus.owner.identity.role, 'owner');
 });
 
 test('main owner session remains full owner and is accepted by PRIME verifier', async () => {

@@ -1,3 +1,24 @@
+export function accountIdentityFor(role, username = '') {
+  if (role === 'owner') {
+    return {
+      role: 'owner',
+      displayName: 'Giovanni',
+      title: 'Fondatore di FogLabs',
+      assistantContext: 'L’account proprietario principale appartiene a Giovanni, fondatore di FogLabs. Rivolgiti a lui come Giovanni quando il nome è pertinente. Non confondere Giovanni con Greg, che usa un account semi-proprietario separato.'
+    };
+  }
+  if (role === 'semi_owner') {
+    return {
+      role: 'semi_owner',
+      displayName: 'Greg',
+      title: 'Semi-proprietario',
+      assistantContext: 'L’account semi-proprietario attualmente attivo appartiene a Greg. Rivolgiti a lui come Greg quando il nome è pertinente. Greg è distinto da Giovanni, fondatore di FogLabs e titolare dell’account proprietario principale.'
+    };
+  }
+  const safeName = String(username || 'Utente').trim().replace(/[<>\u0000-\u001f]/g, '').slice(0, 48) || 'Utente';
+  return { role: 'member', displayName: safeName, title: 'Utente', assistantContext: 'L’utente attualmente attivo usa il profilo standard con nome ' + safeName + '.' };
+}
+
 export function json(data, status = 200, extraHeaders = {}) {
   return new Response(JSON.stringify(data), {
     status,

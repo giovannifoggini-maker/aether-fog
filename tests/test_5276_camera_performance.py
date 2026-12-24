@@ -46,8 +46,8 @@ class FogLab5276CameraPerformanceTests(unittest.TestCase):
     def test_release_metadata(self):
         pkg=json.loads((ROOT/'package.json').read_text(encoding='utf-8'))
         manifest=json.loads((ROOT/'manifest.webmanifest').read_text(encoding='utf-8'))
-        self.assertEqual(pkg['version'],'5.29.3')
-        self.assertEqual(manifest['version'],'5.29.3')
+        self.assertEqual(pkg['version'],'5.29.4')
+        self.assertEqual(manifest['version'],'5.29.4')
 
 if __name__=='__main__':
     unittest.main()

@@ -1,4 +1,4 @@
-import { json, isSameOriginRequest, verifyPrimeSession } from '../_shared.js';
+import { json, isSameOriginRequest, verifyPrimeSession, accountIdentityFor } from '../_shared.js';
 
 function bearer(request) {
   return String(request.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '').trim();
@@ -12,7 +12,7 @@ export async function onRequestGet({ request, env }) {
     ok: true,
     authorized: true,
     edition: 'JARVIS PRIME',
-    owner: { username: owner.sub, role: owner.role },
+    owner: { username: owner.sub, role: owner.role, identity: accountIdentityFor(owner.role, owner.sub) },
     permissions: owner.role === 'owner' ? ['prime_full', 'gmail', 'google_chat', 'remote_camera', 'owner_settings'] : ['prime_fog', 'own_workspace'],
     sessionExpiresAt: new Date(owner.exp * 1000).toISOString(),
     services: {

@@ -1,9 +1,9 @@
 {
   "name": "aether-jarvis-foglabs",
-  "version": "5.29.3",
+  "version": "5.29.4",
   "private": true,
   "type": "module",
-  "description": "JARVIS PRIME 5.29.3 with device-adaptive performance profiles and preserved owner/semi-owner permissions.",
+  "description": "JARVIS PRIME 5.29.4 with server-verified Giovanni and Greg account identities.",
   "scripts": {
     "check:python": "python -m py_compile server.py launcher.py stop.py morsechat_bridge.py desktop_agent.py",
     "test": "python -m unittest discover -s tests -v && node --test tests/*.test.mjs",

@@ -1,4 +1,4 @@
-/* JARVIS PRIME 5.29.3 — local device optimization; never changes identity, roles or permissions. */
+/* JARVIS PRIME 5.29.4 — local device optimization; never changes identity, roles or permissions. */
 (() => {
   'use strict';
   const STORAGE_KEY = 'jarvis.device.optimization.v1';

@@ -10,7 +10,7 @@
 <meta name="description" content="AETHER // JARVIS HUD — interfaccia vocale AI">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/favicon.ico">
-<title>AETHER // JARVIS + FOG LAB · FogLabs · 5.29.3</title>
+<title>AETHER // JARVIS + FOG LAB · FogLabs · 5.29.4</title>
 <style>
 :root{color-scheme:dark;--bg:#080603;--cyan:#ffad32;--cyan2:#d97718;--green:#00ff9d;--purple:#ff7a1a;--gold:#ffae39;--muted:#b08b5b;--line:rgba(255,164,35,.21);--glass:rgba(25,14,5,.78)}
 *{box-sizing:border-box}html,body{margin:0;width:100%;min-height:100%;background:var(--bg);color:#fff3df;font-family:Inter,ui-sans-serif,system-ui,Segoe UI,Arial,sans-serif;overflow-x:hidden}
@@ -884,7 +884,7 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
 </style>
 
 <style id="jarvis-5-29-3-responsive-device-suite">
-/* JARVIS PRIME 5.29.3 — responsive layout, touch ergonomics and compact-device performance. */
+/* JARVIS PRIME 5.29.4 — responsive layout, touch ergonomics and compact-device performance. */
 :root{--jarvis-safe-top:env(safe-area-inset-top,0px);--jarvis-safe-right:env(safe-area-inset-right,0px);--jarvis-safe-bottom:env(safe-area-inset-bottom,0px);--jarvis-safe-left:env(safe-area-inset-left,0px)}
 html{min-height:100%;scroll-padding-top:12px;scroll-behavior:smooth;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{min-height:100svh;min-height:100dvh;overscroll-behavior-y:contain}
@@ -1063,8 +1063,8 @@ pre,code,.metric strong,.smallnote,.hint,.focus-hint,.subtitle,.voice-transcript
   .grid{gap:clamp(22px,2vw,34px)}
 }
 </style>
-<link rel="stylesheet" href="/device-optimization.css?v=5.29.3">
-<script src="/device-optimization.js?v=5.29.3" defer></script>
+<link rel="stylesheet" href="/device-optimization.css?v=5.29.4">
+<script src="/device-optimization.js?v=5.29.4" defer></script>
 </head>
 <body class="booting">
 <div id="bootSplash" role="presentation" aria-label="Avvio AETHER">
@@ -1770,11 +1770,48 @@ pre,code,.metric strong,.smallnote,.hint,.focus-hint,.subtitle,.voice-transcript
   function readProfile(){
     try{const value=JSON.parse(localStorage.getItem(PROFILE_STORAGE_KEY)||'null');return value&&typeof value.username==='string'?value:null;}catch{return null;}
   }
+  function profileIdentity(profile){
+    const identity=profile?.identity;
+    if(identity&&identity.role===profile.role&&typeof identity.displayName==='string')return identity;
+    if(profile?.role==='owner')return {role:'owner',displayName:'Giovanni',title:'Fondatore di FogLabs'};
+    if(profile?.role==='semi_owner')return {role:'semi_owner',displayName:'Greg',title:'Semi-proprietario'};
+    return {role:'member',displayName:String(profile?.username||'Utente'),title:'Utente'};
+  }
+  let identityVerifiedToken='',identityVerifiedAt=0;
+  function clearAccountIdentity(){window.aetherCurrentAccountIdentity=null;window.aetherAccountIdentityContext='';identityVerifiedToken='';identityVerifiedAt=0;}
+  function applyVerifiedAccountIdentity(identity,role){
+    if(!identity||identity.role!==role||!['owner','semi_owner'].includes(role))return false;
+    const safe={role,displayName:String(identity.displayName||'').slice(0,48),title:String(identity.title||'').slice(0,96),assistantContext:String(identity.assistantContext||'').slice(0,700)};
+    if(!safe.displayName||!safe.assistantContext)return false;
+    window.aetherCurrentAccountIdentity=safe;
+    window.aetherAccountIdentityContext=safe.assistantContext;
+    window.dispatchEvent(new CustomEvent('aether:account-identity-updated',{detail:{role:safe.role,displayName:safe.displayName,title:safe.title}}));
+    return true;
+  }
+  window.aetherSetVerifiedAccountIdentity=applyVerifiedAccountIdentity;
+  async function refreshVerifiedAccountIdentity(profile){
+    if(!profile?.sessionToken||!['owner','semi_owner'].includes(profile.role))return false;
+    try{
+      const response=await fetch('/api/owner/status',{headers:{Authorization:'Bearer '+profile.sessionToken,Accept:'application/json'},cache:'no-store',credentials:'same-origin'});
+      const data=await response.json().catch(()=>({}));
+      if(!response.ok||!data.authorized||data.owner?.role!==profile.role||!data.owner?.identity){clearAccountIdentity();return false;}
+      const ok=applyVerifiedAccountIdentity(data.owner.identity,data.owner.role);
+      if(ok){profile.identity=data.owner.identity;identityVerifiedToken=profile.sessionToken;identityVerifiedAt=Date.now();try{localStorage.setItem(PROFILE_STORAGE_KEY,JSON.stringify(profile));}catch{}}
+      return ok;
+    }catch{clearAccountIdentity();return false;}
+  }
+  window.aetherEnsureAccountIdentity=async()=>{
+    const profile=readProfile();
+    if(!profile||!['owner','semi_owner'].includes(profile.role)||!profile.sessionToken){clearAccountIdentity();return false;}
+    if(identityVerifiedToken===profile.sessionToken&&Date.now()-identityVerifiedAt<120000&&window.aetherAccountIdentityContext)return true;
+    return await refreshVerifiedAccountIdentity(profile);
+  }
   function paintProfile(profile){
     const badge=$('profileBadge');if(!badge)return;
+    const identity=profileIdentity(profile);
     const role=profile.role==='owner'?'PROPRIETARIO':profile.role==='semi_owner'?'SEMI-PROPRIETARIO':'UTENTE';
-    badge.textContent=(profile.username+' · '+role).slice(0,42);
-    badge.title=profile.username+' · '+role;
+    badge.textContent=(identity.displayName+' · '+role).slice(0,42);
+    badge.title=identity.displayName+' · '+identity.title+' · '+role;
   }
   function openProfileGate(){
     document.body.classList.add('profile-gated');
@@ -1801,12 +1838,13 @@ pre,code,.metric strong,.smallnote,.hint,.focus-hint,.subtitle,.voice-transcript
     if(!data.ok||!data.profile)throw new Error(data.error||'Risposta di registrazione non valida.');
     if(['owner','semi_owner'].includes(data.profile.role)&&!data.sessionToken)throw new Error('Il server non ha rilasciato una sessione autorizzata valida. Controlla i Secrets Cloudflare.');
     const role=['owner','semi_owner'].includes(data.profile.role)?data.profile.role:'member';
-    return {username:data.profile.username,role,sessionToken:String(data.sessionToken||''),ownerConfigured:data.ownerConfigured===true,localOnly:false};
+    return {username:data.profile.username,role,identity:data.profile.identity&&data.profile.identity.role===role?data.profile.identity:null,sessionToken:String(data.sessionToken||''),ownerConfigured:data.ownerConfigured===true,localOnly:false};
   }
   window.addEventListener('aether:boot-complete',()=>{
     if(!readProfile())openProfileGate();
     else{
       const profile=readProfile();paintProfile(profile);closeProfileGate();
+      if(['owner','semi_owner'].includes(profile.role)&&profile.sessionToken)void refreshVerifiedAccountIdentity(profile);
       if(profile.role==='owner'&&profile.sessionToken){
         void refreshGmailWebhookStatus();
         void gmailApiStatus();
@@ -1829,15 +1867,16 @@ pre,code,.metric strong,.smallnote,.hint,.focus-hint,.subtitle,.voice-transcript
       const profile=await registerJarvisProfile(username,$('ownerClaimSecret')?.value||'',$('semiOwnerPassword')?.value||'');
       localStorage.setItem(PROFILE_STORAGE_KEY,JSON.stringify(profile));
       if($('semiOwnerPassword'))$('semiOwnerPassword').value='';
+      if(['owner','semi_owner'].includes(profile.role)){applyVerifiedAccountIdentity(profile.identity,profile.role);identityVerifiedToken=profile.sessionToken;identityVerifiedAt=Date.now();}else clearAccountIdentity();
       paintProfile(profile);closeProfileGate();
       window.dispatchEvent(new Event('aether:profile-updated'));
       if(profile.role==='owner'){
-        status.textContent='Profilo proprietario verificato.';
+        status.textContent='Profilo proprietario verificato · Giovanni, fondatore di FogLabs.';
         await refreshGmailWebhookStatus();
-        toast('Profilo proprietario attivo.');
+        toast('Bentornato Giovanni. Profilo proprietario attivo.');
       }else if(profile.role==='semi_owner'){
-        status.textContent='Profilo semi-proprietario greg verificato. Le funzioni riservate al proprietario principale restano bloccate.';
-        toast('Account semi-proprietario attivo.');
+        status.textContent='Profilo semi-proprietario Greg verificato. Le funzioni riservate al proprietario principale restano bloccate.';
+        toast('Bentornato Greg. Account semi-proprietario attivo.');
       }else{
         status.textContent=profile.ownerConfigured===false?'Profilo utente attivato. Per abilitare il ruolo proprietario, configura il Secret FOGLABS_OWNER_CODE su Cloudflare e registra il nome corrispondente.':'Profilo utente standard attivato.';
         toast('Benvenuto in JARVIS, '+profile.username+'.');
@@ -2540,6 +2579,8 @@ pre,code,.metric strong,.smallnote,.hint,.focus-hint,.subtitle,.voice-transcript
     }
     const extra=String(additionalSystemMessage||'').trim();
     if(extra&&!seenSystem.has(extra))systemParts.push(extra);
+    const accountContext=String(window.aetherAccountIdentityContext||'').trim();
+    if(accountContext&&!seenSystem.has(accountContext))systemParts.unshift('IDENTITÀ ACCOUNT VERIFICATA DAL SERVER: '+accountContext);
     const normalized=[{role:'system',content:systemParts.join('\n\n')||'Sei AETHER, assistente AI. Rispondi alla richiesta dell’utente.'}];
     normalized.push(...conversation);
     return normalized;
@@ -2594,6 +2635,7 @@ pre,code,.metric strong,.smallnote,.hint,.focus-hint,.subtitle,.voice-transcript
     }finally{clearTimeout(timeout);}
   }
   async function browserCompletion(messages,options={}){
+    await window.aetherEnsureAccountIdentity?.();
     const level=options.focusLevel||'normal';
     const mobile=isMobileDevice();
     const provider=await loadRemoteAIProfile();
@@ -6698,7 +6740,7 @@ pre,code,.metric strong,.smallnote,.hint,.focus-hint,.subtitle,.voice-transcript
   }
   function setOwnerBadge(isOwner){
     const badge=$('profileBadge');
-    if(badge){const p=profile();if(isOwner&&p){const role=p.role==='owner'?'OWNER':'SEMI-OWNER';badge.textContent=(p.username+' · '+role).slice(0,42);badge.title=p.role==='owner'?'Profilo PRIME verificato dal server':'Profilo semi-proprietario verificato dal server · funzioni sensibili escluse';}else if(p){badge.textContent=(p.username+' · UTENTE').slice(0,42);badge.title='Profilo standard';}}
+    if(badge){const p=profile();if(isOwner&&p){const role=p.role==='owner'?'PROPRIETARIO':'SEMI-PROPRIETARIO';const identity=p.identity?.role===p.role?p.identity:(p.role==='owner'?{displayName:'Giovanni',title:'Fondatore di FogLabs'}:{displayName:'Greg',title:'Semi-proprietario'});badge.textContent=(identity.displayName+' · '+role).slice(0,42);badge.title=identity.displayName+' · '+identity.title+' · identità verificata dal server';}else if(p){badge.textContent=(p.username+' · UTENTE').slice(0,42);badge.title='Profilo standard';}}
     document.querySelectorAll('[data-prime-required="true"]').forEach(button=>{button.hidden=!isOwner;});
     const mainOwner=!!isOwner&&profile()?.role==='owner';
     document.querySelectorAll('[data-owner-only="true"]').forEach(button=>{button.hidden=!mainOwner;});
@@ -6987,6 +7029,7 @@ pre,code,.metric strong,.smallnote,.hint,.focus-hint,.subtitle,.voice-transcript
     if(!p||!['owner','semi_owner'].includes(p.role)||!p.sessionToken){ownerVerified=false;hidePrime();setOwnerBadge(false);return false;}
     try{
       const status=await authFetch('/api/owner/status');
+      if(status.owner?.identity)window.aetherSetVerifiedAccountIdentity?.(status.owner.identity,status.owner.role);
       ownerVerified=true;statusData=status;ensureStyles();ensureShell();
       const launch=$('primeLaunch');if(launch)launch.hidden=false;
       const fogLaunch=$('fogLabLaunch');if(fogLaunch)fogLaunch.hidden=false;

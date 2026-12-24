@@ -1,4 +1,4 @@
-import { json, isSameOriginRequest, issueOwnerSession, issueSemiOwnerSession } from '../_shared.js';
+import { json, isSameOriginRequest, issueOwnerSession, issueSemiOwnerSession, accountIdentityFor } from '../_shared.js';
 
 const semiOwnerAttempts = new Map();
 const SEMI_OWNER_WINDOW_MS = 15 * 60 * 1000;
@@ -52,7 +52,7 @@ export async function onRequestPost({ request, env }) {
       }
       semiOwnerAttempts.delete(ip);
       const sessionToken = await issueSemiOwnerSession('greg', sessionSecret, configuredPassword);
-      return json({ ok: true, profile: { username: 'greg', role: 'semi_owner' }, sessionToken, ownerConfigured: !!String(env.FOGLABS_OWNER_CODE || '').trim() });
+      return json({ ok: true, profile: { username: 'greg', role: 'semi_owner', identity: accountIdentityFor('semi_owner', 'greg') }, sessionToken, ownerConfigured: !!String(env.FOGLABS_OWNER_CODE || '').trim() });
     }
     const isReservedOwner = !!ownerCode && username.toLocaleLowerCase('it-IT') === ownerCode.toLocaleLowerCase('it-IT');
     const claimSecret = String(data.ownerClaimSecret || '');
@@ -65,7 +65,8 @@ export async function onRequestPost({ request, env }) {
       return json({ error: 'Manca FOGLABS_SESSION_SECRET (almeno 32 caratteri) nelle variabili segrete Cloudflare.' }, 503);
     }
     const sessionToken = isOwner ? await issueOwnerSession(ownerCode, String(env.FOGLABS_SESSION_SECRET)) : '';
-    return json({ ok: true, profile: { username, role: isOwner ? 'owner' : 'member' }, sessionToken, ownerConfigured: !!ownerCode });
+    const role = isOwner ? 'owner' : 'member';
+    return json({ ok: true, profile: { username, role, identity: accountIdentityFor(role, username) }, sessionToken, ownerConfigured: !!ownerCode });
   } catch (error) {
     return json({ error: error?.message || 'Registrazione non riuscita.' }, 400);
   }
