@@ -46,8 +46,8 @@ class Jarvis5290CommandSuiteTests(unittest.TestCase):
         self.assertIn('primeMissionTiles', self.index)
         package = json.loads((ROOT / 'package.json').read_text(encoding='utf-8'))
         pwa = json.loads((ROOT / 'manifest.webmanifest').read_text(encoding='utf-8'))
-        self.assertEqual(package['version'], '5.29.1')
-        self.assertEqual(pwa['version'], '5.29.1')
+        self.assertEqual(package['version'], '5.29.3')
+        self.assertEqual(pwa['version'], '5.29.3')
         self.assertIn('/prime-workspace.js?v=5291', self.index)
 
 if __name__ == '__main__':

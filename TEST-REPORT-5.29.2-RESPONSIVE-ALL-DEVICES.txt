@@ -1,0 +1,24 @@
+JARVIS PRIME 5.29.2 — RESPONSIVE DEVICE SUITE
+
+AUTOMATED RESULTS
+- Python unit tests: 426 passed.
+- Node tests: 91 passed, 0 failed.
+- JavaScript syntax checks: passed, including inline app scripts, phone scanner scripts, and 3D viewer module.
+- Cloudflare Pages build check: passed; 15 public assets synchronized and all expected Pages Functions/workspaces detected.
+- Python compilation checks: passed.
+- Source/public mirrors: index.html, phone-camera.html, viewer3d.html, manifest.webmanifest and sw.js byte-identical.
+- Responsive rules checked for phone, compact phone, tablet/intermediate widths, landscape, safe areas, touch targets and reduced motion.
+
+CHANGES
+- Main JARVIS layout reworked at intermediate breakpoints and compact screens.
+- First-start profile gate, modals, provider settings, Dev Lab and PRIME dialogs fit the dynamic mobile viewport and remain scrollable.
+- Touch targets and form controls improved for touch devices; mobile form fonts set to 16px to avoid browser auto-zoom.
+- Remote Scanner page adjusted for portrait/landscape and safe-area insets.
+- 3D Viewer controls adapted to phone and landscape layouts; handheld rendering uses a lower pixel ratio and disables antialiasing to reduce GPU load.
+- Respect for prefers-reduced-motion.
+- No account roles, secrets, or authorization rules changed.
+
+LIMITATIONS
+- This is a responsive code/layout optimization, not a certification on every physical device.
+- Camera, microphone, Web Serial, WebGL, PWA install and speech features continue to depend on browser/device support and permissions.
+- No deployment to the user's Cloudflare account was performed.

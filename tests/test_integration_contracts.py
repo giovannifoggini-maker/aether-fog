@@ -161,7 +161,7 @@ class IntegrationContractTests(unittest.TestCase):
         self.assertIn('reactorInnerParticles=Array.from', self.html)
         self.assertIn('Eight soft orbital strings wrap the spherical body', self.html)
         self.assertIn('mobile?180:(lowPower?420:760)', self.html)
-        self.assertIn('const steps=mobileRenderMode?52:88', self.html)
+        self.assertIn("const steps=renderMode==='lite'?30:(renderMode==='balanced'?44:(mobileRenderMode?52:88))", self.html)
         self.assertIn("ctx.globalCompositeOperation=\'source-over\'", self.html)
         self.assertIn('Canvas 2D', (self.root / 'README.txt').read_text(encoding='utf-8'))
         self.assertFalse((self.root / 'assets' / 'jarvis-reactor-reference.png').exists())

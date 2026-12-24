@@ -11,6 +11,50 @@
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -10%,rgba(184,115,35,.17),transparent 45%),var(--bg);color:#eaf0f3;font:14px/1.45 system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh;padding:env(safe-area-inset-top) 14px env(safe-area-inset-bottom)}main{width:min(720px,100%);margin:0 auto;padding:24px 0 34px}.brand{display:flex;align-items:center;gap:12px;margin-bottom:20px}.brand-mark{width:42px;height:42px;border:1px solid var(--line);border-radius:12px;display:grid;place-items:center;color:var(--amber);font-size:22px;background:#14191e}.eyebrow{font:10px ui-monospace,monospace;letter-spacing:.18em;color:var(--amber)}h1{font-size:24px;line-height:1.15;margin:3px 0 0;letter-spacing:.04em}.sub{color:var(--muted);font-size:13px;margin:0 0 18px}.panel{background:linear-gradient(145deg,rgba(19,24,30,.98),rgba(10,13,17,.98));border:1px solid var(--line);border-radius:16px;padding:15px;margin:12px 0;box-shadow:0 16px 45px rgba(0,0,0,.2)}label{display:block;color:#b9c3c9;font:10px ui-monospace,monospace;letter-spacing:.12em;margin:0 0 7px}.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.code{width:100%;border:1px solid rgba(240,180,93,.35);background:#080b0f;color:var(--amber2);border-radius:10px;padding:13px;font:700 18px ui-monospace,monospace;letter-spacing:.22em;text-align:center;text-transform:uppercase}.btn{border:1px solid var(--line);border-radius:10px;background:#181f26;color:#e8edf0;padding:12px 14px;min-height:44px;font-weight:650;letter-spacing:.04em;cursor:pointer;flex:1}.btn.primary{background:linear-gradient(135deg,#d8943e,#a96222);border-color:#e4ad62;color:#17100a}.btn:disabled{opacity:.42;cursor:not-allowed}.status{border-left:3px solid var(--amber);background:rgba(240,180,93,.06);color:#c6d0d5;padding:10px 12px;border-radius:4px 9px 9px 4px;font:11px/1.5 ui-monospace,monospace;margin-top:12px;overflow-wrap:anywhere}.status.ok{border-color:var(--green)}.status.error{border-color:var(--red)}.preview-wrap{position:relative;background:#030405;border:1px solid rgba(255,255,255,.09);border-radius:13px;overflow:hidden;aspect-ratio:4/3;display:grid;place-items:center}.preview-wrap video{width:100%;height:100%;object-fit:cover}.preview-placeholder{position:absolute;color:#72808a;font:11px ui-monospace,monospace;letter-spacing:.1em;text-align:center;padding:20px}.preview-wrap video:not([srcObject])+.preview-placeholder{display:block}.toolbar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:11px}.toolbar .wide{grid-column:1/-1}.toggle{display:flex;align-items:center;gap:9px;font-size:12px;color:#cad2d7;margin:12px 0}.toggle input{accent-color:#e7ad5b;width:18px;height:18px}.hint{font-size:11px;color:#8f9ba2;line-height:1.6;margin:11px 0 0}.hidden{display:none!important}.pill{display:inline-flex;border:1px solid var(--line);color:var(--amber2);padding:4px 8px;border-radius:999px;font:9px ui-monospace,monospace;letter-spacing:.1em}.foot{color:#697780;font-size:10px;text-align:center;margin:20px 0}.rec-on{border-color:rgba(255,113,92,.8);color:#ffb5a8;background:rgba(255,60,55,.12);animation:recPulse 1.5s ease-in-out infinite}@keyframes recPulse{50%{box-shadow:0 0 0 4px rgba(255,70,60,.08)}}.clip-link{display:block;color:#9be9c0;text-decoration:none;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.07);font:11px ui-monospace,monospace}.clip-link small{display:block;color:#819098;font:10px system-ui;margin-top:2px}.live-toggle{padding:10px;border:1px solid rgba(255,113,92,.28);border-radius:10px;background:rgba(255,80,70,.06)}.clip-panel{margin-top:13px;padding:12px;border:1px solid rgba(87,223,177,.18);border-radius:12px;background:rgba(12,28,25,.45)}.retained-clips{margin-top:8px;max-height:190px;overflow:auto}.retained-clips:empty:after{content:"Nessun clip conservato";color:#819098;font:11px ui-monospace,monospace}
 @media(max-width:420px){main{padding-top:17px}h1{font-size:21px}.btn{padding:11px 9px;font-size:12px}.panel{padding:12px}}
 </style>
+<style id="jarvis-phone-responsive-5-29-2">
+/* Remote Scanner: compact controls, safe areas and landscape camera preview. */
+html{min-height:100%;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{min-height:100svh;min-height:100dvh;padding-top:max(12px,env(safe-area-inset-top));padding-right:max(12px,env(safe-area-inset-right));padding-bottom:max(12px,env(safe-area-inset-bottom));padding-left:max(12px,env(safe-area-inset-left));overscroll-behavior-y:contain}
+main{width:min(760px,100%);min-width:0;padding:clamp(12px,3vw,24px) 0 max(22px,env(safe-area-inset-bottom));margin:0 auto}
+.panel{min-width:0;overflow-wrap:anywhere}
+input,select,textarea{font-size:16px;max-width:100%}
+button,.btn{touch-action:manipulation;-webkit-tap-highlight-color:transparent;min-height:44px}
+button:focus-visible,input:focus-visible{outline:2px solid var(--amber2);outline-offset:2px}
+.toolbar{grid-template-columns:repeat(2,minmax(0,1fr))}
+.preview-wrap{width:100%;max-height:60dvh;touch-action:pan-y}
+.preview-wrap video{object-fit:cover}
+.status,.hint,.sub{overflow-wrap:anywhere}
+@media(max-width:520px){
+  body{padding-left:max(10px,env(safe-area-inset-left));padding-right:max(10px,env(safe-area-inset-right))}
+  main{padding-top:12px}
+  .brand{gap:9px;margin-bottom:15px}
+  .brand-mark{width:36px;height:36px;flex:0 0 36px}
+  h1{font-size:clamp(19px,6vw,23px)}
+  .panel{padding:12px;margin:10px 0;border-radius:12px}
+  .sub{font-size:12px;line-height:1.55}
+  .toolbar{gap:7px}
+  .btn{min-width:0;padding:10px 8px;font-size:12px;line-height:1.25;overflow-wrap:anywhere}
+  .code{letter-spacing:.12em;padding:12px 8px;font-size:17px}
+  .preview-wrap{aspect-ratio:3/4;max-height:55dvh}
+  .row{min-width:0}
+}
+@media(max-width:360px){
+  .toolbar{grid-template-columns:minmax(0,1fr)}
+  .toolbar .wide{grid-column:1}
+  .row{gap:7px}
+  .pill{font-size:8px}
+}
+@media(orientation:landscape) and (max-height:520px){
+  main{width:min(980px,100%);padding-top:8px}
+  .brand{margin-bottom:8px}
+  .sub{margin-bottom:10px}
+  #cameraPanel{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(230px,.9fr);gap:8px 14px;align-items:start}
+  #cameraPanel>.row:first-child,#cameraPanel>.status,#cameraPanel>.hint:last-child,#cameraPanel>.clip-panel{grid-column:1/-1}
+  .preview-wrap{aspect-ratio:16/9;max-height:58dvh}
+  .toolbar{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(prefers-reduced-motion:reduce){.rec-on{animation:none}}
+</style>
 </head>
 <body>
 <main>

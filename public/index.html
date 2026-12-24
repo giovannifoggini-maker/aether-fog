@@ -3,11 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script id="jarvis-device-optimization-bootstrap">
+(()=>{try{const key='jarvis.device.optimization.v1',saved=localStorage.getItem(key)||'full',memory=Number(navigator.deviceMemory)||0,cores=Number(navigator.hardwareConcurrency)||0,net=navigator.connection||navigator.mozConnection||navigator.webkitConnection,slow=net?.saveData===true||['slow-2g','2g'].includes(String(net?.effectiveType||'').toLowerCase()),lite=(memory>0&&memory<=4)||(cores>0&&cores<=4)||slow;document.documentElement.dataset.deviceMode=saved==='lite'?'lite':saved==='auto'?(lite?'lite':'balanced'):'full';}catch{document.documentElement.dataset.deviceMode='full';}})();
+</script>
 <meta name="theme-color" content="#030303">
 <meta name="description" content="AETHER // JARVIS HUD — interfaccia vocale AI">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/favicon.ico">
-<title>AETHER // JARVIS + FOG LAB · FogLabs · 5.29.1</title>
+<title>AETHER // JARVIS + FOG LAB · FogLabs · 5.29.3</title>
 <style>
 :root{color-scheme:dark;--bg:#080603;--cyan:#ffad32;--cyan2:#d97718;--green:#00ff9d;--purple:#ff7a1a;--gold:#ffae39;--muted:#b08b5b;--line:rgba(255,164,35,.21);--glass:rgba(25,14,5,.78)}
 *{box-sizing:border-box}html,body{margin:0;width:100%;min-height:100%;background:var(--bg);color:#fff3df;font-family:Inter,ui-sans-serif,system-ui,Segoe UI,Arial,sans-serif;overflow-x:hidden}
@@ -880,6 +883,188 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
 @media(max-width:620px){.remote-scan-grid{grid-template-columns:1fr}#remotePhoneQr{margin:auto}.remote-scan-grid>div:last-child{text-align:center}}
 </style>
 
+<style id="jarvis-5-29-3-responsive-device-suite">
+/* JARVIS PRIME 5.29.3 — responsive layout, touch ergonomics and compact-device performance. */
+:root{--jarvis-safe-top:env(safe-area-inset-top,0px);--jarvis-safe-right:env(safe-area-inset-right,0px);--jarvis-safe-bottom:env(safe-area-inset-bottom,0px);--jarvis-safe-left:env(safe-area-inset-left,0px)}
+html{min-height:100%;scroll-padding-top:12px;scroll-behavior:smooth;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{min-height:100svh;min-height:100dvh;overscroll-behavior-y:contain}
+.shell{width:100%;min-width:0;max-width:1700px;padding-left:max(14px,var(--jarvis-safe-left));padding-right:max(14px,var(--jarvis-safe-right));padding-bottom:max(22px,var(--jarvis-safe-bottom))}
+.grid,.grid>* , .top,.topright,.manual-nav-toolbar,.controls,.focus-row,.bottom{min-width:0}
+.grid>*{max-width:100%}
+button,a,input,select,textarea,summary{ -webkit-tap-highlight-color:transparent }
+button,.subbtn,.primary,.manual-nav>summary,.manual-fallback>summary,.manual-text-entry>summary{touch-action:manipulation}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid rgba(255,190,111,.9);outline-offset:3px}
+img,video,iframe{max-width:100%}
+pre,code,.metric strong,.smallnote,.hint,.focus-hint,.subtitle,.voice-transcript strong,.research-source a{overflow-wrap:anywhere;word-break:normal}
+.top{flex-wrap:wrap}
+.brand{min-width:0;max-width:100%}
+.brand h1,.brand small{overflow-wrap:anywhere}
+.topright{max-width:100%;min-width:0;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
+.manual-nav-panel{max-width:calc(100vw - 24px);max-height:min(70dvh,620px);overscroll-behavior:contain}
+.settings,.dev-modal,.prime-modal{padding-top:max(12px,var(--jarvis-safe-top))!important;padding-bottom:max(12px,var(--jarvis-safe-bottom))!important}
+.dialog,.profile-card,.prime-shell,.dev-pane,.panel,.prime-card{min-width:0}
+.profile-gate{overflow-y:auto;overscroll-behavior:contain;padding:max(14px,var(--jarvis-safe-top)) max(14px,var(--jarvis-safe-right)) max(14px,var(--jarvis-safe-bottom)) max(14px,var(--jarvis-safe-left))}
+.profile-card{max-height:calc(100dvh - var(--jarvis-safe-top) - var(--jarvis-safe-bottom) - 28px);overflow-y:auto;overscroll-behavior:contain}
+.profile-card input{font-size:16px;min-height:48px}
+.toast{bottom:max(18px,calc(var(--jarvis-safe-bottom) + 10px));max-width:calc(100vw - 24px);overflow-wrap:anywhere}
+@media (min-width:721px) and (max-width:1180px){
+  .shell{padding-top:16px}
+  .grid{grid-template-columns:minmax(155px, min(27vw,220px)) minmax(0,1fr)!important;gap:14px!important;align-items:start!important}
+  .grid .side.left{grid-column:1!important;grid-row:1!important}
+  .grid .side.right{grid-column:1!important;grid-row:2!important}
+  .grid .center{grid-column:2!important;grid-row:1/span 2!important;min-height:0!important;padding:4px 0 12px!important}
+  .core-wrap{width:min(52vw,500px)!important;height:auto!important;aspect-ratio:1!important}
+  .side{padding:12px 11px;min-height:0}
+  .metric{gap:7px;font-size:9px}
+  .top{align-items:flex-start}
+  .topright{justify-content:flex-start;flex-wrap:wrap}
+  .manual-nav-toolbar{flex-wrap:wrap}
+}
+@media (max-width:720px){
+  html,body{width:100%;min-width:0;min-height:100%;overflow-x:hidden}
+  body{min-height:100svh;min-height:100dvh}
+  .shell{min-height:100svh;min-height:100dvh;height:auto;padding-top:max(10px,var(--jarvis-safe-top));padding-left:max(12px,var(--jarvis-safe-left));padding-right:max(12px,var(--jarvis-safe-right));padding-bottom:max(18px,var(--jarvis-safe-bottom))}
+  .top{display:flex;flex-direction:column;align-items:stretch;gap:9px;padding-bottom:10px}
+  .brand{gap:9px}
+  .brandmark{width:34px;height:34px;flex:0 0 34px}
+  .brand h1{font-size:clamp(13px,3.8vw,17px);letter-spacing:.12em}
+  .brand small{font-size:7px;letter-spacing:.19em}
+  .topright{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch;width:100%;gap:6px;overflow:visible;white-space:normal}
+  .topright .online{grid-column:span 2;min-height:36px;align-self:center}
+  .topright .clock{grid-column:span 1;min-width:0;text-align:center;align-self:center}
+  .topright .subbtn{width:100%;min-width:0;min-height:42px;padding:8px 5px;font-size:clamp(7px,1.8vw,9px);letter-spacing:.035em;white-space:normal;overflow-wrap:anywhere;line-height:1.25}
+  #profileBadge{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+  .manual-nav-toolbar{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:8px 0}
+  .manual-nav-label{grid-column:1/-1;margin:0}
+  .manual-nav-toolbar .subbtn{width:100%;min-width:0;min-height:42px;padding:8px 4px;font-size:clamp(7px,1.8vw,9px);letter-spacing:.025em;white-space:normal;line-height:1.25;overflow-wrap:anywhere}
+  .grid{display:grid;grid-template-columns:minmax(0,1fr)!important;gap:10px!important;padding:12px 0 8px!important;align-items:stretch!important}
+  .grid .center{grid-column:1!important;grid-row:1!important;min-height:0!important;padding:0 2px 8px!important}
+  .grid .side.left{grid-column:1!important;grid-row:2!important}
+  .grid .side.right{grid-column:1!important;grid-row:3!important}
+  .core-wrap{width:min(82vw,410px)!important;height:auto!important;aspect-ratio:1!important;max-height:none!important;margin:0 auto!important;filter:none!important}
+  #core{max-width:100%;max-height:100%}
+  .orb-label{font-size:clamp(6px,1.6vw,8px)!important;letter-spacing:.24em!important;bottom:1.5%!important}
+  .state-line{font-size:9px;letter-spacing:.14em;margin-top:0}
+  .side{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px;padding:11px 10px;min-height:0}
+  .side .paneltitle,.side .smallnote{grid-column:1/-1}
+  .paneltitle{font-size:9px;margin-bottom:8px}
+  .metric{font-size:9px;gap:6px;padding:7px 0;min-width:0}
+  .metric strong{text-align:right}
+  .bars{height:36px;margin:9px 0 6px}
+  .subtitle{width:100%;min-height:54px;max-height:32dvh;margin:11px auto 8px;padding:10px 9px;font-size:12px;line-height:1.5}
+  .voice-transcript,.research-sources,.ai-results{width:100%;max-width:100%;max-height:30dvh;overflow:auto}
+  .controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;width:100%}
+  .controls #activateBtn,.controls .primary{grid-column:1/-1;width:100%;min-width:0;min-height:48px}
+  .controls #voiceQuickBtn,.controls #pushBtn,.controls #bargeInBtn{width:100%;min-width:0;min-height:46px}
+  .controls .subbtn{width:100%;min-width:0;min-height:44px;padding:9px 6px;font-size:8px;letter-spacing:.035em;overflow-wrap:anywhere}
+  .focus-row{width:100%;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:9px}
+  .focus-field{min-width:0}
+  .focus-field select,.focus-row select{min-height:44px;width:100%;font-size:16px}
+  .focus-hint,.voice-source-field,.audio-output-control,.voice-test{grid-column:1/-1}
+  .audio-output-control{flex-wrap:wrap}
+  .audio-output-control input{width:100%;max-width:none;min-height:30px}
+  .chatbar{width:100%;display:flex;gap:7px;margin-top:10px}
+  .chatbar input{width:100%;min-width:0;min-height:48px;font-size:16px}
+  .chatbar button{flex:0 0 auto;min-width:66px;min-height:48px;padding:0 12px}
+  .bottom{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;line-height:1.5;padding-bottom:4px}
+  .settings{align-items:flex-start!important;justify-content:center!important;overflow-y:auto;padding-left:max(10px,var(--jarvis-safe-left))!important;padding-right:max(10px,var(--jarvis-safe-right))!important}
+  .dialog,.settings-dialog,.modal-dialog,.feature-dialog{width:100%!important;max-width:760px!important;max-height:calc(100dvh - var(--jarvis-safe-top) - var(--jarvis-safe-bottom) - 20px)!important;margin:0 auto;overflow-y:auto;overscroll-behavior:contain;padding:16px!important}
+  .provider-grid{grid-template-columns:minmax(0,1fr)!important}
+  .provider-grid input,.provider-grid select,.dialog input,.dialog textarea,.dialog select{width:100%;min-width:0;font-size:16px;min-height:44px}
+  .dialogactions,.gmail-actions,.provider-config-actions{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+  .dialogactions button,.gmail-actions button,.provider-config-actions button{width:100%;min-width:0;min-height:44px}
+  .dev-modal{padding:max(10px,var(--jarvis-safe-top)) max(10px,var(--jarvis-safe-right)) max(10px,var(--jarvis-safe-bottom)) max(10px,var(--jarvis-safe-left));overflow-y:auto}
+  .dev-head{align-items:flex-start;flex-direction:column}
+  .dev-head-actions{width:100%}
+  .dev-grid{grid-template-columns:minmax(0,1fr)!important;min-height:0;gap:10px}
+  .dev-pane{min-height:260px;padding:10px}
+  .dev-editor{min-height:220px;font-size:11px}
+  .dev-prompt{min-height:90px;font-size:16px}
+  .dev-actions button{min-height:44px}
+  .dev-preview-wrap{min-height:220px;flex-basis:auto}
+  .prime-modal{padding:max(9px,var(--jarvis-safe-top)) max(9px,var(--jarvis-safe-right)) max(9px,var(--jarvis-safe-bottom)) max(9px,var(--jarvis-safe-left))!important}
+  .prime-shell{width:100%;min-height:calc(100dvh - var(--jarvis-safe-top) - var(--jarvis-safe-bottom) - 18px);padding:13px!important}
+  .prime-head{display:flex;flex-direction:column;align-items:stretch;gap:10px}
+  .prime-close{align-self:flex-end;min-height:42px}
+  .prime-status-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+  .prime-status{padding:9px;min-width:0;overflow-wrap:anywhere}
+  .prime-mission-tiles,.prime-modules{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px}
+  .prime-card{min-height:0!important;padding:10px!important}
+  .prime-card button,.prime-card a,.prime-mission-tile{max-width:100%;min-width:0;overflow-wrap:anywhere}
+  .prime-pro-dock{right:max(8px,var(--jarvis-safe-right))!important;bottom:max(8px,var(--jarvis-safe-bottom))!important;width:min(380px,calc(100vw - 16px - var(--jarvis-safe-left) - var(--jarvis-safe-right)))!important}
+  .remote-scan-grid{grid-template-columns:minmax(0,1fr)!important}
+  #remotePhoneQr{margin:0 auto;max-width:min(100%,210px)}
+  #remotePhoneLatestImage{max-height:34dvh}
+  .remote-scan-grid>div{min-width:0;overflow-wrap:anywhere}
+}
+@media (max-width:420px){
+  .shell{padding-left:max(9px,var(--jarvis-safe-left));padding-right:max(9px,var(--jarvis-safe-right))}
+  .topright{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .topright .online{grid-column:1/-1}
+  .topright .clock{grid-column:1/-1}
+  .manual-nav-toolbar{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .grid .side{grid-template-columns:minmax(0,1fr)}
+  .side .paneltitle,.side .smallnote{grid-column:1}
+  .core-wrap{width:min(86vw,350px)!important}
+  .focus-row{grid-template-columns:minmax(0,1fr)}
+  .focus-field,.focus-hint,.voice-source-field,.audio-output-control,.voice-test{grid-column:1}
+  .controls{grid-template-columns:minmax(0,1fr)}
+  .controls #activateBtn,.controls .primary{grid-column:1}
+  .prime-status-grid,.prime-mission-tiles,.prime-modules{grid-template-columns:minmax(0,1fr)!important}
+  .profile-card{padding:19px 16px}
+}
+@media (max-width:350px){
+  .brand h1{font-size:12px;letter-spacing:.08em}
+  .manual-nav-toolbar .subbtn,.topright .subbtn{font-size:7px;padding:7px 3px}
+  .metric{font-size:8px}
+  .core-wrap{width:min(82vw,300px)!important}
+  .dialog,.feature-dialog{padding:12px!important}
+}
+@media (max-width:900px) and (orientation:landscape) and (max-height:520px){
+  .shell{padding-top:max(6px,var(--jarvis-safe-top));padding-bottom:max(8px,var(--jarvis-safe-bottom))}
+  .top{flex-direction:row;align-items:center;gap:8px;padding-bottom:6px}
+  .brandmark{width:28px;height:28px}
+  .topright{display:flex!important;flex-wrap:nowrap;overflow-x:auto;max-width:65%;gap:4px}
+  .topright .online,.topright .clock{display:none}
+  .topright .subbtn{min-height:34px;padding:5px 7px;font-size:7px}
+  .manual-nav-toolbar{display:flex!important;flex-wrap:nowrap;overflow-x:auto;gap:5px;padding:5px 0}
+  .manual-nav-label{flex:0 0 auto}
+  .manual-nav-toolbar .subbtn{min-height:34px;flex:0 0 auto;width:auto;padding:5px 7px}
+  .grid{grid-template-columns:minmax(125px,.42fr) minmax(0,1fr)!important;gap:8px!important;padding:7px 0!important}
+  .grid .center{grid-column:2!important;grid-row:1/span 2!important;padding:0!important}
+  .grid .side.left{grid-column:1!important;grid-row:1!important}
+  .grid .side.right{grid-column:1!important;grid-row:2!important}
+  .core-wrap{width:min(42vw,300px)!important}
+  .side{display:block;padding:7px;min-height:0}
+  .metric{padding:4px 0;font-size:8px}
+  .bars{height:22px;margin:5px 0}
+  .subtitle{min-height:34px;max-height:18dvh;margin:4px auto;padding:6px;font-size:10px}
+  .controls{gap:5px}
+  .controls button{min-height:34px;padding:6px 8px}
+  .bottom{font-size:7px;padding-top:5px}
+}
+@media (pointer:coarse){
+  button,.subbtn,.primary,.manual-nav>summary,.manual-fallback>summary,.manual-text-entry>summary{min-height:44px}
+  input,select,textarea{scroll-margin-block:14px}
+}
+@media (hover:none){
+  .primary:hover,.subbtn:hover,.prime-card:hover,.prime-mission-tile:hover{transform:none!important;box-shadow:none}
+}
+@media (max-width:720px),(prefers-reduced-motion:reduce){
+  .panel,.dialog,.settings,.dev-modal,.prime-modal,.prime-pro-dock{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+  .bars span{transition:none!important}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+}
+@media (min-width:1600px){
+  .shell{padding-left:42px;padding-right:42px}
+  .grid{gap:clamp(22px,2vw,34px)}
+}
+</style>
+<link rel="stylesheet" href="/device-optimization.css?v=5.29.3">
+<script src="/device-optimization.js?v=5.29.3" defer></script>
 </head>
 <body class="booting">
 <div id="bootSplash" role="presentation" aria-label="Avvio AETHER">
@@ -923,7 +1108,7 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
       <svg class="brandmark" viewBox="0 0 64 64" fill="none" aria-hidden="true"><path d="M32 4 58 19v26L32 60 6 45V19L32 4Z" stroke="#ffad32" stroke-width="1.2"/><path d="m32 13 17 10v18L32 51 15 41V23l17-10Z" stroke="#ffad32" opacity=".45"/><path d="m21 40 11-21 11 21M25 33h14" stroke="#ffe0a6" stroke-width="2" stroke-linecap="round"/><circle cx="32" cy="32" r="3" fill="#ffad32"/></svg>
       <div><h1>AETHER <span style="color:#ffb13b">//</span> JARVIS HUD</h1><small>PERSONAL AI INTERFACE&nbsp; / &nbsp;BY FOGLABS · V 5.18.0</small></div>
     </div>
-    <div class="topright"><span class="online"><i class="dot"></i> SYS.ONLINE</span><span class="clock" id="clock">00:00:00</span><button class="subbtn" id="profileBadge" type="button" title="Profilo utente">PROFILO</button><button class="subbtn" id="settingsBtn" type="button">CONNESSIONE AI</button></div>
+    <div class="topright"><span class="online"><i class="dot"></i> SYS.ONLINE</span><span class="clock" id="clock">00:00:00</span><button class="subbtn" id="profileBadge" type="button" title="Profilo utente">PROFILO</button><button class="subbtn device-opt-btn" id="deviceOptimizeBtn" type="button" title="Ottimizza il carico grafico di questo dispositivo">OTTIMIZZA DISPOSITIVO</button><button class="subbtn" id="settingsBtn" type="button">CONNESSIONE AI</button></div>
   </header>
   <nav class="manual-nav-toolbar" id="manualNav" aria-label="Comandi manuali di riserva">
     <span class="manual-nav-label">COMANDI MANUALI DI RISERVA</span>
@@ -1467,13 +1652,13 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
   });
   document.querySelectorAll('.shell .side .metric').forEach((item,index)=>item.style.setProperty('--metric-index',String(index)));
   let width=1,height=1,dpr=1,raf=0,start=performance.now(),done=false;
-  const lowPower=!!(navigator.deviceMemory&&navigator.deviceMemory<=4);
-  const particleCount=reduced?110:(window.innerWidth<600?170:(lowPower?230:340));
+  const lowPower=(!!(navigator.deviceMemory&&navigator.deviceMemory<=4))||document.documentElement.dataset.deviceMode==='lite';
+  const particleCount=document.documentElement.dataset.deviceMode==='lite'?100:(reduced?110:(window.innerWidth<600?170:(lowPower?230:340)));
   const particles=Array.from({length:particleCount},(_,i)=>{
     const yy=Math.random()*2-1, a=Math.random()*Math.PI*2, ring=Math.sqrt(1-yy*yy);
     return {x:Math.cos(a)*ring,y:yy,z:Math.sin(a)*ring,r:.75+Math.random()*.25+jitter(i)*.055,size:.42+Math.random()*.82,phase:Math.random()*Math.PI*2,hot:Math.random(),twist:Math.random()};
   });
-  const sparks=Array.from({length:reduced?22:(window.innerWidth<600?30:(lowPower?36:52))},()=>({a:Math.random()*Math.PI*2,r:.35+Math.random()*.78,s:.3+Math.random()*1.4,p:Math.random()*7,sp:.2+Math.random()*.8}));
+  const sparks=Array.from({length:document.documentElement.dataset.deviceMode==='lite'?12:(reduced?22:(window.innerWidth<600?30:(lowPower?36:52)))},()=>({a:Math.random()*Math.PI*2,r:.35+Math.random()*.78,s:.3+Math.random()*1.4,p:Math.random()*7,sp:.2+Math.random()*.8}));
   function jitter(i){return Math.sin(i*12.9898)*.5;}
   function resize(){
     const rect=canvas.getBoundingClientRect();dpr=Math.min(window.devicePixelRatio||1,lowPower?1:(window.innerWidth<600?1.05:1.25));
@@ -5103,7 +5288,7 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
   // One renderer only: a dense glowing sphere wrapped in luminous orbital strings.
   const canvas=$('core'),ctx=canvas?.getContext('2d',{alpha:true,desynchronized:true});
   let w=0,h=0,dpr=1,t=0,rendererRaf=0,uiUpdateTick=0,reactorParticles=[],reactorInnerParticles=[],reactorSparks=[],reactorFilaments=[];
-  let lastCameraRenderFrame=0;
+  let lastCameraRenderFrame=0,lastOptimizedRenderFrame=0;
   const mobileRenderMode=isMobileDevice()||window.innerWidth<700;
   let lastMobileFrame=0;
   let innerBuckets=[],shellBuckets=[],innerBucketCounts=new Uint32Array(4),shellBucketCounts=new Uint32Array(4);
@@ -5112,27 +5297,30 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
   else {
     function resize(){
       const rect=canvas.getBoundingClientRect();
-      const lowPower=!!(navigator.deviceMemory&&navigator.deviceMemory<=4);
-      dpr=Math.min(window.devicePixelRatio||1,lowPower?1:(window.innerWidth<700?1.05:1.25));
+      const deviceMode=document.documentElement.dataset.deviceMode||'full';
+      const liteMode=deviceMode==='lite',balancedMode=deviceMode==='balanced';
+      const lowPower=liteMode||!!(navigator.deviceMemory&&navigator.deviceMemory<=4);
+      const dprLimit=liteMode?.9:(balancedMode?1.0:(lowPower?1:(window.innerWidth<700?1.05:1.25)));
+      dpr=Math.min(window.devicePixelRatio||1,dprLimit);
       w=Math.max(1,rect.width||canvas.parentElement?.clientWidth||460);
       h=Math.max(1,rect.height||canvas.parentElement?.clientHeight||460);
       canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
       ctx.setTransform(dpr,0,0,dpr,0,0);
       const mobile=window.innerWidth<700;
-      const shellCount=reducedMotion?(mobile?110:300):(mobile?180:(lowPower?420:760));
+      const shellCount=liteMode?(mobile?108:240):(balancedMode?(mobile?140:480):(reducedMotion?(mobile?110:300):(mobile?180:(lowPower?420:760))));
       reactorParticles=Array.from({length:shellCount},()=>{
         const y=Math.random()*2-1,phi=Math.random()*Math.PI*2,ring=Math.sqrt(Math.max(0,1-y*y));
         const radius=.82+Math.random()*.18;
         return {x:Math.cos(phi)*ring*radius,y:y*radius,z:Math.sin(phi)*ring*radius,phase:Math.random()*Math.PI*2,size:.42+Math.random()*.92,heat:Math.random(),twinkle:.72+Math.random()*.28};
       });
-      const innerCount=reducedMotion?72:(mobile?82:(lowPower?150:280));
+      const innerCount=liteMode?(mobile?42:90):(balancedMode?(mobile?58:160):(reducedMotion?72:(mobile?82:(lowPower?150:280))));
       reactorInnerParticles=Array.from({length:innerCount},()=>{
         const y=Math.random()*2-1,phi=Math.random()*Math.PI*2,ring=Math.sqrt(Math.max(0,1-y*y));
         const radius=.055+Math.pow(Math.random(),1.42)*.78;
         return {x:Math.cos(phi)*ring*radius,y:y*radius,z:Math.sin(phi)*ring*radius,phase:Math.random()*Math.PI*2,size:.28+Math.random()*.62,heat:Math.random()};
       });
-      reactorSparks=Array.from({length:mobile?14:(lowPower?28:52)},()=>({angle:Math.random()*Math.PI*2,radius:.78+Math.random()*.30,size:.35+Math.random()*.72,phase:Math.random()*Math.PI*2,speed:(Math.random()-.5)*.34,tail:Math.random()>.78?2+Math.random()*4:0}));
-      reactorFilaments=Array.from({length:reducedMotion||mobile?5:8},(_,i)=>({
+      reactorSparks=Array.from({length:liteMode?7:(balancedMode?(mobile?9:20):(mobile?14:(lowPower?28:52)))},()=>({angle:Math.random()*Math.PI*2,radius:.78+Math.random()*.30,size:.35+Math.random()*.72,phase:Math.random()*Math.PI*2,speed:(Math.random()-.5)*.34,tail:Math.random()>.78?2+Math.random()*4:0}));
+      reactorFilaments=Array.from({length:liteMode?4:(balancedMode?6:(reducedMotion||mobile?5:8))},(_,i)=>({
         phase:i*Math.PI*2/8+Math.random()*.22,
         speed:(i%2?-.075:.085)+Math.random()*.025,
         turns:.82+(i%5)*.24,
@@ -5148,6 +5336,7 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
       innerBucketCounts.fill(0);shellBucketCounts.fill(0);
     }
     window.addEventListener('resize',resize,{passive:true});
+    window.addEventListener('aether:device-profile-change',()=>{lastOptimizedRenderFrame=0;resize();});
     if('ResizeObserver'in window){const reactorObserver=new ResizeObserver(resize);reactorObserver.observe(canvas.parentElement);}
     resize();
 
@@ -5158,7 +5347,8 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
     }
     function drawString(f,scale,seconds,rgb,audio,rotation){
       ctx.save();ctx.beginPath();
-      const steps=mobileRenderMode?52:88;
+      const renderMode=document.documentElement.dataset.deviceMode||'full';
+      const steps=renderMode==='lite'?30:(renderMode==='balanced'?44:(mobileRenderMode?52:88));
       for(let i=0;i<=steps;i++){
         const u=i/steps,angle=u*Math.PI*2*f.turns+f.phase+seconds*f.speed;
         const latitude=f.offset+Math.sin(u*Math.PI*2*f.wave+f.phase+seconds*.22)*f.amplitude;
@@ -5183,6 +5373,10 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
       const cameraLowPower=cameraActive&&((Number(navigator.deviceMemory)||0)>0&&(Number(navigator.deviceMemory)||0)<=4 || (Number(navigator.hardwareConcurrency)||0)>0&&(Number(navigator.hardwareConcurrency)||0)<=4);
       if(mobileRenderMode&&frameTime-lastMobileFrame<33)return;
       if(mobileRenderMode)lastMobileFrame=frameTime;
+      const renderMode=document.documentElement.dataset.deviceMode||'full';
+      const optimizedFrameGap=renderMode==='lite'?50:(renderMode==='balanced'?33:0);
+      if(optimizedFrameGap&&frameTime-lastOptimizedRenderFrame<optimizedFrameGap)return;
+      if(optimizedFrameGap)lastOptimizedRenderFrame=frameTime;
       // When camera inference is active, cap the decorative reactor at 20–25 FPS.
       // This yields CPU/GPU time to MediaPipe and the camera pipeline.
       const cameraFrameGap=cameraActive?(cameraLowPower?50:40):0;
@@ -5303,7 +5497,8 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
   try{const saved=localStorage.getItem(CAMERA_PERFORMANCE_STORAGE_KEY);if(['auto','eco','balanced','quality'].includes(saved))cameraPerformanceMode=saved;}catch{}
   function getCameraPerformanceProfile(){
     let mode=cameraPerformanceMode;
-    if(mode==='auto'){
+    if(document.documentElement.dataset.deviceMode==='lite')mode='eco';
+    else if(mode==='auto'){
       const memory=Number(navigator.deviceMemory)||0,cores=Number(navigator.hardwareConcurrency)||0;
       mode=((memory&&memory<=4)||(cores&&cores<=4))?'eco':'balanced';
     }
@@ -5312,7 +5507,7 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
   function updateCameraPerformanceStatus(){
     const el=$('visionPerformanceStatus');if(!el)return;
     const p=getCameraPerformanceProfile();
-    const detected=cameraPerformanceMode==='auto'?'AUTO → ':'MANUALE → ';
+    const detected=document.documentElement.dataset.deviceMode==='lite'?'DISPOSITIVO → ':(cameraPerformanceMode==='auto'?'AUTO → ':'MANUALE → ');
     el.textContent=detected+p.label+'. Riconoscimento oggetti soltanto quando lo attivi.';
   }
   function cameraVideoConstraints(facing){
@@ -5326,6 +5521,7 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
     try{await track.applyConstraints({width:{ideal:p.width,max:p.width},height:{ideal:p.height,max:p.height},frameRate:{ideal:p.fps,max:p.fps}});cameraTrackingAverageMs=0;setCameraStatus('PROFILO CAMERA APPLICATO · '+p.label.toUpperCase());return true;}
     catch(error){setCameraStatus('PROFILO SALVATO · IL DISPOSITIVO NON ACCETTA TUTTI I LIMITI VIDEO: '+String(error?.message||error).slice(0,100),true);return false;}
   }
+  window.addEventListener('aether:device-profile-change',()=>{updateCameraPerformanceStatus();void applyCameraPerformanceProfile();});
 
   let backgroundObjectAnalysisEnabled=false,backgroundObjectHud=null,backgroundObjectLastDetectionAt=0;
   let gestureSwipeSamples=[],backgroundModuleIndex=-1,backgroundNavigationBusy=false;
@@ -6337,7 +6533,7 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
   // Close any open utility modal with Escape without touching DEV LAB behaviour.
   window.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('primeViewerShell')?.classList.contains('open'))closePrimeViewerFrame();for(const id of ['linksModal','radioModal','mediaModal','cameraModal','translateModal','toolsModal','esp32Modal','actionModal'])if($(id)?.classList.contains('open')){$(id).classList.remove('open');if(id==='cameraModal'){hideCameraPreview();renderGlobalHandOverlay(lastHandLandmarks);}if(id==='translateModal')stopTranslation();}}});
 
-  setInterval(()=>{$('clock').textContent=new Date().toLocaleTimeString('it-IT',{hour12:false});},500);
+  setInterval(()=>{$('clock').textContent=new Date().toLocaleTimeString('it-IT',{hour12:false});},document.documentElement.dataset.deviceMode==='full'?1000:1500);
   recognitionSupported=!!(window.SpeechRecognition||window.webkitSpeechRecognition);
   if(recognitionSupported){createRecognition();$('pushBtn').textContent='PUSH-TO-TALK DI RISERVA';}else{$('recognitionState').textContent='PUSH-TO-TALK';$('voiceEngine').textContent='RECORDER / CLOUD STT';$('pushBtn').textContent='TIENI PREMUTO PER PARLARE';$('translateStart').disabled=true;$('translateStatus').textContent='SU QUESTO BROWSER LA TRADUZIONE LIVE NON È ANCORA DISPONIBILE. USA IL PUSH-TO-TALK DI RISERVA E CHIEDI A JARVIS DI TRADURRE.';}
   memoryHydrationPending=true;
@@ -6350,7 +6546,7 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
     $('subtitle').textContent=remoteAIProfile.provider==='local_qwen'?'AETHER pronto. La voce usa il servizio vocale già presente sul dispositivo e non richiede chiavi. Per generare risposte AI serve un modello locale compatibile o un provider configurato.':'AETHER pronto. Provider selezionato: '+providerDisplayName()+'. Le richieste verranno inviate al provider configurato.';
   })();
   // Keep only the local provider status synchronized; never reload a local model.
-  setInterval(()=>{ if(!document.hidden) refreshStatus(); },30000);
+  setInterval(()=>{ if(!document.hidden) refreshStatus(); },document.documentElement.dataset.deviceMode==='lite'?60000:45000);
   window.addEventListener('pagehide',()=>{void savePersistentMemory();});
 })();
 </script>
@@ -6902,6 +7098,29 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
   if(document.readyState==='complete'&&document.body?.dataset?.aetherBooted==='true'){verifyPromise=verifyOwnerSession();void verifyPromise.finally(()=>{verifyPromise=null;});}
 })();
 </script>
+
+
+<div class="settings device-opt-modal" id="deviceOptimizationModal" role="dialog" aria-modal="true" aria-labelledby="deviceOptimizationTitle">
+  <div class="dialog device-opt-dialog">
+    <button class="close" id="closeDeviceOptimization" type="button" aria-label="Chiudi ottimizzazione">×</button>
+    <h2 id="deviceOptimizationTitle">JARVIS / OTTIMIZZAZIONE DISPOSITIVO</h2>
+    <p>JARVIS rileva soltanto le capacità che il browser rende disponibili. Il profilo leggero riduce il costo grafico e il lavoro in background, senza rimuovere reparti, strumenti o funzioni.</p>
+    <div class="device-opt-facts" aria-live="polite">
+      <div class="device-opt-fact"><span>MEMORIA STIMATA</span><strong id="deviceOptMemory">—</strong></div>
+      <div class="device-opt-fact"><span>CPU DISPONIBILE</span><strong id="deviceOptCpu">—</strong></div>
+      <div class="device-opt-fact"><span>DISPLAY</span><strong id="deviceOptScreen">—</strong></div>
+      <div class="device-opt-fact"><span>RETE</span><strong id="deviceOptNetwork">—</strong></div>
+      <div class="device-opt-fact" style="grid-column:1/-1"><span>PROFILO CONSIGLIATO</span><strong id="deviceOptRecommendation">—</strong></div>
+    </div>
+    <div class="device-opt-status" id="deviceOptStatus" role="status" aria-live="polite">Profilo completo attivo.</div>
+    <div class="device-opt-actions">
+      <button class="primary" id="applyRecommendedDeviceMode" type="button">APPLICA PROFILO CONSIGLIATO</button>
+      <button class="subbtn" id="applyLiteDeviceMode" type="button">RISPARMIO MASSIMO</button>
+      <button class="subbtn" id="restoreFullDeviceMode" type="button">RIPRISTINA COMPLETO</button>
+    </div>
+    <p class="device-opt-note">L'impostazione è salvata soltanto su questo dispositivo e browser. Non modifica l'account proprietario, l'account greg, i token, i permessi, la memoria dei progetti o l'accesso ai moduli. Microfono, voce, AI, fotocamera e strumenti restano disponibili; i servizi esterni e i limiti fisici del dispositivo continuano a dipendere dal browser e dall'hardware.</p>
+  </div>
+</div>
 
 </body>
 </html>

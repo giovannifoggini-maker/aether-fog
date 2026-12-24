@@ -8,6 +8,49 @@
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#06101b;color:#dffaff;font:12px/1.4 'Segoe UI',Arial,sans-serif}#stage{position:absolute;inset:0}canvas{display:block;width:100%;height:100%}#hud{position:absolute;inset:12px 12px auto;display:flex;justify-content:space-between;gap:10px;pointer-events:none;align-items:flex-start}#title{background:#03111ddd;border:1px solid #0c7990aa;border-radius:8px;padding:9px 12px;max-width:75%;box-shadow:0 0 25px #00cfe322}#name{font-weight:700;letter-spacing:.12em;color:#9cf5ff;overflow-wrap:anywhere}#status{margin-top:4px;color:#8baeba;font-size:11px}#help{background:#03111dcc;border:1px solid #0c799088;border-radius:8px;padding:8px 10px;color:#91b7c4;text-align:right;font-size:10px}#handControlState{position:absolute;left:12px;top:82px;z-index:2;background:#03111ddd;border:1px solid #b77c33aa;border-radius:7px;padding:8px 10px;color:#f2c37f;font:10px ui-monospace,monospace;max-width:min(70vw,340px)}#handControlState[data-active="true"]{border-color:#5cd9b5;color:#c8fff0;box-shadow:0 0 18px #42cfa51c}#error{display:none;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(88%,560px);background:#170a12;border:1px solid #a44b65;border-radius:10px;padding:16px;color:#ffd7df;white-space:pre-wrap;box-shadow:0 12px 40px #0009}#badge{position:absolute;bottom:12px;left:12px;background:#03111dcc;border:1px solid #0c799088;border-radius:7px;padding:7px 10px;color:#80aeba;font-size:10px;pointer-events:none}#fileControls{position:absolute;right:12px;bottom:62px;z-index:3;display:flex;gap:8px;align-items:center;pointer-events:auto}#fileControls label{display:inline-block;background:#14212a;border:1px solid #0c7990aa;border-radius:7px;padding:9px 12px;color:#bcebf2;font:10px ui-monospace,monospace;cursor:pointer}#modelFile{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}#dropHint{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);border:1px dashed #28758a;border-radius:9px;background:#03111dcc;padding:18px 22px;color:#8fb4c0;text-align:center;font:11px ui-monospace,monospace;pointer-events:none}body.drag-over #dropHint{border-color:#ffb13b;color:#ffd69c;background:#211606e8}#viewerTools{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);z-index:4;display:flex;flex-wrap:wrap;gap:6px;max-width:min(90vw,760px);justify-content:center}#viewerTools button{background:#10212acc;border:1px solid #0c7990aa;color:#bcebf2;padding:8px 10px;border-radius:6px;font:10px ui-monospace,monospace;cursor:pointer}#viewerTools button:hover{border-color:#ffb13b;color:#ffd69c}#viewerInfo{position:absolute;right:12px;top:82px;max-width:260px;max-height:40vh;overflow:auto;background:#03111ddd;border:1px solid #0c799088;padding:10px;border-radius:7px;color:#a8cbd3;font:10px/1.5 ui-monospace,monospace;white-space:pre-wrap;display:none}body:not(.owner-viewer-ready) #viewerTools,body:not(.owner-viewer-ready) #viewerInfo{visibility:hidden}@media(max-width:700px){#viewerTools{bottom:62px}#viewerTools button{font-size:9px;padding:7px 8px}#fileControls{left:10px;right:10px;justify-content:center}}
 #ownerGate{position:absolute;inset:0;display:grid;place-items:center;padding:24px;background:radial-gradient(ellipse at center,#1d1308,#030405);z-index:10;text-align:center;color:#f2d6a5}#ownerGate>div{max-width:520px;border:1px solid rgba(255,177,59,.35);padding:28px;background:rgba(10,9,7,.94)}#ownerGate h1{font:18px ui-monospace,monospace;letter-spacing:.16em;color:#ffca78}#ownerGate p{font:12px/1.6 ui-monospace,monospace;color:#ae9a7a}body:not(.owner-viewer-ready) #stage,body:not(.owner-viewer-ready) #hud,body:not(.owner-viewer-ready) #badge,body:not(.owner-viewer-ready) #error{visibility:hidden}
 </style>
+<style id="jarvis-viewer-responsive-5-29-3">
+/* 3D Viewer: dynamic viewport, safe-area controls and mobile GPU budget. */
+html,body{width:100%;height:100%;height:100svh;height:100dvh;min-height:0;overflow:hidden;overscroll-behavior:none}
+#stage{position:fixed;inset:0;width:100%;height:100%;height:100dvh;touch-action:none}
+#stage canvas{display:block;width:100%;height:100%;touch-action:none}
+#viewerTools button,#fileControls label{min-height:40px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#viewerTools{padding:0 max(4px,env(safe-area-inset-right)) 0 max(4px,env(safe-area-inset-left))}
+#fileControls{right:max(12px,env(safe-area-inset-right));bottom:max(62px,calc(62px + env(safe-area-inset-bottom)))}
+#badge{left:max(12px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom))}
+@media(max-width:700px){
+  #hud{inset:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) auto max(8px,env(safe-area-inset-left));gap:6px;align-items:flex-start}
+  #title{max-width:min(72vw,520px);padding:7px 9px}
+  #name{font-size:10px;letter-spacing:.07em}
+  #status{font-size:9px;line-height:1.35}
+  #help{max-width:29vw;padding:6px;font-size:8px;line-height:1.35}
+  #handControlState{left:max(8px,env(safe-area-inset-left));top:70px;max-width:min(70vw,300px);font-size:9px;padding:7px 8px}
+  #viewerInfo{right:max(8px,env(safe-area-inset-right));top:116px;max-width:min(48vw,250px);max-height:28dvh;font-size:9px}
+  #viewerTools{left:max(6px,env(safe-area-inset-left));right:max(6px,env(safe-area-inset-right));bottom:max(7px,env(safe-area-inset-bottom));transform:none;width:auto;max-width:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+  #viewerTools button{min-width:0;min-height:38px;padding:6px 3px;font-size:clamp(7px,1.8vw,9px);line-height:1.2;overflow-wrap:anywhere}
+  #fileControls{left:max(8px,env(safe-area-inset-left));right:max(8px,env(safe-area-inset-right));bottom:calc(94px + env(safe-area-inset-bottom));justify-content:center}
+  #fileControls label{min-height:42px;max-width:100%;padding:8px 12px;font-size:9px;text-align:center}
+  #badge{display:none}
+  #dropHint{width:calc(100vw - 36px);max-width:460px;padding:14px 12px;font-size:9px;line-height:1.5}
+  #error{width:calc(100vw - 28px);max-height:50dvh;overflow:auto;font-size:11px}
+}
+@media(max-width:380px){
+  #viewerTools{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+  #viewerTools button{min-height:34px;font-size:8px}
+  #fileControls{bottom:calc(86px + env(safe-area-inset-bottom))}
+  #help{display:none}
+  #title{max-width:calc(100vw - 20px)}
+  #viewerInfo{max-width:calc(100vw - 16px);top:108px;right:8px}
+}
+@media(orientation:landscape) and (max-height:520px){
+  #hud{inset:max(6px,env(safe-area-inset-top)) 8px auto}
+  #handControlState{top:64px}
+  #viewerTools{left:auto;right:max(8px,env(safe-area-inset-right));top:50%;bottom:auto;transform:translateY(-50%);width:min(32vw,220px);grid-template-columns:repeat(2,minmax(0,1fr))}
+  #fileControls{left:8px;right:auto;bottom:max(8px,env(safe-area-inset-bottom))}
+  #viewerInfo{top:64px;right:auto;left:8px;max-height:28dvh}
+  #badge{display:none}
+}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+</style>
 </head>
 <body>
 <div id="ownerGate"><div><h1>FOGLABS · JARVIS PRIME</h1><p>VISUALIZZATORE 3D RISERVATO AL PROFILO PROPRIETARIO.</p><p>Apri JARVIS PRIME e seleziona APRI 3D VIEWER. Il collegamento è temporaneo e viene verificato dal server.</p></div></div>
@@ -45,7 +88,11 @@ document.querySelector('#name').textContent=modelName||'MODELLO 3D';
 const stage=document.querySelector('#stage'),statusEl=document.querySelector('#status'),errorEl=document.querySelector('#error');
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x06101b);
 const camera=new THREE.PerspectiveCamera(48,1,0.01,10000);camera.position.set(4,3,5);
-let renderer;try{renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});}catch(error){const box=document.querySelector('#error');box.style.display='block';box.textContent='WebGL non disponibile in questo browser o dispositivo. Aggiorna il browser e abilita l’accelerazione hardware. '+String(error?.message||error).slice(0,200);document.querySelector('#status').textContent='WEBGL NON DISPONIBILE';throw error;}renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.1;stage.appendChild(renderer.domElement);
+const savedDeviceMode=(()=>{try{return localStorage.getItem('jarvis.device.optimization.v1')||'full';}catch{return 'full';}})();
+const detectedLite=((Number(navigator.deviceMemory)||0)>0&&(Number(navigator.deviceMemory)||0)<=4)||((Number(navigator.hardwareConcurrency)||0)>0&&(Number(navigator.hardwareConcurrency)||0)<=4)||navigator.connection?.saveData===true||['slow-2g','2g'].includes(String(navigator.connection?.effectiveType||''));
+const deviceLite=savedDeviceMode==='lite'||(savedDeviceMode==='auto'&&detectedLite),deviceBalanced=savedDeviceMode==='auto'&&!detectedLite;
+const compactRenderTarget=window.matchMedia('(max-width: 700px), (pointer: coarse)').matches||deviceLite||deviceBalanced;
+let renderer;try{renderer=new THREE.WebGLRenderer({antialias:!compactRenderTarget,alpha:false,powerPreference:'low-power'});}catch(error){const box=document.querySelector('#error');box.style.display='block';box.textContent='WebGL non disponibile in questo browser o dispositivo. Aggiorna il browser e abilita l’accelerazione hardware. '+String(error?.message||error).slice(0,200);document.querySelector('#status').textContent='WEBGL NON DISPONIBILE';throw error;}renderer.setPixelRatio(Math.min(devicePixelRatio||1,deviceLite?.85:(deviceBalanced?1:(compactRenderTarget?1.2:1.75))));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.1;stage.appendChild(renderer.domElement);
 const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.dampingFactor=.06;
 scene.add(new THREE.HemisphereLight(0xb8eeff,0x152033,2.1));
 const key=new THREE.DirectionalLight(0xffffff,2.6);key.position.set(4,7,5);scene.add(key);
@@ -224,7 +271,8 @@ function loadModel(){
   else setError('Formato 3D non supportato. Formati previsti: GLB, GLTF, OBJ, STL, PLY, FBX e DAE.');
 }
 loadModel();
-function animate(){requestAnimationFrame(animate);controls.update();renderer.render(scene,camera);}animate();
+let lastRenderAt=0;const renderInterval=deviceLite?50:(deviceBalanced?33:0);function animate(now=0){requestAnimationFrame(animate);if(document.hidden)return;if(renderInterval&&now-lastRenderAt<renderInterval)return;lastRenderAt=now;controls.update();renderer.render(scene,camera);}animate();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){resize();renderer.render(scene,camera);}});
 </script>
 </body>
 </html>

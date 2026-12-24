@@ -52,10 +52,10 @@ class FullUiRedesignTests(unittest.TestCase):
     def test_smooth_amber_renderer_is_lightweight(self):
         self.assertIn("mobile?180:(lowPower?420:760)", HTML)
         self.assertIn("mobile?82:(lowPower?150:280)", HTML)
-        self.assertIn("length:reducedMotion||mobile?5:8", HTML)
-        self.assertIn("const steps=mobileRenderMode?52:88", HTML)
+        self.assertIn("length:liteMode?4:(balancedMode?6:(reducedMotion||mobile?5:8))", HTML)
+        self.assertIn("const steps=renderMode==='lite'?30:(renderMode==='balanced'?44:(mobileRenderMode?52:88))", HTML)
         self.assertIn("mobileRenderMode&&frameTime-lastMobileFrame<33", HTML)
-        self.assertIn("dpr=Math.min(window.devicePixelRatio||1,lowPower?1:(window.innerWidth<700?1.05:1.25))", HTML)
+        self.assertIn("dpr=Math.min(window.devicePixelRatio||1,dprLimit)", HTML)
         self.assertIn("ctx.globalCompositeOperation='source-over'", HTML)
         self.assertIn("rotation={cy:Math.cos(yaw),sy:Math.sin(yaw),cp:Math.cos(pitch),sp:Math.sin(pitch)}", HTML)
         self.assertIn("function drawString(f,scale,seconds,rgb,audio,rotation)", HTML)

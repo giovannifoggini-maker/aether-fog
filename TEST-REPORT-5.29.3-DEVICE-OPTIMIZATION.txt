@@ -1,0 +1,26 @@
+JARVIS PRIME 5.29.3 — DEVICE OPTIMIZATION
+
+AUTOMATED VERIFICATION
+- Python unittest suite: 426 passed.
+- Node.js test suite: 98 passed.
+- JavaScript syntax checks: passed, including inline scripts and device-optimization.js.
+- Cloudflare Pages build/synchronization check: passed; 17 synchronized assets.
+- Python source compilation: passed.
+- Owner / semi-owner regression tests included in the suites: passed.
+
+DEVICE OPTIMIZATION
+- Added top-bar button: OTTIMIZZA DISPOSITIVO.
+- Profiles: automatic recommendation, maximum savings, full restore.
+- Preference is stored locally on the device/browser and does not change account data.
+- The profile reduces graphics/render load, visual effects, camera workload and 3D viewer frame/pixel budgets where supported.
+- No modules or departments are hidden or removed.
+
+ACCOUNT / SECURITY INVARIANTS
+- Owner authentication and server-side role verification unchanged.
+- greg semi-owner authentication and server-side role verification unchanged.
+- Tokens, permissions, D1 workspaces and owner-only endpoints are not modified by the device profile.
+
+LIMITATIONS
+- Browser hardware detection depends on information exposed by the browser; some browsers do not expose memory/CPU details.
+- Automated tests do not replace physical testing on every phone, tablet or PC.
+- No Cloudflare deployment was performed as part of this package build.
