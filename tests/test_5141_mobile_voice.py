@@ -29,6 +29,7 @@ class DeviceVoice5151Tests(unittest.TestCase):
             self.assertIn("gemini-3.8-flash-lite-tts",path.read_text(encoding="utf-8"))
     def test_mobile_input_limit_is_explained(self):
         html=(ROOT/"index.html").read_text(encoding="utf-8")
-        self.assertIn("L’ascolto continuo con parola di attivazione non è garantito dai browser mobili",html)
-        self.assertIn("TIENI PREMUTO PER PARLARE",html)
+        self.assertIn("TOCCA PER PARLARE",html)
+        self.assertIn("MICROFONO INTERNO ALLA PAGINA",html)
+        self.assertIn("TOCCA PER INVIARE",html)
 if __name__=="__main__":unittest.main()

@@ -1,0 +1,35 @@
+JARVIS PRIME 5.29.8 — MOBILE VOICE FIX
+Test report
+
+Automated tests
+- Python unittest: 433 passed, 0 failed.
+- Node.js test suite: 128 passed, 0 failed.
+- JavaScript syntax checks: passed.
+- Inline JavaScript checks: passed (5 scripts).
+- Phone inline JavaScript syntax check: passed.
+- Python compile checks: passed.
+- Cloudflare Pages build check: passed; 18 public assets synchronized.
+- Source and public index.html SHA-256 matched at final sync.
+
+Mobile voice changes
+- Native SpeechRecognition starts synchronously inside the activation tap before profile/network work.
+- Two consecutive mobile SpeechRecognition network errors trigger tap-to-talk fallback.
+- Successful recognition resets the mobile network-error counter.
+- If a mobile browser denies a restart after a successful initial start, switch to tap-to-talk.
+- Mobile audio-capture failures attempt the explicit getUserMedia fallback.
+- Fallback obtains microphone permission and starts MediaRecorder without waiting for profile or STT status network requests.
+- AudioContext is unlocked at the tap and reused by the silence detector where supported.
+- VAD sends after 1.25 seconds of silence; second tap sends immediately; maximum capture duration is 20 seconds.
+- STT status is checked asynchronously during fallback activation and missing configuration is shown before recording.
+- Cloudflare Workers AI Whisper endpoint tested with a mocked AI binding; missing binding and cross-origin requests are rejected.
+
+Preservation checks
+- Account roles, account identity and authorization code unchanged.
+- FOG LAB theme, circuit builder, XRAY, CAD and 3D Viewer unchanged.
+- Device optimization module unchanged.
+- D1 schema and existing Secrets unchanged.
+
+Limits
+- No physical mobile device was available for hands-on testing.
+- No Cloudflare deployment was performed.
+- When the browser does not support working SpeechRecognition and the chat provider has no STT, add the Cloudflare Pages Workers AI binding named AI or configure a supported STT provider. See README-5.29.8-MOBILE-VOICE-FIX.md.

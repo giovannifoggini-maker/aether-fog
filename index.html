@@ -10,7 +10,7 @@
 <meta name="description" content="AETHER // JARVIS HUD — interfaccia vocale AI">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/favicon.ico">
-<title>AETHER // JARVIS + FOG LAB · FogLabs · 5.29.5</title>
+<title>AETHER // JARVIS + FOG LAB · FogLabs · 5.29.9</title>
 <style>
 :root{color-scheme:dark;--bg:#080603;--cyan:#ffad32;--cyan2:#d97718;--green:#00ff9d;--purple:#ff7a1a;--gold:#ffae39;--muted:#b08b5b;--line:rgba(255,164,35,.21);--glass:rgba(25,14,5,.78)}
 *{box-sizing:border-box}html,body{margin:0;width:100%;min-height:100%;background:var(--bg);color:#fff3df;font-family:Inter,ui-sans-serif,system-ui,Segoe UI,Arial,sans-serif;overflow-x:hidden}
@@ -884,7 +884,7 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
 </style>
 
 <style id="jarvis-5-29-3-responsive-device-suite">
-/* JARVIS PRIME 5.29.5 — responsive layout, touch ergonomics and compact-device performance. */
+/* JARVIS PRIME 5.29.9 — Circuit Builder, low-voltage DC simulation, and amber FogLab theme. */
 :root{--jarvis-safe-top:env(safe-area-inset-top,0px);--jarvis-safe-right:env(safe-area-inset-right,0px);--jarvis-safe-bottom:env(safe-area-inset-bottom,0px);--jarvis-safe-left:env(safe-area-inset-left,0px)}
 html{min-height:100%;scroll-padding-top:12px;scroll-behavior:smooth;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{min-height:100svh;min-height:100dvh;overscroll-behavior-y:contain}
@@ -1063,8 +1063,8 @@ pre,code,.metric strong,.smallnote,.hint,.focus-hint,.subtitle,.voice-transcript
   .grid{gap:clamp(22px,2vw,34px)}
 }
 </style>
-<link rel="stylesheet" href="/device-optimization.css?v=5.29.5">
-<script src="/device-optimization.js?v=5.29.5" defer></script>
+<link rel="stylesheet" href="/device-optimization.css?v=5.29.9">
+<script src="/device-optimization.js?v=5.29.9" defer></script>
 </head>
 <body class="booting">
 <div id="bootSplash" role="presentation" aria-label="Avvio AETHER">
@@ -1161,7 +1161,7 @@ pre,code,.metric strong,.smallnote,.hint,.focus-hint,.subtitle,.voice-transcript
         <button class="subbtn voice-test" id="voiceTest" type="button">PROVA USCITA AUDIO</button><button class="subbtn voice-test" id="micTest" type="button">TEST INGRESSO MICROFONO</button>
         <div class="focus-hint" id="focusHint">NORMALE · Risposte equilibrate. I livelli regolano le istruzioni e la lunghezza delle risposte del motore locale.</div>
       </div>
-      <div class="hint">DI’ «JARVIS» → SEGNALE ACUSTICO E NUCLEO VERDE → PRONUNCIA IL COMANDO. DOPO 1 SECONDO DI SILENZIO AETHER MOSTRA LA TRASCRIZIONE E LA INVIA ALL’IA.</div>
+      <div class="hint" id="voiceMainHint">DI’ «JARVIS» → SEGNALE ACUSTICO E NUCLEO VERDE → PRONUNCIA IL COMANDO. DOPO 1 SECONDO DI SILENZIO AETHER MOSTRA LA TRASCRIZIONE E LA INVIA ALL’IA.</div>
       <div class="focus-hint" id="voiceCompatibilityHint" style="max-width:640px;text-align:center">VOCE SENZA CHIAVI: usa subito le voci già presenti in Windows, Android o iOS tramite il motore vocale del dispositivo. Per un timbro migliore scegli una voce italiana Natural/Neural già disponibile nel sistema e premi RILEVA VOCI. Nessun download, account o componente TTS richiesto. Le voci vocali del sistema restano disponibili senza API. INGRESSO: usa il riconoscimento del browser; se non disponibile, la trascrizione del microfono può richiedere un provider.</div>
       <div class="focus-hint" style="max-width:640px;text-align:center">RICERCA WEB: non viene avviata automaticamente. Pronuncia o scrivi “avvia ricerca” seguito dall’argomento per consultare il web. La ricerca web NON scarica né avvia WebGPU. Puoi anche dire “avvia ricerca” e fornire l’argomento nel messaggio successivo.</div>
       </details>
@@ -1176,7 +1176,7 @@ pre,code,.metric strong,.smallnote,.hint,.focus-hint,.subtitle,.voice-transcript
       <div class="metric"><span>RECOGNITION</span><strong id="recognitionState">READY</strong></div>
       <div class="metric"><span>OUTPUT</span><strong id="outputState">IDLE</strong></div>
       <div class="metric"><span>OUTPUT LEVEL</span><strong id="outputAudioState">READY</strong></div>
-      <div class="smallnote">ANALISI MICROFONO LOCALE.<br>AETHER NON REGISTRA FILE AUDIO.</div>
+      <div class="smallnote">ACQUISIZIONE TEMPORANEA.<br>IL FALLBACK MOBILE INVIA L’AUDIO AL SERVIZIO STT SELEZIONATO; JARVIS NON ARCHIVIA REGISTRAZIONI AUDIO.</div>
     </aside>
   </main>
 
@@ -1908,6 +1908,8 @@ pre,code,.metric strong,.smallnote,.hint,.focus-hint,.subtitle,.voice-transcript
   let recognitionRestartTimer = null;
   let recognitionStartWatchdog = null;
   let recognitionBackoff = 850;
+  let mobileSpeechServiceFailures=0;
+  let mobileSpeechStartedOnce=false;
   let enabled = false;
   let pausedForReply = false;
   let wakePromptPending = false;
@@ -1929,6 +1931,8 @@ pre,code,.metric strong,.smallnote,.hint,.focus-hint,.subtitle,.voice-transcript
   let mobileCaptureStarting = false;
   let mobileStopRequested = false;
   let mobileDiscardRecording = false;
+  let mobileVadContext=null,mobileVadAnalyser=null,mobileVadData=null,mobileVadTimer=null;
+  let mobileVadStartedAt=0,mobileVadLastSpeechAt=0,mobileVadSpeechDetected=false;
   let voiceChoicesPromise = null;
   let voiceRefreshTimer = null;
   let audioContext = null;
@@ -2817,19 +2821,56 @@ pre,code,.metric strong,.smallnote,.hint,.focus-hint,.subtitle,.voice-transcript
   }
   function scheduleRecognitionRestart(delay){
     clearRecognitionRestart();
-    if(!enabled||(pausedForReply&&!canListenForSpeechInterrupt())||!recognition)return;
+    if(!enabled||(pausedForReply&&!canListenForSpeechInterrupt())||!recognition||(isMobileDevice()&&document.hidden))return;
     const wait=Math.max(250,Math.min(6000,delay));
     recognitionRestartTimer=setTimeout(()=>{recognitionRestartTimer=null;startRecognition();},wait);
     $('recognitionState').textContent=canListenForSpeechInterrupt()?'WAKE MONITOR':'WAIT '+Math.ceil(wait/1000)+'s';
+  }
+  function enableMobileRecorderFallback(reason='Il riconoscimento del browser non è disponibile.'){
+    if(!isMobileDevice()||!recognitionSupported)return false;
+    recognitionSupported=false;clearRecognitionRestart();clearRecognitionWatchdog();recognitionActive=false;recognitionStarting=false;
+    try{recognition?.abort();}catch{};
+    $('pushBtn').textContent='TOCCA PER PARLARE';$('pushBtn').style.touchAction='manipulation';
+    $('pushBtn').setAttribute('aria-label','Tocca una volta per iniziare a parlare; invio automatico dopo una pausa o tocca di nuovo per inviare.');
+    $('recognitionState').textContent='TAP TO TALK';$('voiceEngine').textContent=isMobileDevice()?'IN-PAGE MIC / CLOUD STT':'RECORDER / CLOUD STT';
+    $('voiceMainHint').textContent='TELEFONO: il riconoscimento integrato non risponde. Tocca TOCCA PER PARLARE, parla normalmente e JARVIS invia dopo 1,25 secondi di silenzio.';
+    $('voiceCompatibilityHint').textContent='Microfono interno alla pagina attivo. Nessuna interfaccia vocale o chiamata del sistema: tocca per registrare; la trascrizione usa il provider STT configurato oppure il binding Workers AI su Cloudflare Pages.';
+    toast(reason+' Attivata la modalità mobile TOCCA PER PARLARE.');
+    return true;
+  }
+  async function checkMobileSttAvailability(){
+    try{
+      const profile=providerProfileLoaded?remoteAIProfile:await loadRemoteAIProfile();
+      const hasProviderStt=['openai','groq','gemini'].includes(profile.provider)&&!!profile.api_key;
+      if(hasProviderStt){
+        $('voiceCompatibilityHint').textContent='RICONOSCIMENTO MOBILE PRONTO · trascrizione tramite il provider STT già configurato.';
+        return true;
+      }
+      const status=await apiRequest('/api/ai/transcribe');
+      if(status.cloudflareWorkersAIAvailable){
+        $('voiceCompatibilityHint').textContent='RICONOSCIMENTO MOBILE PRONTO · il microfono invia la trascrizione a Cloudflare Workers AI dopo il tuo tocco.';
+        return true;
+      }
+      $('voiceCompatibilityHint').textContent='MICROFONO DISPONIBILE, MA MANCA LA TRASCRIZIONE: aggiungi il binding Workers AI “AI” su Cloudflare Pages oppure configura un provider STT compatibile.';
+      $('recognitionState').textContent='STT NOT CONFIGURED';
+      toast('Il telefono può registrare, ma manca il servizio di trascrizione. Controlla la configurazione indicata nella guida.');
+      return false;
+    }catch(error){
+      console.warn('AETHER mobile STT check:',error);
+      $('voiceCompatibilityHint').textContent='Stato trascrizione non verificato. Il microfono parte comunque; controlla la connessione prima di inviare.';
+      return false;
+    }
   }
   function createRecognition(){
     const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
     if(!SR)return false;
     recognition=new SR();recognition.lang='it-IT';recognition.continuous=true;recognition.interimResults=true;recognition.maxAlternatives=1;
-    recognition.onstart=()=>{recognitionActive=true;recognitionStarting=false;clearRecognitionWatchdog();recognitionBackoff=850;clearRecognitionRestart();$('recognitionState').textContent='ACTIVE';$('voiceEngine').textContent='ONLINE';};
+    recognition.onstart=()=>{recognitionActive=true;recognitionStarting=false;clearRecognitionWatchdog();recognitionBackoff=850;if(isMobileDevice())mobileSpeechStartedOnce=true;clearRecognitionRestart();$('recognitionState').textContent='ACTIVE';$('voiceEngine').textContent='ONLINE';if(isMobileDevice())$('micMetric').textContent='BROWSER INPUT';};
     recognition.onresult=event=>{
       for(let i=event.resultIndex;i<event.results.length;i++){
         const result=event.results[i];const text=(result[0]?.transcript||'').trim();if(!text)continue;
+        // A real recognized phrase proves the mobile speech service is alive.
+        if(isMobileDevice())mobileSpeechServiceFailures=0;
         if(Date.now()<recognitionIgnoreUntil)continue;
         if(!result.isFinal){
           // While TTS is playing, interim recognition is used only for the wake word.
@@ -2849,13 +2890,25 @@ pre,code,.metric strong,.smallnote,.hint,.focus-hint,.subtitle,.voice-transcript
       }
     };
     recognition.onerror=event=>{
-      if(event.error==='not-allowed'||event.error==='service-not-allowed'){
-        enabled=false;pausedForReply=false;clearRecognitionRestart();setState('IDLE','Accesso al microfono non consentito. Abilitalo nelle impostazioni del browser.');$('recognitionState').textContent='BLOCKED';stopMic();return;
+      if(event.error==='not-allowed'){
+        // If mobile speech worked once, a later denial can be the browser refusing
+        // its automatic restart. Try the explicit getUserMedia tap-to-talk path.
+        if(isMobileDevice()&&mobileSpeechStartedOnce&&enableMobileRecorderFallback('Il browser non ha consentito il riavvio del riconoscimento vocale.'))return;
+        enabled=false;pausedForReply=false;clearRecognitionRestart();setState('IDLE','Accesso al microfono non consentito. Abilitalo nelle impostazioni del browser e poi premi ATTIVA JARVIS.');$('recognitionState').textContent='BLOCKED';stopMic();return;
+      }
+      if(event.error==='service-not-allowed'){
+        if(enableMobileRecorderFallback('Il servizio vocale integrato è bloccato dal browser.'))return;
+        enabled=false;pausedForReply=false;clearRecognitionRestart();setState('IDLE','Il browser ha bloccato il servizio di riconoscimento vocale.');$('recognitionState').textContent='BLOCKED';stopMic();return;
       }
       if(event.error==='audio-capture'){
+        if(enableMobileRecorderFallback('Il servizio vocale integrato non riesce ad aprire il microfono.'))return;
         $('recognitionState').textContent='MIC ERROR';$('subtitle').textContent='Il browser non trova il microfono. Controlla il dispositivo audio e riprova.';return;
       }
       if(event.error==='network'){
+        if(isMobileDevice()){
+          mobileSpeechServiceFailures++;
+          if(mobileSpeechServiceFailures>=2&&enableMobileRecorderFallback('Il servizio vocale del telefono non risponde dopo due tentativi.'))return;
+        }
         $('recognitionState').textContent='VOICE NETWORK';
         $('subtitle').textContent='Riconoscimento vocale temporaneamente non disponibile. Riconnessione automatica in corso…';
         recognitionBackoff=Math.min(6000,Math.max(1400,recognitionBackoff*1.8));
@@ -2865,6 +2918,7 @@ pre,code,.metric strong,.smallnote,.hint,.focus-hint,.subtitle,.voice-transcript
     };
     recognition.onend=()=>{
       recognitionActive=false;recognitionStarting=false;clearRecognitionWatchdog();
+      if(!recognitionSupported){$('recognitionState').textContent='TAP TO TALK';return;}
       if(manualStopPending){finalizeManualCapture();return;}
       if(fastWakeRestartPending){
         fastWakeRestartPending=false;
@@ -2892,9 +2946,15 @@ pre,code,.metric strong,.smallnote,.hint,.focus-hint,.subtitle,.voice-transcript
         recognitionStartWatchdog=null;
         if(!recognitionStarting)return;
         recognitionStarting=false;try{recognition.abort();}catch(e){}
+        if(enableMobileRecorderFallback('Il browser non ha avviato il riconoscimento vocale dopo il tocco.'))return;
         scheduleRecognitionRestart(Math.max(1400,recognitionBackoff));
       },9000);
-    }catch(error){clearRecognitionWatchdog();recognitionStarting=false;if(error&&error.name==='InvalidStateError'){scheduleRecognitionRestart(1200);}else{scheduleRecognitionRestart(recognitionBackoff);}}
+    }catch(error){
+      clearRecognitionWatchdog();recognitionStarting=false;
+      if(error&&error.name==='InvalidStateError'){scheduleRecognitionRestart(1200);}
+      else if(isMobileDevice()&&enableMobileRecorderFallback('Il browser ha rifiutato l’avvio del riconoscimento vocale.'))return;
+      else scheduleRecognitionRestart(recognitionBackoff);
+    }
   }
   function normalize(text){return text.toLocaleLowerCase('it-IT').replace(/[’']/g,"'").replace(/\s+/g,' ').trim();}
   function startSpeechInterruptListener(){
@@ -3091,7 +3151,7 @@ pre,code,.metric strong,.smallnote,.hint,.focus-hint,.subtitle,.voice-transcript
   function resumeWake(){
     if(!enabled)return;
     pausedForReply=false;captureMode=false;captureParts=[];wakeInterruptEchoPending=false;currentSpeechText='';
-    if(!recognitionSupported){$('recognitionState').textContent='PUSH-TO-TALK';setState('IDLE','Risposta completata. Tieni premuto TIENI PREMUTO PER PARLARE per una nuova richiesta.');return;}
+    if(!recognitionSupported){$('recognitionState').textContent='TAP TO TALK';$('pushBtn').textContent='TOCCA PER PARLARE';setState('IDLE','Risposta completata. Tocca TOCCA PER PARLARE, parla e attendi l’invio automatico dopo una pausa.');return;}
     setState('IDLE','Risposta completata. Resto in ascolto della parola «Jarvis».');
     scheduleRecognitionRestart(850);
   }
@@ -4784,18 +4844,51 @@ pre,code,.metric strong,.smallnote,.hint,.focus-hint,.subtitle,.voice-transcript
   function playWelcomeFromClick(){
     return speak('Aether online. Sistemi attivi. Pronto per i comandi vocali.',false);
   }
+  function stopMobileVad(){
+    if(mobileVadTimer){clearInterval(mobileVadTimer);mobileVadTimer=null;}
+    if(mobileVadContext){mobileVadContext.close().catch(()=>{});mobileVadContext=null;}
+    mobileVadAnalyser=null;mobileVadData=null;mobileVadStartedAt=0;mobileVadLastSpeechAt=0;mobileVadSpeechDetected=false;
+  }
+  async function startMobileVad(stream,preopenedContext=null){
+    stopMobileVad();
+    const AC=window.AudioContext||window.webkitAudioContext;
+    if(!AC||!stream){if(preopenedContext)preopenedContext.close().catch(()=>{});return false;}
+    try{
+      // Reuse the AudioContext unlocked synchronously by the user's tap on iOS.
+      mobileVadContext=preopenedContext||new AC();
+      await mobileVadContext.resume();
+      const source=mobileVadContext.createMediaStreamSource(stream);
+      mobileVadAnalyser=mobileVadContext.createAnalyser();mobileVadAnalyser.fftSize=512;mobileVadAnalyser.smoothingTimeConstant=.18;
+      source.connect(mobileVadAnalyser);mobileVadData=new Uint8Array(mobileVadAnalyser.fftSize);
+      mobileVadStartedAt=performance.now();mobileVadLastSpeechAt=0;mobileVadSpeechDetected=false;
+      mobileVadTimer=setInterval(()=>{
+        if(!mobileRecorder||mobileRecorder.state!=='recording'||!mobileVadAnalyser||!mobileVadData)return;
+        const now=performance.now();mobileVadAnalyser.getByteTimeDomainData(mobileVadData);
+        let sum=0;for(let i=0;i<mobileVadData.length;i++){const sample=(mobileVadData[i]-128)/128;sum+=sample*sample;}
+        const rms=Math.sqrt(sum/mobileVadData.length);
+        if(rms>.018){mobileVadSpeechDetected=true;mobileVadLastSpeechAt=now;$('recognitionState').textContent='VOICE DETECTED';}
+        if(mobileVadSpeechDetected&&now-mobileVadLastSpeechAt>=1250){stopManualCapture();return;}
+        if(!mobileVadSpeechDetected&&now-mobileVadStartedAt>=10000){stopManualCapture();toast('Non ho rilevato voce. Tocca il microfono e riprova.');return;}
+        if(now-mobileVadStartedAt>=20000){stopManualCapture();}
+      },100);
+      return true;
+    }catch(error){console.warn('AETHER mobile VAD unavailable; tap-to-stop remains enabled:',error);stopMobileVad();return false;}
+  }
   async function finishMobileRecording(blob){
     const stream=mobileRecorderStream;mobileRecorderStream=null;mobileRecorder=null;mobileRecorderChunks=[];
+    stopMobileVad();
     if(stream)stream.getTracks().forEach(track=>track.stop());
-    $('micMetric').textContent='OFFLINE';
+    $('micMetric').textContent='OFFLINE';$('pushBtn').textContent='TOCCA PER PARLARE';
     if(mobileDiscardRecording){mobileDiscardRecording=false;mobileCaptureStarting=false;mobileStopRequested=false;return;}
     manualCapture=false;manualStopPending=false;mobileCaptureStarting=false;mobileStopRequested=false;
-    if(!blob||blob.size<1000){pausedForReply=false;resumeWake();toast('Registrazione troppo breve. Tieni premuto il pulsante mentre parli.');return;}
+    if(!blob||blob.size<1000){pausedForReply=false;resumeWake();toast('Registrazione troppo breve. Riprova parlando più vicino al microfono.');return;}
     setState('THINKING','Trascrizione audio in corso…');$('recognitionState').textContent='TRANSCRIBING';
     try{
-      const profile=await loadRemoteAIProfile();
-      if(!['openai','groq','gemini'].includes(profile.provider)||!profile.api_key)throw new Error('Per il microfono su questo browser configura OpenAI, Groq o Gemini nel pannello CONNESSIONE AI.');
-      const form=new FormData();form.append('provider',profile.provider);form.append('api_key',profile.api_key);
+      const profile=providerProfileLoaded?remoteAIProfile:await loadRemoteAIProfile();
+      const hasProviderStt=['openai','groq','gemini'].includes(profile.provider)&&!!profile.api_key;
+      const transcriptionProvider=hasProviderStt?profile.provider:'cloudflare';
+      const form=new FormData();form.append('provider',transcriptionProvider);
+      if(hasProviderStt)form.append('api_key',profile.api_key);
       const mime=blob.type||'audio/webm';const ext=mime.includes('mp4')?'m4a':mime.includes('ogg')?'ogg':mime.includes('wav')?'wav':'webm';
       form.append('audio',blob,'aether-recording.'+ext);
       const result=await apiRequest('/api/ai/transcribe',{method:'POST',body:form});
@@ -4810,16 +4903,23 @@ pre,code,.metric strong,.smallnote,.hint,.focus-hint,.subtitle,.voice-transcript
   async function startMobileRecorderCapture(){
     if(mobileCaptureStarting||mobileRecorder||!enabled)return;
     mobileCaptureStarting=true;mobileStopRequested=false;mobileDiscardRecording=false;
+    let preopenedVadContext=null;
     try{
-      const profile=providerProfileLoaded?remoteAIProfile:await loadRemoteAIProfile();
-      if(!['openai','groq','gemini'].includes(profile.provider)||!profile.api_key){
-        $('settingsModal').classList.add('open');$('aiProvider').value=profile.provider||'local_qwen';updateProviderConfigUI();
-        throw new Error('Questo browser non offre SpeechRecognition integrato. La voce in uscita non richiede chiavi; per trascrivere il push-to-talk serve un provider configurato. Puoi usare la chat scritta oppure un browser con riconoscimento vocale integrato.');
-      }
       if(!window.isSecureContext)throw new Error('Il microfono richiede HTTPS. Apri il sito Cloudflare Pages con https://.');
-      if(!navigator.mediaDevices?.getUserMedia||typeof MediaRecorder==='undefined')throw new Error('Questo browser non supporta la registrazione audio richiesta. Usa la chat scritta oppure un browser mobile aggiornato.');
-      mobileRecorderStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true,channelCount:1}});
-      if(mobileStopRequested||!manualCapture){mobileRecorderStream.getTracks().forEach(track=>track.stop());mobileRecorderStream=null;mobileCaptureStarting=false;mobileStopRequested=false;manualCapture=false;manualStopPending=false;pausedForReply=false;setState('IDLE','Tocco rilasciato prima che il microfono fosse pronto. Tieni premuto il pulsante dopo aver autorizzato il microfono.');return;}
+      if(!navigator.mediaDevices?.getUserMedia||typeof MediaRecorder==='undefined')throw new Error('Questo browser non supporta la registrazione audio. Aggiorna il browser oppure usa Chrome o Safari recenti.');
+      // Unlock Web Audio synchronously in the tap gesture (important on iOS Safari).
+      const AC=window.AudioContext||window.webkitAudioContext;
+      if(AC){try{preopenedVadContext=new AC();const resumePromise=preopenedVadContext.resume();void resumePromise.catch(()=>{});}catch{preopenedVadContext=null;}}
+      // Ask for the microphone immediately, then start recording without waiting for any API/profile request.
+      // Mobile uses a plain in-page microphone capture, not the browser's native
+      // SpeechRecognition service. This avoids launching the OS-level voice UI,
+      // which some phones present like an active call / communication session.
+      // Disable communication DSP routing; transcription is handled after capture.
+      mobileRecorderStream=await navigator.mediaDevices.getUserMedia({audio:{
+        channelCount:{ideal:1},sampleRate:{ideal:16000},
+        echoCancellation:false,noiseSuppression:false,autoGainControl:false
+      }});
+      if(mobileStopRequested||!manualCapture){mobileRecorderStream.getTracks().forEach(track=>track.stop());mobileRecorderStream=null;mobileCaptureStarting=false;mobileStopRequested=false;manualCapture=false;manualStopPending=false;pausedForReply=false;if(preopenedVadContext)preopenedVadContext.close().catch(()=>{});setState('IDLE','Tocco annullato prima dell’avvio del microfono. Tocca di nuovo per parlare.');return;}
       const types=['audio/webm;codecs=opus','audio/mp4','audio/webm','audio/ogg;codecs=opus'];
       const mimeType=types.find(type=>MediaRecorder.isTypeSupported?.(type))||'';
       mobileRecorderChunks=[];
@@ -4831,17 +4931,19 @@ pre,code,.metric strong,.smallnote,.hint,.focus-hint,.subtitle,.voice-transcript
         const blob=new Blob(mobileRecorderChunks,{type});
         void finishMobileRecording(blob);
       };
-      mobileRecorder.start(250);mobileCaptureStarting=false;$('micMetric').textContent='ONLINE';$('recognitionState').textContent='RECORDING';
-      setState('LISTENING','Registrazione attiva. Rilascia PREMI E PARLA per inviare la voce alla trascrizione.');
+      mobileRecorder.start(250);mobileCaptureStarting=false;$('micMetric').textContent='ONLINE';$('recognitionState').textContent='RECORDING';$('pushBtn').textContent='TOCCA PER INVIARE';
+      setState('LISTENING','MICROFONO JARVIS ATTIVO · parla normalmente. La registrazione si chiude dopo 1,25 secondi di silenzio; tocca di nuovo per inviare subito.');
+      void startMobileVad(mobileRecorderStream,preopenedVadContext);preopenedVadContext=null;
       if(mobileStopRequested&&mobileRecorder.state==='recording')mobileRecorder.stop();
     }catch(error){
-      mobileCaptureStarting=false;mobileStopRequested=false;manualCapture=false;manualStopPending=false;pausedForReply=false;
+      if(preopenedVadContext)preopenedVadContext.close().catch(()=>{});
+      mobileCaptureStarting=false;mobileStopRequested=false;manualCapture=false;manualStopPending=false;pausedForReply=false;stopMobileVad();$('pushBtn').textContent='TOCCA PER PARLARE';
       if(mobileRecorderStream){mobileRecorderStream.getTracks().forEach(track=>track.stop());mobileRecorderStream=null;}
       toast(error.message||'Impossibile avviare il microfono.');setState('IDLE',error.message||'Microfono non disponibile.');
     }
   }
   function stopMobileRecorderCapture(discard=false){
-    mobileDiscardRecording=!!discard;
+    mobileDiscardRecording=!!discard;stopMobileVad();
     if(mobileCaptureStarting){mobileStopRequested=true;return;}
     if(mobileRecorder&&mobileRecorder.state==='recording'){
       try{mobileRecorder.requestData();}catch{};try{mobileRecorder.stop();}catch(error){console.warn(error);}
@@ -4850,32 +4952,39 @@ pre,code,.metric strong,.smallnote,.hint,.focus-hint,.subtitle,.voice-transcript
 
   async function activate(){
     if(enabled)return;
-    // Unlock browser audio synchronously during the user's tap (important on iOS).
+    // Mobile browsers often require speech recognition to start in the original tap.
+    // Keep this path synchronous: do not wait for a provider fetch or a second mic stream.
     unlockVoiceAudio();
     try{
       const synth=window.speechSynthesis;synth?.resume?.();
       if(synth&&typeof SpeechSynthesisUtterance==='function'){const unlock=new SpeechSynthesisUtterance('.');unlock.lang='it-IT';unlock.volume=0;unlock.rate=1;synth.speak(unlock);synth.resume?.();}
     }catch{}
     const welcome=playWelcomeFromClick();
-    try{
-      const profile=await loadRemoteAIProfile();
-      if(!recognitionSupported){
-        if(!navigator.mediaDevices?.getUserMedia||typeof MediaRecorder==='undefined'){
-          toast('Questo browser non supporta il microfono in modalità registrazione. Puoi comunque usare la chat scritta.');return;
-        }
-        if(!['openai','groq','gemini'].includes(profile.provider)||!profile.api_key){
-          $('settingsModal').classList.add('open');$('aiProvider').value=profile.provider||'local_qwen';updateProviderConfigUI();
-          setState('IDLE','Questo browser richiede la modalità premi-e-parla con trascrizione OpenAI o Groq. Configura prima il provider.');
-          toast('Per usare il microfono su questo browser configura OpenAI o Groq in CONNESSIONE AI.');return;
-        }
-        enabled=true;pausedForReply=false;captureMode=false;captureParts=[];
-        $('pushBtn').textContent='TIENI PREMUTO PER PARLARE';$('recognitionState').textContent='PUSH-TO-TALK';
-        setState('IDLE','Modalità telefono pronta. Tieni premuto TIENI PREMUTO PER PARLARE e rilascia per inviare.');
-        void welcome.catch(error=>console.warn('AETHER welcome audio:',error));
-        toast('Modalità telefono attiva · premi e parla.');return;
+    if(!recognitionSupported){
+      if(!window.isSecureContext||!navigator.mediaDevices?.getUserMedia||typeof MediaRecorder==='undefined'){
+        toast('Il microfono richiede HTTPS e un browser aggiornato con MediaRecorder.');
+        setState('IDLE','Apri JARVIS tramite HTTPS e consenti l’accesso al microfono nelle impostazioni del browser.');return;
       }
-      $('pushBtn').textContent='PREMI E PARLA';
+      enabled=true;pausedForReply=false;captureMode=false;captureParts=[];
+      $('pushBtn').textContent='TOCCA PER PARLARE';$('recognitionState').textContent='TAP TO TALK';$('voiceEngine').textContent=isMobileDevice()?'IN-PAGE MIC / CLOUD STT':'RECORDER / CLOUD STT';
+      setState('IDLE','Modalità vocale mobile pronta. Tocca TOCCA PER PARLARE, parla e attendi l’invio automatico dopo una pausa.');
+      void checkMobileSttAvailability();
+      void welcome.catch(error=>console.warn('AETHER welcome audio:',error));
+      toast('Voce mobile attiva · tocca il pulsante microfono per parlare.');return;
+    }
+    if(isMobileDevice()){
+      enabled=true;pausedForReply=false;captureMode=false;captureParts=[];mobileSpeechStartedOnce=false;$('pushBtn').textContent='PREMI E PARLA';
+      setState('IDLE','Ascolto avviato. Di’ «Jarvis» mentre JARVIS è aperto in primo piano.');
+      // Start SpeechRecognition before any await so iOS/Android can associate it with the tap.
+      startRecognition();
+      void loadRemoteAIProfile().catch(error=>console.warn('AETHER mobile voice profile:',error));
+      void welcome.catch(error=>console.warn('AETHER welcome audio:',error));
+      toast('JARVIS ATTIVO — ascolto avviato. Lascia la pagina in primo piano.');return;
+    }
+    try{
+      await loadRemoteAIProfile();
       await setupMic();enabled=true;pausedForReply=false;captureMode=false;captureParts=[];
+      $('pushBtn').textContent='PREMI E PARLA';
       setState('IDLE','Microfono attivo. Di’ «Jarvis» per iniziare.');
       if(String($('voiceName')?.value||'').startsWith('gemini-tts::'))$('voiceEngine').textContent='GEMINI NATURAL · '+($('voiceName')?.selectedOptions?.[0]?.textContent||'VOCE CLOUD').split(' · ')[0];
       else if(isLocalAetherNode())$('voiceEngine').textContent='WINDOWS SAPI · '+($('voiceName')?.selectedOptions?.[0]?.textContent||'AUTOMATICA').split(' · ')[0];
@@ -4888,7 +4997,7 @@ pre,code,.metric strong,.smallnote,.hint,.focus-hint,.subtitle,.voice-transcript
   function deactivate(){
     enabled=false;pausedForReply=false;captureMode=false;captureParts=[];captureInterim='';wakeDeferredParts=[];wakeInterruptEchoPending=false;currentSpeechText='';manualCapture=false;manualStopPending=false;mobileStopRequested=false;clearTimeout(manualSendTimer);manualSendTimer=null;clearTimeout(finalizeTimer);clearTimeout(silenceTimer);clearRecognitionRestart();clearRecognitionWatchdog();recognitionActive=false;recognitionStarting=false;voiceGeneration++;
     stopMobileRecorderCapture(true);try{recognition?.stop();}catch(e){};window.speechSynthesis?.cancel();stopNativeTts();stopMic();
-    $('pushBtn').textContent=recognitionSupported?'PREMI E PARLA':'TIENI PREMUTO PER PARLARE';
+    $('pushBtn').textContent=recognitionSupported?'PREMI E PARLA':'TOCCA PER PARLARE';
     $('voiceEngine').textContent='STANDBY';$('recognitionState').textContent='READY';$('captureState').textContent='DISARMED';$('outputState').textContent='IDLE';$('outputAudioState').textContent='READY';
     setState('IDLE','Sistema in standby. Premi ATTIVA JARVIS per riattivare l’ascolto.');
   }
@@ -4903,7 +5012,7 @@ pre,code,.metric strong,.smallnote,.hint,.focus-hint,.subtitle,.voice-transcript
   function startManualCapture(){
     if(!enabled||pausedForReply||manualCapture||currentState==='THINKING'||currentState==='SPEAKING')return;
     clearTimeout(finalizeTimer);clearTimeout(silenceTimer);manualCapture=true;manualStopPending=false;captureMode=true;captureParts=[];captureInterim='';
-    setState('LISTENING',recognitionSupported?'Push-to-talk attivo. Rilascia il pulsante o SPACE per inviare.':'Apro il microfono. Tieni premuto finché compare REGISTRAZIONE ATTIVA.');
+    setState('LISTENING',recognitionSupported?'Push-to-talk attivo. Rilascia il pulsante o SPACE per inviare.':'Apro il microfono. Parla normalmente: invio automatico dopo una pausa, oppure tocca di nuovo per inviare.');
     if(!recognitionSupported){void startMobileRecorderCapture();return;}
     if(!recognitionActive&&!recognitionStarting)startRecognition();
   }
@@ -4916,10 +5025,16 @@ pre,code,.metric strong,.smallnote,.hint,.focus-hint,.subtitle,.voice-transcript
     manualSendTimer=setTimeout(finalizeManualCapture,1350);
   }
   const pushBtn=$('pushBtn');
-  pushBtn.style.touchAction='none';pushBtn.style.webkitUserSelect='none';pushBtn.addEventListener('contextmenu',e=>e.preventDefault());
-  pushBtn.addEventListener('pointerdown',e=>{e.preventDefault();unlockVoiceAudio();startManualCapture();try{pushBtn.setPointerCapture?.(e.pointerId);}catch{}});
-  pushBtn.addEventListener('click',e=>{if(isMobileDevice()&&!manualCapture&&!enabled){e.preventDefault();toast('Prima premi ATTIVA JARVIS, poi tieni premuto il pulsante microfono.');}});
-  pushBtn.addEventListener('pointerup',stopManualCapture);pushBtn.addEventListener('pointercancel',stopManualCapture);pushBtn.addEventListener('lostpointercapture',stopManualCapture);
+  pushBtn.style.webkitUserSelect='none';pushBtn.addEventListener('contextmenu',e=>e.preventDefault());
+  pushBtn.addEventListener('pointerdown',e=>{if(!recognitionSupported)return;e.preventDefault();unlockVoiceAudio();startManualCapture();try{pushBtn.setPointerCapture?.(e.pointerId);}catch{}});
+  pushBtn.addEventListener('pointerup',()=>{if(recognitionSupported)stopManualCapture();});
+  pushBtn.addEventListener('pointercancel',()=>{if(recognitionSupported)stopManualCapture();});
+  pushBtn.addEventListener('lostpointercapture',()=>{if(recognitionSupported)stopManualCapture();});
+  pushBtn.addEventListener('click',e=>{
+    if(recognitionSupported){if(isMobileDevice()&&!enabled){e.preventDefault();toast('Prima premi ATTIVA JARVIS, poi usa PREMI E PARLA.');}return;}
+    e.preventDefault();if(!enabled){toast('Prima premi ATTIVA JARVIS.');return;}
+    unlockVoiceAudio();if(manualCapture){stopManualCapture();}else{startManualCapture();}
+  });
   window.addEventListener('keydown',e=>{if(e.code==='Space'&&!e.repeat&&!['INPUT','TEXTAREA','BUTTON'].includes(document.activeElement?.tagName)){e.preventDefault();startManualCapture();}});
   window.addEventListener('keyup',e=>{if(e.code==='Space')stopManualCapture();});
   function fillVoiceOptions(browserVoices=[],sapiVoices=[],geminiVoices=[]){
@@ -5040,10 +5155,16 @@ pre,code,.metric strong,.smallnote,.hint,.focus-hint,.subtitle,.voice-transcript
   window.addEventListener('aether:profile-updated',()=>{voiceChoicesPromise=null;void loadNativeVoiceChoices(true);});
   window.addEventListener('aether:boot-complete',()=>{voiceChoicesPromise=null;void loadNativeVoiceChoices(true);},{once:true});
   if(isMobileDevice()){
-    const mobileVoiceInputHint='MOBILE: la voce in uscita usa le voci già presenti nel dispositivo e non richiede chiavi API. Le voci Gemini sono facoltative. L’ingresso vocale usa SpeechRecognition se il browser lo supporta; in alternativa la registrazione e trascrizione può richiedere un provider. L’ascolto continuo con parola di attivazione non è garantito dai browser mobili.';
+    const mobileVoiceInputHint='TELEFONO · MICROFONO INTERNO ALLA PAGINA: per evitare la schermata vocale di sistema che alcuni telefoni mostrano come una chiamata, JARVIS non avvia SpeechRecognition del browser. Usa il registratore della pagina; l’audio viene chiuso dopo la pausa e trascritto solo allora. Non viene avviata né simulata alcuna chiamata.';
     const compatibility=$('voiceCompatibilityHint');
-    if(compatibility)compatibility.dataset.mobileHint=mobileVoiceInputHint;
-    if(!recognitionSupported){const push=$('pushBtn');if(push)push.setAttribute('aria-label','Tieni premuto per parlare; rilascia per inviare la registrazione.');}
+    if(compatibility)compatibility.textContent=mobileVoiceInputHint;
+    $('pushBtn').textContent='TOCCA PER PARLARE';
+    $('pushBtn').style.touchAction='manipulation';
+    $('voiceMainHint').textContent='TELEFONO: premi ATTIVA JARVIS, poi TOCCA PER PARLARE. Parla normalmente: JARVIS interrompe la registrazione dopo 1,25 secondi di silenzio e invia la trascrizione. Puoi toccare di nuovo per inviare subito.';
+    document.addEventListener('visibilitychange',()=>{
+      if(document.hidden&&mobileRecorder?.state==='recording')stopMobileRecorderCapture(true);
+    });
+    window.addEventListener('pageshow',()=>{if(enabled&&!manualCapture){$('recognitionState').textContent='TAP TO TALK';}});
   }
   if('speechSynthesis'in window){
     void loadNativeVoiceChoices();
@@ -6576,8 +6697,20 @@ pre,code,.metric strong,.smallnote,.hint,.focus-hint,.subtitle,.voice-transcript
   window.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('primeViewerShell')?.classList.contains('open'))closePrimeViewerFrame();for(const id of ['linksModal','radioModal','mediaModal','cameraModal','translateModal','toolsModal','esp32Modal','actionModal'])if($(id)?.classList.contains('open')){$(id).classList.remove('open');if(id==='cameraModal'){hideCameraPreview();renderGlobalHandOverlay(lastHandLandmarks);}if(id==='translateModal')stopTranslation();}}});
 
   setInterval(()=>{$('clock').textContent=new Date().toLocaleTimeString('it-IT',{hour12:false});},document.documentElement.dataset.deviceMode==='full'?1000:1500);
-  recognitionSupported=!!(window.SpeechRecognition||window.webkitSpeechRecognition);
-  if(recognitionSupported){createRecognition();$('pushBtn').textContent='PUSH-TO-TALK DI RISERVA';}else{$('recognitionState').textContent='PUSH-TO-TALK';$('voiceEngine').textContent='RECORDER / CLOUD STT';$('pushBtn').textContent='TIENI PREMUTO PER PARLARE';$('translateStart').disabled=true;$('translateStatus').textContent='SU QUESTO BROWSER LA TRADUZIONE LIVE NON È ANCORA DISPONIBILE. USA IL PUSH-TO-TALK DI RISERVA E CHIEDI A JARVIS DI TRADURRE.';}
+  // Native SpeechRecognition is desktop-only. On phones it may invoke an OS-level
+  // dictation/communication surface that looks like a telephone call. Mobile input
+  // always uses the visible in-page MediaRecorder + Cloud STT path instead.
+  const mobileInPageVoiceMode=isMobileDevice();
+  recognitionSupported=!mobileInPageVoiceMode&&!!(window.SpeechRecognition||window.webkitSpeechRecognition);
+  $('pushBtn').style.touchAction=recognitionSupported?'none':'manipulation';
+  if(recognitionSupported){createRecognition();$('pushBtn').textContent='PUSH-TO-TALK DI RISERVA';}
+  else{
+    $('recognitionState').textContent=mobileInPageVoiceMode?'TAP TO TALK':'PUSH-TO-TALK';
+    $('voiceEngine').textContent=mobileInPageVoiceMode?'IN-PAGE MIC / CLOUD STT':'RECORDER / CLOUD STT';
+    $('pushBtn').textContent='TOCCA PER PARLARE';
+    $('translateStart').disabled=true;
+    $('translateStatus').textContent='IL RICONOSCIMENTO VOCALE LIVE DEL BROWSER È DISATTIVATO IN QUESTA MODALITÀ. USA IL MICROFONO INTERNO ALLA PAGINA PER I COMANDI VOCALI.';
+  }
   memoryHydrationPending=true;
   memoryReadyPromise=loadPersistentMemory();
   void getPromptPack('normal',false,'auto').catch(()=>{});
@@ -6715,7 +6848,8 @@ pre,code,.metric strong,.smallnote,.hint,.focus-hint,.subtitle,.voice-transcript
 }
 </script>
 <script src="/decoder-core.js?v=5252"></script>
-<script src="/prime-workspace.js?v=5295"></script>
+<script src="/fog-circuit-solver.js?v=5297"></script>
+<script src="/prime-workspace.js?v=5297"></script>
 <script src="/prime-professional-tools.js?v=5264"></script>
 <script src="/prime-project-studio.js?v=5264"></script>
 <script>
@@ -6750,10 +6884,10 @@ pre,code,.metric strong,.smallnote,.hint,.focus-hint,.subtitle,.voice-transcript
     const style=document.createElement('style');style.id='ownerPrimeStyles';
     style.textContent=`
       .prime-launch{border-color:rgba(255,177,59,.55)!important;color:#ffcf86!important;background:linear-gradient(135deg,rgba(117,64,10,.3),rgba(22,16,8,.95))!important;box-shadow:0 0 18px rgba(255,166,42,.13)}
-      .fog-lab-launch{border-color:rgba(128,201,155,.48)!important;color:#b9e8c8!important;background:linear-gradient(135deg,rgba(26,83,56,.25),rgba(10,18,14,.96))!important;box-shadow:0 0 16px rgba(105,195,139,.10)}
-      .fog-lab-shell{border-color:rgba(128,201,155,.38);background:radial-gradient(ellipse at 50% -20%,rgba(54,130,83,.13),transparent 55%),#080d0c}
-      .fog-lab-shell .prime-eyebrow{color:#8fcca4}.fog-lab-shell .prime-title{color:#d8f1df}.fog-lab-shell .prime-subtitle{color:#9cb9a5}
-      .fog-lab-shell .prime-foot{border-top:1px solid rgba(128,201,155,.18);color:#89a794}
+      .fog-lab-launch{border:1px solid rgba(255,177,59,.55)!important;border-radius:0!important;color:#ffcf86!important;background:#090807!important;box-shadow:none!important}
+      .fog-lab-shell{border:1px solid rgba(255,177,59,.38)!important;border-radius:0!important;background:#050505!important}
+      .fog-lab-shell .prime-eyebrow,.fog-lab-shell .prime-title{color:#f3c477!important}.fog-lab-shell .prime-subtitle{color:#c0a57b!important}
+      .fog-lab-shell .prime-foot{border-top:1px solid rgba(255,177,59,.22)!important;color:#bda77f!important}
       .prime-modal{position:fixed;inset:0;z-index:1400;background:rgba(2,3,6,.94);backdrop-filter:blur(16px);display:none;overflow:auto;padding:clamp(12px,3vw,34px)}
       .prime-modal.open{display:block}.prime-shell{max-width:1320px;margin:0 auto;border:1px solid rgba(255,177,59,.3);background:radial-gradient(ellipse at 50% -20%,rgba(159,93,26,.17),transparent 52%),#090b0f;box-shadow:0 0 55px rgba(0,0,0,.5);min-height:calc(100vh - 68px);padding:clamp(15px,2.4vw,30px)}
       .prime-head{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;border-bottom:1px solid rgba(255,177,59,.2);padding-bottom:18px;margin-bottom:20px}
@@ -7057,7 +7191,7 @@ pre,code,.metric strong,.smallnote,.hint,.focus-hint,.subtitle,.voice-transcript
   function closeConsole(){ $('ownerPrimeModal')?.classList.remove('open'); }
   function ensurePrimeViewerShell(){
     let shell=$('primeViewerShell');if(shell)return {shell,frame:$('primeViewerFrame')};
-    const style=document.createElement('style');style.id='primeViewerShellStyles';style.textContent=`#primeViewerShell{position:fixed;inset:0;z-index:19000;display:none;background:#05090e;color:#ffe0ad}#primeViewerShell.open{display:flex;flex-direction:column}#primeViewerShell .prime-viewer-bar{height:48px;flex:0 0 48px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:7px 14px;background:linear-gradient(90deg,#0b1118,#15100a);border-bottom:1px solid rgba(255,177,59,.34);font:10px ui-monospace,monospace;letter-spacing:.12em}#primeViewerShell .prime-viewer-close{border:1px solid rgba(255,177,59,.42);background:rgba(255,177,59,.1);color:#ffe0ad;border-radius:6px;padding:7px 12px;font:10px ui-monospace,monospace;cursor:pointer}#primeViewerShell .prime-viewer-frame{width:100%;height:calc(100% - 48px);flex:1 1 auto;border:0;background:#06101b}#primeViewerShell .prime-viewer-hint{color:#a98d64;font-size:9px;letter-spacing:.04em}@media(max-width:600px){#primeViewerShell .prime-viewer-hint{display:none}}`;
+    const style=document.createElement('style');style.id='primeViewerShellStyles';style.textContent=`#primeViewerShell{position:fixed;inset:0;z-index:19000;display:none;background:#030303;color:#e8dcc7}#primeViewerShell.open{display:flex;flex-direction:column}#primeViewerShell .prime-viewer-bar{height:48px;flex:0 0 48px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:7px 14px;background:#080705;border-bottom:1px solid rgba(255,177,59,.34);font:10px ui-monospace,monospace;letter-spacing:.12em}#primeViewerShell .prime-viewer-close{border:1px solid rgba(255,177,59,.42);background:rgba(255,177,59,.1);color:#ffe0ad;border-radius:0;padding:7px 12px;font:10px ui-monospace,monospace;cursor:pointer}#primeViewerShell .prime-viewer-frame{width:100%;height:calc(100% - 48px);flex:1 1 auto;border:0;background:#030303}#primeViewerShell .prime-viewer-hint{color:#a98d64;font-size:9px;letter-spacing:.04em}@media(max-width:600px){#primeViewerShell .prime-viewer-hint{display:none}}`;
     document.head.appendChild(style);
     shell=document.createElement('section');shell.id='primeViewerShell';shell.setAttribute('role','dialog');shell.setAttribute('aria-modal','true');shell.setAttribute('aria-label','FogLabs 3D Viewer');
     const bar=document.createElement('header');bar.className='prime-viewer-bar';

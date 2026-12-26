@@ -61,10 +61,10 @@ test('upgraded workspace modules and viewer are synchronized to Cloudflare publi
 test('release keeps verified identities and device optimization files present', () => {
   const pkg = JSON.parse(read('package.json'));
   const manifest = JSON.parse(read('manifest.webmanifest'));
-  assert.equal(pkg.version, '5.29.5');
-  assert.equal(manifest.version, '5.29.5');
+  assert.equal(pkg.version, '5.29.9');
+  assert.equal(manifest.version, '5.29.9');
   assert.ok(read('functions/api/_shared.js').includes("displayName: 'Giovanni'"));
   assert.ok(read('functions/api/_shared.js').includes("displayName: 'Greg'"));
-  assert.ok(read('device-optimization.js').includes('5.29.5'));
-  assert.ok(read('device-optimization.css').includes('5.29.5'));
+  assert.ok(read('device-optimization.js').includes('5.29.9'));
+  assert.ok(read('device-optimization.css').includes('5.29.9'));
 });

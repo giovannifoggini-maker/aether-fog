@@ -51,6 +51,25 @@ html,body{width:100%;height:100%;height:100svh;height:100dvh;min-height:0;overfl
 }
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
 </style>
+<style id="foglab-viewer-amber-5297">
+/* FOG LAB 3D VIEWER — JARVIS pure black, amber-only interface, square controls. */
+html,body{background:#030303!important;color:#e8dcc7!important}
+#title,#help,#badge,#handControlState,#viewerInfo,#explodeControl{background:#080705!important;border:1px solid rgba(255,177,59,.38)!important;border-radius:0!important;color:#e8dcc7!important;box-shadow:none!important}
+#name,#explodeControl strong{color:#f0c27b!important}
+#status,#help,#badge,#viewerInfo,#explodeHint{color:#cbbda7!important}
+#handControlState[data-active="true"]{border-color:#dca45f!important;color:#f0c27b!important;box-shadow:0 0 12px rgba(220,164,95,.12)!important}
+#error{background:#100d08!important;border:1px solid #dca45f!important;border-radius:0!important;color:#f0c27b!important;box-shadow:none!important}
+#fileControls label,#viewerTools button,#explodeControl button{background:#0b0906!important;border:1px solid rgba(255,177,59,.4)!important;border-radius:0!important;color:#edc27f!important;box-shadow:none!important}
+#fileControls label:hover,#viewerTools button:hover,#explodeControl button:hover{background:#171008!important;border-color:#ffc66e!important;color:#ffe4b6!important}
+#dropHint{border:1px dashed rgba(255,177,59,.6)!important;border-radius:0!important;background:rgba(5,5,5,.94)!important;color:#e8c58d!important}
+body.drag-over #dropHint{border-color:#ffc66e!important;color:#ffe0ad!important;background:#100d08!important}
+#explodeControl input{accent-color:#dca45f!important}
+#viewerTools button:focus-visible,#fileControls label:focus-visible,#explodeControl button:focus-visible{outline:2px solid #ffc66e!important;outline-offset:2px}
+#viewerTools button,#fileControls label,#explodeControl button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#ownerGate{background:#030303!important;color:#e8dcc7!important}
+#ownerGate>div{border:1px solid rgba(255,177,59,.38)!important;border-radius:0!important;background:#080705!important}
+#ownerGate h1{color:#f0c27b!important}#ownerGate p{color:#cbbda7!important}
+</style>
 </head>
 <body>
 <div id="ownerGate"><div><h1>FOGLABS · JARVIS PRIME</h1><p>VISUALIZZATORE 3D RISERVATO AL PROFILO PROPRIETARIO.</p><p>Apri JARVIS PRIME e seleziona APRI 3D VIEWER. Il collegamento è temporaneo e viene verificato dal server.</p></div></div>
@@ -86,7 +105,7 @@ const ext=(modelName.split('.').pop()||'').toLowerCase();
 const modelUrl='/workspace/'+modelName.split('/').map(encodeURIComponent).join('/');
 document.querySelector('#name').textContent=modelName||'MODELLO 3D';
 const stage=document.querySelector('#stage'),statusEl=document.querySelector('#status'),errorEl=document.querySelector('#error');
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x06101b);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x030303);
 const camera=new THREE.PerspectiveCamera(48,1,0.01,10000);camera.position.set(4,3,5);
 const savedDeviceMode=(()=>{try{return localStorage.getItem('jarvis.device.optimization.v1')||'full';}catch{return 'full';}})();
 const detectedLite=((Number(navigator.deviceMemory)||0)>0&&(Number(navigator.deviceMemory)||0)<=4)||((Number(navigator.hardwareConcurrency)||0)>0&&(Number(navigator.hardwareConcurrency)||0)<=4)||navigator.connection?.saveData===true||['slow-2g','2g'].includes(String(navigator.connection?.effectiveType||''));
@@ -94,11 +113,11 @@ const deviceLite=savedDeviceMode==='lite'||(savedDeviceMode==='auto'&&detectedLi
 const compactRenderTarget=window.matchMedia('(max-width: 700px), (pointer: coarse)').matches||deviceLite||deviceBalanced;
 let renderer;try{renderer=new THREE.WebGLRenderer({antialias:!compactRenderTarget,alpha:false,powerPreference:'low-power'});}catch(error){const box=document.querySelector('#error');box.style.display='block';box.textContent='WebGL non disponibile in questo browser o dispositivo. Aggiorna il browser e abilita l’accelerazione hardware. '+String(error?.message||error).slice(0,200);document.querySelector('#status').textContent='WEBGL NON DISPONIBILE';throw error;}renderer.setPixelRatio(Math.min(devicePixelRatio||1,deviceLite?.85:(deviceBalanced?1:(compactRenderTarget?1.2:1.75))));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.1;stage.appendChild(renderer.domElement);
 const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.dampingFactor=.06;
-scene.add(new THREE.HemisphereLight(0xb8eeff,0x152033,2.1));
+scene.add(new THREE.HemisphereLight(0xffe6c1,0x20170b,2.0));
 const key=new THREE.DirectionalLight(0xffffff,2.6);key.position.set(4,7,5);scene.add(key);
-const rim=new THREE.DirectionalLight(0x00cfff,1.5);rim.position.set(-5,2,-4);scene.add(rim);
-const grid=new THREE.GridHelper(10,20,0x1a7187,0x153344);grid.position.y=-1;scene.add(grid);
-const axes=new THREE.AxesHelper(1.5);scene.add(axes);
+const rim=new THREE.DirectionalLight(0xd38c42,1.35);rim.position.set(-5,2,-4);scene.add(rim);
+const grid=new THREE.GridHelper(10,20,0x805b30,0x332a1d);grid.position.y=-1;scene.add(grid);
+const axes=new THREE.Group();for(const direction of [new THREE.Vector3(1,0,0),new THREE.Vector3(0,1,0),new THREE.Vector3(0,0,1)])axes.add(new THREE.ArrowHelper(direction,new THREE.Vector3(0,0,0),1.5,0xdca45f,.22,.12));scene.add(axes);
 function resize(){const w=Math.max(1,stage.clientWidth),h=Math.max(1,stage.clientHeight);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
 new ResizeObserver(resize).observe(stage);resize();
 function setError(message){errorEl.style.display='block';errorEl.textContent=message;statusEl.textContent='PREVIEW NON DISPONIBILE';}
@@ -249,9 +268,9 @@ async function loadLocalFile(fileList){
       if(mtlFile){const materials=new MTLLoader(localAssets.manager).parse(await mtlFile.text(),'');materials.preload();loader.setMaterials(materials);}
       object=loader.parse(await file.text());
     }else if(ext==='stl'){
-      const geometry=new STLLoader(localAssets.manager).parse(bytes);geometry.computeVertexNormals();object=new THREE.Mesh(geometry,new THREE.MeshStandardMaterial({color:0x66cce0,metalness:.48,roughness:.36}));
+      const geometry=new STLLoader(localAssets.manager).parse(bytes);geometry.computeVertexNormals();object=new THREE.Mesh(geometry,new THREE.MeshStandardMaterial({color:0xdca45f,metalness:.48,roughness:.36}));
     }else if(ext==='ply'){
-      const geometry=new PLYLoader(localAssets.manager).parse(bytes);geometry.computeVertexNormals();object=new THREE.Mesh(geometry,new THREE.MeshStandardMaterial({color:0x8edce9,vertexColors:!!geometry.getAttribute('color'),metalness:.18,roughness:.62}));
+      const geometry=new PLYLoader(localAssets.manager).parse(bytes);geometry.computeVertexNormals();object=new THREE.Mesh(geometry,new THREE.MeshStandardMaterial({color:0xe6bf83,vertexColors:!!geometry.getAttribute('color'),metalness:.18,roughness:.62}));
     }else if(ext==='fbx')object=new FBXLoader(localAssets.manager).parse(bytes,'');
     else if(ext==='dae')object=new ColladaLoader(localAssets.manager).parse(await file.text(),'').scene;
     else if(ext==='3ds')object=new TDSLoader(localAssets.manager).parse(bytes);
@@ -279,8 +298,8 @@ function loadModel(){
       }else fitObject(new OBJLoader().parse(text));
     }).catch(e=>setError('Caricamento OBJ non riuscito.\n'+e.message));
   }
-  else if(ext==='stl')new STLLoader().load(modelUrl,g=>{g.computeVertexNormals();fitObject(new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:0x66cce0,metalness:.48,roughness:.36})));},undefined,e=>setError('Caricamento STL non riuscito. '+(e?.message||'')));
-  else if(ext==='ply')new PLYLoader().load(modelUrl,g=>{g.computeVertexNormals();fitObject(new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:0x8edce9,vertexColors:!!g.getAttribute('color'),metalness:.18,roughness:.62})));},undefined,e=>setError('Caricamento PLY non riuscito. '+(e?.message||'')));
+  else if(ext==='stl')new STLLoader().load(modelUrl,g=>{g.computeVertexNormals();fitObject(new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:0xdca45f,metalness:.48,roughness:.36})));},undefined,e=>setError('Caricamento STL non riuscito. '+(e?.message||'')));
+  else if(ext==='ply')new PLYLoader().load(modelUrl,g=>{g.computeVertexNormals();fitObject(new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:0xe6bf83,vertexColors:!!g.getAttribute('color'),metalness:.18,roughness:.62})));},undefined,e=>setError('Caricamento PLY non riuscito. '+(e?.message||'')));
   else if(ext==='fbx')new FBXLoader().load(modelUrl,fitObject,undefined,e=>setError('Caricamento FBX non riuscito. '+(e?.message||'')));
   else if(ext==='dae')new ColladaLoader().load(modelUrl,d=>fitObject(d.scene),undefined,e=>setError('Caricamento DAE non riuscito. '+(e?.message||'')));
   else if(ext==='3ds')new TDSLoader().load(modelUrl,fitObject,undefined,e=>setError('Caricamento 3DS non riuscito. '+(e?.message||'')));

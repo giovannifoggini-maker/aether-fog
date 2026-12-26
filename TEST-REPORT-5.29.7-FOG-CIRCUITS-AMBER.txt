@@ -1,0 +1,42 @@
+JARVIS PRIME 5.29.7 — TEST REPORT
+FOG CIRCUIT BUILDER / AMBER FOG LAB
+
+FULL TEST SUITE
+- Python unittest: 433 tests passed.
+- Node test runner: 118 tests passed, 0 failed.
+- Combined npm test: PASS.
+
+BUILD / STATIC CHECKS
+- npm run check:js: PASS.
+  - JavaScript files and inline scripts parse successfully.
+  - Three.js viewer ES module syntax check passed.
+  - Phone-page inline JavaScript syntax check passed.
+- npm run check:python: PASS.
+- npm run check:pages: PASS.
+  - 18 public/source assets synchronized.
+  - Pages Functions and expected application entry points present.
+
+CIRCUIT-SOLVER COVERAGE
+- DC LED/resistor loop: branch voltage/current/power and power balance.
+- Open switch/open circuit: zero source current.
+- Direct source short: rejected with SHORT_CIRCUIT.
+- Parallel resistors: branch and total current.
+- Reversed LED: remains off in simplified model.
+- Isolated component: reported as disconnected.
+- Source voltage and one-source constraints: 0.1–12 V and exactly one virtual source.
+- LED overcurrent: surfaced as a warning.
+
+FOG LAB PRESENTATION / ROUTING
+- FOG CIRCUITS always opens in the FOG LAB surface, including indirect/voice entry points.
+- Legacy green CSS values removed from the FOG LAB visual section; black/amber/square theme retained.
+- CAD voice material names restricted to amber-family palette names.
+- Public mirrors match their source assets.
+
+IDENTITY / PERMISSIONS
+- Existing tests for Giovanni owner and Greg semi-owner remain passing.
+- No account roles, secrets, or D1 schemas changed by this release.
+
+LIMITATIONS
+- Circuit solver is an educational DC model, not SPICE.
+- No physical circuit, external hardware, or real-device electrical test was performed.
+- Cloudflare deployment was not executed.

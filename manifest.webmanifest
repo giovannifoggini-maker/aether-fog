@@ -1,6 +1,6 @@
 {
   "id": "/",
-  "name": "AETHER // JARVIS PRIME 5.29.5",
+  "name": "AETHER // JARVIS PRIME 5.29.9",
   "short_name": "AETHER",
   "description": "Mission Control, Workflow Studio, Knowledge Intelligence, Hardware Command and on-demand Intelligence Briefing.",
   "start_url": "/",
@@ -22,5 +22,5 @@
       "purpose": "any maskable"
     }
   ],
-  "version": "5.29.5"
+  "version": "5.29.9"
 }

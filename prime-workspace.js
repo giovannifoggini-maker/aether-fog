@@ -4,12 +4,12 @@
   const AI_PROFILES_KEY = 'aether.cloud.ai.profiles.v2';
   const AI_ACTIVE_KEY = 'aether.cloud.ai.active.v2';
   const $ = (id) => document.getElementById(id);
-  const state = { surface: 'prime', active: '', items: [], panel: null, working: false, pendingRadarQuery: '', pendingMemoryQuery: '', pendingKnowledgeQuery: '', pendingDesignTitle: '', pendingUniversalQuery: '', pendingResearchQuery: '', pendingResearchMode: '', pendingMicroProject: null, pendingMicroGenerate: '', pendingWorkflowGoal: '', lastResearchReport: null, lastBriefing: null, workflowSuggest: null, briefingGenerate: null, hardware: null, automationCache: [], automationCacheUntil: 0, scanner: null, qr: null, imageLab: null, pdfLab: null, converter: null, morsechat: null, exploded: null, microLab: null };
+  const state = { surface: 'prime', active: '', items: [], panel: null, working: false, pendingRadarQuery: '', pendingMemoryQuery: '', pendingKnowledgeQuery: '', pendingDesignTitle: '', pendingUniversalQuery: '', pendingResearchQuery: '', pendingResearchMode: '', pendingMicroProject: null, pendingMicroGenerate: '', pendingWorkflowGoal: '', lastResearchReport: null, lastBriefing: null, workflowSuggest: null, briefingGenerate: null, hardware: null, automationCache: [], automationCacheUntil: 0, scanner: null, qr: null, imageLab: null, pdfLab: null, converter: null, morsechat: null, exploded: null, microLab: null, circuitBuilder: null };
   const MODULES = {
     'agent-orchestrator': ['AGENT ORCHESTRATOR', 'Pianifica attività in passi verificabili. Le azioni esterne richiedono un modulo autorizzato.'],
     'cad-lab': ['FOG CAD LAB', 'Modellazione parametrica, assiemi multi-solido, vista esplosa controllabile, salvataggio D1 ed esportazione STL/GLB in configurazione assemblata.'],
     'data-lab': ['FOG DATA LAB', 'Importazione CSV/TSV, statistiche descrittive, grafici ed esportazione dei dati.'],
-    circuits: ['FOG CIRCUITS LAB', 'Calcoli didattici a bassa tensione: partitore, reti serie/parallelo, LED con limitazione resistiva e transitori RC.'],
+    circuits: ['FOG CIRCUITS LAB', 'Circuit Builder interattivo con reti DC a bassa tensione, LED, resistori, interruttori, misure V/A/W, partitori e transitori RC.'],
     scanner: ['FOG SCAN LAB', 'Acquisizione documenti da fotocamera o file, ritaglio, pulizia immagine, OCR e PDF.'],
     'qr-lab': ['FOG QR LAB', 'Lettura locale di QR e codici a barre da fotocamera o immagini.'],
     'image-lab': ['FOG IMAGE LAB', 'Ridimensionamento, rotazione, compressione e conversione immagini nel browser.'],
@@ -168,74 +168,152 @@
       @media(max-width:850px){.prime-cad-layout{grid-template-columns:1fr}.prime-cad-tools{max-height:none}}
       .prime-workspace-chart{width:100%;height:auto;background:#080a0d;border:1px solid rgba(255,177,59,.12)}.prime-workspace-step{display:flex;align-items:flex-start;gap:8px;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.06);color:#cbbda7;font:11px/1.4 Segoe UI,Arial,sans-serif}.prime-workspace-step input{margin-top:2px}
       .foglab-xray-layout{display:grid;grid-template-columns:minmax(260px,.78fr) minmax(0,1.55fr);gap:14px;align-items:start}
-      .foglab-xray-controls{min-width:0}.foglab-xray-source{display:block;width:100%;max-height:230px;object-fit:contain;background:#030805;border:1px solid rgba(86,230,151,.22);border-radius:8px;margin:8px 0}
-      .foglab-xray-stage{position:relative;min-width:0;height:clamp(340px,52vh,610px);overflow:hidden;border:1px solid rgba(73,224,145,.35);border-radius:10px;background:radial-gradient(ellipse at center,rgba(13,79,43,.2),transparent 65%),#020805}
-      .foglab-xray-stage:before{content:"";position:absolute;inset:0;pointer-events:none;z-index:1;background:repeating-linear-gradient(0deg,rgba(97,245,160,.045) 0,rgba(97,245,160,.045) 1px,transparent 1px,transparent 5px);mix-blend-mode:screen}
+      .foglab-xray-controls{min-width:0}.foglab-xray-source{display:block;width:100%;max-height:230px;object-fit:contain;background:#030303;border:1px solid rgba(255,177,59,.25);border-radius:8px;margin:8px 0}
+      .foglab-xray-stage{position:relative;min-width:0;height:clamp(340px,52vh,610px);overflow:hidden;border:1px solid rgba(255,177,59,.35);border-radius:10px;background:radial-gradient(ellipse at center,rgba(77,47,10,.18),transparent 65%),#030303}
+      .foglab-xray-stage:before{content:"";position:absolute;inset:0;pointer-events:none;z-index:1;background:repeating-linear-gradient(0deg,rgba(255,177,59,.035) 0,rgba(255,177,59,.035) 1px,transparent 1px,transparent 5px);mix-blend-mode:screen}
       .foglab-xray-canvas,.foglab-xray-fallback{display:block;width:100%;height:100%;touch-action:pan-y}.foglab-xray-fallback{position:absolute;inset:0}.foglab-xray-canvas[hidden],.foglab-xray-fallback[hidden]{display:none!important}
-      .foglab-xray-overlay{position:absolute;left:12px;top:10px;z-index:2;max-width:90%;padding:6px 8px;border:1px solid rgba(90,237,157,.2);background:rgba(1,12,6,.72);color:#89eeb1;font:9px/1.5 ui-monospace,Consolas,monospace;letter-spacing:.08em;pointer-events:none;text-shadow:0 0 8px rgba(100,255,160,.38)}
+      .foglab-xray-overlay{position:absolute;left:12px;top:10px;z-index:2;max-width:90%;padding:6px 8px;border:1px solid rgba(255,177,59,.28);background:rgba(5,5,5,.9);color:#f0c27b;font:9px/1.5 ui-monospace,Consolas,monospace;letter-spacing:.08em;pointer-events:none;text-shadow:0 0 8px rgba(255,177,59,.08)}
       .foglab-xray-toolbar{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:end;margin-top:10px}.foglab-xray-toolbar .prime-workspace-field{min-width:0}.foglab-xray-toolbar .subbtn{min-width:0;white-space:normal}
-      .foglab-xray-metrics{margin-top:9px;padding:10px;border:1px solid rgba(95,227,147,.2);border-radius:6px;background:rgba(12,48,27,.28);color:#9fe8b7;font:10px/1.5 ui-monospace,monospace;overflow-wrap:anywhere}
-      .foglab-xray-parts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:9px}.foglab-xray-parts .prime-workspace-item{border-color:rgba(93,220,145,.18);background:rgba(10,36,22,.34)}
-      .foglab-xray-parts .prime-workspace-item b{color:#a7eabe}.foglab-xray-parts .prime-tool-note{display:block;margin-top:7px;color:#7dc995;font:9px/1.45 ui-monospace,monospace}
+      .foglab-xray-metrics{margin-top:9px;padding:10px;border:1px solid rgba(255,177,59,.22);border-radius:6px;background:rgba(9,8,7,.95);color:#e8c58d;font:10px/1.5 ui-monospace,monospace;overflow-wrap:anywhere}
+      .foglab-xray-parts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:9px}.foglab-xray-parts .prime-workspace-item{border-color:rgba(255,177,59,.18);background:rgba(10,8,5,.34)}
+      .foglab-xray-parts .prime-workspace-item b{color:#edbd70}.foglab-xray-parts .prime-tool-note{display:block;margin-top:7px;color:#cbbda7;font:9px/1.45 ui-monospace,monospace}
       .foglab-xray-parts .prime-workspace-item[aria-pressed="true"]{border-color:rgba(255,190,92,.85);box-shadow:0 0 0 1px rgba(255,190,92,.22),0 0 18px rgba(255,190,92,.08)}
       .foglab-xray-label-layer{position:absolute;inset:0;z-index:3;pointer-events:none;overflow:hidden}
-      .foglab-xray-part-label{position:absolute;transform:translate(-50%,-50%);padding:3px 6px;border:1px solid rgba(111,239,164,.58);border-radius:4px;background:rgba(1,12,6,.86);color:#c8f8d7;font:9px/1.3 ui-monospace,Consolas,monospace;white-space:nowrap;box-shadow:0 0 12px rgba(61,205,121,.12)}
+      .foglab-xray-part-label{position:absolute;transform:translate(-50%,-50%);padding:3px 6px;border:1px solid rgba(255,177,59,.58);border-radius:4px;background:rgba(5,5,5,.92);color:#f2d5a5;font:9px/1.3 ui-monospace,Consolas,monospace;white-space:nowrap;box-shadow:0 0 12px rgba(255,177,59,.08)}
       .foglab-xray-part-label[data-selected="true"]{border-color:#ffc36f;color:#ffe0ad;background:rgba(25,16,5,.9)}
       .foglab-xray-selected{margin-top:9px;padding:10px;border:1px solid rgba(255,190,92,.28);border-radius:7px;background:rgba(50,34,12,.18);color:#e8d4b5;font:10px/1.5 ui-monospace,monospace;white-space:pre-wrap}
       .foglab-xray-actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px}
       .foglab-xray-actions .subbtn{min-width:0;flex:1 1 118px;white-space:normal}
-      .foglab-xray-intro .prime-tool-note{color:#b4cfbb}
+      .foglab-xray-intro .prime-tool-note{color:#bca98b}
       @media(max-width:850px){.foglab-xray-layout{grid-template-columns:1fr}.foglab-xray-stage{height:clamp(300px,48vh,480px)}}
       @media(max-width:520px){.foglab-xray-toolbar{grid-template-columns:1fr 1fr}.foglab-xray-toolbar .prime-workspace-field{grid-column:1/-1}.foglab-xray-stage{height:320px}}
       @media(max-width:600px){.prime-workspace-panel{padding:12px}.prime-workspace-head{flex-direction:column}}
       /* FOG LAB 5.27.3: dedicated, responsive laboratory layout. */
-      .prime-workspace-panel.foglab-panel{padding:clamp(12px,2vw,24px);border:1px solid rgba(115,190,139,.32);background:radial-gradient(ellipse at 12% 0,rgba(56,130,86,.12),transparent 42%),#080e0c;box-shadow:inset 0 1px 0 rgba(206,245,218,.035),0 18px 55px rgba(0,0,0,.24);overflow:hidden}
-      .foglab-workspace{display:grid;gap:15px;min-width:0;color:#dce9df;}
+      .prime-workspace-panel.foglab-panel{padding:clamp(12px,2vw,24px);border:1px solid rgba(255,177,59,.32);background:radial-gradient(ellipse at 12% 0,rgba(155,99,29,.10),transparent 42%),#050505;box-shadow:inset 0 1px 0 rgba(255,177,59,.025),0 18px 55px rgba(0,0,0,.24);overflow:hidden}
+      .foglab-workspace{display:grid;gap:15px;min-width:0;color:#e8dcc7;}
       .foglab-workspace>*{min-width:0;max-width:100%}
-      .foglab-workspace .prime-workspace-box{box-sizing:border-box;min-width:0;padding:clamp(13px,1.7vw,19px);border:1px solid rgba(125,190,145,.17);border-radius:12px;background:linear-gradient(145deg,rgba(18,31,24,.82),rgba(8,15,12,.94));box-shadow:inset 0 1px 0 rgba(211,246,221,.025)}
-      .foglab-workspace .prime-workspace-box h4{margin:0 0 13px;color:#a8d7b4;font:600 10px/1.45 ui-monospace,Consolas,monospace;letter-spacing:.15em;overflow-wrap:anywhere}
-      .foglab-hero{position:relative;overflow:hidden;padding:clamp(17px,2.4vw,27px)!important;border-color:rgba(132,207,155,.34)!important;background:radial-gradient(ellipse at 88% 0,rgba(94,177,119,.18),transparent 42%),linear-gradient(130deg,rgba(20,49,32,.82),rgba(7,15,11,.98))!important}
-      .foglab-hero:after{content:"";position:absolute;right:-65px;top:-100px;width:230px;height:230px;border:1px solid rgba(142,213,160,.12);border-radius:50%;box-shadow:0 0 0 24px rgba(142,213,160,.025),0 0 0 49px rgba(142,213,160,.018);pointer-events:none}
-      .foglab-hero h4{position:relative;z-index:1;margin-bottom:10px!important;color:#d8f6df!important;font-size:clamp(15px,2vw,21px)!important;letter-spacing:.13em!important}
-      .foglab-hero .prime-tool-note{position:relative;z-index:1;max-width:900px;margin:0;color:#b8cdbd;font:12px/1.7 Segoe UI,Arial,sans-serif}
+      .foglab-workspace .prime-workspace-box{box-sizing:border-box;min-width:0;padding:clamp(13px,1.7vw,19px);border:1px solid rgba(255,177,59,.17);border-radius:12px;background:linear-gradient(145deg,rgba(20,14,7,.82),rgba(8,7,5,.94));box-shadow:inset 0 1px 0 rgba(255,177,59,.025)}
+      .foglab-workspace .prime-workspace-box h4{margin:0 0 13px;color:#edbd70;font:600 10px/1.45 ui-monospace,Consolas,monospace;letter-spacing:.15em;overflow-wrap:anywhere}
+      .foglab-hero{position:relative;overflow:hidden;padding:clamp(17px,2.4vw,27px)!important;border-color:rgba(255,177,59,.34)!important;background:radial-gradient(ellipse at 88% 0,rgba(155,99,29,.12),transparent 42%),linear-gradient(130deg,rgba(20,14,7,.82),rgba(5,5,5,.98))!important}
+      .foglab-hero:after{content:"";position:absolute;right:-65px;top:-100px;width:230px;height:230px;border:1px solid rgba(255,177,59,.12);border-radius:50%;box-shadow:0 0 0 24px rgba(255,177,59,.025),0 0 0 49px rgba(255,177,59,.018);pointer-events:none}
+      .foglab-hero h4{position:relative;z-index:1;margin-bottom:10px!important;color:#ffe0ad!important;font-size:clamp(15px,2vw,21px)!important;letter-spacing:.13em!important}
+      .foglab-hero .prime-tool-note{position:relative;z-index:1;max-width:900px;margin:0;color:#cbbda7;font:12px/1.7 Segoe UI,Arial,sans-serif}
       .foglab-hero-badges{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px;position:relative;z-index:1}
-      .foglab-chip{display:inline-flex;align-items:center;gap:6px;max-width:100%;padding:6px 9px;border:1px solid rgba(146,211,162,.2);border-radius:999px;background:rgba(5,15,9,.45);color:#b9dfc2;font:9px ui-monospace,Consolas,monospace;letter-spacing:.07em;overflow-wrap:anywhere}
+      .foglab-chip{display:inline-flex;align-items:center;gap:6px;max-width:100%;padding:6px 9px;border:1px solid rgba(255,177,59,.2);border-radius:999px;background:rgba(5,5,5,.75);color:#e8c58d;font:9px ui-monospace,Consolas,monospace;letter-spacing:.07em;overflow-wrap:anywhere}
       .foglab-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,138px),1fr));gap:10px}
-      .foglab-stats .prime-workspace-item{min-width:0;min-height:76px;padding:13px;border-color:rgba(135,197,151,.2);background:linear-gradient(145deg,rgba(21,39,28,.76),rgba(10,18,13,.85));border-radius:10px}
-      .foglab-stats .prime-workspace-item b{color:#9ed3aa;font-size:9px;letter-spacing:.08em;overflow-wrap:anywhere}
-      .foglab-stats .prime-workspace-item p{margin-top:7px;color:#e0eee3;font:600 16px/1.3 Segoe UI,Arial,sans-serif;overflow-wrap:anywhere}.foglab-stats .prime-workspace-item:last-child p{font-size:10px;line-height:1.45}
+      .foglab-stats .prime-workspace-item{min-width:0;min-height:76px;padding:13px;border-color:rgba(255,177,59,.2);background:linear-gradient(145deg,rgba(20,14,7,.76),rgba(8,7,5,.94));border-radius:10px}
+      .foglab-stats .prime-workspace-item b{color:#edbd70;font-size:9px;letter-spacing:.08em;overflow-wrap:anywhere}
+      .foglab-stats .prime-workspace-item p{margin-top:7px;color:#e8dcc7;font:600 16px/1.3 Segoe UI,Arial,sans-serif;overflow-wrap:anywhere}.foglab-stats .prime-workspace-item:last-child p{font-size:10px;line-height:1.45}
       .foglab-quick-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,185px),1fr));gap:9px;margin-top:4px}
-      .foglab-quick-grid button{box-sizing:border-box;min-width:0;min-height:48px;width:100%;margin:0;padding:11px 13px!important;border:1px solid rgba(133,194,149,.24)!important;border-radius:9px!important;background:linear-gradient(135deg,rgba(25,49,33,.7),rgba(10,17,13,.96))!important;color:#cce8d1!important;text-align:left!important;font:600 10px/1.35 ui-monospace,Consolas,monospace!important;letter-spacing:.035em;white-space:normal;overflow-wrap:anywhere;transition:transform .16s ease,border-color .16s ease,background .16s ease}
-      .foglab-quick-grid button:hover{transform:translateY(-1px);border-color:rgba(151,220,168,.55)!important;background:linear-gradient(135deg,rgba(32,68,43,.78),rgba(10,17,13,.96))!important}
+      .foglab-quick-grid button{box-sizing:border-box;min-width:0;min-height:48px;width:100%;margin:0;padding:11px 13px!important;border:1px solid rgba(255,177,59,.24)!important;border-radius:9px!important;background:linear-gradient(135deg,rgba(20,14,7,.7),rgba(5,5,5,.96))!important;color:#e8c58d!important;text-align:left!important;font:600 10px/1.35 ui-monospace,Consolas,monospace!important;letter-spacing:.035em;white-space:normal;overflow-wrap:anywhere;transition:transform .16s ease,border-color .16s ease,background .16s ease}
+      .foglab-quick-grid button:hover{transform:translateY(-1px);border-color:rgba(255,177,59,.55)!important;background:linear-gradient(135deg,rgba(45,28,8,.78),rgba(5,5,5,.96))!important}
       .foglab-form-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:13px}
       .foglab-form-grid>.prime-workspace-box{grid-column:span 6;align-self:start}
-      .foglab-workspace .prime-workspace-field{display:block;min-width:0;margin:9px 0;color:#a9c5af;font:9px/1.4 ui-monospace,Consolas,monospace;letter-spacing:.085em}
-      .foglab-workspace .prime-workspace-input{box-sizing:border-box;display:block;width:100%;max-width:100%;min-width:0;min-height:40px;margin:6px 0 3px;padding:10px 11px;border:1px solid rgba(137,194,150,.22);border-radius:7px;background:#07100b;color:#e3efe5;font:12px Segoe UI,Arial,sans-serif;outline:none}
-      .foglab-workspace .prime-workspace-input:focus{border-color:rgba(142,218,162,.68);box-shadow:0 0 0 3px rgba(90,168,111,.12)}
+      .foglab-workspace .prime-workspace-field{display:block;min-width:0;margin:9px 0;color:#cbbda7;font:9px/1.4 ui-monospace,Consolas,monospace;letter-spacing:.085em}
+      .foglab-workspace .prime-workspace-input{box-sizing:border-box;display:block;width:100%;max-width:100%;min-width:0;min-height:40px;margin:6px 0 3px;padding:10px 11px;border:1px solid rgba(255,177,59,.22);border-radius:7px;background:#050505;color:#e8dcc7;font:12px Segoe UI,Arial,sans-serif;outline:none}
+      .foglab-workspace .prime-workspace-input:focus{border-color:rgba(255,177,59,.68);box-shadow:0 0 0 3px rgba(255,177,59,.12)}
       .foglab-workspace .prime-workspace-area{min-height:94px;resize:vertical;line-height:1.55}
       .foglab-workspace .prime-workspace-box button{max-width:100%;white-space:normal;overflow-wrap:anywhere}
       .foglab-filterbar{display:grid;grid-template-columns:minmax(0,1fr) minmax(150px,.32fr);gap:9px;margin:0 0 12px}
       .foglab-filterbar .prime-workspace-input{margin:0}
       .foglab-task-board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-      .foglab-task-lane{min-width:0;padding:11px;border:1px solid rgba(135,197,151,.16);border-radius:10px;background:rgba(4,13,8,.52)}
-      .foglab-task-lane h5{margin:0 0 9px;color:#a9d8b3;font:600 9px ui-monospace,Consolas,monospace;letter-spacing:.13em}
-      .foglab-task-lane .prime-workspace-item{margin:0 0 8px;padding:10px;border-color:rgba(135,197,151,.14);background:rgba(24,38,28,.66)}
-      .foglab-task-lane .prime-workspace-item b{color:#d8eadd;font-size:10px}
+      .foglab-task-lane{min-width:0;padding:11px;border:1px solid rgba(255,177,59,.16);border-radius:10px;background:rgba(5,5,5,.72)}
+      .foglab-task-lane h5{margin:0 0 9px;color:#edbd70;font:600 9px ui-monospace,Consolas,monospace;letter-spacing:.13em}
+      .foglab-task-lane .prime-workspace-item{margin:0 0 8px;padding:10px;border-color:rgba(255,177,59,.14);background:rgba(12,10,7,.9)}
+      .foglab-task-lane .prime-workspace-item b{color:#e8dcc7;font-size:10px}
       .foglab-task-lane .prime-workspace-item p{font-size:10px}
       .foglab-task-lane .prime-workspace-actions{gap:5px}
       .foglab-task-lane .prime-workspace-actions button{min-width:0;padding:6px 8px;font-size:9px}
       .foglab-maintenance-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:9px}
-      .foglab-record-meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px;color:#93ac99;font:9px ui-monospace,Consolas,monospace}
-      .foglab-record-meta span{padding:4px 7px;border:1px solid rgba(135,197,151,.14);border-radius:999px;background:rgba(4,13,8,.45)}
-      .foglab-diagnostics{border-style:dashed!important;background:rgba(7,14,10,.6)!important}
+      .foglab-record-meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px;color:#bca98b;font:9px ui-monospace,Consolas,monospace}
+      .foglab-record-meta span{padding:4px 7px;border:1px solid rgba(255,177,59,.14);border-radius:999px;background:rgba(5,5,5,.75)}
+      .foglab-diagnostics{border-style:dashed!important;background:rgba(5,5,5,.8)!important}
       .foglab-department-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:10px}
-      .foglab-department-card{display:flex;flex-direction:column;gap:8px;min-height:145px;border-color:rgba(112,198,139,.24)!important;background:linear-gradient(145deg,rgba(18,43,27,.76),rgba(7,14,10,.94))!important}
-      .foglab-department-card b{color:#b4e1bf;font:600 10px ui-monospace,Consolas,monospace;letter-spacing:.1em}
-      .foglab-department-card p{flex:1;color:#b9cbbd;font:11px/1.55 Segoe UI,Arial,sans-serif}
+      .foglab-department-card{display:flex;flex-direction:column;gap:8px;min-height:145px;border-color:rgba(255,177,59,.24)!important;background:linear-gradient(145deg,rgba(20,14,7,.76),rgba(5,5,5,.94))!important}
+      .foglab-department-card b{color:#edbd70;font:600 10px ui-monospace,Consolas,monospace;letter-spacing:.1em}
+      .foglab-department-card p{flex:1;color:#cbbda7;font:11px/1.55 Segoe UI,Arial,sans-serif}
       .foglab-department-card button{align-self:flex-start}
       .foglab-department-actions{margin-top:5px}
       @media(max-width:1050px){.foglab-stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
       @media(max-width:760px){.foglab-form-grid>.prime-workspace-box{grid-column:span 12}.foglab-task-board{grid-template-columns:1fr}.foglab-filterbar{grid-template-columns:1fr}.prime-workspace-panel.foglab-panel{padding:12px}}
+      /* FOG LAB 5.29.9 · JARVIS AMBER / PURE BLACK / SQUARE GEOMETRY */
+      #fogLabModal .fog-lab-shell{border:1px solid rgba(255,177,59,.42)!important;border-radius:0!important;background:#050505!important;box-shadow:0 0 42px rgba(0,0,0,.65)!important;color:#eee0c8!important}
+      #fogLabModal .fog-lab-shell .prime-eyebrow,#fogLabModal .fog-lab-shell .prime-title{color:#f3c477!important}
+      #fogLabModal .fog-lab-shell .prime-subtitle,#fogLabModal .fog-lab-shell .prime-foot{color:#bba47f!important;border-color:rgba(255,177,59,.22)!important}
+      #fogLabModal .fog-lab-shell button,#fogLabModal .fog-lab-shell .subbtn{border:1px solid rgba(255,177,59,.38)!important;border-radius:0!important;background:#0a0907!important;color:#f0c27b!important;box-shadow:none!important}
+      #fogLabModal .fog-lab-shell button:hover{border-color:#ffc66e!important;background:#17110a!important;color:#ffe4b6!important}
+      #fogLabModal .prime-workspace-panel.foglab-panel,#fogLabModal .prime-workspace-panel.foglab-panel *{border-radius:0!important}
+      #fogLabModal .prime-workspace-panel.foglab-panel{border:1px solid rgba(255,177,59,.32)!important;background:#050505!important;box-shadow:none!important;color:#e8dcc7!important}
+      #fogLabModal .prime-workspace-panel.foglab-panel .foglab-workspace{color:#e8dcc7!important}
+      #fogLabModal .prime-workspace-panel.foglab-panel .prime-workspace-box{border:1px solid rgba(255,177,59,.22)!important;background:#090909!important;box-shadow:none!important}
+      #fogLabModal .prime-workspace-panel.foglab-panel .prime-workspace-box h4,#fogLabModal .prime-workspace-panel.foglab-panel .foglab-hero h4{color:#edbd70!important}
+      #fogLabModal .prime-workspace-panel.foglab-panel .foglab-hero{border-color:rgba(255,177,59,.4)!important;background:#080808!important}
+      #fogLabModal .prime-workspace-panel.foglab-panel .foglab-hero:after{display:none!important}
+      #fogLabModal .prime-workspace-panel.foglab-panel .foglab-hero .prime-tool-note,#fogLabModal .prime-workspace-panel.foglab-panel .prime-tool-note{color:#bca98b!important}
+      #fogLabModal .prime-workspace-panel.foglab-panel .foglab-chip{border:1px solid rgba(255,177,59,.28)!important;background:#0a0907!important;color:#e8c58d!important}
+      #fogLabModal .prime-workspace-panel.foglab-panel .foglab-stats .prime-workspace-item,#fogLabModal .prime-workspace-panel.foglab-panel .foglab-task-lane,#fogLabModal .prime-workspace-panel.foglab-panel .foglab-task-lane .prime-workspace-item{border-color:rgba(255,177,59,.2)!important;background:#090909!important}
+      #fogLabModal .prime-workspace-panel.foglab-panel .foglab-stats .prime-workspace-item b,#fogLabModal .prime-workspace-panel.foglab-panel .foglab-task-lane h5,#fogLabModal .prime-workspace-panel.foglab-panel .foglab-department-card b{color:#e7bc78!important}
+      #fogLabModal .prime-workspace-panel.foglab-panel .foglab-stats .prime-workspace-item p,#fogLabModal .prime-workspace-panel.foglab-panel .foglab-task-lane .prime-workspace-item b,#fogLabModal .prime-workspace-panel.foglab-panel .foglab-department-card p{color:#ded0b8!important}
+      #fogLabModal .prime-workspace-panel.foglab-panel .foglab-quick-grid button,#fogLabModal .prime-workspace-panel.foglab-panel .foglab-workspace button,#fogLabModal .prime-workspace-panel.foglab-panel .prime-workspace-box button{border:1px solid rgba(255,177,59,.3)!important;border-radius:0!important;background:#0a0907!important;color:#edc27f!important;box-shadow:none!important}
+      #fogLabModal .prime-workspace-panel.foglab-panel .prime-workspace-field{color:#d8b77d!important}
+      #fogLabModal .prime-workspace-panel.foglab-panel .prime-workspace-input{border:1px solid rgba(255,177,59,.28)!important;border-radius:0!important;background:#050505!important;color:#f0e2ca!important}
+      #fogLabModal .prime-workspace-panel.foglab-panel .prime-workspace-input:focus{border-color:#ffc36f!important;box-shadow:0 0 0 2px rgba(255,177,59,.12)!important}
+      #fogLabModal .prime-workspace-panel.foglab-panel .foglab-record-meta,#fogLabModal .prime-workspace-panel.foglab-panel .foglab-record-meta span{color:#d1b27e!important;border-color:rgba(255,177,59,.2)!important;background:#090806!important}
+      #fogLabModal .prime-workspace-panel.foglab-panel .prime-workspace-notice{border-left:2px solid #dca45f!important;background:#100d08!important;color:#edc27f!important}
+      #fogLabModal .prime-workspace-panel.foglab-panel .prime-workspace-notice.error{border-color:#dca45f!important;background:#100d08!important;color:#edc27f!important}
+      #fogLabModal .prime-workspace-panel.foglab-panel .foglab-xray-source{border-color:rgba(255,177,59,.35)!important;background:#030303!important}
+      #fogLabModal .prime-workspace-panel.foglab-panel .foglab-xray-stage{border:1px solid rgba(255,177,59,.38)!important;border-radius:0!important;background:#030303!important}
+      #fogLabModal .prime-workspace-panel.foglab-panel .foglab-xray-stage:before{background:repeating-linear-gradient(0deg,rgba(255,177,59,.035) 0,rgba(255,177,59,.035) 1px,transparent 1px,transparent 5px)!important}
+      #fogLabModal .prime-workspace-panel.foglab-panel .foglab-xray-overlay{border-color:rgba(255,177,59,.3)!important;border-radius:0!important;background:rgba(5,5,5,.9)!important;color:#f0c47b!important;text-shadow:none!important}
+      #fogLabModal .prime-workspace-panel.foglab-panel .foglab-xray-metrics,#fogLabModal .prime-workspace-panel.foglab-panel .foglab-xray-parts .prime-workspace-item{border-color:rgba(255,177,59,.25)!important;background:#0a0907!important;color:#e8c58d!important}
+      #fogLabModal .prime-workspace-panel.foglab-panel .foglab-xray-parts .prime-workspace-item b,#fogLabModal .prime-workspace-panel.foglab-panel .foglab-xray-parts .prime-tool-note,#fogLabModal .prime-workspace-panel.foglab-panel .foglab-xray-intro .prime-tool-note{color:#d8b77d!important}
+      #fogLabModal .prime-workspace-panel.foglab-panel .foglab-xray-part-label{border-color:rgba(255,177,59,.58)!important;border-radius:0!important;background:rgba(5,5,5,.92)!important;color:#f2d5a5!important;box-shadow:none!important}
+      #fogLabModal .prime-workspace-panel.foglab-panel .foglab-xray-part-label[data-selected="true"]{border-color:#ffc36f!important;color:#ffe0ad!important;background:#171008!important}
+      #fogLabModal .prime-workspace-panel.foglab-panel .foglab-xray-selected{border-color:rgba(255,177,59,.3)!important;border-radius:0!important;background:#0c0a07!important;color:#e8d4b5!important}
+      .fog-circuit-layout{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(265px,.72fr);gap:12px;align-items:start}
+      .fog-circuit-work,.fog-circuit-side{min-width:0}.fog-circuit-toolbar{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin:8px 0}
+      .fog-circuit-toolbar select{max-width:210px;flex:1 1 155px}.fog-circuit-toolbar .subbtn{min-width:0;flex:0 1 auto;white-space:normal}
+      .fog-circuit-status{margin:8px 0;padding:9px 10px;border:1px solid rgba(255,177,59,.25);background:#0b0906;color:#e9c27f;font:10px/1.5 ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+      .fog-circuit-status.ok{border-color:rgba(255,177,59,.5);color:#ffdc9e}.fog-circuit-status.warning,.fog-circuit-status.error{border-color:#dca45f;background:#110d07;color:#ffd18a}
+      .fog-circuit-board{max-width:100%;overflow:auto;border:1px solid rgba(255,177,59,.35);background:#050505;overscroll-behavior:contain}
+      .fog-circuit-board svg{display:block;width:100%;min-width:720px;height:auto;touch-action:pan-y;user-select:none}
+      .fog-circuit-component{cursor:grab;outline:none}.fog-circuit-component:active{cursor:grabbing}.fog-circuit-component.selected rect{stroke:#ffe0a6!important}
+      .fog-circuit-terminal{cursor:crosshair;stroke:#050505}.fog-circuit-terminal:hover{fill:#fff0c8}.fog-circuit-wire{cursor:pointer;pointer-events:stroke}
+      .fog-circuit-properties{display:grid;gap:6px;min-width:0}.fog-circuit-selected-title{color:#efc57f;font:11px ui-monospace,Consolas,monospace}
+      .fog-circuit-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:10px 0}
+      .fog-circuit-metric{min-width:0;padding:9px;border:1px solid rgba(255,177,59,.2);background:#090806}
+      .fog-circuit-metric span{display:block;color:#bba27a;font:8px ui-monospace,Consolas,monospace;letter-spacing:.08em}.fog-circuit-metric b{display:block;margin-top:6px;color:#f0c780;font:600 14px ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+      .fog-circuit-table-wrap{max-width:100%;overflow:auto;border:1px solid rgba(255,177,59,.2)}.fog-circuit-table{min-width:510px}.fog-circuit-table th{color:#eac17c}.fog-circuit-warnings{padding-left:18px;color:#ecc887;font:10px/1.5 ui-monospace,Consolas,monospace}
+      .fog-circuit-archive-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center}.fog-circuit-archive-row .prime-workspace-input{margin:0}
+      @media(max-width:900px){.fog-circuit-layout{grid-template-columns:1fr}.fog-circuit-board svg{min-width:680px}}
+      @media(max-width:560px){.fog-circuit-toolbar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.fog-circuit-toolbar>*{min-width:0;width:100%;max-width:none}.fog-circuit-toolbar select{grid-column:1/-1}.fog-circuit-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.fog-circuit-archive-row{grid-template-columns:1fr}.fog-circuit-board svg{min-width:660px}.fog-circuit-side{padding:10px}}
+      @media(prefers-reduced-motion:reduce){.fog-circuit-component,.fog-circuit-wire{transition:none!important}}
+      /* Amber-only FOG LAB skin: scope is deliberately limited to the independent FOG LAB window. */
+      #fogLabModal .fog-lab-shell,#fogLabModal .fog-lab-shell *{border-radius:0!important}
+      #fogLabModal .foglab-workspace,#fogLabModal .foglab-workspace *{--fog-accent:#ffb13b;--fog-border:rgba(255,177,59,.28)}
+      #fogLabModal .foglab-workspace .foglab-department-card,#fogLabModal .foglab-workspace .foglab-task-lane,#fogLabModal .foglab-workspace .foglab-stats .prime-workspace-item,#fogLabModal .foglab-workspace .foglab-maintenance-list .prime-workspace-item{border:1px solid rgba(255,177,59,.24)!important;background:#080807!important;color:#e8dcc7!important;box-shadow:none!important}
+      #fogLabModal .foglab-workspace .foglab-department-card b,#fogLabModal .foglab-workspace .foglab-task-lane h5,#fogLabModal .foglab-workspace .foglab-stats b,#fogLabModal .foglab-workspace .foglab-record-meta strong{color:#edbd70!important}
+      #fogLabModal .foglab-workspace .foglab-department-card p,#fogLabModal .foglab-workspace .foglab-task-lane p,#fogLabModal .foglab-workspace .foglab-stats p{color:#cbbda7!important}
+      #fogLabModal .prime-workspace-panel.foglab-panel .prime-workspace-item,#fogLabModal .prime-workspace-panel.foglab-panel .prime-tool-output,#fogLabModal .prime-workspace-panel.foglab-panel .prime-workspace-preview,#fogLabModal .prime-workspace-panel.foglab-panel .prime-data-scroll{border:1px solid rgba(255,177,59,.22)!important;border-radius:0!important;background:#050505!important;color:#e9dfcc!important}
+      #fogLabModal .prime-workspace-panel.foglab-panel .prime-workspace-item b,#fogLabModal .prime-workspace-panel.foglab-panel .prime-data-table th,#fogLabModal .prime-workspace-panel.foglab-panel .prime-workspace-box h4{color:#edbd70!important}
+      #fogLabModal .prime-workspace-panel.foglab-panel .prime-data-table td{color:#d8cbb5!important;border-color:rgba(255,177,59,.16)!important}
+      #fogLabModal .prime-workspace-panel.foglab-panel a,#fogLabModal .prime-workspace-panel.foglab-panel .prime-workspace-link{color:#f0c27b!important}
+      #fogLabModal .prime-workspace-panel.foglab-panel input[type=range]{accent-color:#dca45f!important}
+      #fogLabModal .prime-workspace-panel.foglab-panel .online,#fogLabModal .prime-workspace-panel.foglab-panel .ready,#fogLabModal .prime-workspace-panel.foglab-panel .success,#fogLabModal .prime-workspace-panel.foglab-panel .status-ok,#fogLabModal .prime-workspace-panel.foglab-panel [data-state=online]{color:#e9bd73!important;border-color:rgba(255,177,59,.35)!important}
+      #fogLabModal .prime-workspace-panel.foglab-panel .green,#fogLabModal .prime-workspace-panel.foglab-panel [class*=green]{color:#e9bd73!important}
+      #fogLabModal .prime-workspace-panel.foglab-panel .prime-workspace-notice,#fogLabModal .prime-workspace-panel.foglab-panel .prime-workspace-notice.error{border-left-color:#dca45f!important;color:#edc27f!important;background:#100d08!important}
+      #fogLabModal .prime-workspace-panel.foglab-panel .foglab-xray-stage canvas{background:#030303!important}
+      #fogLabModal .prime-workspace-panel.foglab-panel .foglab-xray-source input[type=file]::file-selector-button{border:1px solid rgba(255,177,59,.4);border-radius:0;background:#100d08;color:#f0c27b}
+      #fogLabModal .prime-workspace-panel.foglab-panel .prime-workspace-box button:focus-visible,#fogLabModal .prime-workspace-panel.foglab-panel button:focus-visible{outline:2px solid #ffc66e!important;outline-offset:2px}
+      /* Final theme guard: no green accent can leak from older FOG LAB widgets. */
+      #fogLabModal .fog-lab-shell .foglab-workspace{background:#030303!important;color:#e8dcc7!important;accent-color:#dca45f!important}
+      #fogLabModal .fog-lab-shell .foglab-workspace [class*="foglab-"]{border:1px solid rgba(255,177,59,.28)!important;border-radius:0!important;background:#050505!important;box-shadow:none!important}
+      #fogLabModal .fog-lab-shell .foglab-workspace .foglab-hero,#fogLabModal .fog-lab-shell .foglab-workspace .foglab-panel,#fogLabModal .fog-lab-shell .foglab-workspace .foglab-task-lane,#fogLabModal .fog-lab-shell .foglab-workspace .foglab-department-card,#fogLabModal .fog-lab-shell .foglab-workspace .foglab-diagnostics{background:#070707!important;box-shadow:none!important}
+      #fogLabModal .fog-lab-shell .foglab-workspace .foglab-hero h1,#fogLabModal .fog-lab-shell .foglab-workspace .foglab-hero h2,#fogLabModal .fog-lab-shell .foglab-workspace .foglab-hero h3,#fogLabModal .fog-lab-shell .foglab-workspace .foglab-hero h4,#fogLabModal .fog-lab-shell .foglab-workspace .foglab-department-card b,#fogLabModal .fog-lab-shell .foglab-workspace .foglab-task-lane h5,#fogLabModal .fog-lab-shell .foglab-workspace .foglab-stats b,#fogLabModal .fog-lab-shell .foglab-workspace [class*="green"]{color:#edbd70!important}
+      #fogLabModal .fog-lab-shell .foglab-workspace p,#fogLabModal .fog-lab-shell .foglab-workspace small,#fogLabModal .fog-lab-shell .foglab-workspace li,#fogLabModal .fog-lab-shell .foglab-workspace .prime-tool-note{color:#cbbda7!important}
+      #fogLabModal .fog-lab-shell .foglab-workspace input,#fogLabModal .fog-lab-shell .foglab-workspace select,#fogLabModal .fog-lab-shell .foglab-workspace textarea{border:1px solid rgba(255,177,59,.3)!important;border-radius:0!important;background:#050505!important;color:#f0e2ca!important;accent-color:#dca45f!important}
+      #fogLabModal .fog-lab-shell .foglab-workspace button{border:1px solid rgba(255,177,59,.34)!important;border-radius:0!important;background:#0a0907!important;color:#edc27f!important;box-shadow:none!important}
+      #fogLabModal .fog-lab-shell .foglab-workspace button:hover{border-color:#ffc66e!important;background:#171008!important;color:#ffe4b6!important}
       @media(max-width:480px){.foglab-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.foglab-quick-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.foglab-quick-grid button{min-height:54px;padding:9px!important;font-size:9px!important}.foglab-hero:after{right:-135px}.foglab-workspace .prime-workspace-box{padding:12px}}
     `;
       document.head.append(style); state.panel = panel;
@@ -251,11 +329,11 @@
     if (state.morsechat?.dispose) { try { state.morsechat.dispose(); } catch {} state.morsechat = null; }
     if (state.exploded?.dispose) { try { state.exploded.dispose(); } catch {} state.exploded = null; }
     for (const key of ['scanner','qr','imageLab','pdfLab']) { try { state[key]?.dispose?.(); } catch {} state[key] = null; }
-    state.microLab = null; state.research = null; state.circuits = null;
+    state.microLab = null; state.research = null; state.circuits = null; state.circuitBuilder = null;
     const panel = addPanel(); panel.classList.toggle('foglab-panel', state.surface === 'foglab'); panel.replaceChildren(); panel.hidden = false; state.active = id;
     const head = el('header', { class: 'prime-workspace-head' });
     const title = el('div'); title.append(el('h3', {}, MODULES[id][0]), el('p', {}, MODULES[id][1]));
-    head.append(title, button('CHIUDI MODULO', () => { if (state.hardware?.stop) { try { void state.hardware.stop(); } catch {} state.hardware = null; } state.workflowSuggest = null; state.briefingGenerate = null; if (state.cad?.dispose) { try { state.cad.dispose(); } catch {} state.cad = null; } if (state.morsechat?.dispose) { try { state.morsechat.dispose(); } catch {} state.morsechat = null; } if (state.exploded?.dispose) { try { state.exploded.dispose(); } catch {} state.exploded = null; } for (const key of ['scanner','qr','imageLab','pdfLab']) { try { state[key]?.dispose?.(); } catch {} state[key] = null; } panel.hidden = true; state.active = ''; state.microLab = null; state.research = null; state.circuits = null; })); panel.append(head);
+    head.append(title, button('CHIUDI MODULO', () => { if (state.hardware?.stop) { try { void state.hardware.stop(); } catch {} state.hardware = null; } state.workflowSuggest = null; state.briefingGenerate = null; if (state.cad?.dispose) { try { state.cad.dispose(); } catch {} state.cad = null; } if (state.morsechat?.dispose) { try { state.morsechat.dispose(); } catch {} state.morsechat = null; } if (state.exploded?.dispose) { try { state.exploded.dispose(); } catch {} state.exploded = null; } for (const key of ['scanner','qr','imageLab','pdfLab']) { try { state[key]?.dispose?.(); } catch {} state[key] = null; } panel.hidden = true; state.active = ''; state.microLab = null; state.research = null; state.circuits = null; state.circuitBuilder = null; })); panel.append(head);
     const noticeBox = el('div', { id: 'primeWorkspaceNotice', class: 'prime-workspace-notice', hidden: true }); panel.append(noticeBox);
     const body = el('div', { id: 'primeWorkspaceBody', class: state.surface === 'foglab' ? 'foglab-workspace' : '' }); panel.append(body);
     panel.scrollIntoView({ behavior: 'smooth', block: 'start' }); return body;
@@ -1195,7 +1273,7 @@ void loop() {
     }
     function setMaterial(name) {
       const part=selected();if(!part)throw new Error('Seleziona un solido.');
-      const palette={rosso:'#e05a4f',blu:'#4f91dc',azzurro:'#55c6d8',verde:'#67b77a',oro:'#dca45f',ambra:'#dca45f',bianco:'#eeeeee',nero:'#30343a',grigio:'#8b929b'};
+      const palette={ambra:'#dca45f',oro:'#f0bd70',bronzo:'#a87435',sabbia:'#e8c58d',avorio:'#f6e8cc',grafite:'#44403a'};
       const hex=palette[String(name||'').toLocaleLowerCase('it-IT')];if(!hex)throw new Error('Colore non riconosciuto.');
       color.value=hex;part.material.color.set(hex);part.userData.cadColor=hex;renderer.render(scene,camera);stageStatus.textContent='Materiale '+name+' applicato a '+part.name;
     }
@@ -1259,11 +1337,11 @@ void loop() {
       ]);
     } catch(error) { stageStatus.textContent='MOTORE 3D NON DISPONIBILE';notice('Non riesco a caricare Three.js dal CDN. Verifica la connessione e la Content Security Policy. '+String(error?.message||error).slice(0,180),true);return; }
     try {
-      scene=new THREE.Scene();scene.background=new THREE.Color(0x090d13);camera=new THREE.PerspectiveCamera(48,1,.1,100000);camera.position.set(260,220,320);
+      scene=new THREE.Scene();scene.background=new THREE.Color(state.surface==='foglab'?0x030303:0x090d13);camera=new THREE.PerspectiveCamera(48,1,.1,100000);camera.position.set(260,220,320);
       renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.8));renderer.setSize(stage.clientWidth||640,stage.clientHeight||440,false);renderer.outputColorSpace=THREE.SRGBColorSpace;stage.append(renderer.domElement);
       controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.dampingFactor=.075;
       scene.add(new THREE.HemisphereLight(0xffe6c1,0x263344,2.1));const key=new THREE.DirectionalLight(0xffffff,2.4);key.position.set(250,400,300);scene.add(key);const fill=new THREE.DirectionalLight(0xd38c42,1.1);fill.position.set(-280,160,-260);scene.add(fill);
-      grid=new THREE.GridHelper(500,50,0x805b30,0x33302a);grid.position.y=-.2;scene.add(grid);axes=new THREE.AxesHelper(90);scene.add(axes);modelRoot=new THREE.Group();scene.add(modelRoot);
+      grid=new THREE.GridHelper(500,50,0x805b30,0x33302a);grid.position.y=-.2;scene.add(grid);axes=new THREE.AxesHelper(90);if(state.surface==='foglab')axes.visible=false;scene.add(axes);modelRoot=new THREE.Group();scene.add(modelRoot);
       observer=new ResizeObserver(()=>{if(disposed)return;const w=Math.max(1,stage.clientWidth),h=Math.max(1,stage.clientHeight);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();if(parts.length)frameScene();});observer.observe(stage);
       const animate=()=>{if(disposed)return;controls.update();renderer.render(scene,camera);state.cadFrame=requestAnimationFrame(animate);};state.cadFrame=requestAnimationFrame(animate);
       addPrimitive('box',{a:30,b:30,c:30});assemblySlider.addEventListener('input',updateAssemblyExplode);frameScene();updateHandButton();
@@ -1329,25 +1407,385 @@ void loop() {
     xSelect.addEventListener('change',()=>{try{renderChart();}catch(error){notice(error.message,true);}});ySelect.addEventListener('change',()=>{try{renderChart();}catch(error){notice(error.message,true);}});
     controls.append(button('AGGIORNA ANALISI',()=>renderChart()),button('ESPORTA CSV',()=>{if(!rows.length)throw new Error('Carica prima un CSV.');const out=[headers,...rows].map(r=>r.map(csvCell).join(',')).join('\r\n');downloadText('foglabs-data-clean.csv',out,'text/csv');}),button('SALVA DATASET SU D1',async()=>{if(!currentText)throw new Error('Carica prima un CSV.');if(currentText.length>95000)throw new Error('Dataset oltre 95 KB: usa Esporta CSV e riduci il file per salvarlo su D1.');const item=await save({...(savedId?{id:savedId}:{}),kind:'knowledge',title:'DATA LAB · '+sourceName,content:currentText,meta:{app:'Fog Data Lab',format:'text/csv',rows:rows.length,columns:headers.length}});savedId=item.id;notice('Dataset salvato su Fog Knowledge / D1.');}));
   }
+  async function renderCircuitBuilder(body) {
+    const solver = window.FogCircuitSolver;
+    if (!solver?.solveCircuit) {
+      const unavailable = box(body, 'CIRCUIT BUILDER');
+      unavailable.append(el('p', { class: 'prime-tool-note' }, 'Motore simulazione non caricato. Ricarica JARVIS o verifica il file fog-circuit-solver.js.'));
+      return;
+    }
+
+    const p = profile();
+    const accountScope = String(p?.username || p?.identity?.displayName || p?.role || 'local').toLowerCase().replace(/[^a-z0-9_-]/g, '_');
+    const storageKey = `foglabs.circuit.builder.v1.${accountScope}`;
+    let components = [], wires = [], selectedId = '', selectedWireId = '', connectMode = false, pendingPin = '', componentCounter = 1, lastResult = null, savedCircuits = [];
+    const names = { battery: 'BATTERIA DC', resistor: 'RESISTORE', led: 'LED', switch: 'INTERRUTTORE' };
+    const componentDefaults = {
+      battery: () => ({ type: 'battery', value: 5, label: 'SORGENTE 5 V' }),
+      resistor: () => ({ type: 'resistor', value: 220, label: 'R 220 Ω' }),
+      led: () => ({ type: 'led', color: 'red', vf: 2, label: 'LED ROSSO' }),
+      switch: () => ({ type: 'switch', closed: true, label: 'INTERRUTTORE CHIUSO' })
+    };
+    try {
+      const saved = JSON.parse(localStorage.getItem(storageKey) || 'null');
+      if (saved && Array.isArray(saved.components) && Array.isArray(saved.wires)) {
+        ({ components, wires } = normalizeCircuitPayload({ ...saved, format: 'FogLabsCircuit' }));
+        componentCounter = Math.max(1, ...components.map(c => Number(String(c.id).replace(/^C/, '')) + 1 || 1));
+      }
+    } catch { /* Corrupt local draft is ignored; the user can import a backup. */ }
+
+    const intro = box(body, 'FOG CIRCUITS LAB · CIRCUIT BUILDER DC');
+    intro.classList.add('fog-circuit-intro');
+    intro.append(el('p', { class: 'prime-tool-note' }, 'Costruisci uno schema virtuale, collega i terminali e avvia l’analisi. Il motore risolve reti DC resistive con una sorgente ideale, interruttori e LED a modello lineare semplificato; calcola tensione, corrente e potenza per ogni ramo, segnala circuiti aperti, corti e sovraccarichi. Solo simulazione didattica: alimentazione virtuale massima 12 V, nessun controllo di hardware reale e nessun collegamento alla rete elettrica.'));
+
+    const layout = el('div', { class: 'fog-circuit-layout' }); body.append(layout);
+    const work = box(layout, '01 / BANCO DI PROVA'); work.classList.add('fog-circuit-work');
+    const tools = el('div', { class: 'fog-circuit-toolbar' }); work.append(tools);
+    const typeSelect = el('select', { class: 'prime-workspace-input', 'aria-label': 'Tipo componente' });
+    [['battery','Batteria DC'],['resistor','Resistore'],['led','LED'],['switch','Interruttore']].forEach(([value,label]) => typeSelect.append(el('option', { value }, label)));
+    tools.append(typeSelect);
+    tools.append(button('AGGIUNGI COMPONENTE', () => addComponent(typeSelect.value), 'subbtn primary'));
+    const connectionBtn = button('COLLEGA TERMINALI', toggleConnect, 'subbtn'); tools.append(connectionBtn);
+    tools.append(button('ESEMPIO LED', loadLedExample, 'subbtn'));
+    tools.append(button('SIMULA CIRCUITO', simulate, 'subbtn primary'));
+
+    const secondary = el('div', { class: 'fog-circuit-toolbar fog-circuit-toolbar-secondary' }); work.append(secondary);
+    secondary.append(button('ELIMINA FILO SELEZIONATO', removeSelectedWire, 'subbtn'));
+    secondary.append(button('SVUOTA BANCO', clearBoard, 'subbtn'));
+    secondary.append(button('ESPORTA PROGETTO JSON', exportJson, 'subbtn'));
+    const importInput = el('input', { type: 'file', accept: 'application/json,.json', hidden: true }); secondary.append(importInput);
+    secondary.append(button('IMPORTA JSON', () => importInput.click(), 'subbtn'));
+    secondary.append(button('ARCHIVIA SU FOG KNOWLEDGE', saveToKnowledge, 'subbtn'));
+    const boardStatus = el('div', { class: 'fog-circuit-status', role: 'status', 'aria-live': 'polite' }, 'PRONTO · aggiungi una batteria, resistori, LED e collegamenti.'); work.append(boardStatus);
+
+    const boardWrap = el('div', { class: 'fog-circuit-board' });
+    const svgNS = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(svgNS, 'svg');
+    svg.setAttribute('viewBox', '0 0 960 560'); svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', 'Banco virtuale per circuiti elettrici');
+    boardWrap.append(svg); work.append(boardWrap);
+    const helper = el('p', { class: 'prime-tool-note' }, 'Per collegare: attiva COLLEGA TERMINALI e seleziona due punti terminale. Trascina un componente per riordinare il banco. Seleziona un componente per modificarne i valori.'); work.append(helper);
+
+    const side = box(layout, '02 / COMPONENTE E RISULTATI'); side.classList.add('fog-circuit-side');
+    const properties = el('div', { class: 'fog-circuit-properties' }); side.append(properties);
+    const results = el('div', { class: 'fog-circuit-results', 'aria-live': 'polite' }); side.append(results);
+    const archive = box(body, '03 / CIRCUITI ARCHIVIATI · FOG KNOWLEDGE');
+    const archiveRow = el('div', { class: 'fog-circuit-archive-row' }); archive.append(archiveRow);
+    const archiveSelect = el('select', { class: 'prime-workspace-input', 'aria-label': 'Circuito archiviato' });
+    archiveSelect.append(el('option', { value: '' }, 'Seleziona un circuito archiviato'));
+    archiveRow.append(archiveSelect, button('AGGIORNA ELENCO', refreshKnowledgeList), button('CARICA CIRCUITO', loadFromKnowledge, 'subbtn primary'));
+
+    function svgNode(tag, attrs = {}, text = '') {
+      const node = document.createElementNS(svgNS, tag);
+      Object.entries(attrs).forEach(([key, value]) => node.setAttribute(key, String(value)));
+      if (text) node.textContent = text;
+      return node;
+    }
+    function pinKey(id, sideName) { return `${id}:${sideName}`; }
+    function pointFor(key) {
+      const [id, sideName] = key.split(':');
+      const c = components.find(item => item.id === id);
+      if (!c) return null;
+      return { x: c.x + (sideName === 'a' ? -54 : 54), y: c.y };
+    }
+    function componentValue(c) {
+      if (c.type === 'battery') return `${Number(c.value).toFixed(1)} V`;
+      if (c.type === 'resistor') return `${Number(c.value).toLocaleString('it-IT')} Ω`;
+      if (c.type === 'led') return `${String(c.color || 'red').toUpperCase()} · Vf ${Number(c.vf).toFixed(1)} V`;
+      return c.closed ? 'CHIUSO' : 'APERTO';
+    }
+    function persist() {
+      try {
+        localStorage.setItem(storageKey, JSON.stringify({ format: 'FogLabsCircuit', version: 1, name: 'Circuito FogLabs', components, wires, savedAt: new Date().toISOString() }));
+      } catch { boardStatus.textContent = 'Memoria locale piena: esporta il progetto JSON per conservarlo.'; }
+    }
+    function drawBoard() {
+      svg.replaceChildren();
+      const defs = svgNode('defs');
+      const pattern = svgNode('pattern', { id: 'fogCircuitGrid', width: 24, height: 24, patternUnits: 'userSpaceOnUse' });
+      pattern.append(svgNode('path', { d: 'M 24 0 L 0 0 0 24', fill: 'none', stroke: 'rgba(255,177,59,.10)', 'stroke-width': 1 }));
+      defs.append(pattern); svg.append(defs);
+      svg.append(svgNode('rect', { x: 0, y: 0, width: 960, height: 560, fill: '#050505' }));
+      svg.append(svgNode('rect', { x: 0, y: 0, width: 960, height: 560, fill: 'url(#fogCircuitGrid)' }));
+      const wireLayer = svgNode('g', { 'data-layer': 'wires' });
+      for (const w of wires) {
+        const a = pointFor(w.a), b = pointFor(w.b); if (!a || !b) continue;
+        wireLayer.append(svgNode('line', { x1: a.x, y1: a.y, x2: b.x, y2: b.y, stroke: w.id === selectedWireId ? '#fff0cc' : '#d99b42', 'stroke-width': w.id === selectedWireId ? 5 : 3, 'stroke-linecap': 'square', 'data-wire-id': w.id, class: 'fog-circuit-wire' }));
+        wireLayer.append(svgNode('circle', { cx: (a.x+b.x)/2, cy: (a.y+b.y)/2, r: 3, fill: '#f0b65c', 'pointer-events': 'none' }));
+      }
+      svg.append(wireLayer);
+      if (!components.length) {
+        svg.append(svgNode('text', { x: 480, y: 265, fill: '#92754d', 'text-anchor': 'middle', 'font-size': 18, 'font-family': 'monospace' }, 'BANCO VUOTO · AGGIUNGI IL PRIMO COMPONENTE'));
+      }
+      for (const c of components) {
+        const group = svgNode('g', { transform: `translate(${c.x} ${c.y})`, 'data-component-id': c.id, class: `fog-circuit-component${selectedId === c.id ? ' selected' : ''}`, tabindex: 0, role: 'button', 'aria-label': `${names[c.type]} ${componentValue(c)}` });
+        const powered = lastResult?.components?.find(item => item.id === c.id);
+        let fill = '#11100d', stroke = selectedId === c.id ? '#ffe0a6' : '#bb8437';
+        group.append(svgNode('rect', { x: -40, y: -27, width: 80, height: 54, fill, stroke, 'stroke-width': selectedId === c.id ? 2.5 : 1.5 }));
+        if (c.type === 'battery') {
+          group.append(svgNode('line', { x1: -13, y1: -13, x2: -13, y2: 13, stroke: '#f6c477', 'stroke-width': 4 }));
+          group.append(svgNode('line', { x1: 1, y1: -8, x2: 1, y2: 8, stroke: '#f6c477', 'stroke-width': 2 }));
+          group.append(svgNode('text', { x: -27, y: 5, fill: '#f6c477', 'font-size': 12 }, '+'));
+          group.append(svgNode('text', { x: 20, y: 5, fill: '#f6c477', 'font-size': 12 }, '−'));
+        } else if (c.type === 'resistor') {
+          group.append(svgNode('path', { d: 'M -31 0 L -23 -12 L -12 12 L 0 -12 L 12 12 L 23 -12 L 31 0', fill: 'none', stroke: '#f0bd70', 'stroke-width': 3, 'stroke-linejoin': 'miter' }));
+        } else if (c.type === 'led') {
+          const ledOn = powered?.state === 'ACCESO';
+          group.append(svgNode('path', { d: 'M -18 -16 L 14 0 L -18 16 Z', fill: ledOn ? 'rgba(255,190,92,.42)' : 'none', stroke: ledOn ? '#ffe0a6' : '#f0bd70', 'stroke-width': 2 }));
+          group.append(svgNode('line', { x1: 18, y1: -17, x2: 18, y2: 17, stroke: '#f0bd70', 'stroke-width': 3 }));
+          group.append(svgNode('path', { d: 'M 3 -21 L 14 -31 M 10 -12 L 21 -22', stroke: '#f0bd70', 'stroke-width': 1.5, fill: 'none' }));
+        } else {
+          group.append(svgNode('circle', { cx: -20, cy: 0, r: 3.5, fill: '#f0bd70' }));
+          group.append(svgNode('circle', { cx: 20, cy: 0, r: 3.5, fill: '#f0bd70' }));
+          group.append(svgNode('line', { x1: -20, y1: 0, x2: c.closed ? 20 : 10, y2: c.closed ? 0 : -18, stroke: '#f0bd70', 'stroke-width': 3 }));
+        }
+        group.append(svgNode('text', { x: 0, y: -36, fill: '#f6d5a0', 'font-size': 11, 'text-anchor': 'middle', 'font-family': 'monospace' }, c.id));
+        group.append(svgNode('text', { x: 0, y: 43, fill: '#cbb18a', 'font-size': 10, 'text-anchor': 'middle', 'font-family': 'monospace' }, componentValue(c)));
+        const terminalA = svgNode('circle', { cx: -54, cy: 0, r: pendingPin === pinKey(c.id,'a') ? 9 : 7, fill: pendingPin === pinKey(c.id,'a') ? '#fff0c8' : '#d99b42', stroke: '#070707', 'stroke-width': 2, 'data-pin': pinKey(c.id,'a'), class: 'fog-circuit-terminal' });
+        const terminalB = svgNode('circle', { cx: 54, cy: 0, r: pendingPin === pinKey(c.id,'b') ? 9 : 7, fill: pendingPin === pinKey(c.id,'b') ? '#fff0c8' : '#d99b42', stroke: '#070707', 'stroke-width': 2, 'data-pin': pinKey(c.id,'b'), class: 'fog-circuit-terminal' });
+        group.append(terminalA, terminalB);
+        svg.append(group);
+      }
+    }
+    function setConnectMode(value = !connectMode) {
+      connectMode = value; pendingPin = ''; connectionBtn.textContent = connectMode ? 'COLLEGAMENTO ATTIVO · ESCI' : 'COLLEGA TERMINALI';
+      connectionBtn.classList.toggle('primary', connectMode);
+      boardStatus.textContent = connectMode ? 'COLLEGAMENTO ATTIVO · seleziona il primo terminale e poi il secondo.' : 'Modalità collegamento disattivata.';
+      drawBoard();
+    }
+    function toggleConnect() { setConnectMode(); }
+    function selectComponent(id) { selectedId = id; selectedWireId = ''; renderProperties(); drawBoard(); }
+    function renderProperties() {
+      properties.replaceChildren();
+      const c = components.find(item => item.id === selectedId);
+      if (!c) {
+        properties.append(el('p', { class: 'prime-tool-note' }, 'Seleziona un componente nel banco per modificarne i parametri. Le porte A e B sono i due terminali elettrici.'));
+        return;
+      }
+      properties.append(el('b', { class: 'fog-circuit-selected-title' }, `${c.id} · ${names[c.type]}`));
+      if (c.type === 'battery') {
+        const value = addField(properties, 'TENSIONE SORGENTE (V · 0,1–12)', nodeInput('5', String(c.value), 'number'));
+        value.min = '0.1'; value.max = '12'; value.step = '0.1';
+        value.addEventListener('change', () => { const n = Number(value.value); if (!(n >= .1 && n <= 12)) { value.value = c.value; boardStatus.textContent = 'Sorgente non valida: il simulatore è limitato a 12 V.'; return; } c.value = n; lastResult = null; persist(); drawBoard(); boardStatus.textContent = 'Parametro aggiornato · riesegui la simulazione.'; });
+      } else if (c.type === 'resistor') {
+        const value = addField(properties, 'RESISTENZA (Ω · 1–1.000.000)', nodeInput('220', String(c.value), 'number'));
+        value.min = '1'; value.max = '1000000'; value.step = '1';
+        value.addEventListener('change', () => { const n = Number(value.value); if (!(n >= 1 && n <= 1e6)) { value.value = c.value; boardStatus.textContent = 'Valore resistore non valido: usa 1 Ω–1 MΩ.'; return; } c.value = n; lastResult = null; persist(); drawBoard(); boardStatus.textContent = 'Parametro aggiornato · riesegui la simulazione.'; });
+      } else if (c.type === 'led') {
+        const color = el('select', { class: 'prime-workspace-input' });
+        [['red','Rosso'],['amber','Ambra'],['yellow','Giallo'],['green','Verde'],['blue','Blu'],['white','Bianco']].forEach(([v,label]) => color.append(el('option',{value:v},label)));
+        color.value = c.color || 'red'; addField(properties, 'COLORE LED / MODELLO Vf', color);
+        const vf = addField(properties, 'CADUTA DIRETTA Vf (V · 1–3,6)', nodeInput('2.0', String(c.vf), 'number'));
+        color.addEventListener('change', () => { c.color = color.value; c.vf = solver.LED_PRESETS[c.color].vf; vf.value = String(c.vf); lastResult = null; persist(); drawBoard(); });
+        vf.min = '1'; vf.max = '3.6'; vf.step = '0.05';
+        vf.addEventListener('change', () => { const n=Number(vf.value); if(!(n>=1&&n<=3.6)){vf.value=c.vf;boardStatus.textContent='Vf non valida: usa 1–3,6 V.';return;} c.vf=n;lastResult=null;persist();drawBoard();boardStatus.textContent='Parametro aggiornato · riesegui la simulazione.'; });
+      } else {
+        properties.append(el('p', { class: 'prime-tool-note' }, 'Interruttore virtuale in serie. Aprirlo interrompe il percorso; chiuderlo unisce i terminali.'));
+        properties.append(button(c.closed ? 'APRI · INTERROMPI CIRCUITO' : 'CHIUDI INTERRUTTORE', () => { c.closed = !c.closed; lastResult = null; persist(); renderProperties(); drawBoard(); boardStatus.textContent = c.closed ? 'Interruttore chiuso.' : 'Interruttore aperto.'; }));
+      }
+      properties.append(button('RIMUOVI COMPONENTE', () => { wires = wires.filter(w => !w.a.startsWith(c.id+':') && !w.b.startsWith(c.id+':')); components = components.filter(item => item.id !== c.id); selectedId=''; lastResult=null; persist(); renderProperties(); drawBoard(); boardStatus.textContent='Componente rimosso.'; }));
+    }
+    function addComponent(type) {
+      if (!componentDefaults[type]) throw new Error('Componente non riconosciuto.');
+      if (type === 'battery' && components.some(c => c.type === 'battery')) throw new Error('Il simulatore usa una sola sorgente DC per circuito.');
+      if (components.length >= 12) throw new Error('Massimo 12 componenti per mantenere il banco leggibile su tutti i dispositivi.');
+      const index = components.length, defaults = componentDefaults[type]();
+      const id = `C${componentCounter++}`;
+      const c = { id, ...defaults, x: 130 + (index % 4) * 230, y: 100 + Math.floor(index / 4) * 170 };
+      components.push(c); selectedId=id; lastResult=null; persist(); renderProperties(); drawBoard(); boardStatus.textContent = `${names[type]} ${id} aggiunto. Seleziona i suoi terminali per cablarlo.`;
+    }
+    function addWire(a, b) {
+      if (a === b) throw new Error('Seleziona due terminali diversi.');
+      if (wires.length >= 64) throw new Error('Limite raggiunto: massimo 64 collegamenti per circuito.');
+      const exists = wires.some(w => (w.a === a && w.b === b) || (w.a === b && w.b === a));
+      if (exists) throw new Error('Questi terminali sono già collegati.');
+      wires.push({ id: `W${wires.length + 1}-${Date.now().toString(36)}`, a, b });
+      lastResult = null; persist(); drawBoard(); boardStatus.textContent = `Collegamento creato: ${a} ↔ ${b}.`;
+    }
+    function loadLedExample() {
+      components = [
+        { id:'C1', type:'battery', value:5, label:'SORGENTE 5 V', x:130, y:270 },
+        { id:'C2', type:'resistor', value:220, label:'R 220 Ω', x:360, y:270 },
+        { id:'C3', type:'led', color:'red', vf:2, label:'LED ROSSO', x:590, y:270 },
+        { id:'C4', type:'switch', closed:true, label:'INTERRUTTORE CHIUSO', x:820, y:270 }
+      ];
+      componentCounter=5; wires=[
+        {id:'W1',a:'C1:a',b:'C2:a'}, {id:'W2',a:'C2:b',b:'C3:a'},
+        {id:'W3',a:'C3:b',b:'C4:a'}, {id:'W4',a:'C4:b',b:'C1:b'}
+      ];
+      selectedId='C3'; selectedWireId=''; connectMode=false; pendingPin=''; lastResult=null; setConnectMode(false); persist(); renderProperties(); drawBoard();
+      boardStatus.textContent='ESEMPIO PRONTO · sorgente 5 V, resistore 220 Ω, LED e interruttore in serie. Premi SIMULA CIRCUITO.';
+    }
+    function clearBoard() {
+      components=[]; wires=[]; selectedId=''; selectedWireId=''; pendingPin=''; connectMode=false; lastResult=null;
+      setConnectMode(false); persist(); renderProperties(); drawBoard(); results.replaceChildren();
+      boardStatus.textContent='Banco svuotato. Aggiungi i componenti per costruire un nuovo circuito.';
+    }
+    function removeSelectedWire() {
+      if (!selectedWireId) throw new Error('Seleziona prima un filo nel banco.');
+      wires=wires.filter(w=>w.id!==selectedWireId);selectedWireId='';lastResult=null;persist();drawBoard();boardStatus.textContent='Collegamento rimosso.';
+    }
+    function renderResults(result) {
+      results.replaceChildren();
+      const metrics=el('div',{class:'fog-circuit-metrics'});
+      const efficiency=result.sourcePower>0?Math.min(100,result.totalDissipation/result.sourcePower*100):0;
+      const values=[['TENSIONE SORGENTE',`${result.sourceVoltage.toFixed(2)} V`],['CORRENTE TOTALE',`${(result.sourceCurrent*1000).toFixed(3)} mA`],['POTENZA EROGATA',`${(result.sourcePower*1000).toFixed(3)} mW`],['POTENZA DISSIPATA',`${(result.totalDissipation*1000).toFixed(3)} mW`],['LED ACCESI',String(result.ledOn)],['BILANCIO POTENZA',`${efficiency.toFixed(1)}%`]];
+      for(const [label,value] of values){const card=el('div',{class:'fog-circuit-metric'});card.append(el('span',{},label),el('b',{},value));metrics.append(card);}
+      results.append(metrics);
+      const status=el('div',{class:`fog-circuit-status ${result.status}`},result.message);results.append(status);
+      if(result.warnings?.length){const list=el('ul',{class:'fog-circuit-warnings'});result.warnings.forEach(w=>list.append(el('li',{},w)));results.append(list);}
+      const table=el('div',{class:'fog-circuit-table-wrap'});const tbl=el('table',{class:'prime-data-table fog-circuit-table'});const head=el('tr');['COMPONENTE','VOLT','CORRENTE','POTENZA','STATO'].forEach(h=>head.append(el('th',{},h)));const thead=el('thead');thead.append(head);tbl.append(thead);
+      const tb=el('tbody');for(const r of result.components){const c=components.find(item=>item.id===r.id);const row=el('tr');[
+        c?`${r.id} · ${names[r.type]}`:r.id,
+        r.voltage==null?'—':`${Number(r.voltage).toFixed(3)} V`,
+        r.current==null?'—':`${(Number(r.current)*1000).toFixed(3)} mA`,
+        `${(Number(r.power)*1000).toFixed(3)} mW`,r.state
+      ].forEach(value=>row.append(el('td',{},value)));tb.append(row);}tbl.append(tb);table.append(tbl);results.append(table);
+    }
+    function simulate() {
+      try {
+        lastResult=solver.solveCircuit({components,wires});
+        renderResults(lastResult);drawBoard();boardStatus.textContent=lastResult.message;
+        return lastResult;
+      } catch(error) {
+        lastResult=null;results.replaceChildren();
+        const message=el('div',{class:'fog-circuit-status error'},String(error.message||error));results.append(message);boardStatus.textContent='SIMULAZIONE NON COMPLETATA · correggi il circuito.';
+        drawBoard();throw error;
+      }
+    }
+    function exportJson() {
+      const payload={format:'FogLabsCircuit',version:1,name:'Circuito FogLabs',components,wires,exportedAt:new Date().toISOString()};
+      downloadText('foglabs-circuit.json',JSON.stringify(payload,null,2),'application/json');
+    }
+    function normalizeCircuitPayload(parsed) {
+      if (!parsed || parsed.format !== 'FogLabsCircuit' || !Array.isArray(parsed.components) || !Array.isArray(parsed.wires)) throw new Error('Formato progetto circuito non valido.');
+      if (parsed.components.length > 12 || parsed.wires.length > 64) throw new Error('Il progetto supera il limite di 12 componenti o 64 collegamenti.');
+      const allowedTypes = new Set(['battery', 'resistor', 'led', 'switch']);
+      const seenIds = new Set();
+      const normalizedComponents = parsed.components.map((source, index) => {
+        if (!source || typeof source !== 'object' || !allowedTypes.has(source.type)) throw new Error('Il progetto contiene un componente non supportato.');
+        const id = String(source.id || `C${index + 1}`).slice(0, 24);
+        if (!/^[A-Za-z0-9_-]{1,24}$/.test(id) || seenIds.has(id)) throw new Error('Identificativo componente non valido o duplicato.');
+        seenIds.add(id);
+        const x = Number(source.x), y = Number(source.y);
+        const component = { ...source, id, x: Number.isFinite(x) ? Math.max(70, Math.min(890, x)) : 130 + (index % 4) * 230, y: Number.isFinite(y) ? Math.max(65, Math.min(500, y)) : 100 + Math.floor(index / 4) * 170 };
+        if (component.type === 'battery') {
+          component.value = Number(component.value ?? 5);
+          if (!Number.isFinite(component.value) || component.value < .1 || component.value > 12) throw new Error('La sorgente virtuale deve essere compresa tra 0,1 e 12 V.');
+        } else if (component.type === 'resistor') {
+          component.value = Number(component.value ?? 220);
+          if (!Number.isFinite(component.value) || component.value < 1 || component.value > 1e6) throw new Error('Il resistore deve essere compreso tra 1 Ω e 1 MΩ.');
+        } else if (component.type === 'led') {
+          component.color = solver.LED_PRESETS[component.color] ? component.color : 'red';
+          component.vf = Number(component.vf ?? solver.LED_PRESETS[component.color].vf);
+          if (!Number.isFinite(component.vf) || component.vf < 1 || component.vf > 3.6) throw new Error('La caduta LED deve essere compresa tra 1 e 3,6 V.');
+        } else {
+          component.closed = component.closed !== false;
+        }
+        component.label = String(component.label || names[component.type]).slice(0, 60);
+        return component;
+      });
+      if (normalizedComponents.filter(component => component.type === 'battery').length !== 1) throw new Error('Il progetto deve contenere una sola sorgente DC virtuale.');
+      const pins = new Set(normalizedComponents.flatMap(component => [`${component.id}:a`, `${component.id}:b`]));
+      const normalizedWires = parsed.wires.map((wire, index) => {
+        const a = String(wire?.a || ''), b = String(wire?.b || '');
+        if (!pins.has(a) || !pins.has(b) || a === b) throw new Error('Il progetto contiene un collegamento non valido.');
+        return { id: String(wire?.id || `W${index + 1}`).slice(0, 32), a, b };
+      });
+      return { components: normalizedComponents, wires: normalizedWires };
+    }
+
+    importInput.addEventListener('change',async()=>{
+      const file=importInput.files?.[0];if(!file)return;
+      try {
+        if(file.size>250000)throw new Error('File circuito troppo grande (massimo 250 KB).');
+        const parsed=JSON.parse(await file.text());
+        ({ components, wires } = normalizeCircuitPayload(parsed));
+        componentCounter=Math.max(1,...components.map(c=>Number(String(c.id).replace(/^C/,''))+1||1));selectedId='';selectedWireId='';lastResult=null;
+        persist();renderProperties();drawBoard();boardStatus.textContent='Progetto importato. Premi SIMULA CIRCUITO per verificarlo.';
+      } catch(error) { boardStatus.textContent=String(error.message||error); }
+      finally { importInput.value=''; }
+    });
+    async function saveToKnowledge() {
+      const title=window.prompt('Nome del circuito da archiviare in Fog Knowledge:', 'Circuito LED '+new Date().toLocaleDateString('it-IT'));
+      if(title===null)return;
+      if(!title.trim())throw new Error('Inserisci un nome per il circuito.');
+      const item=await save({id:'fog-circuit-'+(crypto.randomUUID?.()||Date.now()),kind:'knowledge',title:'[FOG LAB] CIRCUITO · '+title.trim().slice(0,100),content:JSON.stringify({format:'FogLabsCircuit',version:1,components,wires,lastResult, savedAt:new Date().toISOString()},null,2),meta:{labType:'wiring',app:'Fog Circuit Builder',componentCount:components.length,wireCount:wires.length,simulated:!!lastResult}});
+      boardStatus.textContent='Circuito archiviato in Fog Knowledge / D1.';return item;
+    }
+    async function refreshKnowledgeList() {
+      const items=await list('knowledge');
+      savedCircuits=items.filter(item=>item.meta?.app==='Fog Circuit Builder');
+      archiveSelect.replaceChildren(el('option',{value:''},'Seleziona un circuito archiviato'));
+      savedCircuits.forEach((item,index)=>archiveSelect.append(el('option',{value:String(index)},item.title.replace(/^\[FOG LAB\]\s*CIRCUITO\s*·\s*/,''))));
+      boardStatus.textContent=`Archivio aggiornato · ${savedCircuits.length} circuiti disponibili.`;
+    }
+    async function loadFromKnowledge() {
+      const index=Number(archiveSelect.value);if(!archiveSelect.value||!savedCircuits[index])throw new Error('Aggiorna l’elenco e seleziona un circuito.');
+      const item=savedCircuits[index];const parsed=JSON.parse(item.content||'{}');
+      ({ components, wires } = normalizeCircuitPayload(parsed));
+      componentCounter=Math.max(1,...components.map(c=>Number(String(c.id).replace(/^C/,''))+1||1));selectedId='';selectedWireId='';lastResult=null;persist();renderProperties();drawBoard();boardStatus.textContent='Circuito caricato e validato da Fog Knowledge. Avvia la simulazione per ricalcolare i valori.';
+    }
+
+    svg.addEventListener('click', event => {
+      const terminal=event.target.closest?.('[data-pin]');
+      if(terminal){
+        const key=terminal.getAttribute('data-pin');
+        if(!connectMode){selectComponent(key.split(':')[0]);boardStatus.textContent='Per creare un collegamento attiva COLLEGA TERMINALI.';return;}
+        if(!pendingPin){pendingPin=key;boardStatus.textContent=`Primo terminale ${key} selezionato · scegli il secondo.`;drawBoard();return;}
+        const first=pendingPin;pendingPin='';try{addWire(first,key);}catch(error){boardStatus.textContent=error.message;}return;
+      }
+      const wire=event.target.closest?.('[data-wire-id]');
+      if(wire){selectedWireId=wire.getAttribute('data-wire-id');selectedId='';renderProperties();drawBoard();boardStatus.textContent='Filo selezionato · puoi rimuoverlo.';return;}
+      const component=event.target.closest?.('[data-component-id]');if(component)selectComponent(component.getAttribute('data-component-id'));
+    });
+
+    let drag=null;
+    function svgPoint(event){const point=svg.createSVGPoint();point.x=event.clientX;point.y=event.clientY;return point.matrixTransform(svg.getScreenCTM().inverse());}
+    svg.addEventListener('pointerdown',event=>{
+      if(event.target.closest?.('[data-pin]'))return;
+      const group=event.target.closest?.('[data-component-id]');if(!group)return;
+      const c=components.find(item=>item.id===group.getAttribute('data-component-id'));if(!c)return;
+      selectedId=c.id;renderProperties();
+      const pt=svgPoint(event);drag={id:c.id,dx:pt.x-c.x,dy:pt.y-c.y,moved:false};svg.setPointerCapture?.(event.pointerId);
+    });
+    svg.addEventListener('pointermove',event=>{
+      if(!drag)return;const c=components.find(item=>item.id===drag.id);if(!c)return;const pt=svgPoint(event);
+      const x=Math.max(70,Math.min(890,pt.x-drag.dx)),y=Math.max(65,Math.min(500,pt.y-drag.dy));
+      if(Math.abs(x-c.x)+Math.abs(y-c.y)>2)drag.moved=true;c.x=x;c.y=y;drawBoard();
+    });
+    svg.addEventListener('pointerup',()=>{if(drag?.moved){persist();boardStatus.textContent='Posizione componente aggiornata.';}drag=null;});
+    svg.addEventListener('pointercancel',()=>{drag=null;});
+
+    drawBoard();renderProperties();
+    if(!components.length)loadLedExample();else { boardStatus.textContent='Progetto locale ripristinato. Se necessario, seleziona un componente e premi SIMULA CIRCUITO.'; }
+    state.circuits={
+      runDivider(values){}, runRC(values){}, runNetwork(){}, runLed(){},
+      simulateBuilder:simulate, loadLedExample,
+      dispose(){state.circuitBuilder=null;}
+    };
+    state.circuitBuilder={simulate,loadLedExample,exportJson};
+  }
+
   async function renderCircuits(body) {
-    const note=box(body,'FOG CIRCUITS LAB · BASSA TENSIONE');note.append(el('p',{},'Calcolatori didattici per circuiti a bassa tensione. Non sono strumenti di certificazione o progettazione di impianti di rete: non usare questi calcoli per collegamenti alla tensione di rete.'));
+    await renderCircuitBuilder(body);
+    const note=box(body,'FOG CIRCUITS LAB · CALCOLATORI DIDATTICI');note.append(el('p',{},'Calcolatori didattici per circuiti a bassa tensione. Non sono strumenti di certificazione o progettazione di impianti di rete: non usare questi calcoli per collegamenti alla tensione di rete.'));
     const divider=box(body,'PARTITORE RESISTIVO');
-    const vin=addField(divider,'TENSIONE INGRESSO (V · MAX 24)',nodeInput('5','5','number'));
+    const vin=addField(divider,'TENSIONE INGRESSO (V · MAX 12)',nodeInput('5','5','number'));
     const r1=addField(divider,'RESISTENZA R1 (Ω)',nodeInput('10000','10000','number'));
     const r2=addField(divider,'RESISTENZA R2 (Ω)',nodeInput('10000','10000','number'));
     const out=el('div',{class:'prime-workspace-list'});divider.append(out);
-    const runDivider=()=>{const v=Number(vin.value),a=Number(r1.value),b=Number(r2.value);if(!(v>0&&v<=24&&a>=1&&a<=1e7&&b>=1&&b<=1e7))throw new Error('Valori non validi: Vin 0–24 V, resistenze 1 Ω–10 MΩ.');const vo=v*b/(a+b),i=v/(a+b);out.replaceChildren(el('p',{},'Uscita teorica: '+vo.toFixed(4)+' V'),el('p',{},'Corrente del ramo: '+(i*1000).toFixed(4)+' mA'),el('p',{},'Potenza R1: '+(i*i*a*1000).toFixed(4)+' mW · Potenza R2: '+(i*i*b*1000).toFixed(4)+' mW'));};
+    const runDivider=()=>{const v=Number(vin.value),a=Number(r1.value),b=Number(r2.value);if(!(v>0&&v<=12&&a>=1&&a<=1e7&&b>=1&&b<=1e7))throw new Error('Valori non validi: Vin 0–12 V, resistenze 1 Ω–10 MΩ.');const vo=v*b/(a+b),i=v/(a+b);out.replaceChildren(el('p',{},'Uscita teorica: '+vo.toFixed(4)+' V'),el('p',{},'Corrente del ramo: '+(i*1000).toFixed(4)+' mA'),el('p',{},'Potenza R1: '+(i*i*a*1000).toFixed(4)+' mW · Potenza R2: '+(i*i*b*1000).toFixed(4)+' mW'));};
     divider.append(button('CALCOLA PARTITORE',runDivider));runDivider();
     const rc=box(body,'RISPOSTA RC · CARICA CONDENSATORE');
     const rv=addField(rc,'RESISTENZA (Ω)',nodeInput('10000','10000','number'));
     const cv=addField(rc,'CAPACITÀ (µF)',nodeInput('100','100','number'));
-    const rvin=addField(rc,'TENSIONE (V · MAX 24)',nodeInput('5','5','number'));
+    const rvin=addField(rc,'TENSIONE (V · MAX 12)',nodeInput('5','5','number'));
     const result=el('div',{class:'prime-workspace-list'});rc.append(result);
-    const runRC=()=>{const r=Number(rv.value),c=Number(cv.value),v=Number(rvin.value);if(!(r>=1&&r<=1e7&&c>=.01&&c<=1e7&&v>0&&v<=24))throw new Error('Parametri non validi. Verifica R, C e tensione massima 24 V.');const tau=r*c*1e-6,total=5*tau,samples=[];for(let i=0;i<=200;i++){const t=total*i/200,vo=v*(1-Math.exp(-t/tau));samples.push({t,vo});}const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 720 240');svg.setAttribute('class','prime-workspace-chart');const path=document.createElementNS(svg.namespaceURI,'polyline');path.setAttribute('fill','none');path.setAttribute('stroke','#e3ad60');path.setAttribute('stroke-width','2.5');path.setAttribute('points',samples.map(p=>(20+p.t/total*680).toFixed(1)+','+(215-p.vo/v*190).toFixed(1)).join(' '));svg.append(path);result.replaceChildren(el('p',{},'Costante di tempo τ: '+tau.toFixed(6)+' s · 5τ: '+total.toFixed(6)+' s · valore a 5τ: '+(samples.at(-1).vo).toFixed(4)+' V'),svg,button('ESPORTA CURVA CSV',()=>downloadText('foglabs-rc-response.csv','time_s,voltage_v\n'+samples.map(p=>p.t.toFixed(6)+','+p.vo.toFixed(6)).join('\n'),'text/csv')));};
+    const runRC=()=>{const r=Number(rv.value),c=Number(cv.value),v=Number(rvin.value);if(!(r>=1&&r<=1e7&&c>=.01&&c<=1e7&&v>0&&v<=12))throw new Error('Parametri non validi. Verifica R, C e tensione massima 12 V.');const tau=r*c*1e-6,total=5*tau,samples=[];for(let i=0;i<=200;i++){const t=total*i/200,vo=v*(1-Math.exp(-t/tau));samples.push({t,vo});}const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 720 240');svg.setAttribute('class','prime-workspace-chart');const path=document.createElementNS(svg.namespaceURI,'polyline');path.setAttribute('fill','none');path.setAttribute('stroke','#e3ad60');path.setAttribute('stroke-width','2.5');path.setAttribute('points',samples.map(p=>(20+p.t/total*680).toFixed(1)+','+(215-p.vo/v*190).toFixed(1)).join(' '));svg.append(path);result.replaceChildren(el('p',{},'Costante di tempo τ: '+tau.toFixed(6)+' s · 5τ: '+total.toFixed(6)+' s · valore a 5τ: '+(samples.at(-1).vo).toFixed(4)+' V'),svg,button('ESPORTA CURVA CSV',()=>downloadText('foglabs-rc-response.csv','time_s,voltage_v\n'+samples.map(p=>p.t.toFixed(6)+','+p.vo.toFixed(6)).join('\n'),'text/csv')));};
     rc.append(button('SIMULA CARICA RC',runRC));runRC();
     const network=box(body,'RETE RESISTIVA · SERIE E PARALLELO');network.append(el('p',{class:'prime-tool-note'},'Calcolo teorico per circuiti didattici a bassa tensione. Non è una verifica di sicurezza o certificazione del circuito.'));
-    const nr1=addField(network,'RESISTENZA R1 (Ω)',nodeInput('1000','1000','number')),nr2=addField(network,'RESISTENZA R2 (Ω)',nodeInput('2200','2200','number')),nv=addField(network,'TENSIONE APPLICATA (V · MAX 24)',nodeInput('5','5','number'));const networkResult=el('div',{class:'prime-workspace-list'});network.append(networkResult);
-    function runNetwork(){const a=Number(nr1.value),b=Number(nr2.value),v=Number(nv.value);if(!(a>=1&&a<=1e7&&b>=1&&b<=1e7&&v>0&&v<=24))throw new Error('Inserisci resistenze tra 1 Ω e 10 MΩ e tensione tra 0 e 24 V.');const series=a+b,parallel=1/(1/a+1/b);networkResult.replaceChildren(el('p',{},'SERIE · R equivalente '+series.toFixed(2)+' Ω · corrente '+(v/series*1000).toFixed(3)+' mA'),el('p',{},'PARALLELO · R equivalente '+parallel.toFixed(2)+' Ω · corrente totale '+(v/parallel*1000).toFixed(3)+' mA'),el('p',{},'Potenza totale in serie '+(v*v/series*1000).toFixed(3)+' mW · in parallelo '+(v*v/parallel*1000).toFixed(3)+' mW'));
+    const nr1=addField(network,'RESISTENZA R1 (Ω)',nodeInput('1000','1000','number')),nr2=addField(network,'RESISTENZA R2 (Ω)',nodeInput('2200','2200','number')),nv=addField(network,'TENSIONE APPLICATA (V · MAX 12)',nodeInput('5','5','number'));const networkResult=el('div',{class:'prime-workspace-list'});network.append(networkResult);
+    function runNetwork(){const a=Number(nr1.value),b=Number(nr2.value),v=Number(nv.value);if(!(a>=1&&a<=1e7&&b>=1&&b<=1e7&&v>0&&v<=12))throw new Error('Inserisci resistenze tra 1 Ω e 10 MΩ e tensione tra 0 e 12 V.');const series=a+b,parallel=1/(1/a+1/b);networkResult.replaceChildren(el('p',{},'SERIE · R equivalente '+series.toFixed(2)+' Ω · corrente '+(v/series*1000).toFixed(3)+' mA'),el('p',{},'PARALLELO · R equivalente '+parallel.toFixed(2)+' Ω · corrente totale '+(v/parallel*1000).toFixed(3)+' mA'),el('p',{},'Potenza totale in serie '+(v*v/series*1000).toFixed(3)+' mW · in parallelo '+(v*v/parallel*1000).toFixed(3)+' mW'));
     }
     network.append(button('CALCOLA RETE',runNetwork));runNetwork();
     const led=box(body,'CALCOLATORE LED · BASSA TENSIONE');led.append(el('p',{class:'prime-tool-note'},'Stima didattica per alimentazioni DC fino a 12 V e correnti LED fino a 20 mA. Verifica sempre le specifiche del componente e la potenza nominale del resistore.'));
@@ -1355,7 +1793,7 @@ void loop() {
     function runLed(){const vs=Number(supply.value),vf=Number(forward.value),ma=Number(current.value);if(!(vs>0&&vs<=12&&vf>0&&vf<vs&&ma>0&&ma<=20))throw new Error('Valori non validi: alimentazione 0–12 V, Vf positiva e inferiore all’alimentazione, corrente 0–20 mA.');const ohms=(vs-vf)/(ma/1000),decade=Math.pow(10,Math.floor(Math.log10(ohms))),e12=[10,12,15,18,22,27,33,39,47,56,68,82],normalized=ohms/decade,next=e12.find(value=>value>=normalized),standard=(next||100)*decade,actualCurrent=(vs-vf)/standard,power=actualCurrent*actualCurrent*standard;ledResult.replaceChildren(el('p',{},'Resistenza teorica: '+ohms.toFixed(1)+' Ω'),el('p',{},'Primo valore E12 non inferiore: '+standard.toFixed(1)+' Ω'),el('p',{},'Corrente stimata con il valore E12: '+(actualCurrent*1000).toFixed(2)+' mA · dissipazione: '+(power*1000).toFixed(2)+' mW. Scegli un componente con margine di potenza adeguato.'));
     }
     led.append(button('CALCOLA RESISTENZA LED',runLed));runLed();
-    state.circuits={runDivider(values){vin.value=String(values.v);r1.value=String(values.r1);r2.value=String(values.r2);runDivider();},runRC(values){rv.value=String(values.r);cv.value=String(values.c);rvin.value=String(values.v);runRC();},runNetwork,runLed};
+    state.circuits={runDivider(values){vin.value=String(values.v);r1.value=String(values.r1);r2.value=String(values.r2);runDivider();},runRC(values){rv.value=String(values.r);cv.value=String(values.c);rvin.value=String(values.v);runRC();},runNetwork,runLed,simulateBuilder:state.circuitBuilder?.simulate,loadLedExample:state.circuitBuilder?.loadLedExample};
   }
   function loadScriptOnce(src, globalName) {
     if (globalName && window[globalName]) return Promise.resolve(window[globalName]);
@@ -1621,7 +2059,7 @@ void loop() {
     const exportRow=el('div',{class:'foglab-xray-actions'});const exportGlbButton=button('ESPORTA MODELLO GLB',exportXrayGlb);const exportBomButton=button('ESPORTA DISTINTA CSV',exportXrayBom);const exportJsonButton=button('ESPORTA ANALISI JSON',exportXrayJson);exportRow.append(exportGlbButton,exportBomButton,exportJsonButton);resultBox.append(exportRow);
     const saveBtn=button('SALVA NEL REGISTRO FOG LAB',async()=>{if(!analysis)throw new Error('Prima genera una vista esplosa.');const id='foglab-xray-'+(crypto.randomUUID?.()||Date.now());const now=new Date().toISOString();const item={id,kind:'knowledge',title:'[FOG LAB] VISTA ESPLOSA AI · '+(analysis.object_name||'Oggetto analizzato'),content:JSON.stringify(analysis,null,2),meta:{labType:'exploded',referenceMm:{width:Number(dimension.value),height:Number(dimensionHeight.value)||null,depth:Number(dimensionDepth.value)||null},measurementBasis:'user-reference-dimensions-and-ai-ratios',approximate:true,partsCount:analysis.parts.length},createdAt:now,updatedAt:now};try{await save(item);notice('Analisi e vista esplosa salvate nel workspace D1.');}catch(error){const key='foglabs.fogLab.records.v1';const rows=JSON.parse(localStorage.getItem(key)||'[]');rows.push({...item,title:item.title.replace(/^\[FOG LAB\]\s*/,''),storage:'LOCAL'});localStorage.setItem(key,JSON.stringify(rows.slice(-300)));notice('Salvata localmente; D1 non disponibile: '+String(error.message||error).slice(0,100),true);}},'subbtn primary');saveBtn.disabled=true;resultBox.append(saveBtn);
     let sourceDataUrl='',analysis=null,three=null,renderer=null,scene=null,camera=null,controls3d=null,group=null,animation=0,resizeObserver=null,partObjects=[],fallbackCleanup=null,rendererCleanup=null,fallbackDraw=null,labelsVisible=true,wireframeEnabled=false,selectedPartIndex=-1,isolatedPartIndex=-1,explosionAnimation=0,GLTFExporterClass=null,raycaster=null,pointerDown=null;
-    async function readImage(fileValues){const files=[...fileValues].slice(0,4);if(!files.length)return '';const bitmaps=[];try{for(const imageFile of files){if(!imageFile.type.startsWith('image/'))throw new Error('Tutti i file devono essere immagini.');bitmaps.push(await createImageBitmap(imageFile));}const cellW=680,cellH=480,cols=Math.min(2,bitmaps.length),rows=Math.ceil(bitmaps.length/2),c=document.createElement('canvas');c.width=cellW*cols;c.height=cellH*rows;const ctx=c.getContext('2d',{alpha:false});ctx.fillStyle='#06110b';ctx.fillRect(0,0,c.width,c.height);bitmaps.forEach((bitmap,index)=>{const scale=Math.min((cellW-24)/bitmap.width,(cellH-24)/bitmap.height);const w=bitmap.width*scale,h=bitmap.height*scale,x=(index%2)*cellW+(cellW-w)/2,y=Math.floor(index/2)*cellH+(cellH-h)/2;ctx.drawImage(bitmap,x,y,w,h);ctx.strokeStyle='#4aa977';ctx.lineWidth=2;ctx.strokeRect((index%2)*cellW+8,Math.floor(index/2)*cellH+8,cellW-16,cellH-16);});const data=c.toDataURL('image/jpeg',.72);if(data.length>700000)throw new Error('Immagini troppo pesanti: riduci numero o risoluzione delle viste.');return data;}finally{bitmaps.forEach(bitmap=>bitmap.close?.());}}
+    async function readImage(fileValues){const files=[...fileValues].slice(0,4);if(!files.length)return '';const bitmaps=[];try{for(const imageFile of files){if(!imageFile.type.startsWith('image/'))throw new Error('Tutti i file devono essere immagini.');bitmaps.push(await createImageBitmap(imageFile));}const cellW=680,cellH=480,cols=Math.min(2,bitmaps.length),rows=Math.ceil(bitmaps.length/2),c=document.createElement('canvas');c.width=cellW*cols;c.height=cellH*rows;const ctx=c.getContext('2d',{alpha:false});ctx.fillStyle='#050505';ctx.fillRect(0,0,c.width,c.height);bitmaps.forEach((bitmap,index)=>{const scale=Math.min((cellW-24)/bitmap.width,(cellH-24)/bitmap.height);const w=bitmap.width*scale,h=bitmap.height*scale,x=(index%2)*cellW+(cellW-w)/2,y=Math.floor(index/2)*cellH+(cellH-h)/2;ctx.drawImage(bitmap,x,y,w,h);ctx.strokeStyle='#dca45f';ctx.lineWidth=2;ctx.strokeRect((index%2)*cellW+8,Math.floor(index/2)*cellH+8,cellW-16,cellH-16);});const data=c.toDataURL('image/jpeg',.72);if(data.length>700000)throw new Error('Immagini troppo pesanti: riduci numero o risoluzione delle viste.');return data;}finally{bitmaps.forEach(bitmap=>bitmap.close?.());}}
     async function loadModels(){model.disabled=true;modelStatus.textContent='RICERCA MODELLI VISION AI HORDE…';try{const response=await fetch('/api/ai/vision-models',{credentials:'same-origin',cache:'no-store'});const data=await response.json().catch(()=>({}));if(!response.ok||!data.ok)throw new Error(data.error||'Catalogo modelli vision non disponibile (HTTP '+response.status+').');const available=Array.isArray(data.models)?data.models:[];model.replaceChildren(el('option',{value:''},'Seleziona modello vision…'));for(const m of available){const option=el('option',{value:m.id},m.id+' · '+m.workers+' worker · coda '+m.queued);option.dataset.maxTokens=String(m.max_tokens||1200);option.dataset.json=m.supports_json?'1':'0';model.append(option);}if(available.length){const preferred=available.find(m=>m.supports_json&&m.max_tokens>=1200)||available.find(m=>m.max_tokens>=900)||available[0];model.value=preferred.id;modelStatus.textContent=available.length+' MODELLI VISION ONLINE · PRESELEZIONATO '+preferred.id+(preferred.supports_json?' · JSON STRUTTURATO':' · JSON DA PROMPT')+'.';}else modelStatus.textContent='NESSUN WORKER VISION ONLINE: AI HORDE non ha al momento un modello con ingresso immagine disponibile.';}catch(error){modelStatus.textContent='CATALOGO VISION NON DISPONIBILE · '+String(error.message||error).slice(0,220);}finally{model.disabled=false;}}
     function extractJsonObject(rawText){
       const text=String(rawText||'').replace(/```(?:json)?/gi,'').trim();
@@ -1663,10 +2101,10 @@ void loop() {
       const draw=()=>{
         const rect=stage.getBoundingClientRect(),width=Math.max(300,rect.width),height=Math.max(280,rect.height),dpr=Math.min(2,window.devicePixelRatio||1);
         if(fallbackCanvas.width!==Math.round(width*dpr)||fallbackCanvas.height!==Math.round(height*dpr)){fallbackCanvas.width=Math.round(width*dpr);fallbackCanvas.height=Math.round(height*dpr);}
-        ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,width,height);ctx.fillStyle='#020805';ctx.fillRect(0,0,width,height);
-        ctx.strokeStyle='rgba(92,226,145,.13)';ctx.lineWidth=1;for(let x=0;x<width;x+=24){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,height);ctx.stroke();}for(let y=0;y<height;y+=24){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(width,y);ctx.stroke();}
+        ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,width,height);ctx.fillStyle='#030303';ctx.fillRect(0,0,width,height);
+        ctx.strokeStyle='rgba(255,177,59,.13)';ctx.lineWidth=1;for(let x=0;x<width;x+=24){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,height);ctx.stroke();}for(let y=0;y<height;y+=24){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(width,y);ctx.stroke();}
         const cx=width/2,cy=height/2,explode=Number(slider.value)/100,cos=Math.cos(rotation),sin=Math.sin(rotation);
-        ctx.strokeStyle='rgba(113,233,163,.45)';ctx.setLineDash([5,5]);ctx.beginPath();ctx.ellipse(cx,cy,width*.28,height*.25,0,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);
+        ctx.strokeStyle='rgba(255,177,59,.48)';ctx.setLineDash([5,5]);ctx.beginPath();ctx.ellipse(cx,cy,width*.28,height*.25,0,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);
         data.parts.forEach((part,index)=>{
           const ox=(Number(part.x)||0)*width*.12,oy=-(Number(part.y)||0)*height*.12,oz=(Number(part.z)||0)*32;
           const bx=ox*cos-oz*sin, bz=ox*sin+oz*cos;
@@ -1674,14 +2112,14 @@ void loop() {
           const x=cx+bx+bx/direction*spread,y=cy+oy+oy/direction*spread;
           const w=Math.max(18,Math.min(90,part.width_ratio*width*.18)),h=Math.max(14,Math.min(72,part.height_ratio*height*.2)),depth=Math.max(7,Math.min(30,part.depth_ratio*35));
           const left=x-w/2,top=y-h/2,skew=depth*.62;
-          ctx.strokeStyle='#a1f4bd';ctx.fillStyle='rgba(34,146,86,.20)';ctx.lineWidth=1.5;
+          ctx.strokeStyle='#f0c27b';ctx.fillStyle='rgba(170,105,34,.18)';ctx.lineWidth=1.5;
           ctx.beginPath();ctx.moveTo(left,top);ctx.lineTo(left+skew,top-depth*.45);ctx.lineTo(left+w+skew,top-depth*.45);ctx.lineTo(left+w,top);ctx.closePath();ctx.fill();ctx.stroke();
-          ctx.fillStyle='rgba(18,91,53,.28)';ctx.beginPath();ctx.moveTo(left+w,top);ctx.lineTo(left+w+skew,top-depth*.45);ctx.lineTo(left+w+skew,top+h-depth*.45);ctx.lineTo(left+w,top+h);ctx.closePath();ctx.fill();ctx.stroke();
-          ctx.beginPath();ctx.rect(left,top,w,h);ctx.fillStyle='rgba(30,120,72,.25)';ctx.fill();ctx.stroke();
-          ctx.strokeStyle='rgba(105,236,158,.38)';ctx.setLineDash([3,4]);ctx.beginPath();ctx.moveTo(cx+ox,cy+oy);ctx.lineTo(x,y);ctx.stroke();ctx.setLineDash([]);
-          ctx.fillStyle='#b9f4c9';ctx.font='10px ui-monospace,Consolas,monospace';ctx.fillText(String(index+1).padStart(2,'0')+' · '+part.name.slice(0,22),Math.min(width-165,left),Math.max(16,top-7));
+          ctx.fillStyle='rgba(110,69,24,.24)';ctx.beginPath();ctx.moveTo(left+w,top);ctx.lineTo(left+w+skew,top-depth*.45);ctx.lineTo(left+w+skew,top+h-depth*.45);ctx.lineTo(left+w,top+h);ctx.closePath();ctx.fill();ctx.stroke();
+          ctx.beginPath();ctx.rect(left,top,w,h);ctx.fillStyle='rgba(170,105,34,.16)';ctx.fill();ctx.stroke();
+          ctx.strokeStyle='rgba(255,177,59,.38)';ctx.setLineDash([3,4]);ctx.beginPath();ctx.moveTo(cx+ox,cy+oy);ctx.lineTo(x,y);ctx.stroke();ctx.setLineDash([]);
+          ctx.fillStyle='#efd3a4';ctx.font='10px ui-monospace,Consolas,monospace';ctx.fillText(String(index+1).padStart(2,'0')+' · '+part.name.slice(0,22),Math.min(width-165,left),Math.max(16,top-7));
         });
-        ctx.fillStyle='#8debb0';ctx.font='9px ui-monospace,Consolas,monospace';ctx.fillText('FOG XRAY / SCHEMATIC FALLBACK · '+data.parts.length+' PARTI',12,height-14);
+        ctx.fillStyle='#dca45f';ctx.font='9px ui-monospace,Consolas,monospace';ctx.fillText('FOG XRAY / SCHEMATIC FALLBACK · '+data.parts.length+' PARTI',12,height-14);
       };
       fallbackDraw=draw;draw();
       const onDown=e=>{dragging=true;lastX=e.clientX;lastY=e.clientY;fallbackCanvas.setPointerCapture?.(e.pointerId);};
@@ -1702,11 +2140,11 @@ void loop() {
         const {GLTFExporter}=await import(base+'examples/jsm/exporters/GLTFExporter.js');
         three=THREE;GLTFExporterClass=GLTFExporter;
         const deviceMode=document.documentElement.dataset.deviceMode||'full',liteRender=deviceMode==='lite',balancedRender=deviceMode==='balanced';
-        scene=new THREE.Scene();scene.background=new THREE.Color('#020906');camera=new THREE.PerspectiveCamera(42,1,.01,100);camera.position.set(3.2,2.4,4.4);
-        renderer=new THREE.WebGLRenderer({canvas,antialias:!liteRender&&!balancedRender,alpha:false,powerPreference:'low-power'});renderer.setPixelRatio(Math.min(liteRender ? 0.78 : (balancedRender ? 1 : 1.35),window.devicePixelRatio||1));renderer.setClearColor(0x020906,1);
-        scene.add(new THREE.AmbientLight(0x9fe5b4,.82));const key=new THREE.DirectionalLight(0xc3ffd2,2.0);key.position.set(4,5,4);scene.add(key);const fill=new THREE.DirectionalLight(0x24b978,.9);fill.position.set(-4,1,-2);scene.add(fill);
-        const grid=new THREE.GridHelper(6,24,0x23744a,0x10341f);grid.position.y=-1.5;scene.add(grid);
-        group=new THREE.Group();scene.add(group);const palette=[0x71e5a1,0x43b981,0x9bf2c1,0x2d9365,0xb7e9c5,0x55c98b];
+        scene=new THREE.Scene();scene.background=new THREE.Color('#030303');camera=new THREE.PerspectiveCamera(42,1,.01,100);camera.position.set(3.2,2.4,4.4);
+        renderer=new THREE.WebGLRenderer({canvas,antialias:!liteRender&&!balancedRender,alpha:false,powerPreference:'low-power'});renderer.setPixelRatio(Math.min(liteRender ? 0.78 : (balancedRender ? 1 : 1.35),window.devicePixelRatio||1));renderer.setClearColor(0x030303,1);
+        scene.add(new THREE.AmbientLight(0xf0c27b,.82));const key=new THREE.DirectionalLight(0xffe6c1,2.0);key.position.set(4,5,4);scene.add(key);const fill=new THREE.DirectionalLight(0xd38c42,.9);fill.position.set(-4,1,-2);scene.add(fill);
+        const grid=new THREE.GridHelper(6,24,0x805b30,0x332a1d);grid.position.y=-1.5;scene.add(grid);
+        group=new THREE.Group();scene.add(group);const palette=[0xdca45f,0xb78036,0xffcb73,0x805b30,0xe8c58d,0xa56e2e];
         const maxW=Math.max(...data.parts.map(p=>p.width_mm),1),scale=1.8/maxW;
         const fallbackDirection=index=>{const y=1-2*(index+.5)/data.parts.length;const radius=Math.sqrt(Math.max(0,1-y*y));const angle=index*2.399963229728653;return new THREE.Vector3(Math.cos(angle)*radius,y,Math.sin(angle)*radius);};
         for(let index=0;index<data.parts.length;index++){
@@ -1724,11 +2162,11 @@ void loop() {
           const pos=new THREE.Vector3(part.x,part.y,part.z);
           if(pos.length()<.08)pos.copy(fallbackDirection(index)).multiplyScalar(.22+index%3*.035);else pos.multiplyScalar(.34);
           mesh.position.copy(pos);
-          const edges=new THREE.LineSegments(new THREE.EdgesGeometry(geometry),new THREE.LineBasicMaterial({color:0xb0ffd0,transparent:true,opacity:.72}));mesh.add(edges);group.add(mesh);
+          const edges=new THREE.LineSegments(new THREE.EdgesGeometry(geometry),new THREE.LineBasicMaterial({color:0xffdfaa,transparent:true,opacity:.72}));mesh.add(edges);group.add(mesh);
           const direction=pos.clone();if(direction.length()<.05)direction.copy(fallbackDirection(index));direction.normalize();
           const distance=Math.max(w,h,d)*1.35+.12;
           const connectorGeometry=new THREE.BufferGeometry().setFromPoints([pos,pos.clone()]);
-          const connector=new THREE.Line(connectorGeometry,new THREE.LineDashedMaterial({color:0x78dca0,dashSize:.045,gapSize:.035,transparent:true,opacity:.6}));connector.computeLineDistances();scene.add(connector);
+          const connector=new THREE.Line(connectorGeometry,new THREE.LineDashedMaterial({color:0xdca45f,dashSize:.045,gapSize:.035,transparent:true,opacity:.6}));connector.computeLineDistances();scene.add(connector);
           const label=el('div',{class:'foglab-xray-part-label'},String(index+1).padStart(2,'0')+' · '+part.name.slice(0,28));label.dataset.selected='false';labelLayer.append(label);
           partObjects.push({mesh,base:pos.clone(),direction,distance,part,connector,label,color});
         }
@@ -1839,7 +2277,7 @@ void loop() {
       button('FOG MICRO LAB · CODICE MCU',()=>open('fog-micro-lab',{surface:'foglab'}),'subbtn primary'),
       button('FOG RESEARCH · RICERCA WEB',()=>open('fog-research',{surface:'foglab'}),'subbtn primary'),
       button('CAD / MODELLAZIONE',()=>open('cad-lab',{surface:'foglab'}),'subbtn primary'),
-      button('CIRCUITI / SCHEMATIC',()=>open('circuits',{surface:'foglab'})),
+      button('CIRCUIT BUILDER · LED / V / A / W',()=>open('circuits',{surface:'foglab'}),'subbtn primary'),
       button('DATA LAB',()=>open('data-lab')),
       button('VISUALIZZATORE 3D',()=>window.aetherOpenPrimeModule?.('three-d')),
       button('DISPOSITIVI ESP32',()=>window.aetherOpenPrimeModule?.('control-room')),
@@ -2473,7 +2911,7 @@ void loop() {
       {label:'CONTROL ROOM · ESP32',primary:true,run:()=>{window.aetherCloseFogLab?.();const target=$('esp32Btn');if(!target)throw new Error('Control Room non disponibile in questa pagina.');target.click();}},
       {label:'FOG ROBOTICS',run:()=>open('fog-robotics',{surface:'prime'})},
       {label:'FOG MICRO LAB',run:()=>open('fog-micro-lab',{surface:'prime'})},
-      {label:'FOG CIRCUITS LAB',run:()=>open('circuits',{surface:'prime'})}
+      {label:'FOG CIRCUITS LAB',run:()=>open('circuits',{surface:'foglab'})}
     ]);
     const note=box(body,'LIMITI OPERATIVI');note.append(el('p',{class:'prime-tool-note'},'Il monitor mostra soltanto byte/testo effettivamente ricevuti dalla porta seriale. Il caricamento firmware richiede il flasher e il toolchain installati nel sistema locale; non viene simulato da questo pannello. Non collegare alimentazioni o circuiti non verificati: per questo modulo usa esclusivamente schede e collegamenti USB a bassa tensione previsti dal produttore.'));
     if(serialSupported){try{const ports=await navigator.serial.getPorts();connection.textContent='NESSUNA PORTA APERTA · '+ports.length+' PORTA/E GIÀ AUTORIZZATA/E';}catch{}}
@@ -2537,6 +2975,7 @@ void loop() {
     return window.aetherOpenPrimeModule?.(target);
   }
   async function open(id, options = {}) {
+    if (id === 'circuits') options = { ...options, surface: 'foglab' };
     if (options.surface === 'foglab' || id === 'fog-lab') state.surface = 'foglab';
     else if (options.surface === 'prime') state.surface = 'prime';
     const p = profile(); if (!hasPrimeAccess(p)) return { ok: false, message: 'JARVIS PRIME richiede un profilo autorizzato.' };
@@ -2914,6 +3353,15 @@ void loop() {
     if (/^(?:jarvis[, :.!-]*\s*)?analizza csv[.!?]*$/i.test(value)) {
       await open('data-lab'); return { handled: true, reply: 'FOG DATA LAB è pronto. Seleziona il file CSV da analizzare.' };
     }
+    if (/^(?:jarvis[, :.!-]*\s*)?(?:esegui|avvia|simula)\s+(?:la\s+)?simulazione\s+(?:del\s+)?circuito(?:\s+virtuale)?[.!?]*$/i.test(value)) {
+      if(!state.circuits?.simulateBuilder) await open('circuits',{surface:'foglab'});
+      if(!state.circuits?.simulateBuilder) return {handled:true,reply:'Circuit Builder non disponibile.'};
+      try{state.circuits.simulateBuilder();return {handled:true,reply:'Simulazione circuitale completata. Tensioni, correnti e potenze sono aggiornate nel pannello FOG CIRCUITS LAB.'};}catch(error){return {handled:true,reply:'Simulazione non completata: '+String(error.message||error)};}
+    }
+    if (/^(?:jarvis[, :.!-]*\s*)?(?:carica|mostra)\s+esempio\s+led[.!?]*$/i.test(value)) {
+      if(!state.circuits?.loadLedExample) await open('circuits',{surface:'foglab'});
+      state.circuits?.loadLedExample?.();return {handled:true,reply:'Esempio LED caricato nel Circuit Builder.'};
+    }
     if (/^(?:jarvis[, :.!-]*\s*)?(?:apri|mostra|attiva|entra in)\s+(?:fog\s+)?circuits(?:\s+lab)?[.!?]*$/i.test(value)) {
       await open('circuits'); return { handled: true, reply: 'FOG CIRCUITS LAB è pronto per i calcoli a bassa tensione.' };
     }
@@ -2942,7 +3390,7 @@ void loop() {
     if ((match = value.match(/^(?:jarvis[, :.!-]*\s*)?imposta dimensioni (?:del )?solido a (\d+(?:[,.]\d+)?)\s*(?:x|per)\s*(\d+(?:[,.]\d+)?)\s*(?:x|per)\s*(\d+(?:[,.]\d+)?)\s*(?:mm|millimetri)[.!?]*$/i))) {
       if (state.active !== 'cad-lab' || !state.cad) await open('cad-lab'); if(!state.cad?.setDimensions)return {handled:true,reply:'Il motore CAD non è pronto.'};state.cad.setDimensions(...match.slice(1,4).map(v=>Number(v.replace(',','.'))));return {handled:true,reply:'Dimensioni aggiornate.'};
     }
-    if ((match = value.match(/^(?:jarvis[, :.!-]*\s*)?cambia materiale(?: del solido)? in (rosso|blu|azzurro|verde|oro|ambra|bianco|nero|grigio)[.!?]*$/i))) {
+    if ((match = value.match(/^(?:jarvis[, :.!-]*\s*)?cambia materiale(?: del solido)? in (ambra|oro|bronzo|sabbia|avorio|grafite)[.!?]*$/i))) {
       if (state.active !== 'cad-lab' || !state.cad) await open('cad-lab'); if(!state.cad?.setMaterial)return {handled:true,reply:'Il motore CAD non è pronto.'};state.cad.setMaterial(match[1]);return {handled:true,reply:'Materiale aggiornato.'};
     }
     if (/^(?:jarvis[, :.!-]*\s*)?centra scena cad[.!?]*$/i.test(value)) {
@@ -3046,7 +3494,7 @@ void loop() {
     for (const key of ['scanner','qr','imageLab','pdfLab']) { try { state[key]?.dispose?.(); } catch {} state[key] = null; }
     const panel = $('primeWorkspacePanel');
     if (panel) panel.hidden = true;
-    state.active = ''; state.microLab = null; state.research = null; state.circuits = null;
+    state.active = ''; state.microLab = null; state.research = null; state.circuits = null; state.circuitBuilder = null;
   }
   function isPrimeVoiceIntent(text) {
     const raw=String(text||'').trim().replace(/^(?:aether|jarvis)[, :.!-]*\s*/i,'');
@@ -3072,6 +3520,8 @@ void loop() {
       /^(?:apri|mostra|vai in)\s+(?:il\s+)?(?:monitor\s+seriale|serial\s+monitor)[.!?]*$/i,
       /^(?:calcola)\s+partitore\s+con\s+.+$/i,
       /^simula\s+circuito\s+rc\s+con\s+.+$/i,
+      /^(?:esegui|avvia|simula)\s+(?:la\s+)?simulazione\s+(?:del\s+)?circuito(?:\s+virtuale)?[.!?]*$/i,
+      /^(?:carica|mostra)\s+esempio\s+led[.!?]*$/i,
       /^(?:avvia|fai|esegui)\s+(?:un\s+)?(?:fact\s*check|verifica\s+affermazione)\s+(?:su\s+)?(.{3,})[.!?]*$/i,
       /^(?:confronta|compara)\s+.{3,}\s+(?:con|vs\.?|versus)\s+.{2,}$/i,
       /^(?:esegui|avvia|mostra)\s+(?:la\s+)?diagnostica\s+(?:di\s+)?(?:aether|fog\s*lab|sistema)[.!?]*$/i,

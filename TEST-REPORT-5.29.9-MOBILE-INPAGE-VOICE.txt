@@ -1,0 +1,22 @@
+JARVIS PRIME 5.29.9 — MOBILE IN-PAGE VOICE / NO CALL UI
+
+Automated verification:
+- Python unit tests: 433 passed, 0 failed.
+- Node tests: 129 passed, 0 failed.
+- JavaScript syntax checks: passed.
+- Inline HTML JavaScript checks: passed.
+- Phone camera inline JavaScript checks: passed.
+- Python compile checks: passed.
+- Cloudflare Pages structural check: passed; 18 public assets synchronized.
+- Source/public parity: index.html, package.json, manifest.webmanifest and sw.js identical.
+
+Mobile voice changes:
+- Native SpeechRecognition is disabled on mobile so the browser/OS dictation service cannot launch its system voice surface.
+- Mobile uses visible in-page getUserMedia + MediaRecorder tap-to-talk.
+- Mobile audio capture requests mono input and disables echoCancellation, noiseSuppression and autoGainControl to avoid communication-style DSP routing.
+- A 1.25s voice-activity silence threshold stops and submits the recording; tapping again can stop immediately.
+- Recording is discarded and microphone tracks closed when the page is backgrounded.
+- Desktop SpeechRecognition path remains enabled and unchanged.
+
+Not physically tested on the user's phone. Mobile wake-word always-on is intentionally not used in this build; the user starts each utterance with the in-page microphone button to avoid native call-like voice UI. The STT backend (configured provider or Cloudflare Workers AI binding `AI`) is still required for transcription.
+No database migration or new secret required. Account roles, permissions, and stored credentials are unchanged.
