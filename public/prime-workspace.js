@@ -636,11 +636,63 @@ void loop() {
       const isEsp=profile.family==='ESP32-S3';for(const option of framework.options)if(option.value==='esp-idf')option.disabled=!isEsp;if(!isEsp)framework.value='arduino';
     }
     board.addEventListener('change',updateBoardNotes);updateBoardNotes();
+
+    // Real read-only connection to Schematik's public MCP server.
+    const mcpBox=box(body,'00 / COLLEGAMENTO SCHEMATIK · CATALOGO PUBBLICO');
+    const mcpStatus=el('p',{class:'prime-tool-note'},'STATO: NON VERIFICATO · Connessione pubblica in sola lettura. Non richiede di condividere le credenziali Schematik.');mcpBox.append(mcpStatus);
+    let discoveredTools=[];
+    async function discoverSchematik(){
+      mcpStatus.textContent='VERIFICA IN CORSO · Contatto il server MCP pubblico Schematik…';
+      mcpStatus.dataset.connection='checking';
+      try{
+        const result=await bridge.discoverMcp();
+        discoveredTools=Array.isArray(result.tools)?result.tools:[];
+        if(!discoveredTools.length)throw new Error('Il catalogo Schematik non ha pubblicato strumenti disponibili.');
+        const transport=result.transport==='stateless'?'STATELESS':'SESSIONE COMPATIBILE';
+        const protocol=String(result.protocol||'MCP compatibile');
+        mcpStatus.textContent='COLLEGAMENTO MCP ATTIVO · '+discoveredTools.length+' strumenti pubblici · '+transport+' · '+protocol+' · SOLA LETTURA · Nessun account collegato.';
+        mcpStatus.dataset.connection='connected';
+        return discoveredTools;
+      }catch(error){
+        discoveredTools=[];
+        mcpStatus.textContent='COLLEGAMENTO NON RIUSCITO · '+String(error?.message||'Errore sconosciuto.').slice(0,240)+' · Controlla che il deployment Cloudflare includa functions/api/schematik.js.';
+        mcpStatus.dataset.connection='error';
+        throw error;
+      }
+    }
+    mcpBox.append(button('VERIFICA COLLEGAMENTO SCHEMATIK',async()=>{await discoverSchematik();notice('Server Schematik raggiunto. Catalogo pubblico disponibile.');},'subbtn primary'));
+    const catalogRow=el('div',{class:'prime-workspace-grid'});
+    const catalogTool=el('select',{class:'prime-workspace-input'});
+    catalogTool.append(el('option',{value:'search_parts'},'Cerca componenti e schede'),el('option',{value:'search_build_guides'},'Cerca guide di progetto'));
+    const catalogQuery=nodeInput('es. ESP32-S3, OLED SSD1306, sensore temperatura…');
+    catalogRow.append(catalogTool,catalogQuery);mcpBox.append(catalogRow);
+    const catalogResult=el('pre',{class:'prime-tool-note'});catalogResult.style.whiteSpace='pre-wrap';catalogResult.style.maxHeight='300px';catalogResult.style.overflow='auto';catalogResult.textContent='I risultati del catalogo Schematik appariranno qui.';mcpBox.append(catalogResult);
+    mcpBox.append(button('CERCA NEL CATALOGO SCHEMATIK',async()=>{
+      const query=catalogQuery.value.trim();if(query.length<2)throw new Error('Inserisci almeno due caratteri per la ricerca.');
+      if(!discoveredTools.length)await discoverSchematik();
+      const toolName=catalogTool.value;const tool=discoveredTools.find(item=>item.name===toolName);
+      if(!tool)throw new Error('Lo strumento '+toolName+' non è disponibile. Premi prima VERIFICA COLLEGAMENTO.');
+      const args=bridge.buildSearchArguments(tool,query,board.value);
+      const result=await bridge.callMcpTool(toolName,args);
+      catalogResult.textContent=bridge.formatMcpResult(result);
+      if(result.isError)throw new Error('Schematik ha segnalato un errore nella ricerca.');
+      notice('Risultati Schematik ricevuti.');
+    },'subbtn primary'));
+    mcpBox.append(el('p',{class:'prime-tool-note'},'Il collegamento MCP consente di consultare componenti, pinout e guide pubbliche. La creazione dei progetti e l’accesso al tuo account avvengono nell’app Schematik ufficiale, con un login separato.'));
+
     let lastPrompt='';
-    function preparePrompt(){lastPrompt=bridge.buildPrompt({title:title.value,board:board.value,framework:framework.value,description:description.value,components:components.value,constraints:constraints.value});promptOut.value=lastPrompt;notice('Specifiche Schematik preparate. Copiale e apri l’app per generare il progetto.');return lastPrompt;}
+    function preparePrompt(){lastPrompt=bridge.buildPrompt({title:title.value,board:board.value,framework:framework.value,description:description.value,components:components.value,constraints:constraints.value});promptOut.value=lastPrompt;notice('Specifiche Schematik preparate. Puoi copiarle e aprire l’app ufficiale.');return lastPrompt;}
     promptActions.append(button('PREPARA PROMPT TECNICO',preparePrompt,'subbtn primary'));
-    promptActions.append(button('COPIA PROMPT',async()=>{if(!lastPrompt)preparePrompt();try{await navigator.clipboard.writeText(lastPrompt);}catch{promptOut.focus();promptOut.select();const ok=document.execCommand?.('copy');if(!ok)throw new Error('Copia non disponibile: seleziona il testo e copialo manualmente.');}notice('Prompt Schematik copiato.');}));
-    const appLink=el('a',{href:bridge.APP_URL,target:'_blank',rel:'noopener noreferrer',class:'subbtn primary'},'APRI SCHEMATIK');promptActions.append(appLink);
+    promptActions.append(button('COPIA PROMPT',async()=>{if(!lastPrompt)preparePrompt();await bridge.copyText(lastPrompt);notice('Prompt Schematik copiato. Ora puoi incollarlo nell’app ufficiale.');}));
+    promptActions.append(button('COPIA SPECIFICA E APRI SCHEMATIK',async()=>{
+      if(!lastPrompt)preparePrompt();
+      try{sessionStorage.setItem('foglabs.schematik.pendingPrompt.v1',lastPrompt);}catch{}
+      // Open synchronously from the user gesture before awaiting clipboard permission.
+      window.open(bridge.APP_URL,'_blank','noopener,noreferrer');
+      try{await bridge.copyText(lastPrompt);notice('Schematik aperto. Accedi al tuo account Schematik e incolla la specifica nel progetto.');}
+      catch{promptOut.focus();promptOut.select();notice('Schematik aperto. La copia automatica è stata bloccata: seleziona il prompt qui sopra e copialo manualmente.',true);}
+    },'subbtn primary'));
+    const appLink=el('a',{href:bridge.APP_URL,target:'_blank',rel:'noopener noreferrer',class:'subbtn'},'APRI SCHEMATIK');promptActions.append(appLink);
     promptActions.append(button('SALVA SPECIFICA IN FOG KNOWLEDGE',async()=>{if(!lastPrompt)preparePrompt();await save({id:'schematik-brief-'+(crypto.randomUUID?.()||Date.now()),kind:'knowledge',title:'[FOG LAB] Schematik · '+(title.value.trim()||'Hardware project'),content:lastPrompt,meta:{module:'fog-schematik-bridge',board:board.value,framework:framework.value,createdAt:new Date().toISOString()}});notice('Specifiche archiviate in FOG KNOWLEDGE.');}));
     const local=box(body,'04 / CONTINUA IN JARVIS');
     local.append(el('p',{class:'prime-tool-note'},'Puoi anche generare una prima bozza C++ con il provider AI già configurato in JARVIS, senza passare da Schematik. Oppure importa i file .ino/.cpp/.h o lo ZIP esportato da Schematik e continua nell’editor multi-file. La generazione locale non è una compilazione.'));
@@ -649,9 +701,9 @@ void loop() {
     const importInput=el('input',{type:'file',multiple:true,accept:'.zip,.ino,.cpp,.c,.h,.hpp,.cc,.cxx,.json,.md,.txt,.ini,.yaml,.yml,.xml,.toml,.cmake'});addField(importBox,'ARCHIVIO ZIP O FILE SORGENTE',importInput);
     importBox.append(button('IMPORTA IN FOG MICRO LAB',async()=>{const imported=await bridge.readProjectFiles(importInput.files);const targetBoard=imported.board||board.value;state.pendingSchematikImport={title:imported.title||title.value.trim()||'Schematik import',board:targetBoard,framework:imported.framework||framework.value,files:imported.files};const result=await open('fog-micro-lab',{surface:'foglab'});if(!result?.ok)throw new Error(result?.message||'Impossibile aprire FOG MICRO LAB.');notice(imported.files.length+' file importati. Verifica il pre-check, le dipendenze e il pinout.');}),'subbtn primary');
     const note=box(body,'06 / LIMITI E VERIFICHE');
-    note.append(el('p',{class:'prime-tool-note'},'La pagina pubblica di Schematik documenta la generazione dei progetti nell’app web. Il suo MCP pubblico è in sola lettura: permette di consultare componenti, pinout e guide, non di creare un nuovo progetto da un’API. Per questo il pulsante APRI SCHEMATIK porta all’app e il prompt viene copiato da JARVIS. La simulazione Schematik esegue il firmware ma non modella tensione e corrente; per i calcoli elettrici usa anche FOG CIRCUITS LAB.'));
+    note.append(el('p',{class:'prime-tool-note'},'COLLEGAMENTO REALE: JARVIS interroga il server MCP pubblico Schematik per catalogo, dettagli parti e guide. La generazione di un nuovo progetto richiede il login separato nell’app Schematik: il suo MCP pubblico non espone un comando di creazione progetto. Il pulsante COPIA SPECIFICA E APRI SCHEMATIK prepara il passaggio in un unico tocco. La simulazione Schematik esegue il firmware ma non modella tensione e corrente; per i calcoli elettrici usa anche FOG CIRCUITS LAB.'));
     note.append(button('APRI FOG CIRCUITS LAB',()=>open('circuits',{surface:'foglab'})));
-    state.schematik={prepare:preparePrompt,open:()=>window.open(bridge.APP_URL,'_blank','noopener,noreferrer'),getPrompt:()=>lastPrompt};
+    state.schematik={prepare:preparePrompt,open:()=>window.open(bridge.APP_URL,'_blank','noopener,noreferrer'),getPrompt:()=>lastPrompt,discover:discoverSchematik,search:async(toolName,query)=>{if(!discoveredTools.length)await discoverSchematik();const tool=discoveredTools.find(item=>item.name===toolName);if(!tool)throw new Error('Strumento Schematik non disponibile.');return bridge.callMcpTool(toolName,bridge.buildSearchArguments(tool,query,board.value));}};
     if(pending){preparePrompt();}
   }
 

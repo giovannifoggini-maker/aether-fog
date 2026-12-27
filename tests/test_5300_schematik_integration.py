@@ -66,9 +66,9 @@ class SchematikCxxIntegration5301Tests(unittest.TestCase):
     def test_release_metadata_and_public_helper_are_current(self):
         package = json.loads((ROOT / 'package.json').read_text(encoding='utf-8'))
         manifest = json.loads((ROOT / 'manifest.webmanifest').read_text(encoding='utf-8'))
-        self.assertEqual(package['version'], '5.30.1')
-        self.assertEqual(manifest['version'], '5.30.1')
-        self.assertIn('/schematik-bridge.js?v=5301', self.index)
+        self.assertEqual(package['version'], '5.30.3')
+        self.assertEqual(manifest['version'], '5.30.3')
+        self.assertIn('/schematik-bridge.js?v=5303', self.index)
         self.assertEqual((ROOT / 'schematik-bridge.js').read_bytes(), (ROOT / 'public/schematik-bridge.js').read_bytes())
 
 if __name__ == '__main__':

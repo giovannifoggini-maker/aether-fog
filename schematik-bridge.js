@@ -226,5 +226,83 @@
     return { title: safeProjectTitle(title), board, framework, files };
   }
 
-  root.FogSchematikBridge = { APP_URL, BOARD_PROFILES, buildPrompt, readProjectFiles, safeProjectPath };
+  async function schematikApi(payload) {
+    const response = await fetch('/api/schematik', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      credentials: 'same-origin',
+      cache: 'no-store',
+      body: JSON.stringify(payload)
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok || data.ok !== true) throw new Error(data.error || `Connessione Schematik non riuscita (HTTP ${response.status}).`);
+    return data;
+  }
+  function buildSearchArguments(tool, query, boardId = 't-embed') {
+    const schema = tool?.inputSchema || {};
+    const properties = schema.properties && typeof schema.properties === 'object' ? schema.properties : {};
+    const required = Array.isArray(schema.required) ? schema.required : [];
+    const text = cleanText(query, 180);
+    const board = getBoardProfile(boardId);
+    const args = {};
+    for (const [key, spec] of Object.entries(properties)) {
+      const lower = key.toLowerCase();
+      if (spec?.type === 'string') {
+        if (/board|platform|mcu|target/.test(lower)) {
+          const candidate = Array.isArray(spec.enum) ? spec.enum.find(item => String(item).toLowerCase().includes(board.family.toLowerCase())) : null;
+          args[key] = candidate || (Array.isArray(spec.enum) ? spec.enum[0] : board.family);
+        } else if (/query|search|term|keyword|text|part|guide|name|q/.test(lower) || required.includes(key)) {
+          args[key] = text;
+        }
+      } else if ((spec?.type === 'integer' || spec?.type === 'number') && /limit|count|number|take|page_size/.test(lower)) {
+        args[key] = Math.min(5, Number.isFinite(Number(spec.maximum)) ? Number(spec.maximum) : 5);
+      } else if (spec?.type === 'boolean' && required.includes(key)) {
+        args[key] = false;
+      } else if (Array.isArray(spec?.enum) && required.includes(key) && spec.enum.length) {
+        args[key] = spec.enum[0];
+      }
+    }
+    const missing = required.filter(key => !(key in args));
+    for (const key of missing) {
+      const spec = properties[key] || {};
+      if (spec.type === 'string') args[key] = text;
+    }
+    return args;
+  }
+  function formatMcpResult(result) {
+    const blocks = [];
+    for (const item of result?.content || []) {
+      if (typeof item?.text === 'string' && item.text.trim()) blocks.push(item.text.trim());
+    }
+    if (blocks.length) return blocks.join('\n\n').slice(0, 18000);
+    if (result?.structuredContent) {
+      try { return JSON.stringify(result.structuredContent, null, 2).slice(0, 18000); } catch { /* use fallback below */ }
+    }
+    return 'Schematik ha risposto, ma non ha restituito contenuto testuale leggibile.';
+  }
+  async function discoverMcp() { return schematikApi({ action: 'discover' }); }
+  async function callMcpTool(toolName, args) { return schematikApi({ action: 'call', toolName, arguments: args || {} }); }
+  async function copyText(value) {
+    const text = String(value || '');
+    if (navigator.clipboard?.writeText && window.isSecureContext) {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+    const area = document.createElement('textarea');
+    area.value = text;
+    area.setAttribute('readonly', '');
+    area.style.position = 'fixed';
+    area.style.opacity = '0';
+    document.body.append(area);
+    area.select();
+    const copied = document.execCommand?.('copy') === true;
+    area.remove();
+    if (!copied) throw new Error('Copia automatica non disponibile: seleziona il prompt e copialo manualmente.');
+    return true;
+  }
+
+  root.FogSchematikBridge = {
+    APP_URL, BOARD_PROFILES, buildPrompt, readProjectFiles, safeProjectPath,
+    discoverMcp, callMcpTool, buildSearchArguments, formatMcpResult, copyText
+  };
 })();

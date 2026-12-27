@@ -45,3 +45,8 @@ Il filtro degli intenti vocali PRIME riconosce le richieste Schematik prima del 
 - «Jarvis, progetta C++ usando Schematik».
 
 Il gestore C++ accetta lo stesso insieme di verbi del classificatore. Nessun permesso, ruolo account, Secret o migrazione database è stato modificato.
+
+
+## Aggiornamento 5.30.2
+
+La versione 5.30.2 aggiunge un proxy server-side per il catalogo MCP Schematik (search_parts, get_part, search_build_guides, get_build_guide) e un pulsante unico per copiare la specifica e aprire l’app. Il connettore resta read-only: non crea progetti nell’account Schematik. Vedi README-5.30.2-SCHEMATIK-MCP-CONNECTOR.md.

@@ -1,0 +1,28 @@
+JARVIS PRIME 5.30.3 — SCHEMATIK MCP DUAL-PROTOCOL
+================================================
+
+Automated project tests:
+- Python unittest: 441 passed, 0 failed.
+- Node.js tests: 151 passed, 0 failed.
+
+Build and syntax checks:
+- npm run check:js: PASSED.
+- npm run check:python: PASSED.
+- npm run check:pages: PASSED (19 public assets synchronized; Schematik Pages Function present).
+- ZIP integrity and extraction: verified separately after packaging.
+
+Schematik MCP coverage:
+- Modern stateless protocol 2026-07-28: server/discover, tools/list, tools/call.
+- Legacy handshake protocols 2025-11-25 / 2025-06-18 / 2025-03-26: initialize, notifications/initialized, tools/list, tools/call.
+- JSON and request-scoped SSE response parsing.
+- Version fallback, recognized modern protocol errors, x-mcp-header validation and encoding.
+- Tool allowlist, JSON schema argument checks, same-origin check, request/response size limits.
+- No Schematik user credentials or cookies are sent by the proxy.
+
+Important live-test limitation:
+The build environment could not resolve/reach the remote Schematik MCP hostname, so no live call to https://www.schematik.io/mcp was completed from this session. The connection must be confirmed after deploying to Cloudflare Pages via FOG LAB > FOG SCHEMATIK BUILDER > VERIFICA COLLEGAMENTO SCHEMATIK. A green local test suite is not evidence that the remote service is currently reachable.
+
+Accounts:
+- Giovanni remains main owner.
+- Greg remains semi-owner.
+- No account roles, secrets, or D1 migrations were changed.

@@ -46,9 +46,9 @@ class FogLabStandalone5271Tests(unittest.TestCase):
     def test_release_metadata_tracks_current_release(self):
         package = json.loads((ROOT / 'package.json').read_text(encoding='utf-8'))
         manifest = json.loads((ROOT / 'manifest.webmanifest').read_text(encoding='utf-8'))
-        self.assertEqual(package['version'], '5.30.1')
-        self.assertEqual(manifest['version'], '5.30.1')
-        self.assertIn('/prime-workspace.js?v=5301', self.html)
+        self.assertEqual(package['version'], '5.30.3')
+        self.assertEqual(manifest['version'], '5.30.3')
+        self.assertIn('/prime-workspace.js?v=5303', self.html)
 
     def test_public_assets_are_synchronized(self):
         self.assertEqual((ROOT / 'index.html').read_bytes(), (ROOT / 'public/index.html').read_bytes())
@@ -84,9 +84,9 @@ class FogLabStandalone5271Tests(unittest.TestCase):
         self.assertIn('Cerca progetti, componenti, pin, misure, note', self.workspace)
 
     def test_workspace_version_and_public_assets_match_latest(self):
-        self.assertIn('/prime-workspace.js?v=5301', self.html)
+        self.assertIn('/prime-workspace.js?v=5303', self.html)
         package = json.loads((ROOT / 'package.json').read_text(encoding='utf-8'))
-        self.assertEqual(package['version'], '5.30.1')
+        self.assertEqual(package['version'], '5.30.3')
 
 
 if __name__ == '__main__':

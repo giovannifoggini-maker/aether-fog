@@ -106,7 +106,7 @@ test('JARVIS registers the bridge, voice commands, Micro Lab handoff and Pages a
   ]) assert.ok(schematikPatterns.some(pattern => pattern.test(phrase)), `voice phrase routed: ${phrase}`);
   assert.ok(js.includes('(?:crea|programma|progetta|genera|scrivi|sviluppa)\\s+(?:in\\s+)?c\\+\\+\\s+(?:tramite|con|usando)\\s+schematik'), 'C++ voice handler accepts all supported verbs');
   assert.match(js, /schematik/i);
-  assert.match(index, /schematik-bridge\.js\?v=5301/);
+  assert.match(index, /schematik-bridge\.js\?v=5303/);
   assert.match(manifest, /id: 'fog-schematik-bridge'/);
   assert.match(manifest, /id: 'fog-micro-lab'/);
   assert.match(pagesCheck, /'schematik-bridge\.js'/);

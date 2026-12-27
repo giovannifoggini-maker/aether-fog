@@ -1,8 +1,8 @@
 {
   "id": "/",
-  "name": "AETHER // JARVIS PRIME 5.30.1",
+  "name": "AETHER // JARVIS PRIME 5.30.3",
   "short_name": "AETHER",
-  "description": "Mission Control, FOG LAB, Schematik C++ hardware bridge, embedded firmware workspace and mobile voice support.",
+  "description": "Mission Control, FOG LAB, Schematik live read-only MCP catalog, C/C++ hardware bridge, embedded firmware workspace and mobile voice support.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
@@ -22,5 +22,5 @@
       "purpose": "any maskable"
     }
   ],
-  "version": "5.30.1"
+  "version": "5.30.3"
 }
