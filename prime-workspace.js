@@ -4,7 +4,7 @@
   const AI_PROFILES_KEY = 'aether.cloud.ai.profiles.v2';
   const AI_ACTIVE_KEY = 'aether.cloud.ai.active.v2';
   const $ = (id) => document.getElementById(id);
-  const state = { surface: 'prime', active: '', items: [], panel: null, working: false, pendingRadarQuery: '', pendingMemoryQuery: '', pendingKnowledgeQuery: '', pendingDesignTitle: '', pendingUniversalQuery: '', pendingResearchQuery: '', pendingResearchMode: '', pendingMicroProject: null, pendingMicroGenerate: '', pendingWorkflowGoal: '', lastResearchReport: null, lastBriefing: null, workflowSuggest: null, briefingGenerate: null, hardware: null, automationCache: [], automationCacheUntil: 0, scanner: null, qr: null, imageLab: null, pdfLab: null, converter: null, morsechat: null, exploded: null, microLab: null, circuitBuilder: null };
+  const state = { surface: 'prime', active: '', items: [], panel: null, working: false, pendingRadarQuery: '', pendingMemoryQuery: '', pendingKnowledgeQuery: '', pendingDesignTitle: '', pendingUniversalQuery: '', pendingResearchQuery: '', pendingResearchMode: '', pendingMicroProject: null, pendingMicroGenerate: '', pendingSchematikRequest: '', pendingSchematikImport: null, pendingWorkflowGoal: '', lastResearchReport: null, lastBriefing: null, workflowSuggest: null, briefingGenerate: null, hardware: null, automationCache: [], automationCacheUntil: 0, scanner: null, qr: null, imageLab: null, pdfLab: null, converter: null, morsechat: null, exploded: null, microLab: null, circuitBuilder: null };
   const MODULES = {
     'agent-orchestrator': ['AGENT ORCHESTRATOR', 'Pianifica attività in passi verificabili. Le azioni esterne richiedono un modulo autorizzato.'],
     'cad-lab': ['FOG CAD LAB', 'Modellazione parametrica, assiemi multi-solido, vista esplosa controllabile, salvataggio D1 ed esportazione STL/GLB in configurazione assemblata.'],
@@ -32,6 +32,7 @@
     'fog-lab': ['FOG LAB', 'Centro operativo FogLabs: progetti, esperimenti, inventario, attrezzature e accesso rapido agli strumenti tecnici.'],
     'foglab-xray': ['FOG XRAY · AI EXPLODED VIEW', 'Analisi multi-vista assistita da IA, componenti selezionabili, etichette 3D, isolamento, animazione esplosa, distinta CSV ed esportazione GLB concettuale. Quote e confidenza restano esplicitamente stimate.'],
     'fog-micro-lab': ['FOG MICRO LAB', 'Ambiente firmware per microcontrollori: progetti multi-file, sketch Arduino, C/C++, ESP-IDF, controllo statico ed esportazione.'],
+    'fog-schematik-bridge': ['FOG SCHEMATIK BRIDGE', 'Progetta firmware C/C++ con Schematik, prepara richieste hardware complete, importa sorgenti e continua il lavoro in FOG MICRO LAB.'],
     'fog-research': ['FOG RESEARCH', 'Ricerca web documentata, fonti cliccabili, sintesi assistita da AI e brainstorm basato sui risultati.'],
     'fog-core': ['AETHER CORE', 'Centro di controllo: diagnostica reale, stato servizi, risorse browser, attività recenti e recupero guidato.'],
     'fog-vision': ['FOG VISION', 'Centro visuale: fotocamera laboratorio, video remoto, scanner, QR, immagini e ricostruzioni XRAY.'],
@@ -59,14 +60,14 @@
     open_design: 'Apri FOG DESIGN', open_cad: 'Apri FOG CAD LAB', open_data: 'Apri FOG DATA LAB', open_circuits: 'Apri FOG CIRCUITS LAB', open_scanner: 'Apri FOG SCAN LAB', open_qr: 'Apri FOG QR LAB', open_image: 'Apri FOG IMAGE LAB', open_pdf: 'Apri FOG PDF LAB', open_calc: 'Apri FOG CONVERTER', open_dev: 'Apri DEV LAB', open_3d: 'Apri FOG 3D ENGINE',
     open_ai: 'Apri AI CORE', open_comms: 'Apri COMMUNICATIONS', open_devices: 'Apri CONTROL ROOM',
     open_fog_core: 'Apri AETHER CORE', open_fog_vision: 'Apri FOG VISION', open_fog_robotics: 'Apri FOG ROBOTICS', open_fog_automation: 'Apri FOG AUTOMATION', open_fog_research: 'Apri FOG RESEARCH',
-    open_fog_micro: 'Apri FOG MICRO LAB', open_fog_xray: 'Apri FOG XRAY', open_fog_workflows: 'Apri FOG WORKFLOW STUDIO', open_fog_hardware: 'Apri FOG HARDWARE COMMAND', open_fog_briefing: 'Apri JARVIS INTELLIGENCE BRIEFING',
+    open_fog_micro: 'Apri FOG MICRO LAB', open_fog_schematik: 'Apri FOG SCHEMATIK BRIDGE', open_fog_xray: 'Apri FOG XRAY', open_fog_workflows: 'Apri FOG WORKFLOW STUDIO', open_fog_hardware: 'Apri FOG HARDWARE COMMAND', open_fog_briefing: 'Apri JARVIS INTELLIGENCE BRIEFING',
     open_fog_web_scan: 'Apri FOG WEB SCAN', open_fog_fact_check: 'Apri FOG FACT CHECK', open_fog_trend: 'Apri FOG TREND', open_fog_link_map: 'Apri FOG LINK MAP', open_fog_doc_ai: 'Apri FOG DOCUMENT AI', open_fog_compare: 'Apri FOG COMPARE', open_fog_knowledge: 'Apri FOG KNOWLEDGE',
     check_status: 'Controlla stato sistema'
   };
   const MODULE_ACTIONS = {
     open_prime: 'mission-control', open_memory: 'memory', open_radar: 'radar', open_design: 'design', open_cad: 'cad-lab', open_data: 'data-lab', open_circuits: 'circuits', open_scanner: 'scanner', open_qr: 'qr-lab', open_image: 'image-lab', open_pdf: 'pdf-lab', open_calc: 'calc-lab',
     open_dev: 'development', open_3d: 'three-d', open_ai: 'ai-core', open_comms: 'comms',
-    open_devices: 'control-room', open_fog_core: 'fog-core', open_fog_vision: 'fog-vision', open_fog_robotics: 'fog-robotics', open_fog_automation: 'fog-automation', open_fog_research: 'fog-research', open_fog_micro: 'fog-micro-lab', open_fog_xray: 'foglab-xray', open_fog_workflows: 'fog-workflow-studio', open_fog_hardware: 'fog-hardware-command', open_fog_briefing: 'fog-intelligence-briefing', open_fog_web_scan: 'fog-web-scan', open_fog_fact_check: 'fog-fact-check', open_fog_trend: 'fog-trend', open_fog_link_map: 'fog-link-map', open_fog_doc_ai: 'fog-doc-ai', open_fog_compare: 'fog-compare', open_fog_knowledge: 'fog-knowledge', check_status: 'watch'
+    open_devices: 'control-room', open_fog_core: 'fog-core', open_fog_vision: 'fog-vision', open_fog_robotics: 'fog-robotics', open_fog_automation: 'fog-automation', open_fog_research: 'fog-research', open_fog_micro: 'fog-micro-lab', open_fog_schematik: 'fog-schematik-bridge', open_fog_xray: 'foglab-xray', open_fog_workflows: 'fog-workflow-studio', open_fog_hardware: 'fog-hardware-command', open_fog_briefing: 'fog-intelligence-briefing', open_fog_web_scan: 'fog-web-scan', open_fog_fact_check: 'fog-fact-check', open_fog_trend: 'fog-trend', open_fog_link_map: 'fog-link-map', open_fog_doc_ai: 'fog-doc-ai', open_fog_compare: 'fog-compare', open_fog_knowledge: 'fog-knowledge', check_status: 'watch'
   };
 
   function profile() { try { return JSON.parse(localStorage.getItem(PROFILE_KEY) || 'null'); } catch { return null; } }
@@ -323,7 +324,7 @@
   }
   function beginPanel(id) {
     if (!MODULES[id]) throw new Error('Modulo PRIME non riconosciuto.');
-    state.workflowSuggest = null; state.briefingGenerate = null;
+    state.workflowSuggest = null; state.briefingGenerate = null; state.schematik = null;
     if (state.hardware?.stop) { try { void state.hardware.stop(); } catch {} state.hardware = null; }
     if (state.cad?.dispose) { try { state.cad.dispose(); } catch {} state.cad = null; }
     if (state.morsechat?.dispose) { try { state.morsechat.dispose(); } catch {} state.morsechat = null; }
@@ -333,7 +334,7 @@
     const panel = addPanel(); panel.classList.toggle('foglab-panel', state.surface === 'foglab'); panel.replaceChildren(); panel.hidden = false; state.active = id;
     const head = el('header', { class: 'prime-workspace-head' });
     const title = el('div'); title.append(el('h3', {}, MODULES[id][0]), el('p', {}, MODULES[id][1]));
-    head.append(title, button('CHIUDI MODULO', () => { if (state.hardware?.stop) { try { void state.hardware.stop(); } catch {} state.hardware = null; } state.workflowSuggest = null; state.briefingGenerate = null; if (state.cad?.dispose) { try { state.cad.dispose(); } catch {} state.cad = null; } if (state.morsechat?.dispose) { try { state.morsechat.dispose(); } catch {} state.morsechat = null; } if (state.exploded?.dispose) { try { state.exploded.dispose(); } catch {} state.exploded = null; } for (const key of ['scanner','qr','imageLab','pdfLab']) { try { state[key]?.dispose?.(); } catch {} state[key] = null; } panel.hidden = true; state.active = ''; state.microLab = null; state.research = null; state.circuits = null; state.circuitBuilder = null; })); panel.append(head);
+    head.append(title, button('CHIUDI MODULO', () => { if (state.hardware?.stop) { try { void state.hardware.stop(); } catch {} state.hardware = null; } state.workflowSuggest = null; state.briefingGenerate = null; state.schematik = null; if (state.cad?.dispose) { try { state.cad.dispose(); } catch {} state.cad = null; } if (state.morsechat?.dispose) { try { state.morsechat.dispose(); } catch {} state.morsechat = null; } if (state.exploded?.dispose) { try { state.exploded.dispose(); } catch {} state.exploded = null; } for (const key of ['scanner','qr','imageLab','pdfLab']) { try { state[key]?.dispose?.(); } catch {} state[key] = null; } panel.hidden = true; state.active = ''; state.microLab = null; state.research = null; state.circuits = null; state.circuitBuilder = null; })); panel.append(head);
     const noticeBox = el('div', { id: 'primeWorkspaceNotice', class: 'prime-workspace-notice', hidden: true }); panel.append(noticeBox);
     const body = el('div', { id: 'primeWorkspaceBody', class: state.surface === 'foglab' ? 'foglab-workspace' : '' }); panel.append(body);
     panel.scrollIntoView({ behavior: 'smooth', block: 'start' }); return body;
@@ -504,7 +505,7 @@ void loop() {
     if(!raw||!Array.isArray(raw.files))return null;
     const files=raw.files.filter(file=>microSafeFileName(file?.name)&&typeof file.content==='string').slice(0,40).map(file=>({name:String(file.name),content:String(file.content).slice(0,60000)}));
     if(!files.length)return null;
-    return {id:String(item.id||raw.id||''),title:String(item.title||raw.title||'Progetto firmware').slice(0,120),board:String(raw.board||'esp32s3'),files,mainFile:String(raw.mainFile||files.find(file=>file.name.endsWith('.ino'))?.name||files[0].name),createdAt:item.createdAt||raw.createdAt||new Date().toISOString(),updatedAt:item.updatedAt||raw.updatedAt||new Date().toISOString(),storage:item.storage||'D1'};
+    return {id:String(item.id||raw.id||''),title:String(item.title||raw.title||'Progetto firmware').slice(0,120),board:String(raw.board||'esp32s3'),framework:String(raw.framework||item.meta?.framework||'arduino'),files,mainFile:String(raw.mainFile||files.find(file=>file.name.endsWith('.ino'))?.name||files.find(file=>/\bmain\.(?:cpp|c)$/i.test(file.name))?.name||files[0].name),createdAt:item.createdAt||raw.createdAt||new Date().toISOString(),updatedAt:item.updatedAt||raw.updatedAt||new Date().toISOString(),storage:item.storage||'D1'};
   }
   async function listMicroProjects(){
     try{const cloud=(await list('knowledge')).filter(item=>item.meta?.module==='fog-micro-lab').map(normalizeMicroProject).filter(Boolean);const local=readMicroLocal();const merged=new Map();for(const item of [...local,...cloud])merged.set(item.id,item);return [...merged.values()].sort((a,b)=>String(b.updatedAt).localeCompare(String(a.updatedAt)));}
@@ -526,9 +527,14 @@ void loop() {
   }
   function microPreflight(project){
     const problems=[],warnings=[],files=project.files||[];
-    const main=files.find(file=>file.name===project.mainFile)||files.find(file=>file.name.endsWith('.ino'));
-    if(!main)problems.push('Nessun file .ino principale selezionato.');
-    else{
+    const framework=String(project.framework||'arduino');
+    const main=files.find(file=>file.name===project.mainFile)||files.find(file=>file.name.endsWith('.ino'))||files.find(file=>/\bmain\.(?:cpp|c)$/i.test(file.name));
+    if(!main)problems.push(framework==='esp-idf'?'File main.c/main.cpp non trovato.':'Nessun file .ino principale selezionato.');
+    else if(framework==='esp-idf'){
+      if(!/\bapp_main\s*\(/.test(main.content))problems.push('app_main() non trovato nel punto d’ingresso ESP-IDF.');
+      if(!files.some(file=>/CMakeLists\.txt$/i.test(file.name)))warnings.push('CMakeLists.txt assente: completa la struttura del progetto ESP-IDF prima della compilazione.');
+    }else{
+      if(!main.name.endsWith('.ino'))problems.push('Per Arduino C++ il file principale deve essere .ino.');
       if(!/\bvoid\s+setup\s*\(/.test(main.content))problems.push('setup() non trovato nello sketch principale.');
       if(!/\bvoid\s+loop\s*\(/.test(main.content))problems.push('loop() non trovato nello sketch principale.');
     }
@@ -548,10 +554,11 @@ void loop() {
     const left=box(layout,'01 / PROGETTO E BOARD');
     const projectName=addField(left,'NOME PROGETTO',nodeInput('FogLabs_Controller'));
     const board=el('select',{class:'prime-workspace-input'});for(const [id,label] of [['esp32s3','ESP32-S3 / LilyGO T-Embed'],['uno','Arduino Uno'],['mega','Arduino Mega 2560'],['pico','Raspberry Pi Pico / RP2040'],['mbot','Makeblock mCore / mBot']])board.append(el('option',{value:id},label));left.append(el('label',{class:'prime-workspace-field'}),board);left.lastChild.insertBefore(el('span',{},'SCHEDA TARGET'),board);
+    const framework=el('select',{class:'prime-workspace-input'});framework.append(el('option',{value:'arduino'},'Arduino C++ / setup() + loop()'),el('option',{value:'esp-idf'},'ESP-IDF native C/C++ / app_main()'));addField(left,'FRAMEWORK',framework);
     const savedList=el('select',{class:'prime-workspace-input'});savedList.append(el('option',{value:''},'Seleziona un progetto salvato…'));addField(left,'PROGETTI ARCHIVIATI',savedList);
-    function createProject(name=projectName.value.trim()||'Nuovo progetto',targetBoard=board.value){
+    function createProject(name=projectName.value.trim()||'Nuovo progetto',targetBoard=board.value,targetFramework=framework.value){
       const stamp=new Date().toISOString();
-      project={id:'micro-'+(crypto.randomUUID?.()||Date.now()),title:String(name||'Nuovo progetto').slice(0,120),board:targetBoard,mainFile:'src/main.ino',files:[{name:'src/main.ino',content:microStarterSketch(targetBoard)},{name:'README.md',content:'# '+String(name||'Nuovo progetto')+'\n\nProgetto FOG MICRO LAB.\nScheda: '+microBoardLabel(targetBoard)+'\n'}],createdAt:stamp,updatedAt:stamp};
+      project={id:'micro-'+(crypto.randomUUID?.()||Date.now()),title:String(name||'Nuovo progetto').slice(0,120),board:targetBoard,framework:targetFramework||'arduino',mainFile:'src/main.ino',files:[{name:'src/main.ino',content:microStarterSketch(targetBoard)},{name:'README.md',content:'# '+String(name||'Nuovo progetto')+'\n\nProgetto FOG MICRO LAB.\nScheda: '+microBoardLabel(targetBoard)+'\nFramework: '+(targetFramework||'arduino')+'\n'}],createdAt:stamp,updatedAt:stamp};
       projectName.value=project.title;board.value=targetBoard;selectFile(project.mainFile);void refreshProjectList();notice('Sketch creato. Puoi dettare le modifiche, generare codice, controllare e salvare.');return project;
     }
     const newProject=button('NUOVO SKETCH .INO',()=>createProject());left.append(newProject);
@@ -567,27 +574,87 @@ void loop() {
     const actions=el('div',{class:'prime-workspace-actions'});right.append(actions);
     let project=null,activeFile='';
     function syncEditor(){if(!project||!activeFile)return;const item=project.files.find(file=>file.name===activeFile);if(item)item.content=editor.value;}
-    function selectFile(name){syncEditor();activeFile=name;fileSelect.replaceChildren(...(project?.files||[]).map(file=>el('option',{value:file.name},file.name)));fileSelect.value=name;editor.value=project?.files.find(file=>file.name===name)?.content||'';status.textContent=project?project.title+' · '+microBoardLabel(project.board)+' · '+project.files.length+' FILE':'NESSUN PROGETTO';}
+    function selectFile(name){syncEditor();activeFile=name;fileSelect.replaceChildren(...(project?.files||[]).map(file=>el('option',{value:file.name},file.name)));fileSelect.value=name;editor.value=project?.files.find(file=>file.name===name)?.content||'';status.textContent=project?project.title+' · '+microBoardLabel(project.board)+' · '+String(project.framework||'arduino').toUpperCase()+' · '+project.files.length+' FILE':'NESSUN PROGETTO';}
     fileSelect.addEventListener('change',()=>selectFile(fileSelect.value));editor.addEventListener('input',()=>{syncEditor();if(project){project.updatedAt=new Date().toISOString();status.textContent='MODIFICHE NON SALVATE · '+activeFile;}});
-    board.addEventListener('change',()=>{if(project){project.board=board.value;project.updatedAt=new Date().toISOString();}});
+    board.addEventListener('change',()=>{if(project){project.board=board.value;project.updatedAt=new Date().toISOString();}});framework.addEventListener('change',()=>{if(project){project.framework=framework.value;project.updatedAt=new Date().toISOString();}});
     async function refreshProjectList(){const projects=await listMicroProjects();savedList.replaceChildren(el('option',{value:''},'Seleziona un progetto salvato…'));for(const item of projects)savedList.append(el('option',{value:item.id},item.title+' · '+microBoardLabel(item.board)));return projects;}
-    async function loadProject(id){const item=(await listMicroProjects()).find(row=>row.id===id);if(!item)throw new Error('Progetto non trovato.');project=JSON.parse(JSON.stringify(item));try{localStorage.setItem(MICRO_ACTIVE_PROJECT_KEY,project.id);}catch{}projectName.value=project.title;board.value=project.board;selectFile(project.mainFile||project.files[0].name);notice('Progetto caricato: '+project.title);return project;}
+    async function loadProject(id){const item=(await listMicroProjects()).find(row=>row.id===id);if(!item)throw new Error('Progetto non trovato.');project=JSON.parse(JSON.stringify(item));try{localStorage.setItem(MICRO_ACTIVE_PROJECT_KEY,project.id);}catch{}projectName.value=project.title;board.value=project.board;framework.value=project.framework||'arduino';selectFile(project.mainFile||project.files[0].name);notice('Progetto caricato: '+project.title);return project;}
     savedList.addEventListener('change',()=>{if(savedList.value)void loadProject(savedList.value).catch(error=>notice(error.message,true));});
-    async function saveProject(){if(!project)throw new Error('Crea o carica prima un progetto.');syncEditor();project.title=projectName.value.trim().slice(0,120)||'Progetto firmware';project.board=board.value;project.updatedAt=new Date().toISOString();const serialized=JSON.stringify({...project,files:project.files.map(file=>({name:file.name,content:file.content}))});const item={id:project.id,kind:'knowledge',title:'[FOG MICRO LAB] '+project.title,content:serialized,meta:{module:'fog-micro-lab',board:project.board,mainFile:project.mainFile,fileCount:project.files.length},createdAt:project.createdAt||project.updatedAt,updatedAt:project.updatedAt};try{await save(item);project.storage='D1';try{localStorage.setItem(MICRO_ACTIVE_PROJECT_KEY,project.id);}catch{}status.textContent='SALVATO SU WORKSPACE D1 · '+project.files.length+' FILE';notice('Progetto firmware salvato su D1.');}catch(error){const local=readMicroLocal().filter(row=>row.id!==project.id);local.push({...item,storage:'LOCAL'});if(!writeMicroLocal(local))throw error;project.storage='LOCAL';try{localStorage.setItem(MICRO_ACTIVE_PROJECT_KEY,project.id);}catch{}status.textContent='SALVATO LOCALMENTE · '+project.files.length+' FILE';notice('D1 non disponibile: progetto salvato nel browser corrente.',true);}await refreshProjectList();return project;}
+    async function saveProject(){if(!project)throw new Error('Crea o carica prima un progetto.');syncEditor();project.title=projectName.value.trim().slice(0,120)||'Progetto firmware';project.board=board.value;project.framework=framework.value||project.framework||'arduino';project.updatedAt=new Date().toISOString();const serialized=JSON.stringify({...project,files:project.files.map(file=>({name:file.name,content:file.content}))});const item={id:project.id,kind:'knowledge',title:'[FOG MICRO LAB] '+project.title,content:serialized,meta:{module:'fog-micro-lab',board:project.board,framework:project.framework||'arduino',mainFile:project.mainFile,fileCount:project.files.length},createdAt:project.createdAt||project.updatedAt,updatedAt:project.updatedAt};try{await save(item);project.storage='D1';try{localStorage.setItem(MICRO_ACTIVE_PROJECT_KEY,project.id);}catch{}status.textContent='SALVATO SU WORKSPACE D1 · '+project.files.length+' FILE';notice('Progetto firmware salvato su D1.');}catch(error){const local=readMicroLocal().filter(row=>row.id!==project.id);local.push({...item,storage:'LOCAL'});if(!writeMicroLocal(local))throw error;project.storage='LOCAL';try{localStorage.setItem(MICRO_ACTIVE_PROJECT_KEY,project.id);}catch{}status.textContent='SALVATO LOCALMENTE · '+project.files.length+' FILE';notice('D1 non disponibile: progetto salvato nel browser corrente.',true);}await refreshProjectList();return project;}
     async function exportProject(){if(!project)throw new Error('Crea o carica prima un progetto.');syncEditor();const payload={format:'FOGLABS-MICRO-PROJECT',version:1,project:{...project,files:project.files.map(file=>({name:file.name,content:file.content}))},exportedAt:new Date().toISOString()};downloadText((project.title||'fog-micro-project').replace(/[^a-z0-9_-]/gi,'-')+'.fogmicro.json',JSON.stringify(payload,null,2),'application/json');notice('Progetto esportato in JSON con tutti i sorgenti. Non è un firmware compilato.');}
     async function preflight(){if(!project)throw new Error('Crea o carica prima un progetto.');syncEditor();const result=microPreflight(project);report.replaceChildren(el('p',{class:'prime-tool-note'},result.summary));for(const item of result.problems)report.append(el('p',{class:'prime-tool-note'},'ERRORE · '+item));for(const item of result.warnings)report.append(el('p',{class:'prime-tool-note'},'ATTENZIONE · '+item));if(!result.problems.length&&!result.warnings.length)report.append(el('p',{class:'prime-tool-note'},'Nessuna anomalia strutturale rilevata. Serve comunque la compilazione con Arduino CLI/ESP-IDF per verificare librerie e toolchain.'));return result;}
-    async function generateCode(description){if(!project)throw new Error('Crea o carica prima un progetto.');const target=project.files.find(file=>file.name===activeFile)||project.files[0];if(!target)throw new Error('Nessun file sorgente selezionato.');const system='Sei un ingegnere embedded. Genera o modifica codice C/C++ per la scheda indicata. Conserva le funzioni utili del codice esistente, non inventare pinout o periferiche non specificate. Per ESP32-S3/T-Embed ricorda che i GPIO sono a 3,3 V e non tollerano 5 V; non proporre collegamenti alla tensione di rete. Se un pin non è noto, usa una costante configurabile e segnala il controllo necessario. Usa i file di contesto senza riscriverli se non richiesto. Restituisci SOLO il codice completo del file target, senza Markdown e senza dichiarare compilazioni non eseguite.';const related=project.files.filter(file=>file.name!==target.name).slice(0,5).map(file=>'--- '+file.name+' ---\n'+file.content.slice(0,2500)).join('\n\n');const user='Scheda: '+microBoardLabel(project.board)+'\nFile target: '+target.name+'\nRichiesta: '+description+'\nCodice attuale da aggiornare: \n'+target.content.slice(0,10000)+'\n\nALTRI FILE DEL PROGETTO (contesto):\n'+related;const generated=await requestWorkspaceAI(system,user,1300);target.content=cleanGeneratedCode(generated.content);project.updatedAt=new Date().toISOString();editor.value=target.content;status.textContent='CODICE GENERATO DA '+generated.provider+' · NON ANCORA COMPILATO';notice('Codice generato e inserito in '+target.name+'. Esegui BUILD PREFLIGHT e verifica il pinout prima di collegare hardware.');return generated;}
+    async function generateCode(description){if(!project)throw new Error('Crea o carica prima un progetto.');const target=project.files.find(file=>file.name===activeFile)||project.files[0];if(!target)throw new Error('Nessun file sorgente selezionato.');const system='Sei un ingegnere embedded. Genera o modifica codice C/C++ per la scheda e il framework indicati. Framework: '+(project.framework||'arduino')+'. Se Arduino, usa setup()/loop(); se ESP-IDF, usa app_main() e API ESP-IDF appropriate. Conserva le funzioni utili del codice esistente, non inventare pinout o periferiche non specificate. Per ESP32-S3/T-Embed ricorda che i GPIO sono a 3,3 V e non tollerano 5 V; non proporre collegamenti alla tensione di rete. Se un pin non è noto, usa una costante configurabile e segnala il controllo necessario. Usa i file di contesto senza riscriverli se non richiesto. Restituisci SOLO il codice completo del file target, senza Markdown e senza dichiarare compilazioni non eseguite.';const related=project.files.filter(file=>file.name!==target.name).slice(0,5).map(file=>'--- '+file.name+' ---\n'+file.content.slice(0,2500)).join('\n\n');const user='Scheda: '+microBoardLabel(project.board)+'\nFramework: '+(project.framework||'arduino')+'\nFile target: '+target.name+'\nRichiesta: '+description+'\nCodice attuale da aggiornare: \n'+target.content.slice(0,10000)+'\n\nALTRI FILE DEL PROGETTO (contesto):\n'+related;const generated=await requestWorkspaceAI(system,user,1300);target.content=cleanGeneratedCode(generated.content);project.updatedAt=new Date().toISOString();editor.value=target.content;status.textContent='CODICE GENERATO DA '+generated.provider+' · NON ANCORA COMPILATO';notice('Codice generato e inserito in '+target.name+'. Esegui BUILD PREFLIGHT e verifica il pinout prima di collegare hardware.');return generated;}
     async function explainCode(){if(!project)throw new Error('Crea o carica prima un progetto.');syncEditor();const target=project.files.find(file=>file.name===activeFile)||project.files[0];if(!target?.content.trim())throw new Error('Il file attivo è vuoto.');const ai=await requestWorkspaceAI('Sei un tutor di sistemi embedded. Spiega in italiano il codice fornito, il flusso di esecuzione, le librerie, gli ingressi/uscite, i rischi di compatibilità e i controlli da fare. Non dichiarare che il codice è stato compilato.','Scheda: '+microBoardLabel(project.board)+'\nFile: '+target.name+'\nCodice:\n'+target.content.slice(0,12000),760);report.replaceChildren(el('pre',{class:'prime-tool-note'},ai.content));notice('Spiegazione del file '+target.name+' pronta.');return ai.content;}
     function addProjectFile(name){if(!project)throw new Error('Crea prima un progetto.');if(!microSafeFileName(name))throw new Error('Nome file non consentito.');if(project.files.some(file=>file.name===name))throw new Error('Il file esiste già.');project.files.push({name,content:''});project.updatedAt=new Date().toISOString();selectFile(name);return name;}
     async function loadProjectByName(query){const rows=await listMicroProjects();const q=normalize(query);const matches=rows.filter(row=>normalize(row.title).includes(q));if(!matches.length)throw new Error('Nessun progetto firmware corrisponde a “'+query+'”.');if(matches.length>1)throw new Error('Ho trovato più progetti: '+matches.slice(0,4).map(row=>row.title).join(', ')+'. Specifica un nome più preciso.');await loadProject(matches[0].id);return project;}
     async function explainProject(){if(!project)throw new Error('Nessun progetto caricato.');return explainCode();}
     actions.append(button('SALVA PROGETTO',saveProject,'subbtn primary'),button('GENERA CODICE CON AI',async()=>{if(!prompt.value.trim())throw new Error('Descrivi la modifica o la funzione firmware.');await generateCode(prompt.value.trim());prompt.value='';}),button('BUILD PREFLIGHT',preflight),button('ESPORTA JSON',exportProject),button('APRI CIRCUITS / SCHEMATIC',()=>open('circuits',{surface:'foglab'})));
-    if(state.pendingMicroProject){const pending=state.pendingMicroProject;state.pendingMicroProject=null;project={id:'micro-'+(crypto.randomUUID?.()||Date.now()),title:pending.name||'Nuovo progetto',board:pending.board||'esp32s3',mainFile:'src/main.ino',files:[{name:'src/main.ino',content:microStarterSketch(pending.board||'esp32s3')},{name:'README.md',content:'# '+(pending.name||'Nuovo progetto')+'\n\nScheda: '+microBoardLabel(pending.board||'esp32s3')+'\n'}],createdAt:new Date().toISOString(),updatedAt:new Date().toISOString()};projectName.value=project.title;board.value=project.board;selectFile(project.mainFile);await saveProject();}
-    else if(state.pendingMicroGenerate){const pending=state.pendingMicroGenerate;state.pendingMicroGenerate='';const promptText=typeof pending==='string'?pending:String(pending.description||'');const targetBoard=typeof pending==='object'&&pending.board?pending.board:'esp32s3';createProject('Firmware · '+promptText.slice(0,64),targetBoard);await generateCode(promptText);await saveProject();}
+    if(state.pendingSchematikImport){
+      const pending=state.pendingSchematikImport;state.pendingSchematikImport=null;
+      const importedFiles=Array.isArray(pending.files)?pending.files.filter(file=>microSafeFileName(file.name)&&typeof file.content==='string').slice(0,40):[];
+      if(!importedFiles.length)throw new Error('L’importazione Schematik non contiene file sorgente validi.');
+      const targetFramework=pending.framework==='esp-idf'?'esp-idf':'arduino';
+      let mainFile=importedFiles.find(file=>file.name.toLowerCase().endsWith('.ino'))?.name;
+      if(!mainFile&&targetFramework==='esp-idf')mainFile=importedFiles.find(file=>/\bmain\.(?:cpp|c)$/i.test(file.name))?.name;
+      if(!mainFile){mainFile='src/main.ino';importedFiles.unshift({name:mainFile,content:microStarterSketch(pending.board==='t-embed'?'esp32s3':pending.board||'esp32s3')});}
+      if(!importedFiles.some(file=>file.name==='README.md'))importedFiles.push({name:'README.md',content:'# '+String(pending.title||'Schematik import')+'\n\nImportato in FOG MICRO LAB.\nScheda: '+microBoardLabel(pending.board==='t-embed'?'esp32s3':pending.board||'esp32s3')+'\nFramework: '+targetFramework+'\n'});
+      const stamp=new Date().toISOString();
+      project={id:'micro-'+(crypto.randomUUID?.()||Date.now()),title:String(pending.title||'Schematik import').slice(0,120),board:pending.board==='t-embed'?'esp32s3':pending.board||'esp32s3',framework:targetFramework,mainFile,files:importedFiles.map(file=>({name:file.name,content:String(file.content)})),createdAt:stamp,updatedAt:stamp};
+      projectName.value=project.title;board.value=project.board;framework.value=project.framework;selectFile(project.mainFile);await saveProject();
+      notice('Sorgenti Schematik importati in FOG MICRO LAB. Esegui BUILD PREFLIGHT e verifica dipendenze e pinout.');
+    }
+    else if(state.pendingMicroProject){const pending=state.pendingMicroProject;state.pendingMicroProject=null;project={id:'micro-'+(crypto.randomUUID?.()||Date.now()),title:pending.name||'Nuovo progetto',board:pending.board||'esp32s3',framework:pending.framework||'arduino',mainFile:'src/main.ino',files:[{name:'src/main.ino',content:microStarterSketch(pending.board||'esp32s3')},{name:'README.md',content:'# '+(pending.name||'Nuovo progetto')+'\n\nScheda: '+microBoardLabel(pending.board||'esp32s3')+'\n'}],createdAt:new Date().toISOString(),updatedAt:new Date().toISOString()};projectName.value=project.title;board.value=project.board;framework.value=project.framework;selectFile(project.mainFile);await saveProject();}
+    else if(state.pendingMicroGenerate){const pending=state.pendingMicroGenerate;state.pendingMicroGenerate='';const promptText=typeof pending==='string'?pending:String(pending.description||'');const targetBoard=typeof pending==='object'&&pending.board?pending.board:'esp32s3';const targetFramework=typeof pending==='object'&&pending.framework?pending.framework:'arduino';createProject('Firmware · '+promptText.slice(0,64),targetBoard,targetFramework);await generateCode(promptText);await saveProject();}
     const availableProjects=await refreshProjectList();
     if(!project&&availableProjects.length){let activeId='';try{activeId=localStorage.getItem(MICRO_ACTIVE_PROJECT_KEY)||'';}catch{}const preferred=availableProjects.find(row=>row.id===activeId)||availableProjects[0];await loadProject(preferred.id);status.textContent='PROGETTO RIPRISTINATO · '+project.title+' · '+project.files.length+' FILE';}
     state.microLab={create:createProject,save:saveProject,export:exportProject,preflight,generate:generateCode,explain:explainCode,addFile:addProjectFile,load:loadProject,loadByName:loadProjectByName,list:async()=>listMicroProjects().then(rows=>rows.map(row=>({id:row.id,title:row.title,board:row.board,updatedAt:row.updatedAt}))),getProject:()=>project,getActiveFile:()=>activeFile,selectFile(name){if(!project)throw new Error('Nessun progetto caricato.');if(!project.files.some(file=>file.name===name))throw new Error('Il file '+name+' non esiste nel progetto.');selectFile(name);return name;}};
   }
+  async function renderSchematikBridge(body){
+    const bridge=window.FogSchematikBridge;
+    if(!bridge?.buildPrompt||!bridge?.readProjectFiles)throw new Error('FOG SCHEMATIK BRIDGE non caricato: aggiorna la cache del sito e riprova.');
+    const intro=box(body,'FOG SCHEMATIK · C++ HARDWARE BUILDER');
+    intro.append(el('p',{class:'prime-tool-note'},'Descrivi in italiano cosa vuoi costruire. FOG prepara una specifica tecnica chiara da aprire in Schematik; Schematik genera firmware, schema dei collegamenti, componenti e istruzioni. Dopo aver scaricato i sorgenti puoi importarli qui in FOG MICRO LAB per modificarli, archiviarli e fare il pre-check.'));
+    const form=box(body,'01 / SPECIFICA DEL PROGETTO');
+    const pending=state.pendingSchematikRequest;state.pendingSchematikRequest='';
+    const title=addField(form,'NOME PROGETTO',nodeInput('es. T-Embed LED Controller','FogLabs Hardware Project'));
+    const board=el('select',{class:'prime-workspace-input'});
+    for(const [id,label] of [['t-embed','LilyGO T-Embed · ESP32-S3 (profilo custom)'],['esp32s3','ESP32-S3 generico'],['uno','Arduino Uno'],['mega','Arduino Mega 2560'],['pico','Raspberry Pi Pico / RP2040'],['mbot','Makeblock mCore / mBot']])board.append(el('option',{value:id},label));
+    addField(form,'SCHEDA TARGET',board);
+    const framework=el('select',{class:'prime-workspace-input'});framework.append(el('option',{value:'arduino'},'Arduino C++'),el('option',{value:'esp-idf'},'ESP-IDF native C/C++'));
+    addField(form,'FRAMEWORK',framework);
+    const description=addField(form,'COSA DEVE FARE IL PROGETTO',nodeArea('Descrivi comportamento, ingressi, uscite, interfaccia, sensori e modalità operative…',pending||''));
+    const components=addField(form,'COMPONENTI DISPONIBILI / DA USARE',nodeArea('es. display ST7789V, encoder, LED APA102, buzzer, sensore…'));
+    const constraints=addField(form,'VINCOLI E PIN GIÀ CONFERMATI',nodeArea('Indica alimentazione, pin già occupati, dimensioni e vincoli. Lascia vuoto se vuoi che Schematik chieda i dettagli mancanti.'));
+    const pinInfo=box(body,'02 / PROFILO SCHEDA E NOTE');
+    const pinReadout=el('pre',{class:'prime-tool-note'},'');pinInfo.append(pinReadout);
+    const promptBox=box(body,'03 / RICHIESTA PER SCHEMATIK');
+    const promptOut=nodeArea('La richiesta tecnica in inglese apparirà qui dopo aver premuto PREPARA PROMPT…');promptOut.rows=16;promptOut.readOnly=true;promptBox.append(promptOut);
+    const promptActions=el('div',{class:'prime-workspace-actions'});promptBox.append(promptActions);
+    function updateBoardNotes(){
+      const profile=bridge.BOARD_PROFILES[board.value]||bridge.BOARD_PROFILES['t-embed'];
+      pinReadout.textContent=profile.label+'\nMCU: '+profile.family+'\n'+profile.details.map(item=>'• '+item).join('\n');
+      const isEsp=profile.family==='ESP32-S3';for(const option of framework.options)if(option.value==='esp-idf')option.disabled=!isEsp;if(!isEsp)framework.value='arduino';
+    }
+    board.addEventListener('change',updateBoardNotes);updateBoardNotes();
+    let lastPrompt='';
+    function preparePrompt(){lastPrompt=bridge.buildPrompt({title:title.value,board:board.value,framework:framework.value,description:description.value,components:components.value,constraints:constraints.value});promptOut.value=lastPrompt;notice('Specifiche Schematik preparate. Copiale e apri l’app per generare il progetto.');return lastPrompt;}
+    promptActions.append(button('PREPARA PROMPT TECNICO',preparePrompt,'subbtn primary'));
+    promptActions.append(button('COPIA PROMPT',async()=>{if(!lastPrompt)preparePrompt();try{await navigator.clipboard.writeText(lastPrompt);}catch{promptOut.focus();promptOut.select();const ok=document.execCommand?.('copy');if(!ok)throw new Error('Copia non disponibile: seleziona il testo e copialo manualmente.');}notice('Prompt Schematik copiato.');}));
+    const appLink=el('a',{href:bridge.APP_URL,target:'_blank',rel:'noopener noreferrer',class:'subbtn primary'},'APRI SCHEMATIK');promptActions.append(appLink);
+    promptActions.append(button('SALVA SPECIFICA IN FOG KNOWLEDGE',async()=>{if(!lastPrompt)preparePrompt();await save({id:'schematik-brief-'+(crypto.randomUUID?.()||Date.now()),kind:'knowledge',title:'[FOG LAB] Schematik · '+(title.value.trim()||'Hardware project'),content:lastPrompt,meta:{module:'fog-schematik-bridge',board:board.value,framework:framework.value,createdAt:new Date().toISOString()}});notice('Specifiche archiviate in FOG KNOWLEDGE.');}));
+    const local=box(body,'04 / CONTINUA IN JARVIS');
+    local.append(el('p',{class:'prime-tool-note'},'Puoi anche generare una prima bozza C++ con il provider AI già configurato in JARVIS, senza passare da Schematik. Oppure importa i file .ino/.cpp/.h o lo ZIP esportato da Schematik e continua nell’editor multi-file. La generazione locale non è una compilazione.'));
+    local.append(button('GENERA BOZZA C++ IN FOG MICRO LAB',async()=>{const text=description.value.trim();if(text.length<8)throw new Error('Descrivi prima cosa deve fare il firmware.');const targetBoard=board.value==='t-embed'?'esp32s3':board.value;state.pendingMicroGenerate={description:text+'\nComponenti richiesti: '+components.value+'\nVincoli: '+constraints.value,board:targetBoard,framework:framework.value};const result=await open('fog-micro-lab',{surface:'foglab'});if(!result?.ok)throw new Error(result?.message||'FOG MICRO LAB non disponibile.');notice('Bozza C++ generata con il provider AI configurato. Esegui il pre-check e verifica le librerie.');}),'subbtn primary');
+    const importBox=box(body,'05 / IMPORTA IL PROGETTO GENERATO DA SCHEMATIK');
+    const importInput=el('input',{type:'file',multiple:true,accept:'.zip,.ino,.cpp,.c,.h,.hpp,.cc,.cxx,.json,.md,.txt,.ini,.yaml,.yml,.xml,.toml,.cmake'});addField(importBox,'ARCHIVIO ZIP O FILE SORGENTE',importInput);
+    importBox.append(button('IMPORTA IN FOG MICRO LAB',async()=>{const imported=await bridge.readProjectFiles(importInput.files);const targetBoard=imported.board||board.value;state.pendingSchematikImport={title:imported.title||title.value.trim()||'Schematik import',board:targetBoard,framework:imported.framework||framework.value,files:imported.files};const result=await open('fog-micro-lab',{surface:'foglab'});if(!result?.ok)throw new Error(result?.message||'Impossibile aprire FOG MICRO LAB.');notice(imported.files.length+' file importati. Verifica il pre-check, le dipendenze e il pinout.');}),'subbtn primary');
+    const note=box(body,'06 / LIMITI E VERIFICHE');
+    note.append(el('p',{class:'prime-tool-note'},'La pagina pubblica di Schematik documenta la generazione dei progetti nell’app web. Il suo MCP pubblico è in sola lettura: permette di consultare componenti, pinout e guide, non di creare un nuovo progetto da un’API. Per questo il pulsante APRI SCHEMATIK porta all’app e il prompt viene copiato da JARVIS. La simulazione Schematik esegue il firmware ma non modella tensione e corrente; per i calcoli elettrici usa anche FOG CIRCUITS LAB.'));
+    note.append(button('APRI FOG CIRCUITS LAB',()=>open('circuits',{surface:'foglab'})));
+    state.schematik={prepare:preparePrompt,open:()=>window.open(bridge.APP_URL,'_blank','noopener,noreferrer'),getPrompt:()=>lastPrompt};
+    if(pending){preparePrompt();}
+  }
+
   async function executeFogResearch(query,resultsBox,analysisBox,kind='topic'){
     const searchQuery=String(query||'').trim();if(searchQuery.length<3)throw new Error('Inserisci almeno tre caratteri per la ricerca.');
     resultsBox.replaceChildren(el('p',{class:'prime-tool-note'},'RICERCA WEB IN CORSO…'));
@@ -2275,6 +2342,7 @@ void loop() {
     const quickActions=el('div',{class:'prime-workspace-actions foglab-quick-grid'});
     quickActions.append(
       button('FOG MICRO LAB · CODICE MCU',()=>open('fog-micro-lab',{surface:'foglab'}),'subbtn primary'),
+      button('SCHEMATIK · C++ HARDWARE BUILDER',()=>open('fog-schematik-bridge',{surface:'foglab'}),'subbtn primary'),
       button('FOG RESEARCH · RICERCA WEB',()=>open('fog-research',{surface:'foglab'}),'subbtn primary'),
       button('CAD / MODELLAZIONE',()=>open('cad-lab',{surface:'foglab'}),'subbtn primary'),
       button('CIRCUIT BUILDER · LED / V / A / W',()=>open('circuits',{surface:'foglab'}),'subbtn primary'),
@@ -2295,7 +2363,8 @@ void loop() {
       ['AETHER CORE','Diagnostica, task manager, risorse browser e stato dei servizi','fog-core'],
       ['FOG RESEARCH','Web Scan, Fact Check, Trend, Link Map, Document AI, Compare e Knowledge','fog-research'],
       ['FOG VISION','Camera remota, scanner, QR, Image Lab e XRAY 3D','fog-vision'],
-      ['FOG ROBOTICS','ESP32-S3, T-Embed, mBot, Micro Lab, Schematic e Serial','fog-robotics'],
+      ['FOG ROBOTICS','ESP32-S3, T-Embed, mBot, Micro Lab, Schematik C++ Builder e Serial','fog-robotics'],
+      ['FOG SCHEMATIK BUILDER','Progetti hardware C/C++, wiring, componenti e importazione firmware in Micro Lab','fog-schematik-bridge'],
       ['FOG AUTOMATION','Automazioni vocali con azioni autorizzate e verificabili','fog-automation'],
       ['FOG KNOWLEDGE','Archivio comune di rapporti, documenti e progetti','fog-knowledge']
     ];
@@ -2971,7 +3040,7 @@ void loop() {
     const target = MODULE_ACTIONS[item.meta?.action]; if (!target) throw new Error('Azione non autorizzata.');
     if (target === 'watch') return open('watch');
     if (target === 'mission-control') return window.aetherOpenPrimeConsole?.();
-    if (['fog-core','fog-vision','fog-robotics','fog-automation','fog-workflow-studio','fog-hardware-command','fog-intelligence-briefing','fog-research','fog-micro-lab','foglab-xray','fog-web-scan','fog-fact-check','fog-trend','fog-link-map','fog-doc-ai','fog-compare','fog-knowledge'].includes(target)) return open(target,{surface:'foglab'});
+    if (['fog-core','fog-vision','fog-robotics','fog-automation','fog-workflow-studio','fog-hardware-command','fog-intelligence-briefing','fog-research','fog-micro-lab','fog-schematik-bridge','foglab-xray','fog-web-scan','fog-fact-check','fog-trend','fog-link-map','fog-doc-ai','fog-compare','fog-knowledge'].includes(target)) return open(target,{surface:'foglab'});
     return window.aetherOpenPrimeModule?.(target);
   }
   async function open(id, options = {}) {
@@ -3013,6 +3082,7 @@ void loop() {
       else if (id === 'fog-lab') await renderFogLab(body);
       else if (id === 'foglab-xray') await renderFogLabXray(body);
       else if (id === 'fog-micro-lab') await renderMicroLab(body);
+      else if (id === 'fog-schematik-bridge') await renderSchematikBridge(body);
       else if (id === 'fog-research') await renderFogResearch(body);
       else if (id === 'fog-core') await renderFogCore(body);
       else if (id === 'fog-vision') await renderFogVision(body);
@@ -3094,6 +3164,18 @@ void loop() {
     if (/^(?:jarvis[, :.!-]*\s*)?(?:apri|mostra|attiva|entra in|vai in)\s+(?:il\s+)?(?:fog\s*labs?|laboratorio\s+foglabs?)[.!?]*$/i.test(value)) {
       const result = await open('fog-lab', { surface: 'foglab' });
       return { handled: true, reply: result?.ok ? 'Apro FOG LAB, il centro operativo del laboratorio FogLabs.' : (result?.message || 'Non riesco ad aprire FOG LAB.') };
+    }
+    if ((match=value.match(/^(?:usa|avvia|apri)\s+schematik(?:\s+per\s+(.+))?[.!?]*$/i))) {
+      state.pendingSchematikRequest=(match[1]||'').trim();const result=await open('fog-schematik-bridge',{surface:'foglab'});
+      return {handled:true,reply:result?.ok?'FOG SCHEMATIK BRIDGE aperto. Descrivi il progetto, prepara il prompt e apri Schematik per generare firmware e cablaggio.':(result?.message||'FOG SCHEMATIK BRIDGE non disponibile.')};
+    }
+    if ((match=value.match(/^(?:crea|programma|progetta|genera|scrivi|sviluppa)\s+(.{4,})\s+(?:tramite|con|usando)\s+schematik[.!?]*$/i))) {
+      state.pendingSchematikRequest=match[1].trim();const result=await open('fog-schematik-bridge',{surface:'foglab'});
+      return {handled:true,reply:result?.ok?'Ho preparato FOG SCHEMATIK BRIDGE con la tua richiesta. Controlla scheda e componenti, poi apri Schematik per generare il progetto.':(result?.message||'FOG SCHEMATIK BRIDGE non disponibile.')};
+    }
+    if ((match=value.match(/^(?:crea|programma|progetta|genera|scrivi|sviluppa)\s+(?:in\s+)?c\+\+\s+(?:tramite|con|usando)\s+schematik(?:\s+per)?\s*(.*)$/i))) {
+      state.pendingSchematikRequest=match[1].trim();const result=await open('fog-schematik-bridge',{surface:'foglab'});
+      return {handled:true,reply:result?.ok?'FOG SCHEMATIK BRIDGE pronto per la richiesta C++. Verifica la board e prepara il prompt.':(result?.message||'FOG SCHEMATIK BRIDGE non disponibile.')};
     }
     state.surface = 'prime';
     if ((match = value.match(/^(?:prepara|genera|mostra)\s+(?:il\s+)?(?:briefing|rapporto di sistema)(?:\s+(?:intelligence|di sistema))?[.!?]*$/i))) {
@@ -3221,7 +3303,7 @@ void loop() {
       'fog personal manager':'personal-manager','personal manager':'personal-manager','fog calendar intelligence':'fog-calendar-intelligence','calendar intelligence':'fog-calendar-intelligence',
       'fog mail assistant':'comms','mail assistant':'comms','fog report engine':'comms','report engine':'comms',
       'fog translator live':'translation','translator live':'translation','fog workflow replay':'automation','workflow replay':'automation',
-      'fog holo display':'fog-holo-display','holo display':'fog-holo-display','fog command wall':'fog-os','command wall':'fog-os','fog lab':'fog-lab','laboratorio foglabs':'fog-lab','laboratorio':'fog-lab','fog micro lab':'fog-micro-lab','micro lab':'fog-micro-lab','fog research':'fog-research','research lab':'fog-research','fog core':'fog-core','aether core':'fog-core','fog vision':'fog-vision','visual intelligence':'fog-vision','fog robotics':'fog-robotics','robotics lab':'fog-robotics','fog automation':'fog-automation','fog web scan':'fog-web-scan','web scan':'fog-web-scan','fog fact check':'fog-fact-check','fact check':'fog-fact-check','fog trend':'fog-trend','trend analysis':'fog-trend','fog link map':'fog-link-map','link map':'fog-link-map','fog document ai':'fog-doc-ai','document ai':'fog-doc-ai','fog compare':'fog-compare','fog knowledge':'fog-knowledge','knowledge library':'fog-knowledge','fog schematic':'circuits','schematic':'circuits',
+      'fog holo display':'fog-holo-display','holo display':'fog-holo-display','fog command wall':'fog-os','command wall':'fog-os','fog lab':'fog-lab','laboratorio foglabs':'fog-lab','laboratorio':'fog-lab','fog micro lab':'fog-micro-lab','micro lab':'fog-micro-lab','schematik':'fog-schematik-bridge','fog schematik':'fog-schematik-bridge','schematik bridge':'fog-schematik-bridge','fog schematik bridge':'fog-schematik-bridge','schematik builder':'fog-schematik-bridge','fog research':'fog-research','research lab':'fog-research','fog core':'fog-core','aether core':'fog-core','fog vision':'fog-vision','visual intelligence':'fog-vision','fog robotics':'fog-robotics','robotics lab':'fog-robotics','fog automation':'fog-automation','fog web scan':'fog-web-scan','web scan':'fog-web-scan','fog fact check':'fog-fact-check','fact check':'fog-fact-check','fog trend':'fog-trend','trend analysis':'fog-trend','fog link map':'fog-link-map','link map':'fog-link-map','fog document ai':'fog-doc-ai','document ai':'fog-doc-ai','fog compare':'fog-compare','fog knowledge':'fog-knowledge','knowledge library':'fog-knowledge','fog schematic':'circuits','schematic':'circuits',
       'fog smart environment':'control-room','smart environment':'control-room','fog prime emergency':'prime-emergency',
       'fog lab':'fog-lab','laboratorio foglabs':'fog-lab','fog universal search':'universal-search','universal search':'universal-search','fog activity stream':'activity-stream','activity stream':'activity-stream',
       'fog trust layer':'trust-layer','trust layer':'trust-layer','fog global radar':'radar','global radar':'radar','fog radar':'radar','radar':'radar','fog voice memory':'memory','voice memory':'memory','fog visual desktop':'fog-visual-desktop','visual desktop':'fog-visual-desktop'
@@ -3272,7 +3354,7 @@ void loop() {
           return { handled:true, reply:'Il modulo richiede ancora un motore o un collegamento esterno.' };
         }
         if (target === 'prime-emergency') { const result=window.aetherPrimeEmergencyStop?.(); return {handled:true,reply:result?.message || 'Arresto di emergenza completato.'}; }
-        const fogLabTargets=['fog-micro-lab','fog-research','fog-lab','fog-core','fog-vision','fog-robotics','fog-automation','fog-web-scan','fog-fact-check','fog-trend','fog-link-map','fog-doc-ai','fog-compare','fog-knowledge'];
+        const fogLabTargets=['fog-micro-lab','fog-schematik-bridge','fog-research','fog-lab','fog-core','fog-vision','fog-robotics','fog-automation','fog-web-scan','fog-fact-check','fog-trend','fog-link-map','fog-doc-ai','fog-compare','fog-knowledge'];
         const result = fogLabTargets.includes(target) ? await open(target,{surface:'foglab'}) : await window.aetherOpenPrimeModule?.(target);
         return { handled:true, reply:result?.ok ? (target==='fog-micro-lab'?'FOG MICRO LAB aperto. Puoi creare sketch, modificare sorgenti e salvare firmware.':target==='fog-research'?'FOG RESEARCH aperto. Puoi cercare sul web e analizzare le fonti.':'FOG LAB aperto.') : (result?.message || 'Il modulo richiesto non è disponibile.') };
       }
@@ -3487,7 +3569,7 @@ void loop() {
   function closeSurface(surface) {
     if (surface && state.surface !== surface) return;
     if (state.hardware?.stop) { try { void state.hardware.stop(); } catch {} state.hardware = null; }
-    state.workflowSuggest = null; state.briefingGenerate = null;
+    state.workflowSuggest = null; state.briefingGenerate = null; state.schematik = null;
     if (state.cad?.dispose) { try { state.cad.dispose(); } catch {} state.cad = null; }
     if (state.morsechat?.dispose) { try { state.morsechat.dispose(); } catch {} state.morsechat = null; }
     if (state.exploded?.dispose) { try { state.exploded.dispose(); } catch {} state.exploded = null; }
@@ -3499,6 +3581,9 @@ void loop() {
   function isPrimeVoiceIntent(text) {
     const raw=String(text||'').trim().replace(/^(?:aether|jarvis)[, :.!-]*\s*/i,'');
     const directPatterns=[
+      /^(?:usa|avvia|apri)\s+schematik(?:\s+per\s+.{3,})?[.!?]*$/i,
+      /^(?:crea|programma|progetta|genera|scrivi|sviluppa)\s+.{4,}\s+(?:tramite|con|usando)\s+schematik[.!?]*$/i,
+      /^(?:crea|programma|progetta|genera|scrivi|sviluppa)\s+(?:in\s+)?c\+\+\s+(?:tramite|con|usando)\s+schematik(?:\s+per)?(?:\s+.{3,})?[.!?]*$/i,
       /^(?:crea|inizia)\s+(?:un\s+)?(?:nuovo\s+)?progetto\s+(?:per\s+)?(?:esp32(?:[- ]s3)?|t[- ]?embed|arduino\s+uno|arduino\s+mega|rp2040|raspberry\s+pi\s+pico|mbot|microcontrollore)(?:\s+(?:chiamato|dal\s+nome))?\s+.+[.!?]*$/i,
       /^(?:genera|scrivi|prepara|modifica|aggiorna|correggi)\s+(?:il\s+)?(?:codice|programma|sketch|firmware)(?:\s+arduino)?(?:\s+per)?\s+.{3,}[.!?]*$/i,
       /^(?:salva|archivia)\s+(?:il\s+)?progetto\s+(?:micro|microcontrollore|firmware|arduino)[.!?]*$/i,
@@ -3537,7 +3622,7 @@ void loop() {
       return voice === alias || normalize(module.title || '') === alias;
     })) return true;
     if (['jarvis prime','prime command center','command center','centro di comando','mission control'].includes(alias)) return true;
-    if (['fog autopilot x','autopilot x','fog multi brain','multi brain','fog memory graph','memory graph','fog reasoning lab','reasoning lab','fog agent factory','agent factory','fog context engine','context engine','fog self diagnostic','self diagnostic','fog cad pro','cad pro','fog electronics sim','electronics sim','fog physics engine','physics engine','fog personal manager','personal manager','fog universal search','universal search','fog activity stream','activity stream','fog trust layer','trust layer','fog global radar','global radar','fog voice memory','voice memory','fog visual desktop','visual desktop','bot scrittura','writer bot','fog writer','morsechat bridge','morse chat bridge','morsechat','fog lab','fog labs','laboratorio foglabs','fog micro lab','micro lab','fog research','research lab','fog core','aether core','fog vision','visual intelligence','fog robotics','robotics lab','fog automation','fog web scan','web scan','fog fact check','fact check','fog trend','trend analysis','fog link map','link map','fog document ai','document ai','fog compare','fog knowledge','knowledge library','fog schematic','schematic'].includes(alias)) return true;
+    if (['fog autopilot x','autopilot x','fog multi brain','multi brain','fog memory graph','memory graph','fog reasoning lab','reasoning lab','fog agent factory','agent factory','fog context engine','context engine','fog self diagnostic','self diagnostic','fog cad pro','cad pro','fog electronics sim','electronics sim','fog physics engine','physics engine','fog personal manager','personal manager','fog universal search','universal search','fog activity stream','activity stream','fog trust layer','trust layer','fog global radar','global radar','fog voice memory','voice memory','fog visual desktop','visual desktop','bot scrittura','writer bot','fog writer','morsechat bridge','morse chat bridge','morsechat','fog lab','fog labs','laboratorio foglabs','fog micro lab','micro lab','schematik','fog schematik','schematik bridge','fog schematik bridge','schematik builder','fog research','research lab','fog core','aether core','fog vision','visual intelligence','fog robotics','robotics lab','fog automation','fog web scan','web scan','fog fact check','fact check','fog trend','trend analysis','fog link map','link map','fog document ai','document ai','fog compare','fog knowledge','knowledge library','fog schematic','schematic'].includes(alias)) return true;
     for (const [id, meta] of Object.entries(window.JarvisProfessionalTools?.config || {})) {
       const stem = normalize(id.replace(/^fog-/, '').replace(/-/g, ' '));
       if (alias === stem || alias === 'fog ' + stem || alias === normalize(meta?.[0] || '')) return true;

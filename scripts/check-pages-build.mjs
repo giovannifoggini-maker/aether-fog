@@ -3,7 +3,7 @@ import path from 'node:path';
 
 const root = process.cwd();
 const publicDir = path.join(root, 'public');
-const required = ['index.html', 'sw.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'favicon.ico', 'viewer3d.html', 'viewer3d-auth.js', 'prime-workspace.js', 'fog-circuit-solver.js', 'prime-professional-tools.js', 'prime-project-studio.js', 'phone-camera.html', 'decoder-core.js', 'morse-worklet.js', 'device-optimization.css', 'device-optimization.js', '_headers'];
+const required = ['index.html', 'sw.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'favicon.ico', 'viewer3d.html', 'viewer3d-auth.js', 'prime-workspace.js', 'schematik-bridge.js', 'fog-circuit-solver.js', 'prime-professional-tools.js', 'prime-project-studio.js', 'phone-camera.html', 'decoder-core.js', 'morse-worklet.js', 'device-optimization.css', 'device-optimization.js', '_headers'];
 const failures = [];
 
 for (const name of required) {
@@ -47,4 +47,4 @@ if (failures.length) {
   console.error('CHECK PAGES FALLITO:\n- ' + failures.join('\n- '));
   process.exit(1);
 }
-console.log(`CHECK PAGES OK: ${required.length} asset sincronizzati, Pages Functions AI/Gmail OAuth/Google Chat/AI Vision/ElevenLabs TTS/Owner Prime, workspace D1, Fog Writer, MorseChat assets, PRIME Project Studio, Remote Phone Scanner, Device Optimization e toolbench PRIME presenti.`);
+console.log(`CHECK PAGES OK: ${required.length} asset sincronizzati, Pages Functions AI/Gmail OAuth/Google Chat/AI Vision/ElevenLabs TTS/Owner Prime, workspace D1, Fog Writer, MorseChat assets, PRIME Project Studio, Remote Phone Scanner, Device Optimization, Schematik C++ Bridge e toolbench PRIME presenti.`);

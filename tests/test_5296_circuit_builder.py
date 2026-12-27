@@ -55,8 +55,8 @@ class CircuitBuilder5297Tests(unittest.TestCase):
         self.assertIn('border-radius:0!important', viewer)
 
     def test_release_and_public_solver_are_registered(self):
-        self.assertEqual(self.package['version'], '5.29.9')
-        self.assertEqual(self.manifest['version'], '5.29.9')
+        self.assertEqual(self.package['version'], '5.30.1')
+        self.assertEqual(self.manifest['version'], '5.30.1')
         self.assertIn('/fog-circuit-solver.js?v=5297', self.html)
         self.assertEqual((ROOT / 'fog-circuit-solver.js').read_bytes(), (ROOT / 'public/fog-circuit-solver.js').read_bytes())
 

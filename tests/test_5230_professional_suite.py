@@ -22,10 +22,10 @@ class ProfessionalSuite5230Tests(unittest.TestCase):
         unique = {}
         for module_id, body in entries:
             unique.setdefault(module_id, body)
-        self.assertEqual(len(unique), 154)
-        self.assertEqual(len(re.findall(r"voice:\s*['\"]", ''.join(unique.values()))), 154)
+        self.assertEqual(len(unique), 156)
+        self.assertEqual(len(re.findall(r"voice:\s*['\"]", ''.join(unique.values()))), 156)
         statuses = collections.Counter(re.findall(r"status:\s*['\"]([^'\"]+)['\"]", ''.join(unique.values())))
-        self.assertEqual(statuses, {'ready': 42, 'limited': 100, 'foundation': 4, 'planned': 8})
+        self.assertEqual(statuses, {'ready': 44, 'limited': 100, 'foundation': 4, 'planned': 8})
 
     def test_every_prime_catalogue_item_has_a_manual_entry_point(self):
         entries = re.findall(r"\{\s*id:\s*['\"]([^'\"]+)['\"]([\s\S]*?)\}", MANIFEST)

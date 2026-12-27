@@ -70,8 +70,8 @@ class Release5264Tests(unittest.TestCase):
 
     def test_project_studio_loaded_after_toolbench_and_public_mirrored(self):
         self.assertIn('/prime-project-studio.js?v=5264', self.html)
-        self.assertIn('5.29.9', (ROOT/'sw.js').read_text(encoding='utf-8'))
-        self.assertEqual(__import__('json').loads((ROOT/'manifest.webmanifest').read_text(encoding='utf-8'))['version'], '5.29.9')
+        self.assertIn('5.30.1', (ROOT/'sw.js').read_text(encoding='utf-8'))
+        self.assertEqual(__import__('json').loads((ROOT/'manifest.webmanifest').read_text(encoding='utf-8'))['version'], '5.30.1')
         self.assertEqual(self.html, (ROOT/'public/index.html').read_text(encoding='utf-8'))
         self.assertEqual(self.studio, (ROOT/'public/prime-project-studio.js').read_text(encoding='utf-8'))
         self.assertEqual((ROOT/'prime-professional-tools.js').read_bytes(), (ROOT/'public/prime-professional-tools.js').read_bytes())

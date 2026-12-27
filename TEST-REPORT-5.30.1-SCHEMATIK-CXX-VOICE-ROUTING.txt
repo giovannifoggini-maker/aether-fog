@@ -1,0 +1,30 @@
+JARVIS PRIME 5.30.1 — SCHEMATIK C/C++ VOICE ROUTING
+
+Modifica principale
+- Corretto il riconoscimento degli intenti vocali Schematik nel classificatore PRIME, prima del dispatcher generale.
+- Allineato il gestore C++ all'insieme dei verbi riconosciuti dal classificatore.
+- Le richieste Schematik non vengono più lasciate alla chat generale quando vengono formulate con i comandi supportati.
+
+Comandi verificati
+- "apri Schematik per un controller LED"
+- "programma un controller LED tramite Schematik"
+- "programma C++ con Schematik per T-Embed"
+- "progetta C++ usando Schematik"
+
+Verifiche
+- 441 test Python superati.
+- 137 test Node superati.
+- Sintassi JavaScript e script inline superati.
+- Sintassi Python superata.
+- Cloudflare Pages build check superato: 19 asset pubblici sincronizzati.
+- Copia sorgente/pubblica di prime-workspace.js identica.
+
+Limiti
+- La bridge prepara il prompt, apre l'app ufficiale Schematik e importa i file esportati in FOG MICRO LAB.
+- Il MCP pubblico Schematik documentato è in sola lettura; non viene dichiarata una generazione progetto tramite API che non risulta disponibile.
+- La compilazione richiede Arduino CLI, PlatformIO o ESP-IDF configurati; il pre-check in JARVIS è statico.
+- Nessun test su hardware fisico e nessun deployment Cloudflare eseguito.
+
+Account e sicurezza
+- Ruoli Giovanni (proprietario) e Greg (semi-proprietario) invariati.
+- Nessun Secret, token, binding o schema D1 modificato.
