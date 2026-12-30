@@ -1,10 +1,11 @@
+/* JARVIS PRIME 5.31.4 — FOG Scene Markers for non-combat game objects; Computer Autopilot and Game Objective Tracker. */
 (() => {
   'use strict';
   const PROFILE_KEY = 'foglabs.jarvis.profile.v1';
   const AI_PROFILES_KEY = 'aether.cloud.ai.profiles.v2';
   const AI_ACTIVE_KEY = 'aether.cloud.ai.active.v2';
   const $ = (id) => document.getElementById(id);
-  const state = { surface: 'prime', active: '', items: [], panel: null, working: false, pendingRadarQuery: '', pendingMemoryQuery: '', pendingKnowledgeQuery: '', pendingDesignTitle: '', pendingUniversalQuery: '', pendingResearchQuery: '', pendingResearchMode: '', pendingMicroProject: null, pendingMicroGenerate: '', pendingSchematikRequest: '', pendingSchematikImport: null, pendingWorkflowGoal: '', lastResearchReport: null, lastBriefing: null, workflowSuggest: null, briefingGenerate: null, hardware: null, automationCache: [], automationCacheUntil: 0, scanner: null, qr: null, imageLab: null, pdfLab: null, converter: null, morsechat: null, exploded: null, microLab: null, circuitBuilder: null };
+  const state = { surface: 'prime', active: '', accountRole: '', items: [], panel: null, working: false, pendingRadarQuery: '', pendingMemoryQuery: '', pendingKnowledgeQuery: '', pendingDesignTitle: '', pendingUniversalQuery: '', pendingResearchQuery: '', pendingResearchMode: '', pendingMicroProject: null, pendingMicroGenerate: '', pendingSchematikRequest: '', pendingSchematikImport: null, pendingComputerTask: '', pendingComputerMode: '', pendingComputerTargetApp: '', pendingComputerDuration: 0, pendingWorkflowGoal: '', lastResearchReport: null, lastBriefing: null, workflowSuggest: null, briefingGenerate: null, hardware: null, automationCache: [], automationCacheUntil: 0, scanner: null, qr: null, imageLab: null, pdfLab: null, converter: null, morsechat: null, exploded: null, microLab: null, circuitBuilder: null };
   const MODULES = {
     'agent-orchestrator': ['AGENT ORCHESTRATOR', 'Pianifica attività in passi verificabili. Le azioni esterne richiedono un modulo autorizzato.'],
     'cad-lab': ['FOG CAD LAB', 'Modellazione parametrica, assiemi multi-solido, vista esplosa controllabile, salvataggio D1 ed esportazione STL/GLB in configurazione assemblata.'],
@@ -53,21 +54,39 @@
     'fog-os': ['FOG OS', 'Pannello unificato per lo stato e l’apertura dei moduli proprietari.'],
     'fog-workflow-studio': ['FOG WORKFLOW STUDIO', 'Progetta procedure multi-passo usando esclusivamente moduli JARVIS registrati. Ogni passaggio viene aperto e completato con conferma manuale.'],
     'fog-hardware-command': ['FOG HARDWARE COMMAND', 'Centro hardware con stato Web Serial, monitor seriale in sola lettura e accesso agli strumenti ESP32, Micro Lab e circuiti.'],
-    'fog-intelligence-briefing': ['JARVIS INTELLIGENCE BRIEFING', 'Rapporto su richiesta basato su diagnostica reale, configurazione dei servizi, attività e archivi disponibili.']
+    'fog-intelligence-briefing': ['JARVIS INTELLIGENCE BRIEFING', 'Rapporto su richiesta basato su diagnostica reale, configurazione dei servizi, attività e archivi disponibili.'],
+    'fog-module-readiness': ['FOG MODULE READINESS', 'Verifica finale dei moduli, delle rotte e dei prerequisiti reali del dispositivo.'],
+    'fog-desktop-pilot': ['FOG COMPUTER PILOT', 'Copilota visivo locale per screenshot su richiesta e azioni desktop singole approvate. Sessione riservata al proprietario verificato dal server, con STOP immediato e nessuna cattura in background.']
   };
+  const DIRECT_WORKSPACE_RENDERERS = new Set([
+    'agent-orchestrator','cad-lab','data-lab','circuits','scanner','qr-lab','image-lab','pdf-lab','calc-lab',
+    'memory','radar','knowledge','automation','vault','backup','simulator','design','network','watch','fog-os',
+    'morsechat','fog-lab','foglab-xray','fog-micro-lab','fog-schematik-bridge','fog-research','fog-core','fog-vision',
+    'fog-robotics','fog-automation','fog-workflow-studio','fog-hardware-command','fog-intelligence-briefing',
+    'fog-web-scan','fog-fact-check','fog-trend','fog-link-map','fog-doc-ai','fog-compare','fog-knowledge',
+    'universal-search','activity-stream','trust-layer','personal-manager','agent-factory','reasoning-lab','memory-graph',
+    'writer-bot','fog-module-readiness','fog-desktop-pilot'
+  ]);
+  function canOpenWorkspaceTarget(target) {
+    const value=String(target||'').trim();
+    if(!value)return false;
+    if(value.startsWith('pro-tool:'))return typeof window.JarvisProfessionalTools?.render==='function';
+    return DIRECT_WORKSPACE_RENDERERS.has(value);
+  }
+
   const ALLOWED_AUTOMATIONS = {
     open_prime: 'Apri JARVIS PRIME', open_memory: 'Apri FOG MEMORY', open_radar: 'Apri FOG RADAR',
     open_design: 'Apri FOG DESIGN', open_cad: 'Apri FOG CAD LAB', open_data: 'Apri FOG DATA LAB', open_circuits: 'Apri FOG CIRCUITS LAB', open_scanner: 'Apri FOG SCAN LAB', open_qr: 'Apri FOG QR LAB', open_image: 'Apri FOG IMAGE LAB', open_pdf: 'Apri FOG PDF LAB', open_calc: 'Apri FOG CONVERTER', open_dev: 'Apri DEV LAB', open_3d: 'Apri FOG 3D ENGINE',
     open_ai: 'Apri AI CORE', open_comms: 'Apri COMMUNICATIONS', open_devices: 'Apri CONTROL ROOM',
     open_fog_core: 'Apri AETHER CORE', open_fog_vision: 'Apri FOG VISION', open_fog_robotics: 'Apri FOG ROBOTICS', open_fog_automation: 'Apri FOG AUTOMATION', open_fog_research: 'Apri FOG RESEARCH',
-    open_fog_micro: 'Apri FOG MICRO LAB', open_fog_schematik: 'Apri FOG SCHEMATIK BRIDGE', open_fog_xray: 'Apri FOG XRAY', open_fog_workflows: 'Apri FOG WORKFLOW STUDIO', open_fog_hardware: 'Apri FOG HARDWARE COMMAND', open_fog_briefing: 'Apri JARVIS INTELLIGENCE BRIEFING',
+    open_fog_micro: 'Apri FOG MICRO LAB', open_fog_schematik: 'Apri FOG SCHEMATIK BRIDGE', open_fog_xray: 'Apri FOG XRAY', open_fog_workflows: 'Apri FOG WORKFLOW STUDIO', open_fog_hardware: 'Apri FOG HARDWARE COMMAND', open_fog_briefing: 'Apri JARVIS INTELLIGENCE BRIEFING', open_fog_readiness: 'Apri FOG MODULE READINESS',
     open_fog_web_scan: 'Apri FOG WEB SCAN', open_fog_fact_check: 'Apri FOG FACT CHECK', open_fog_trend: 'Apri FOG TREND', open_fog_link_map: 'Apri FOG LINK MAP', open_fog_doc_ai: 'Apri FOG DOCUMENT AI', open_fog_compare: 'Apri FOG COMPARE', open_fog_knowledge: 'Apri FOG KNOWLEDGE',
     check_status: 'Controlla stato sistema'
   };
   const MODULE_ACTIONS = {
     open_prime: 'mission-control', open_memory: 'memory', open_radar: 'radar', open_design: 'design', open_cad: 'cad-lab', open_data: 'data-lab', open_circuits: 'circuits', open_scanner: 'scanner', open_qr: 'qr-lab', open_image: 'image-lab', open_pdf: 'pdf-lab', open_calc: 'calc-lab',
     open_dev: 'development', open_3d: 'three-d', open_ai: 'ai-core', open_comms: 'comms',
-    open_devices: 'control-room', open_fog_core: 'fog-core', open_fog_vision: 'fog-vision', open_fog_robotics: 'fog-robotics', open_fog_automation: 'fog-automation', open_fog_research: 'fog-research', open_fog_micro: 'fog-micro-lab', open_fog_schematik: 'fog-schematik-bridge', open_fog_xray: 'foglab-xray', open_fog_workflows: 'fog-workflow-studio', open_fog_hardware: 'fog-hardware-command', open_fog_briefing: 'fog-intelligence-briefing', open_fog_web_scan: 'fog-web-scan', open_fog_fact_check: 'fog-fact-check', open_fog_trend: 'fog-trend', open_fog_link_map: 'fog-link-map', open_fog_doc_ai: 'fog-doc-ai', open_fog_compare: 'fog-compare', open_fog_knowledge: 'fog-knowledge', check_status: 'watch'
+    open_devices: 'control-room', open_fog_core: 'fog-core', open_fog_vision: 'fog-vision', open_fog_robotics: 'fog-robotics', open_fog_automation: 'fog-automation', open_fog_research: 'fog-research', open_fog_micro: 'fog-micro-lab', open_fog_schematik: 'fog-schematik-bridge', open_fog_xray: 'foglab-xray', open_fog_workflows: 'fog-workflow-studio', open_fog_hardware: 'fog-hardware-command', open_fog_briefing: 'fog-intelligence-briefing', open_fog_readiness: 'fog-module-readiness', open_fog_web_scan: 'fog-web-scan', open_fog_fact_check: 'fog-fact-check', open_fog_trend: 'fog-trend', open_fog_link_map: 'fog-link-map', open_fog_doc_ai: 'fog-doc-ai', open_fog_compare: 'fog-compare', open_fog_knowledge: 'fog-knowledge', check_status: 'watch'
   };
 
   function profile() { try { return JSON.parse(localStorage.getItem(PROFILE_KEY) || 'null'); } catch { return null; } }
@@ -334,7 +353,7 @@
     const panel = addPanel(); panel.classList.toggle('foglab-panel', state.surface === 'foglab'); panel.replaceChildren(); panel.hidden = false; state.active = id;
     const head = el('header', { class: 'prime-workspace-head' });
     const title = el('div'); title.append(el('h3', {}, MODULES[id][0]), el('p', {}, MODULES[id][1]));
-    head.append(title, button('CHIUDI MODULO', () => { if (state.hardware?.stop) { try { void state.hardware.stop(); } catch {} state.hardware = null; } state.workflowSuggest = null; state.briefingGenerate = null; state.schematik = null; if (state.cad?.dispose) { try { state.cad.dispose(); } catch {} state.cad = null; } if (state.morsechat?.dispose) { try { state.morsechat.dispose(); } catch {} state.morsechat = null; } if (state.exploded?.dispose) { try { state.exploded.dispose(); } catch {} state.exploded = null; } for (const key of ['scanner','qr','imageLab','pdfLab']) { try { state[key]?.dispose?.(); } catch {} state[key] = null; } panel.hidden = true; state.active = ''; state.microLab = null; state.research = null; state.circuits = null; state.circuitBuilder = null; })); panel.append(head);
+    head.append(title, button('CHIUDI MODULO', () => { if(state.active==='fog-desktop-pilot'){try{void window.JarvisComputerPilot?.stop?.('Modulo Computer Pilot chiuso');}catch{}} if (state.hardware?.stop) { try { void state.hardware.stop(); } catch {} state.hardware = null; } state.workflowSuggest = null; state.briefingGenerate = null; state.schematik = null; if (state.cad?.dispose) { try { state.cad.dispose(); } catch {} state.cad = null; } if (state.morsechat?.dispose) { try { state.morsechat.dispose(); } catch {} state.morsechat = null; } if (state.exploded?.dispose) { try { state.exploded.dispose(); } catch {} state.exploded = null; } for (const key of ['scanner','qr','imageLab','pdfLab']) { try { state[key]?.dispose?.(); } catch {} state[key] = null; } panel.hidden = true; state.active = ''; state.microLab = null; state.research = null; state.circuits = null; state.circuitBuilder = null; })); panel.append(head);
     const noticeBox = el('div', { id: 'primeWorkspaceNotice', class: 'prime-workspace-notice', hidden: true }); panel.append(noticeBox);
     const body = el('div', { id: 'primeWorkspaceBody', class: state.surface === 'foglab' ? 'foglab-workspace' : '' }); panel.append(body);
     panel.scrollIntoView({ behavior: 'smooth', block: 'start' }); return body;
@@ -2393,6 +2412,7 @@ void loop() {
     const quick=box(body,'ACCESSO RAPIDO · STRUMENTI DEL LABORATORIO');
     const quickActions=el('div',{class:'prime-workspace-actions foglab-quick-grid'});
     quickActions.append(
+      button('CONTROLLO FINALE MODULI',()=>open('fog-module-readiness',{surface:'foglab'}),'subbtn primary'),
       button('FOG MICRO LAB · CODICE MCU',()=>open('fog-micro-lab',{surface:'foglab'}),'subbtn primary'),
       button('SCHEMATIK · C++ HARDWARE BUILDER',()=>open('fog-schematik-bridge',{surface:'foglab'}),'subbtn primary'),
       button('FOG RESEARCH · RICERCA WEB',()=>open('fog-research',{surface:'foglab'}),'subbtn primary'),
@@ -2405,8 +2425,9 @@ void loop() {
       button('APRI MORSECHAT SU CHROME',async()=>{const panelResult=await open('morsechat');if(!panelResult?.ok)throw new Error(panelResult?.message||'Pannello MorseChat non disponibile.');if(!window.JarvisDesktopAgent?.isPaired?.())throw new Error('Associa prima FOG DESKTOP PILOT in STRUMENTI.');const result=await window.JarvisDesktopAgent.morsechatOpen();if(!result?.ok)throw new Error(result?.message||'Apertura Chrome MorseChat non riuscita.');notice(result.message||'Finestra MorseChat in primo piano.');}),
       button('FOG XRAY · ESPLOSO 3D AI',()=>open('foglab-xray',{surface:'foglab'}),'subbtn primary'),
       button('REMOTE LAB CAMERA · TELEFONO',()=>{window.aetherCloseFogLab?.();document.getElementById('cameraBtn')?.click();setTimeout(()=>document.getElementById('remotePhonePanel')?.scrollIntoView({behavior:'smooth',block:'center'}),350);}),
-      button('DESKTOP PILOT',()=>{window.aetherCloseFogLab?.();document.getElementById('toolsBtn')?.click();document.getElementById('desktopAgentSection')?.scrollIntoView({behavior:'smooth',block:'start'});})
-    );quick.append(quickActions);
+    );
+    if(state.accountRole==='owner'){quickActions.append(button('DESKTOP PILOT · WINDOWS',()=>open('fog-desktop-pilot',{surface:'foglab'}),'subbtn'));quickActions.append(button('DESKTOP PILOT · ASSOCIAZIONE',()=>{window.aetherCloseFogLab?.();document.getElementById('toolsBtn')?.click();document.getElementById('desktopAgentSection')?.scrollIntoView({behavior:'smooth',block:'start'});}));}
+    quick.append(quickActions);
 
     const departments=box(body,'DEPARTMENTS · SISTEMI INTEGRATI FOG LAB');
     departments.append(el('p',{class:'prime-tool-note'},'Ogni reparto usa i moduli esistenti, condivide il workspace proprietario e può essere richiamato tramite comandi vocali. Alcune operazioni richiedono provider AI, permessi browser o hardware collegato.'));
@@ -2464,7 +2485,7 @@ void loop() {
         if(!desktop)addResult('Desktop Agent','NON DISPONIBILE','Facciata locale non caricata: aggiorna la pagina e verifica la versione pubblicata.');
         else if(desktop.paired===false)addResult('Desktop Agent','RAGGIUNGIBILE · DA ASSOCIARE',desktop.message||'Il servizio locale risponde ma questo browser non ha un token di associazione.');
         else if(desktop.supported===false)addResult('Desktop Agent','LIMITATO',desktop.message||'Bridge MorseChat non supportato su questo sistema.');
-        else{addResult('Desktop Agent','COLLEGATO','Build '+String(desktop.build||'1.3.0')+' · dispositivo già associato.');addResult('MorseChat window',desktop.windowFound?'PRONTA':'DA APRIRE',desktop.message||'Apri una sola finestra Chrome MorseChat dedicata: prima dell’invio JARVIS la riporta in primo piano e attende il caricamento.');}
+        else{addResult('Desktop Agent','COLLEGATO','Build '+String(desktop.build||'1.5.0')+' · dispositivo già associato.');addResult('MorseChat window',desktop.windowFound?'PRONTA':'DA APRIRE',desktop.message||'Apri una sola finestra Chrome MorseChat dedicata: prima dell’invio JARVIS la riporta in primo piano e attende il caricamento.');}
       }catch(error){addResult('Desktop Agent / MorseChat','NON RAGGIUNGIBILE',String(error.message||error));}
       addResult('Hardware laboratorio','NON TESTATO','Per verificare sensori, ESP32, robot o strumenti di misura serve un test specifico con il dispositivo collegato.');
     }
@@ -2723,12 +2744,395 @@ void loop() {
       try{const [health,status]=await Promise.all([ownerFetch('/api/owner/health'),ownerFetch('/api/owner/status')]);for(const check of health.checks||[])add(check.label,String(check.state||'UNKNOWN').toUpperCase(),check.detail||'');add('WORKSPACE D1',status.services?.primeWorkspaceBound?'CONFIGURATO':'NON CONFIGURATO',status.services?.primeWorkspaceBound?'Binding workspace disponibile.':'Controlla il binding AETHER_DB.');}
       catch(error){add('CLOUD / SESSIONE','ERRORE',String(error.message||error));}
       const profiles=(()=>{try{return JSON.parse(localStorage.getItem(AI_PROFILES_KEY)||'{}');}catch{return {};}})();const active=String(localStorage.getItem(AI_ACTIVE_KEY)||'');const cfg=profiles[active]||{};add('PROVIDER AI',cfg.api_key&&cfg.model?'CONFIGURATO':'DA CONFIGURARE',cfg.api_key&&cfg.model?active+' · '+cfg.model:'Seleziona un provider e configura modello/credenziale in CONNESSIONE AI.');
-      try{const desktop=await window.JarvisDesktopAgent?.morsechatStatus?.();if(!desktop)add('DESKTOP AGENT','NON DISPONIBILE','Bridge locale non caricato.');else add('DESKTOP AGENT',desktop.paired?'COLLEGATO':desktop.supported===false?'LIMITATO':'DA ASSOCIARE',desktop.message||('Build '+(desktop.build||'sconosciuta')));}catch(error){add('DESKTOP AGENT','NON RAGGIUNGIBILE',String(error.message||error));}
+      if(state.accountRole==='owner'){try{const desktop=await window.JarvisDesktopAgent?.morsechatStatus?.();if(!desktop)add('DESKTOP AGENT','NON DISPONIBILE','Bridge locale non caricato.');else add('DESKTOP AGENT',desktop.paired?'COLLEGATO':desktop.supported===false?'LIMITATO':'DA ASSOCIARE',desktop.message||('Build '+(desktop.build||'sconosciuta')));}catch(error){add('DESKTOP AGENT','NON RAGGIUNGIBILE',String(error.message||error));}}
       add('HARDWARE','NON TESTATO','La presenza e il funzionamento di ESP32, sensori e strumenti richiedono un test fisico dedicato.');
     }
-    const actions=box(body,'04 / AZIONI DI RECUPERO');foglabActionGrid(actions,[{label:'RIPETI DIAGNOSTICA',primary:true,run:diagnostics},{label:'APRI FOG VISION',run:()=>open('fog-vision',{surface:'foglab'})},{label:'APRI FOG ROBOTICS',run:()=>open('fog-robotics',{surface:'foglab'})},{label:'APRI REGISTRO ATTIVITÀ',run:()=>open('activity-stream',{surface:'foglab'})},{label:'RICARICA INTERFACCIA',run:()=>{if(confirm('Ricaricare Aether? Le modifiche non salvate nei moduli aperti potrebbero andare perse.'))location.reload();}}]);
     drawResources();drawLogs();await diagnostics();
+    const actions=box(body,'04 / AZIONI DI RECUPERO');
+    const recoveryActions=[{label:'RIPETI DIAGNOSTICA',primary:true,run:diagnostics},{label:'CONTROLLO FINALE MODULI',run:()=>open('fog-module-readiness',{surface:'foglab'})},{label:'APRI FOG VISION',run:()=>open('fog-vision',{surface:'foglab'})},{label:'APRI FOG ROBOTICS',run:()=>open('fog-robotics',{surface:'foglab'})},{label:'APRI REGISTRO ATTIVITÀ',run:()=>open('activity-stream',{surface:'foglab'})},{label:'RICARICA INTERFACCIA',run:()=>{if(confirm('Ricaricare Aether? Le modifiche non salvate nei moduli aperti potrebbero andare perse.'))location.reload();}}];
+    if(state.accountRole==='owner')recoveryActions.splice(2,0,{label:'APRI DESKTOP PILOT',run:()=>open('fog-desktop-pilot',{surface:'foglab'})});
+    foglabActionGrid(actions,recoveryActions);
   }
+  async function renderFogModuleReadiness(body){
+    const hero=box(body,'FOG MODULE READINESS · FINALIZATION CONTROL');
+    hero.append(el('p',{class:'prime-tool-note'},'Controllo non distruttivo per preparare la release finale. Verifica sessione, API, archivio, provider configurati e capacità esposte dal browser; controlla inoltre che i moduli abbiano una rotta di apertura. Non avvia fotocamera, microfono, USB, Bluetooth o hardware senza un tuo comando esplicito.'));
+    const stats=el('div',{class:'prime-workspace-grid foglab-stats','aria-label':'Riepilogo completamento moduli'});body.append(stats);
+    const controls=box(body,'01 / CONTROLLO PRE-RILASCIO');
+    const results=el('div',{class:'prime-workspace-list','aria-live':'polite'});controls.append(results);
+    const modulesBox=box(body,'02 / INVENTARIO MODULI · STATO REALE');
+    modulesBox.append(el('p',{class:'prime-tool-note'},'INTEGRATO significa che il modulo è registrato e dispone di una funzione; non certifica l’hardware. PARZIALE indica funzionalità o dipendenze mancanti. FONDAMENTA indica una base tecnica. PIANIFICATO significa che non è ancora attivo e il relativo pulsante resta disabilitato.'));
+    const filterBar=el('div',{class:'prime-workspace-grid foglab-form-grid'});
+    const search=nodeInput('Cerca un modulo, una funzione o un requisito…');search.type='search';
+    const statusFilter=el('select',{class:'prime-workspace-input'});
+    for(const [value,label] of [['all','TUTTI GLI STATI'],['ready','INTEGRATI'],['limited','PARZIALI / REQUISITI'],['foundation','FONDAMENTA'],['planned','PIANIFICATI'],['route-error','ROUTE NON REGISTRATA']])statusFilter.append(el('option',{value},label));
+    filterBar.append(search,statusFilter);modulesBox.append(filterBar);
+    const moduleList=el('div',{class:'prime-workspace-list','aria-live':'polite'});modulesBox.append(moduleList);
+    const moreRow=el('div',{class:'prime-workspace-actions'});const moreButton=button('CARICA ALTRI MODULI',()=>{pageLimit=Math.min(pageLimit+24,filteredModules().length);drawModules();});moreRow.append(moreButton);modulesBox.append(moreRow);
+    const reportBox=box(body,'03 / RAPPORTO DI COMPLETAMENTO');
+    const reportText=el('pre',{class:'prime-tool-note'},'Esegui il controllo per generare il rapporto.');reportBox.append(reportText);
+    const reportActions=el('div',{class:'prime-workspace-actions'});
+    const runButton=button('ESEGUI CONTROLLO COMPLETO',runAudit,'subbtn primary');
+    const exportJson=button('ESPORTA RAPPORTO JSON',()=>{if(!lastReport)throw new Error('Esegui prima il controllo.');downloadText('FOGLABS-MODULE-READINESS-'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify(lastReport,null,2),'application/json');});
+    const exportText=button('ESPORTA RAPPORTO TXT',()=>{if(!lastReport)throw new Error('Esegui prima il controllo.');downloadText('FOGLABS-MODULE-READINESS-'+new Date().toISOString().slice(0,10)+'.txt',lastReport.text,'text/plain');});
+    reportActions.append(runButton,exportJson,exportText);reportBox.append(reportActions);
+
+    let modules=[],moduleAudit=[],lastReport=null,pageLimit=24;
+    const statusNames={ready:'INTEGRATO',limited:'PARZIALE / REQUISITI',foundation:'FONDAMENTA',planned:'PIANIFICATO'};
+    function filteredModules(){
+      const q=search.value.trim().toLocaleLowerCase('it-IT');const stateFilter=statusFilter.value;
+      return modules.filter(module=>{
+        const audit=moduleAudit.find(item=>item.id===module.id);const effective=audit?.routeReady===false?'route-error':module.status;
+        if(stateFilter!=='all'&&stateFilter!==effective)return false;
+        return !q||[module.title,module.subtitle,module.description,module.group,module.id].join(' ').toLocaleLowerCase('it-IT').includes(q);
+      });
+    }
+    function drawStats(counts={}){
+      stats.replaceChildren();
+      const rows=[['MODULI VISIBILI',modules.length],['INTEGRATI',counts.ready||0],['PARZIALI',counts.limited||0],['FONDAMENTA',counts.foundation||0],['PIANIFICATI',counts.planned||0],['ROTTE DA CORREGGERE',moduleAudit.filter(item=>item.routeReady===false).length]];
+      for(const [label,value] of rows){const card=el('article',{class:'prime-workspace-item'});card.append(el('b',{},label),el('p',{},String(value)));stats.append(card);}
+    }
+    async function launchModule(module){
+      if(module.status==='planned')throw new Error('Questo modulo è pianificato e non è ancora attivo.');
+      const route=module.workspace?canOpenWorkspaceTarget(module.workspace):typeof window.aetherCanOpenPrimeModule==='function'&&window.aetherCanOpenPrimeModule(module.id);
+      if(!route)throw new Error('La rotta di questo modulo non è disponibile in questa build. Esporta il rapporto e correggi il modulo prima della release.');
+      const result=module.workspace?await open(module.workspace,{surface:'foglab'}):await window.aetherOpenPrimeModule?.(module.id);
+      if(!result?.ok)throw new Error(result?.message||'Apertura del modulo non riuscita.');
+    }
+    function drawModules(){
+      moduleList.replaceChildren();const filtered=filteredModules();const visible=filtered.slice(0,pageLimit);
+      if(!visible.length)moduleList.append(el('p',{class:'prime-tool-note'},'Nessun modulo corrisponde al filtro selezionato.'));
+      for(const module of visible){
+        const audit=moduleAudit.find(item=>item.id===module.id);const routeReady=audit?.routeReady!==false;const effective=routeReady?module.status:'route-error';
+        const row=el('article',{class:'prime-workspace-item foglab-module-readiness-item'});
+        const status=effective==='route-error'?'ROUTE NON REGISTRATA':statusNames[module.status]||'STATO SCONOSCIUTO';
+        row.append(el('b',{},String(module.title||module.id)+' · '+status));
+        row.append(el('p',{},String(module.description||module.subtitle||'Descrizione non disponibile.')));
+        row.append(el('p',{class:'prime-tool-note'},String(module.group||'PRIME')+' · '+String(module.id)+' · '+(module.workspace||module.action||'nessuna rotta')));
+        const actions=el('div',{class:'prime-workspace-actions'});
+        const openButton=button(module.status==='planned'?'NON ANCORA ATTIVO':routeReady?'APRI MODULO':'ROUTING DA CORREGGERE',()=>launchModule(module));
+        openButton.disabled=module.status==='planned'||!routeReady;actions.append(openButton);row.append(actions);moduleList.append(row);
+      }
+      moreButton.hidden=visible.length>=filtered.length;
+      moreButton.textContent='CARICA ALTRI MODULI · '+Math.max(0,filtered.length-visible.length)+' RIMANENTI';
+    }
+    search.addEventListener('input',()=>{pageLimit=24;drawModules();});statusFilter.addEventListener('change',()=>{pageLimit=24;drawModules();});
+
+    async function safePermission(name){
+      try{if(!navigator.permissions?.query)return 'non esposto dal browser';return (await navigator.permissions.query({name})).state.toUpperCase();}
+      catch{return 'da chiedere al primo utilizzo';}
+    }
+    function storageProbe(){
+      const key='foglab.readiness.probe.'+(crypto.randomUUID?.()||Date.now());
+      try{localStorage.setItem(key,'ok');const ok=localStorage.getItem(key)==='ok';localStorage.removeItem(key);return ok;}
+      catch{try{localStorage.removeItem(key);}catch{}return false;}
+    }
+    function webglProbe(){
+      let gl=null;try{const canvas=document.createElement('canvas');gl=canvas.getContext('webgl2')||canvas.getContext('webgl');if(!gl)return false;const ext=gl.getExtension('WEBGL_lose_context');ext?.loseContext();return true;}catch{return false;}
+    }
+    async function runAudit(){
+      runButton.disabled=true;runButton.textContent='CONTROLLO IN CORSO…';results.replaceChildren(el('p',{class:'prime-tool-note'},'Verifica sessione, servizi e capacità locali…'));
+      const checks=[];const add=(label,state,detail,group='BROWSER')=>checks.push({label,state,detail,group});
+      let status=null,health=null,manifestData=null;const errors=[];
+      const responses=await Promise.allSettled([ownerFetch('/api/owner/status'),ownerFetch('/api/owner/health'),ownerFetch('/api/owner/manifest')]);
+      if(responses[0].status==='fulfilled')status=responses[0].value;else errors.push('Sessione / status: '+String(responses[0].reason?.message||responses[0].reason));
+      if(responses[1].status==='fulfilled')health=responses[1].value;else errors.push('Health API: '+String(responses[1].reason?.message||responses[1].reason));
+      if(responses[2].status==='fulfilled')manifestData=responses[2].value;else errors.push('Manifest moduli: '+String(responses[2].reason?.message||responses[2].reason));
+      if(status?.authorized){add('SESSIONE JARVIS PRIME','OK','Sessione server verificata · '+String(status.owner?.identity?.displayName||status.owner?.username||'account')+' · '+String(status.owner?.role||'ruolo n/d'),'CLOUD');}
+      else add('SESSIONE JARVIS PRIME','ERRORE','Il server non ha confermato una sessione valida.','CLOUD');
+      if(health?.checks?.length){
+        for(const item of health.checks){
+          if(status?.owner?.role!=='owner'&&['google-chat','gmail'].includes(item.id))continue;
+          add(String(item.label||item.id),String(item.state||'unknown').toUpperCase(),String(item.detail||''),'CLOUD');
+        }
+      }
+      const services=status?.services||{};
+      add('WORKSPACE D1',services.primeWorkspaceBound?'CONFIGURATO':'NON CONFIGURATO',services.primeWorkspaceBound?'Binding disponibile; accesso e migrazioni da verificare sulle funzioni che lo richiedono.':'Manca il binding AETHER_DB. Alcuni archivi cloud resteranno locali o non disponibili.','CLOUD');
+      add('SICUREZZA HTTPS',window.isSecureContext?'OK':'LIMITATO',window.isSecureContext?'Contesto sicuro: API media e periferiche possono essere richieste dal browser.':'Apri JARVIS tramite HTTPS o localhost per le API che richiedono un contesto sicuro.');
+      add('RETE',navigator.onLine?'ONLINE':'OFFLINE',navigator.onLine?'Browser segnala connettività di rete.':'Browser segnala assenza rete; le funzioni cloud non sono raggiungibili.');
+      const localStorageOk=storageProbe();
+      add('LOCAL STORAGE',localStorageOk?'OK':'NON DISPONIBILE',localStorageOk?'Lettura e scrittura locale verificate.':'Il browser non consente una scrittura temporanea in localStorage.');
+      add('INDEXEDDB',window.indexedDB?'API PRESENTE':'NON SUPPORTATO',window.indexedDB?'L’archivio locale IndexedDB è esposto dal browser.':'I moduli che richiedono IndexedDB potrebbero non funzionare.');
+      let storage=null;try{storage=await navigator.storage?.estimate?.()||null;}catch{}
+      add('QUOTA STORAGE',storage?`${Math.round((storage.usage||0)/1048576)} MB USATI / ${Math.round((storage.quota||0)/1048576)} MB STIMATI`:'NON ESPOSTA',storage?'Stima del browser; la quota effettiva può variare.':'Il browser non espone la stima di spazio.');
+      const webglAvailable=webglProbe();
+      add('WEBGL',webglAvailable?'DISPONIBILE':'NON DISPONIBILE',webglAvailable?'Contesto grafico WebGL creato e rilasciato correttamente.':'Il browser o la GPU non espongono WebGL.','BROWSER');
+      let gpuState='NON DISPONIBILE',gpuDetail='WebGPU non esposto: l’IA locale WebGPU non è utilizzabile in questo browser.';
+      if(navigator.gpu?.requestAdapter){try{const adapter=await Promise.race([navigator.gpu.requestAdapter({powerPreference:'low-power'}),new Promise(resolve=>setTimeout(()=>resolve(null),2200))]);if(adapter){gpuState='ADAPTER DISPONIBILE';gpuDetail='WebGPU risponde; modello locale non ancora avviato da questo controllo.';}else{gpuState='NON RILEVATO';gpuDetail='Nessun adapter WebGPU disponibile o risposta oltre 2,2 secondi.';}}catch(error){gpuState='ERRORE';gpuDetail=String(error.message||error).slice(0,180);}}
+      add('WEBGPU',gpuState,gpuDetail);
+      add('WEBSERIAL / USB',navigator.serial?'API PRESENTE · PERMESSO SU AZIONE':'NON ESPOSTO',navigator.serial?'Il browser espone Web Serial; richiede selezione esplicita di una porta e autorizzazione.':'Web Serial non è disponibile qui; usa un browser desktop compatibile per collegamenti USB.');
+      add('BLUETOOTH WEB',navigator.bluetooth?'API PRESENTE · PERMESSO SU AZIONE':'NON ESPOSTO',navigator.bluetooth?'L’API è disponibile; i dispositivi richiedono scelta e permesso espliciti.':'Bluetooth Web non è esposto da questo browser.');
+      const mediaApi=!!navigator.mediaDevices?.getUserMedia;
+      add('FOTOCAMERA',mediaApi?'API PRESENTE':'NON SUPPORTATA',mediaApi?'La camera verrà richiesta soltanto quando avvii un modulo visivo.':'MediaDevices / getUserMedia non è disponibile in questo contesto.');
+      add('PERMESSO CAMERA',await safePermission('camera'),'Stato informativo; non è stato chiesto né aperto il flusso video.');
+      add('MICROFONO',mediaApi?'API PRESENTE':'NON SUPPORTATO',mediaApi?'Il microfono può essere richiesto dal controllo vocale in pagina.':'MediaDevices / getUserMedia non è disponibile in questo contesto.');
+      add('PERMESSO MICROFONO',await safePermission('microphone'),'Stato informativo; nessuna registrazione è stata avviata.');
+      const nativeSpeech=!!(window.SpeechRecognition||window.webkitSpeechRecognition);
+      const recorder=typeof window.MediaRecorder==='function';
+      add('RICONOSCIMENTO VOCALE',nativeSpeech?'SPEECH API PRESENTE':recorder?'FALLBACK AUDIO DISPONIBILE':'NON DISPONIBILE',nativeSpeech?'Il browser espone SpeechRecognition; disponibilità e wake word dipendono dal sistema.':recorder?'La registrazione in pagina è disponibile; la trascrizione richiede un provider STT configurato.':'Non è esposto né SpeechRecognition né MediaRecorder.');
+      add('SINTESI VOCALE',('speechSynthesis' in window)?'DISPONIBILE':'NON DISPONIBILE','La voce di sistema dipende dalle voci installate nel dispositivo.');
+      add('WEB AUDIO',typeof (window.AudioContext||window.webkitAudioContext)==='function'?'DISPONIBILE':'NON DISPONIBILE','Necessario per decoding audio, waveform e analisi locali.');
+      add('SERVICE WORKER',('serviceWorker' in navigator)?'API PRESENTE':'NON DISPONIBILE',('serviceWorker' in navigator)?'Il browser supporta la registrazione del service worker; non è stata modificata la registrazione.':'Service Worker non supportato.');
+      add('CLIPBOARD',navigator.clipboard?.writeText?'API PRESENTE':'NON DISPONIBILE','La copia può comunque essere bloccata dal browser finché non avviene un gesto utente.');
+      add('CPU / RAM BROWSER',(navigator.hardwareConcurrency||'?')+' thread · '+(navigator.deviceMemory?navigator.deviceMemory+' GB stimati':'RAM non esposta'), 'Sono stime parziali fornite dal browser, non una lettura completa del sistema.');
+      const profiles=(()=>{try{const value=JSON.parse(localStorage.getItem(AI_PROFILES_KEY)||'{}');return value&&typeof value==='object'&&!Array.isArray(value)?value:{};}catch{return {};}})();
+      let active='local_qwen';try{active=String(localStorage.getItem(AI_ACTIVE_KEY)||'local_qwen');}catch{}const cfg=profiles[active]||{};
+      if(active==='local_qwen')add('PROVIDER AI','IA LOCALE · WEBGPU',navigator.gpu?'Verifica adapter sopra; il modello va caricato manualmente e la memoria GPU può essere insufficiente.':'WebGPU non disponibile: seleziona un provider cloud configurato per la chat.','AI');
+      else if(active==='ollama_local')add('PROVIDER AI','AGENTE LOCALE',cfg.model?'Modello selezionato: '+cfg.model+'. Richiede endpoint Ollama locale raggiungibile.':'Configura il modello nell’agente desktop.','AI');
+      else add('PROVIDER AI',cfg.api_key&&cfg.model?'CONFIGURATO · NON TESTATO':'DA CONFIGURARE',cfg.api_key&&cfg.model?active+' · '+cfg.model+' · la chiave non viene mostrata e non è stata inviata.':'Slot attivo senza modello e/o credenziale salvati.','AI');
+      if(status?.owner?.role==='owner'){
+        try{const desktop=window.JarvisDesktopAgent?.isPaired?.()?await window.JarvisDesktopAgent.status():await window.JarvisDesktopAgent?.morsechatStatus?.();
+          if(!desktop)add('FOG DESKTOP PILOT','NON ASSOCIATO / NON RAGGIUNGIBILE','Avvia il companion Windows sullo stesso PC e associalo tramite PIN.','HARDWARE');
+          else add('FOG DESKTOP PILOT',desktop.paired?'COLLEGATO':desktop.supported?'AGENTE RAGGIUNGIBILE · DA ASSOCIARE':'NON DISPONIBILE',desktop.message||('Build '+(desktop.build||'n/d')+(desktop.actions?.length?' · '+desktop.actions.length+' azioni allowlist':'')),'HARDWARE');
+        }catch(error){add('FOG DESKTOP PILOT','NON RAGGIUNGIBILE',String(error.message||error),'HARDWARE');}
+      }
+      modules=Array.isArray(manifestData?.modules)?manifestData.modules:[];
+      moduleAudit=modules.map(module=>{
+        const routeReady=module.workspace?canOpenWorkspaceTarget(module.workspace):typeof window.aetherCanOpenPrimeModule==='function'&&window.aetherCanOpenPrimeModule(module.id);
+        return {id:module.id,routeReady:!!routeReady,status:module.status||'unknown',target:module.workspace||module.action||''};
+      });
+      const counts={ready:0,limited:0,foundation:0,planned:0};for(const item of modules)if(Object.prototype.hasOwnProperty.call(counts,item.status))counts[item.status]++;
+      drawStats(counts);drawModules();
+      for(const item of checks){const row=el('article',{class:'prime-workspace-item'});row.append(el('b',{},item.label+' · '+item.state),el('p',{},item.detail));results.append(row);}
+      const routeFailures=moduleAudit.filter(item=>!item.routeReady&&item.status!=='planned');
+      const lines=[
+        'FOGLABS MODULE READINESS',
+        'Data controllo: '+new Date().toLocaleString('it-IT'),
+        'Account: '+String(status?.owner?.identity?.displayName||status?.owner?.username||'non verificato')+' · '+String(status?.owner?.role||'ruolo non disponibile'),
+        'MODULI: '+modules.length+' · integrati '+counts.ready+' · parziali '+counts.limited+' · fondamenta '+counts.foundation+' · pianificati '+counts.planned,
+        'ROUTE MANCANTI (non pianificati): '+routeFailures.length,
+        '', 'PRE-FLIGHT', ...checks.map(item=>'- ['+item.group+'] '+item.label+': '+item.state+' — '+item.detail),
+        '', 'MODULI CON ROTTA NON REGISTRATA', ...(routeFailures.length?routeFailures.map(item=>'- '+item.id+' → '+item.target):['Nessuno rilevato']),
+        '', 'NOTA: un modulo “integrato” non equivale a test hardware o a un test remoto live. I moduli pianificati sono disabilitati; servizi esterni, credenziali, browser e periferiche richiedono prove nel loro ambiente reale.'
+      ];
+      const text=lines.join('\n');reportText.textContent=text;
+      lastReport={createdAt:new Date().toISOString(),account:{displayName:status?.owner?.identity?.displayName||status?.owner?.username||'',role:status?.owner?.role||''},modules:{total:modules.length,counts,routeFailures},checks,errors,text};
+      notice('Controllo completato: '+modules.length+' moduli analizzati · '+routeFailures.length+' rotte da correggere.');
+      runButton.textContent='RIPETI CONTROLLO COMPLETO';runButton.disabled=false;
+    }
+    await runAudit();
+  }
+
+  async function renderFogDesktopPilot(body){
+    const hero=box(body,'FOG COMPUTER PILOT · AUTOPILOT');
+    hero.append(el('p',{class:'prime-tool-note'},'Assegna un obiettivo e una durata: JARVIS può eseguire passaggi ripetuti senza chiedere conferma per ogni clic. Una sola autorizzazione iniziale vale per la missione; il comando «Jarvis, fermati», il pulsante STOP e la scorciatoia globale Windows interrompono tutto. Il companion resta locale su questo PC.'));
+    const statusBox=box(body,'STATO AGENTE LOCALE');const statusList=el('div',{class:'prime-workspace-list','aria-live':'polite'});statusBox.append(statusList);
+    statusList.append(el('p',{class:'prime-tool-note'},'PRONTO · Premi VERIFICA AGENTE LOCALE per avviare il primo controllo. Il browser può chiedere il permesso Loopback per collegare il companion su questo PC.'));
+    const actions=box(body,'GESTIONE E ASSOCIAZIONE');
+    function line(label,value){const row=el('article',{class:'prime-workspace-item'});row.append(el('b',{},label),el('p',{},value));statusList.append(row);}
+    async function refresh(){
+      statusList.replaceChildren();line('STATO','Controllo del companion locale…');
+      const agent=window.JarvisDesktopAgent;
+      if(!agent){statusList.replaceChildren();line('BRIDGE','Bridge non caricato in questa build.');return null;}
+      try{
+        const paired=!!agent.isPaired?.();let data=paired?await agent.status():await agent.morsechatStatus();
+        statusList.replaceChildren();line('HOST','127.0.0.1 · porta 18765 · connessione locale');
+        line('ASSOCIAZIONE',paired?'DISPOSITIVO RICORDATO IN QUESTO BROWSER':'NON ASSOCIATO');
+        if(!data){line('AGENTE','Non raggiungibile. Avvia AVVIA-AGENTE-DESKTOP.bat sul PC e consenti l’accesso loopback al sito.');return null;}
+        line('BUILD',String(data.build||'non dichiarata'));line('PIATTAFORMA',String(data.platform||'Windows companion'));
+        line('AZIONI',Array.isArray(data.actions)?data.actions.join(', '):'Disponibili dopo l’associazione.');
+        line('RISPOSTA',String(data.message||(paired?'Companion collegato e autenticato.':'Companion raggiungibile; inserisci il PIN nella schermata Strumenti.')));
+        try{const computer=await agent.computerStatus();line('COMPUTER PILOT',computer.autopilotActive?'AUTOPILOT '+String(computer.autopilotMode).toUpperCase()+' · '+computer.remainingSeconds+' secondi · '+computer.autopilotSteps+' input':computer.active?'SESSIONE MANUALE · '+computer.remainingSeconds+' secondi':'SESSIONE NON ATTIVA');line('STOP GLOBALE',computer.emergencyHotkeyAvailable?'CTRL + ALT + F12 ATTIVO':'HOTKEY NON DISPONIBILE · usa STOP nel pannello o STOP vocale quando JARVIS ascolta');}catch(error){line('COMPUTER PILOT',String(error.message||error));}
+        return data;
+      }catch(error){statusList.replaceChildren();line('ERRORE',String(error.message||error));return null;}
+    }
+    foglabActionGrid(actions,[
+      {label:'VERIFICA AGENTE LOCALE',primary:true,run:refresh},
+      {label:'APRI STRUMENTI · ASSOCIA CON PIN',run:()=>{const target=$('toolsBtn');if(!target)throw new Error('Pannello Strumenti non disponibile.');target.click();setTimeout(()=>$('desktopAgentSection')?.scrollIntoView({behavior:'smooth',block:'start'}),250);}},
+      {label:'APRI MORSECHAT BRIDGE',run:()=>open('morsechat',{surface:'foglab'})}
+    ]);
+
+    const taskBox=box(body,'01 / OBIETTIVO DELLA MISSIONE');
+    const pendingComputerTask=String(state.pendingComputerTask||'');state.pendingComputerTask='';
+    const task=addField(taskBox,'COSA DEVE FARE JARVIS',nodeArea('Esempio: apri Minecraft, entra nel mio mondo e raccogli legna per 60 minuti…',pendingComputerTask));task.rows=3;
+    const modeRow=el('div',{class:'prime-workspace-grid'});
+    const modeSelect=el('select',{class:'prime-workspace-input'});modeSelect.append(el('option',{value:'desktop'},'AUTOPILOT DESKTOP · attività generiche a basso rischio'),el('option',{value:'game'},'GAME AUTOPILOT · Minecraft single-player'),el('option',{value:'game_observer'},'FOG GAME OBJECTIVE TRACKER · tutti i giochi, sola osservazione'));
+    modeSelect.value=state.pendingComputerMode||'desktop';state.pendingComputerMode='';modeRow.append(modeSelect);
+    const targetSelect=el('select',{class:'prime-workspace-input'});
+    for(const [value,label] of [['desktop','Finestra attiva / desktop'],['active_game','Finestra di gioco attiva · sola osservazione'],['minecraft','Minecraft'],['chrome','Google Chrome'],['edge','Microsoft Edge'],['notepad','Blocco note'],['vscode','Visual Studio Code'],['blender','Blender']])targetSelect.append(el('option',{value},label));
+    targetSelect.value=state.pendingComputerTargetApp|| (modeSelect.value==='game'?'minecraft':modeSelect.value==='game_observer'?'active_game':'desktop');state.pendingComputerTargetApp='';modeRow.append(targetSelect);taskBox.append(modeRow);
+    const durationRow=el('div',{class:'prime-workspace-grid'});const durationSelect=el('select',{class:'prime-workspace-input'});
+    for(const [value,label] of [[600,'10 MINUTI'],[1800,'30 MINUTI'],[3600,'60 MINUTI · MASSIMO']])durationSelect.append(el('option',{value},label));
+    durationSelect.value=String(Number(state.pendingComputerDuration)||600);state.pendingComputerDuration=0;durationRow.append(durationSelect);taskBox.append(durationRow);
+    modeSelect.addEventListener('change',()=>{
+      if(modeSelect.value==='game')targetSelect.value='minecraft';
+      else if(modeSelect.value==='game_observer')targetSelect.value='active_game';
+      else if(['minecraft','active_game'].includes(targetSelect.value))targetSelect.value='desktop';
+      syncMissionModeCopy();
+    });
+
+    const modelBox=box(body,'02 / MODELLO VISIVO');const modelRow=el('div',{class:'prime-workspace-grid'});const modelSelect=el('select',{class:'prime-workspace-input'});modelSelect.append(el('option',{value:''},'Carica modelli vision AI Horde…'));modelRow.append(modelSelect);modelBox.append(modelRow);
+    const modelActions=el('div',{class:'prime-workspace-actions'});const loadModelsButton=button('CARICA MODELLI VISION',async()=>{
+      if(!window.JarvisComputerVision?.listModels)throw new Error('Modulo AI vision non disponibile.');loadModelsButton.disabled=true;loadModelsButton.textContent='CARICAMENTO…';
+      try{const models=await window.JarvisComputerVision.listModels();modelSelect.replaceChildren(el('option',{value:''},'Seleziona modello vision…'));for(const item of models.slice(0,40)){const option=el('option',{value:String(item.id)},String(item.id)+' · '+Number(item.workers||0)+' worker · coda '+Number(item.queued||0));modelSelect.append(option);}if(!models.length)throw new Error('Nessun modello vision disponibile al momento.');notice(models.length+' modelli vision disponibili.');}
+      finally{loadModelsButton.disabled=false;loadModelsButton.textContent='AGGIORNA MODELLI VISION';}
+    },'subbtn');modelActions.append(loadModelsButton);modelBox.append(modelActions);
+
+    const consentBox=box(body,'03 / AUTORIZZAZIONE UNICA DELLA MISSIONE');
+    const consentWrap=el('label',{class:'prime-tool-note'});const sessionConsent=el('input',{type:'checkbox'});sessionConsent.style.marginRight='8px';
+    const sessionConsentText=el('span');consentWrap.append(sessionConsent,sessionConsentText);consentBox.append(consentWrap);
+    const sessionConsentNote=el('p',{class:'prime-tool-note'});consentBox.append(sessionConsentNote);
+    const missionStatus=el('p',{class:'prime-tool-note','aria-live':'polite'});missionStatus.textContent='MISSIONE NON ATTIVA';consentBox.append(missionStatus);
+    const missionLog=el('div',{class:'prime-workspace-list','aria-live':'polite'});consentBox.append(missionLog);
+    const gameObjectiveBox=box(body,'04 / FOG GAME OBJECTIVE TRACKER');gameObjectiveBox.hidden=!['game','game_observer'].includes(modeSelect.value);
+    gameObjectiveBox.append(el('p',{class:'prime-tool-note'},'Legge obiettivi, waypoint, timer e progressi HUD. FOG SCENE MARKERS può evidenziare soltanto oggetti ambientali non viventi collegati alla missione (risorse, oggetti, porte, uscite, terminali e interruttori). Non rileva né marca mostri, creature, NPC o player; non muove il puntatore e non controlla la mira. In modalità “tutti i giochi” resta in sola osservazione.'));
+    const objectiveTitle=el('b',{},'OBIETTIVO NON ANCORA RILEVATO');gameObjectiveBox.append(objectiveTitle);
+    const objectiveStatus=el('p',{class:'prime-tool-note'},'STATO · IN ATTESA');gameObjectiveBox.append(objectiveStatus);
+    const objectiveProgressTrack=el('div',{class:'prime-objective-progress'});objectiveProgressTrack.style.cssText='height:9px;border:1px solid var(--fog-amber,#c28a42);background:#080808;margin:8px 0;overflow:hidden';
+    const objectiveProgressFill=el('div');objectiveProgressFill.style.cssText='height:100%;width:0%;background:var(--fog-amber,#c28a42);transition:width .2s ease';objectiveProgressTrack.append(objectiveProgressFill);gameObjectiveBox.append(objectiveProgressTrack);
+    const objectiveWaypoint=el('p',{class:'prime-tool-note'},'WAYPOINT · NON RILEVATO');gameObjectiveBox.append(objectiveWaypoint);
+    const objectiveEvidence=el('p',{class:'prime-tool-note'},'EVIDENZA · —');gameObjectiveBox.append(objectiveEvidence);
+    const objectiveCoach=el('p',{class:'prime-tool-note'},'PRO COACH · In attesa dell’analisi del gioco.');gameObjectiveBox.append(objectiveCoach);
+    const targetHeader=el('b',{},'FOG SCENE MARKERS · OGGETTI NON COMBATTENTI');gameObjectiveBox.append(targetHeader);
+    const objectiveTargets=el('div',{class:'prime-workspace-list','aria-live':'polite'});objectiveTargets.textContent='Nessun oggetto ambientale ancora rilevato.';gameObjectiveBox.append(objectiveTargets);
+    const objectiveHistory=el('div',{class:'prime-workspace-list','aria-live':'polite'});gameObjectiveBox.append(objectiveHistory);
+    function updateGameObjective(data,observation,nextStep){
+      const item=data&&typeof data==='object'?data:{};
+      const safe=(value,fallback='—',max=180)=>{const text=String(value??'').replace(/[<>]/g,'').trim();return text?text.slice(0,max):fallback;};
+      const titleText=safe(item.title,'OBIETTIVO NON RILEVATO',120);
+      const statusText=safe(item.status,'unknown',24).toUpperCase();
+      const progress=Number.isFinite(Number(item.progressPercent))&&item.progressPercent!==null&&item.progressPercent!==''?Math.max(0,Math.min(100,Number(item.progressPercent))):null;
+      const waypoint=safe(item.waypointLabel,'Nessun waypoint visibile',120);
+      const direction=safe(item.waypointDirection,'direzione non disponibile',80);
+      const evidence=safe(item.evidence||observation,'Nessuna evidenza HUD disponibile',220);
+      const coach=safe(item.coachTip||nextStep,'Nessun suggerimento disponibile',220);
+      objectiveTitle.textContent=titleText;
+      objectiveStatus.textContent='STATO · '+statusText+(progress===null?'':' · '+Math.round(progress)+'%');
+      objectiveProgressFill.style.width=(progress===null?0:progress)+'%';
+      objectiveWaypoint.textContent='WAYPOINT · '+waypoint+' · '+direction;
+      objectiveEvidence.textContent='EVIDENZA · '+evidence;
+      objectiveCoach.textContent='PRO COACH · '+coach;
+      const allowedTypes=new Set(['quest_item','collectible','resource','exit','door','switch','terminal','landmark','interactable']);
+      const typeLabels={quest_item:'OGGETTO QUEST',collectible:'COLLEZIONABILE',resource:'RISORSA',exit:'USCITA',door:'PORTA',switch:'INTERRUTTORE',terminal:'TERMINALE',landmark:'PUNTO DI RIFERIMENTO',interactable:'OGGETTO INTERATTIVO'};
+      const allowedRegions=new Set(['alto-sinistra','alto-centro','alto-destra','centro-sinistra','centro','centro-destra','basso-sinistra','basso-centro','basso-destra']);
+      const excludedEntityPattern=/(?:\bmonster\b|\bmostr[oi]\b|\bcreatur[ae]\b|\benem(?:y|ies)\b|\bnemic[oi]\b|\bplayer\b|\bgiocator[ei]\b|\bopponent\b|\bavversar[io]\b|\bnpc\b|\bavatar\b|\bcharacter\b|\bpersonagg[io]\b|\bpvp\b|\bboss\b|\bmob\b)/i;
+      const targets=Array.isArray(item.targets)?item.targets.filter(target=>target&&typeof target==='object'&&allowedTypes.has(String(target.type||''))&&!excludedEntityPattern.test(String(target.label||'')+' '+String(target.evidence||''))).slice(0,8):[];
+      objectiveTargets.replaceChildren();
+      if(!targets.length){objectiveTargets.textContent='Nessun oggetto ambientale non combattente chiaramente riconoscibile.';}
+      for(const target of targets){
+        const label=safe(target.label,'Oggetto non identificato',90);
+        const region=allowedRegions.has(String(target.region||''))?String(target.region):'zona non determinata';
+        const confidence=target.confidence!==null&&target.confidence!==''&&Number.isFinite(Number(target.confidence))?Math.max(0,Math.min(1,Number(target.confidence))):null;
+        const evidenceText=safe(target.evidence,'Evidenza visiva non specificata',140);
+        const card=el('article',{class:'prime-workspace-item'});
+        const meta=typeLabels[String(target.type)]+' · '+region+(confidence===null?'':' · '+Math.round(confidence*100)+'% confidenza');
+        card.append(el('b',{},label),el('p',{},meta+' · '+evidenceText));objectiveTargets.append(card);
+      }
+      const entry=el('article',{class:'prime-workspace-item'});entry.append(el('b',{},new Date().toLocaleTimeString()+' · '+titleText),el('p',{},'STATO '+statusText+(progress===null?'':' · '+Math.round(progress)+'%')+' · '+waypoint));objectiveHistory.prepend(entry);while(objectiveHistory.children.length>6)objectiveHistory.lastChild.remove();
+    }
+    const missionActions=el('div',{class:'prime-workspace-actions'});
+    const startAutoButton=button('AVVIA AUTOPILOT',async()=>{await startAutopilot();},'subbtn primary');
+    const stopAutoButton=button('STOP · JARVIS FERMATI',async()=>{await stopAutopilot('STOP richiesto dal pulsante');},'subbtn');stopAutoButton.disabled=true;
+    missionActions.append(startAutoButton,stopAutoButton);consentBox.append(missionActions);
+    function syncMissionModeCopy(){
+      const observer=modeSelect.value==='game_observer';
+      const game=modeSelect.value==='game';
+      gameObjectiveBox.hidden=!(observer||game);
+      sessionConsentText.textContent=observer
+        ? ' AUTORIZZO JARVIS, PER QUESTA SOLA MISSIONE, A INVIARE GLI SNAPSHOT DELLO SCHERMO AL MODELLO VISION SELEZIONATO PER LEGGERE OBIETTIVI, WAYPOINT E PROGRESSI. QUESTA MODALITÀ È SOLO OSSERVAZIONE: NON INVIA TASTI, CLIC O MOVIMENTI DEL MOUSE.'
+        : game
+          ? ' AUTORIZZO JARVIS, PER QUESTA SOLA MISSIONE, A INVIARE GLI SNAPSHOT AL MODELLO VISION E A ESEGUIRE INPUT DI GIOCO BREVI E LIMITATI IN MINECRAFT SINGLE-PLAYER, SENZA CONFERMARE OGNI SINGOLO INPUT.'
+          : ' AUTORIZZO JARVIS, PER QUESTA SOLA MISSIONE, A INVIARE GLI SNAPSHOT AL MODELLO VISION E A ESEGUIRE AUTOMATICAMENTE LE AZIONI DESKTOP A BASSO RISCHIO, SENZA CHIEDERE CONFERMA PER OGNI PASSAGGIO.';
+      sessionConsentNote.textContent=observer
+        ? 'Il tracker acquisisce uno snapshot circa ogni 10 secondi e invia l’immagine al provider vision per leggere soltanto l’HUD del gioco in primo piano. Nessun input viene inviato. Chiudi o nascondi prima password, codici, chat private e documenti riservati: lo snapshot può includere altre finestre visibili.'
+        : 'Gli snapshot saranno acquisiti a intervalli e inviati al provider vision; il companion non li archivia su disco. Prima di iniziare, chiudi o nascondi password, codici, chat private e documenti riservati. Le azioni non consentite o sensibili vengono messe in pausa.';
+      startAutoButton.textContent=observer?'AVVIA GAME TRACKER':game?'AVVIA GAME AUTOPILOT':'AVVIA AUTOPILOT';
+    }
+    syncMissionModeCopy();
+
+    const screenBox=box(body,'04 / ANTEPRIMA DEL DESKTOP');const screenMeta=el('p',{class:'prime-tool-note'});screenMeta.textContent='Nessuna schermata acquisita.';screenBox.append(screenMeta);
+    const screenImage=el('img',{alt:'Anteprima dello schermo del PC associato',hidden:true});screenImage.style.width='100%';screenImage.style.maxHeight='520px';screenImage.style.objectFit='contain';screenImage.style.background='#050505';screenImage.style.border='1px solid var(--fog-amber,#c28a42)';screenBox.append(screenImage);
+    const manualBox=box(body,'05 / MODALITÀ MANUALE · UN SINGOLO PASSAGGIO');
+    const manualActions=el('div',{class:'prime-workspace-actions'});
+    const startManualButton=button('AVVIA SESSIONE MANUALE',async()=>{if(state.accountRole!=='owner')throw new Error('FOG COMPUTER PILOT è riservato al proprietario principale.');if(!window.JarvisDesktopAgent?.isPaired?.())throw new Error('Prima collega il companion Windows con il PIN nella sezione Strumenti.');const result=await window.JarvisDesktopAgent.computerStart();missionStatus.textContent='SESSIONE MANUALE ATTIVA · '+String(result.message||'');await refresh();},'subbtn');
+    const captureButton=button('CATTURA SCHERMO',async()=>{await captureScreen();},'subbtn');
+    manualActions.append(startManualButton,captureButton);manualBox.append(manualActions);
+    const manualConsentWrap=el('label',{class:'prime-tool-note'});const manualConsent=el('input',{type:'checkbox'});manualConsent.style.marginRight='8px';manualConsentWrap.append(manualConsent,document.createTextNode('AUTORIZZO L’INVIO DI QUESTO SINGOLO SNAPSHOT AL MODELLO AI HORDE.'));manualBox.append(manualConsentWrap);
+    const manualStatus=el('p',{class:'prime-tool-note'});manualStatus.textContent='Modalità manuale: verifica ogni proposta.';manualBox.append(manualStatus);
+    const manualProposal=el('div',{class:'prime-tool-note'});manualProposal.textContent='Nessuna proposta.';manualBox.append(manualProposal);
+    const analyzeManualButton=button('ANALIZZA E PROPONI',async()=>{if(!screenDataUrl)throw new Error('Acquisisci prima uno screenshot.');if(!manualConsent.checked)throw new Error('Autorizza l’invio di questo singolo snapshot.');if(!task.value.trim())throw new Error('Descrivi prima l’obiettivo.');if(!modelSelect.value)throw new Error('Seleziona un modello vision.');manualConsent.checked=false;analyzeManualButton.disabled=true;try{const jpeg=await imageToJpeg(screenDataUrl);const result=await window.JarvisComputerVision.analyze(jpeg,task.value.trim(),modelSelect.value,{mode:'desktop',targetApp:targetSelect.value});const parsed=parseVision(result.content);const action=parsed?.action||{};manualProposal.textContent='RISCHIO: '+String(parsed?.risk||'non dichiarato')+' · '+String(parsed?.observation||'')+'\nPROSSIMO PASSO: '+String(parsed?.nextStep||'')+'\nAZIONE: '+JSON.stringify(action);if(parsed?.risk==='low'&&parsed?.requiresConfirmation===false&&['click','type_text','scroll','press_key'].includes(action.type)){const yes=confirm('Eseguire questa singola azione?\n'+JSON.stringify(action));if(yes){const detail=action.type==='click'?{x:Number(action.x),y:Number(action.y)}:action.type==='type_text'?{text:String(action.text||'')}:action.type==='scroll'?{delta:Number(action.delta)}:{key:String(action.key||'')};await window.JarvisDesktopAgent.computerAction(action.type,detail);await captureScreen();}}manualStatus.textContent='Analisi completata. Modalità manuale: nessuna azione è stata eseguita senza conferma.';}finally{analyzeManualButton.disabled=false;}},'subbtn');manualBox.append(analyzeManualButton);
+
+    let screenDataUrl='';let autopilotActive=false;let stopRequested=false;let autopilotDeadline=0;let autopilotSteps=0;let stopPromise=null;
+    function parseVision(content){try{return JSON.parse(String(content||''));}catch{const found=String(content||'').match(/\{[\s\S]*\}/);if(found){try{return JSON.parse(found[0]);}catch{}}return null;}}
+    async function imageToJpeg(dataUrl){const blob=await fetch(dataUrl).then(response=>response.blob());const bitmap=await createImageBitmap(blob);try{const scale=Math.min(1,1024/Math.max(bitmap.width,bitmap.height));const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));const context=canvas.getContext('2d',{alpha:false});if(!context)throw new Error('Canvas per snapshot non disponibile.');context.drawImage(bitmap,0,0,canvas.width,canvas.height);const jpeg=canvas.toDataURL('image/jpeg',0.62);if(jpeg.length>680000)throw new Error('Screenshot troppo grande per il servizio vision.');return jpeg;}finally{bitmap.close?.();}}
+    async function captureScreen(){const agent=window.JarvisDesktopAgent;if(!agent?.computerCapture)throw new Error('Aggiorna il companion Windows.');const shot=await agent.computerCapture();if(!shot?.dataUrl||!String(shot.dataUrl).startsWith('data:image/bmp;base64,'))throw new Error('Il companion non ha restituito uno screenshot valido.');screenDataUrl=shot.dataUrl;screenImage.src=shot.dataUrl;screenImage.hidden=false;screenMeta.textContent='SNAPSHOT · '+shot.width+' × '+shot.height+' px · '+new Date(shot.capturedAt||Date.now()).toLocaleTimeString()+' · NON SALVATO SU DISCO';return shot;}
+    function logMission(message){const row=el('article',{class:'prime-workspace-item'});row.append(el('p',{},new Date().toLocaleTimeString()+' · '+String(message).slice(0,500)));missionLog.prepend(row);while(missionLog.children.length>8)missionLog.lastChild.remove();}
+    function delay(ms){return new Promise(resolve=>setTimeout(resolve,ms));}
+    async function stopAutopilot(reason='STOP richiesto'){
+      if(stopPromise)return stopPromise;
+      stopRequested=true;autopilotActive=false;startAutoButton.disabled=false;stopAutoButton.disabled=true;sessionConsent.disabled=false;
+      stopPromise=(async()=>{try{await window.JarvisDesktopAgent?.computerAutopilotStop?.();}catch(error){logMission('STOP locale richiesto; verifica companion: '+String(error.message||error));}missionStatus.textContent='MISSIONE FERMATA · '+reason;logMission('STOP · '+reason);await refresh();})();
+      try{return await stopPromise;}finally{stopPromise=null;}
+    }
+    async function runAutopilot(){
+      const goal=task.value.trim();const mode=modeSelect.value;const targetApp=targetSelect.value;const model=String(modelSelect.value||'');
+      try{
+        while(autopilotActive&&!stopRequested&&Date.now()<autopilotDeadline&&autopilotSteps<2400){
+          missionStatus.textContent=(mode==='game_observer'?'GAME TRACKER ATTIVO · SOLA OSSERVAZIONE · ':'MISSIONE ATTIVA · ')+Math.max(0,Math.ceil((autopilotDeadline-Date.now())/1000))+'s'+(mode==='game_observer'?' · ANALISI '+autopilotSteps:' · INPUT '+autopilotSteps);
+          const shot=await captureScreen();if(!autopilotActive||stopRequested)break;
+          const jpeg=await imageToJpeg(shot.dataUrl);const result=await window.JarvisComputerVision.analyze(jpeg,goal,model,{mode,targetApp});if(!autopilotActive||stopRequested)break;
+          const parsed=parseVision(result.content);if(!parsed||typeof parsed!=='object')throw new Error('Il modello vision non ha restituito JSON valido. Missione fermata.');
+          const action=parsed.action&&typeof parsed.action==='object'?parsed.action:{};
+          if(['game','game_observer'].includes(mode))updateGameObjective(parsed.objective,parsed.observation,parsed.nextStep);
+          if(parsed.risk!=='low'||parsed.requiresConfirmation!==false||['ask_user','done'].includes(String(action.type||''))){logMission('PAUSA DI SICUREZZA · '+String(parsed.nextStep||action.reason||'Il modello richiede un intervento manuale.'));missionStatus.textContent='MISSIONE IN PAUSA · SERVE IL TUO INTERVENTO';break;}
+          let actionType=String(action.type||'');let details={};
+          if(mode==='game_observer'){
+            if(actionType!=='observe')throw new Error('Il Game Objective Tracker accetta soltanto osservazione senza input.');
+            autopilotSteps++;logMission(String(parsed.nextStep||action.reason||'Obiettivi e HUD aggiornati; nessun input inviato al gioco.'));
+            missionStatus.textContent='GAME TRACKER ATTIVO · SOLA OSSERVAZIONE · '+Math.max(0,Math.ceil((autopilotDeadline-Date.now())/1000))+'s';
+            await delay(10000);continue;
+          }
+          if(mode==='game'){
+            if(actionType!=='game_input')throw new Error('Il modello non ha fornito un input gioco valido. Missione fermata.');
+            details={keys:Array.isArray(action.keys)?action.keys.slice(0,4):[],durationMs:Number(action.durationMs)||350,mouseDx:Number(action.mouseDx)||0,mouseDy:Number(action.mouseDy)||0,click:String(action.click||'none')};
+          }else{
+            if(!['click','type_text','scroll','press_key'].includes(actionType))throw new Error('Il modello non ha fornito un’azione desktop consentita. Missione fermata.');
+            details=actionType==='click'?{x:Number(action.x),y:Number(action.y)}:actionType==='type_text'?{text:String(action.text||'')}:actionType==='scroll'?{delta:Number(action.delta)}:{key:String(action.key||'')};
+          }
+          if(!autopilotActive||stopRequested)break;
+          const executed=await window.JarvisDesktopAgent.computerAutopilotAction(actionType,details);autopilotSteps++;
+          logMission(String(parsed.nextStep||action.reason||executed.message||actionType));
+          await delay(mode==='game'?280:450);
+        }
+        if(autopilotActive&&!stopRequested){const reason=Date.now()>=autopilotDeadline?'LIMITE DI TEMPO RAGGIUNTO':autopilotSteps>=2400?'LIMITE INPUT RAGGIUNTO':'ATTIVITÀ COMPLETATA / IN PAUSA';await stopAutopilot(reason);}
+      }catch(error){logMission('ERRORE · '+String(error.message||error));if(autopilotActive)await stopAutopilot('Errore o azione non disponibile');}
+    }
+    async function startAutopilot(){
+      if(state.accountRole!=='owner')throw new Error('FOG COMPUTER PILOT è riservato al proprietario principale.');
+      if(!window.JarvisDesktopAgent?.isPaired?.())throw new Error('Prima collega il companion Windows con il PIN nella sezione Strumenti.');
+      const goal=task.value.trim();if(goal.length<5)throw new Error('Descrivi un obiettivo concreto.');
+      const model=String(modelSelect.value||'');if(!model)throw new Error('Seleziona prima un modello vision.');
+      if(!sessionConsent.checked)throw new Error('Seleziona l’autorizzazione unica della missione: gli snapshot verranno inviati al provider vision per tutta la durata scelta.');
+      const mode=modeSelect.value;const targetApp=targetSelect.value;const durationSeconds=Math.min(3600,Math.max(60,Number(durationSelect.value)||600));
+      if(mode==='game'&&targetApp!=='minecraft')throw new Error('La modalità Game Autopilot con input è limitata a Minecraft single-player.');
+      if(mode==='game_observer'&&targetApp!=='active_game')throw new Error('Il Game Objective Tracker richiede la finestra di gioco attiva in sola osservazione.');
+      startAutoButton.disabled=true;stopAutoButton.disabled=false;sessionConsent.disabled=true;stopRequested=false;autopilotSteps=0;missionLog.replaceChildren();objectiveHistory.replaceChildren();updateGameObjective(null,'In attesa della prima schermata.','');missionStatus.textContent='PREPARAZIONE MISSIONE…';
+      let serverMissionStarted=false;
+      try{
+        // Il companion verifica prima la sessione OWNER e crea il timer server-side.
+        // Soltanto dopo apre l'app selezionata: un profilo non autorizzato non può
+        // provocare neppure l'avvio di un'applicazione attraverso il flusso Autopilot.
+        const started=await window.JarvisDesktopAgent.computerAutopilotStart({mode,targetApp,durationSeconds,taskConsent:true});
+        serverMissionStarted=true;autopilotActive=true;autopilotDeadline=Date.now()+durationSeconds*1000;
+        if(started.appMessage)logMission(started.appMessage);
+        if(started.emergencyHotkeyAvailable===false)logMission('AVVISO · Hotkey globale CTRL+ALT+F12 non registrata; usa STOP nel pannello o comando vocale mentre JARVIS ascolta.');
+        if(targetApp==='minecraft')await delay(3500);else if(!['desktop','active_game'].includes(targetApp))await delay(900);
+        if(!autopilotActive||stopRequested)throw new Error('Missione fermata durante l’avvio dell’applicazione.');
+        missionStatus.textContent='AUTOPILOT ATTIVO · '+mode.toUpperCase()+' · '+Math.round(durationSeconds/60)+' MINUTI';logMission(started.message||'Missione avviata.');
+        void runAutopilot();
+      }catch(error){
+        if(serverMissionStarted){try{await window.JarvisDesktopAgent.computerAutopilotStop();}catch{}}
+        autopilotActive=false;stopRequested=true;startAutoButton.disabled=false;stopAutoButton.disabled=true;sessionConsent.disabled=false;missionStatus.textContent='AVVIO NON RIUSCITO · '+String(error.message||error);throw error;
+      }
+    }
+    window.JarvisComputerPilot={active:()=>autopilotActive,stop:async(reason)=>{if(!autopilotActive){try{await window.JarvisDesktopAgent?.computerAutopilotStop?.();}catch{}return true;}await stopAutopilot(reason||'Comando vocale JARVIS');return true;}};
+    const stopNote=box(body,'06 / CONTROLLO E SICUREZZA');stopNote.append(el('p',{class:'prime-tool-note'},'Il Computer Pilot esegue automaticamente i passaggi a basso rischio della missione, senza conferme per ogni input. Non esegue shell, PowerShell, script arbitrari, installazioni, acquisti, invii email/messaggi, eliminazioni, sovrascritture o modifiche agli account. Se una schermata richiede credenziali, una scelta sensibile o un’azione non consentita, si mette in pausa. Minecraft usa soltanto input di gioco brevi e limitati; non compila sequenze macro.'));
+    stopNote.append(el('p',{class:'prime-tool-note'},'STOP VOCALE: «Jarvis, fermati» quando il riconoscimento vocale è attivo. STOP GLOBALE WINDOWS: CTRL + ALT + F12, anche quando Minecraft è in primo piano e il browser non è attivo. Il timer è applicato dal companion e non supera 60 minuti. Ogni input gioco dura al massimo 1,5 secondi e rilascia sempre i tasti.'));
+    const requirements=box(body,'07 / PREREQUISITI');requirements.append(el('p',{class:'prime-tool-note'},'1. Windows 10/11 con desktop sbloccato. 2. Avvia AVVIA-AGENTE-DESKTOP.bat sullo stesso PC. 3. Collega l’agente con PIN e autorizza Loopback. 4. Accedi con l’account proprietario Giovanni. 5. Configura AI Horde e carica un modello vision. 6. Scrivi l’obiettivo, scegli modalità e durata, seleziona il consenso unico della missione e premi AVVIA AUTOPILOT. Greg e gli account standard non possono controllare il PC.'));
+    if(state.accountRole!=='owner')throw new Error('FOG COMPUTER PILOT è riservato all’account proprietario principale.');
+    async function captureScreen(){const agent=window.JarvisDesktopAgent;if(!agent?.computerCapture)throw new Error('Aggiorna il companion Windows alla versione che supporta Computer Pilot.');const shot=await agent.computerCapture();if(!shot?.dataUrl||!String(shot.dataUrl).startsWith('data:image/bmp;base64,'))throw new Error('Screenshot locale non valido.');screenDataUrl=shot.dataUrl;screenImage.src=shot.dataUrl;screenImage.hidden=false;screenMeta.textContent='SNAPSHOT · '+shot.width+' × '+shot.height+' px · '+new Date(shot.capturedAt||Date.now()).toLocaleTimeString()+' · NON SALVATO SU DISCO';return shot;}
+    // Do not probe 127.0.0.1 on render: Chrome's first Loopback permission request must be user-initiated.
+  }
+
   async function renderFogVision(body){
     const hero=box(body,'FOG VISION · VISUAL INTELLIGENCE');hero.append(el('p',{class:'prime-tool-note'},'Punto di accesso agli strumenti visuali già presenti: camera del laboratorio, camera remota del telefono, scansione documenti, QR, immagini e FOG XRAY. Il flusso video remoto richiede una sessione telefono attiva e i permessi della fotocamera.'));
     const status=box(body,'STATO SESSIONE VISIVA');const statusText=el('p',{class:'prime-tool-note'},'Stato camera non ancora verificato.');status.append(statusText);
@@ -3092,11 +3496,13 @@ void loop() {
     const target = MODULE_ACTIONS[item.meta?.action]; if (!target) throw new Error('Azione non autorizzata.');
     if (target === 'watch') return open('watch');
     if (target === 'mission-control') return window.aetherOpenPrimeConsole?.();
-    if (['fog-core','fog-vision','fog-robotics','fog-automation','fog-workflow-studio','fog-hardware-command','fog-intelligence-briefing','fog-research','fog-micro-lab','fog-schematik-bridge','foglab-xray','fog-web-scan','fog-fact-check','fog-trend','fog-link-map','fog-doc-ai','fog-compare','fog-knowledge'].includes(target)) return open(target,{surface:'foglab'});
+    if (target === 'fog-remote-desktop') return open('pro-tool:fog-remote-desktop',{surface:'foglab'});
+    if (['fog-core','fog-vision','fog-robotics','fog-automation','fog-workflow-studio','fog-hardware-command','fog-intelligence-briefing','fog-module-readiness','fog-desktop-pilot','fog-research','fog-micro-lab','fog-schematik-bridge','foglab-xray','fog-web-scan','fog-fact-check','fog-trend','fog-link-map','fog-doc-ai','fog-compare','fog-knowledge'].includes(target)) return open(target,{surface:'foglab'});
     return window.aetherOpenPrimeModule?.(target);
   }
   async function open(id, options = {}) {
     if (id === 'circuits') options = { ...options, surface: 'foglab' };
+    if (id === 'fog-module-readiness' || id === 'fog-desktop-pilot') options = { ...options, surface: 'foglab' };
     if (options.surface === 'foglab' || id === 'fog-lab') state.surface = 'foglab';
     else if (options.surface === 'prime') state.surface = 'prime';
     const p = profile(); if (!hasPrimeAccess(p)) return { ok: false, message: 'JARVIS PRIME richiede un profilo autorizzato.' };
@@ -3109,7 +3515,9 @@ void loop() {
     }
     state.working = true;
     try {
-      await ownerFetch('/api/owner/status');
+      const verifiedSession = await ownerFetch('/api/owner/status');
+      state.accountRole = String(verifiedSession?.owner?.role || '');
+      if ((id === 'fog-desktop-pilot' || proToolId === 'fog-remote-desktop') && state.accountRole !== 'owner') throw new Error('Questo strumento desktop è riservato all’account proprietario principale.');
       const body = beginPanel(id);
       if (id === 'agent-orchestrator') await renderOrchestrator(body);
       else if (id === 'memory') await renderMemory(body, id);
@@ -3137,6 +3545,8 @@ void loop() {
       else if (id === 'fog-schematik-bridge') await renderSchematikBridge(body);
       else if (id === 'fog-research') await renderFogResearch(body);
       else if (id === 'fog-core') await renderFogCore(body);
+      else if (id === 'fog-module-readiness') await renderFogModuleReadiness(body);
+      else if (id === 'fog-desktop-pilot') await renderFogDesktopPilot(body);
       else if (id === 'fog-vision') await renderFogVision(body);
       else if (id === 'fog-robotics') await renderFogRobotics(body);
       else if (id === 'fog-automation') await renderFogAutomation(body);
@@ -3193,8 +3603,39 @@ void loop() {
     if (result?.ok === false) throw new Error(result.message || 'Automazione non completata.');
     return item;
   }
+  function computerMissionDuration(text, fallback=600) {
+    const value=normalize(text);
+    if(/\b(?:un ora|1 ora|60 minuti|sessanta minuti)\b/.test(value))return 3600;
+    const match=value.match(/\b(\d{1,2})\s*(?:minuti|minuto|min)\b/);
+    if(match)return Math.max(60,Math.min(3600,Number(match[1])*60));
+    const hours=value.match(/\b(\d)\s*(?:ore|ora)\b/);
+    if(hours)return Math.max(60,Math.min(3600,Number(hours[1])*3600));
+    return fallback;
+  }
   async function handleVoiceCommand(text) {
     const value = String(text || '').trim().replace(/^(?:aether|jarvis)[, :.!-]*\s*/i, ''); let match;
+    if (/^(?:attiva|avvia|apri|usa)\s+(?:il\s+)?(?:fog\s+)?game\s+tracker(?:\s+.*)?[.!?]*$|^(?:traccia|monitora|segui)\s+(?:gli\s+)?obiettivi?(?:\s+(?:del\s+)?(?:gioco|videogioco))(?:\s+.*)?[.!?]*$|^osserva\s+(?:il\s+)?(?:mio\s+)?gioco(?:\s+.*)?[.!?]*$/i.test(value)) {
+      if(state.accountRole!=='owner')return {handled:true,reply:'FOG GAME OBJECTIVE TRACKER è riservato all’account proprietario principale.'};
+      const duration=computerMissionDuration(value,600);
+      state.pendingComputerTask=value.length>12?value:'Monitora gli obiettivi, i waypoint e i progressi visibili nel gioco in primo piano. Non inviare input.';
+      state.pendingComputerMode='game_observer';state.pendingComputerTargetApp='active_game';state.pendingComputerDuration=duration;
+      const result=await open('fog-desktop-pilot',{surface:'foglab'});
+      return {handled:true,reply:result?.ok?'FOG GAME OBJECTIVE TRACKER pronto. Osserverà il gioco in primo piano per '+Math.round(duration/60)+' minuti, senza controllare tasti o mouse. Seleziona il consenso agli snapshot e avvia la missione. «Jarvis, fermati» interrompe tutto.':(result?.message||'FOG GAME OBJECTIVE TRACKER non disponibile.')};
+    }
+    if (/^(?:(?:apri|avvia)\s+minecraft(?:\s+e\s+gioca(?:\s+a)?\s+minecraft)?|gioca(?:\s+a)?\s+minecraft)(?:\s+.*)?[.!?]*$/i.test(value)) {
+      if(state.accountRole!=='owner')return {handled:true,reply:'FOG COMPUTER PILOT è riservato all’account proprietario principale.'};
+      const duration=computerMissionDuration(value,600);
+      state.pendingComputerTask=value;state.pendingComputerMode='game';state.pendingComputerTargetApp='minecraft';state.pendingComputerDuration=duration;
+      const result=await open('fog-desktop-pilot',{surface:'foglab'});
+      return {handled:true,reply:result?.ok?'FOG COMPUTER PILOT ha preparato la missione Minecraft per '+Math.round(duration/60)+' minuti. Seleziona una volta il consenso agli snapshot della missione e premi AVVIA AUTOPILOT; poi non chiederò conferme per ogni input. «Jarvis, fermati» interrompe tutto.':(result?.message||'FOG COMPUTER PILOT non disponibile.')};
+    }
+    if ((match=value.match(/^(?:controlla|usa|gestisci|pilota)\s+(?:il\s+)?(?:mio\s+)?(?:pc|computer)(?:\s+(?:per|e)\s+(.+))?[.!?]*$/i))) {
+      if(state.accountRole!=='owner')return {handled:true,reply:'FOG COMPUTER PILOT è riservato all’account proprietario principale.'};
+      const duration=computerMissionDuration(match[1]||'',600);
+      state.pendingComputerTask=String(match[1]||'').trim();state.pendingComputerMode='desktop';state.pendingComputerTargetApp='desktop';state.pendingComputerDuration=duration;
+      const result=await open('fog-desktop-pilot',{surface:'foglab'});
+      return {handled:true,reply:result?.ok?'FOG COMPUTER PILOT pronto. Ho preparato l’obiettivo desktop per '+Math.round(duration/60)+' minuti. Autorizza una volta la missione e avviala: poi eseguirò i passaggi a basso rischio senza chiedere ogni singolo clic. «Jarvis, fermati» interrompe tutto.':(result?.message||'FOG COMPUTER PILOT non disponibile.')};
+    }
     if (/^(?:jarvis[, :.!-]*\s*)?(?:apri|mostra|visualizza|vai (?:a|alla))\s+(?:(?:la|il)\s+)?(?:(?:pagina|sito)\s+(?:di\s+)?)?morse\s*chat(?:\s+bridge)?[.!?]*$/i.test(value)) {
       const panelResult=await open('morsechat');
       if(!panelResult?.ok)return {handled:true,reply:panelResult?.message||'Non riesco ad aprire il Bridge MorseChat.'};
@@ -3345,7 +3786,7 @@ void loop() {
       'fog mesh repair':'fog-mesh-repair','mesh repair':'fog-mesh-repair','fog pcb studio':'fog-pcb-studio','pcb studio':'fog-pcb-studio',
       'fog electronics sim':'circuits','electronics sim':'circuits','fog physics engine':'simulator','physics engine':'simulator',
       'fog material lab':'cad-lab','material lab':'cad-lab','fog 3d print prep':'fog-3d-print-prep',
-      'fog desktop pilot':'fog-desktop-pilot','desktop pilot':'fog-desktop-pilot','fog code factory':'development','code factory':'development',
+      'fog desktop pilot':'fog-desktop-pilot','desktop pilot':'fog-desktop-pilot','fog computer pilot':'fog-desktop-pilot','computer pilot':'fog-desktop-pilot','fog code factory':'development','code factory':'development',
       'fog debug pro':'development','debug pro':'development','fog git intelligence':'fog-git-intelligence','git intelligence':'fog-git-intelligence',
       'fog deploy control':'fog-deploy-control','deploy control':'fog-deploy-control','fog api tester':'fog-api-tester','api tester':'fog-api-tester',
       'fog database studio':'fog-database-studio','database studio':'fog-database-studio','fog security audit':'fog-security-audit','security audit':'fog-security-audit',
@@ -3402,7 +3843,7 @@ void loop() {
           const result = await open('pro-tool:' + target);
           return { handled:true, reply:result?.ok ? 'Apro lo strumento professionale richiesto.' : (result?.message || 'Strumento non disponibile.') };
         }
-        if (target === 'fog-predict' || target === 'fog-3d-scanner-pro' || target === 'fog-mesh-repair' || target === 'fog-pcb-studio' || target === 'fog-3d-print-prep' || target === 'fog-desktop-pilot' || target === 'fog-git-intelligence' || target === 'fog-deploy-control' || target === 'fog-api-tester' || target === 'fog-database-studio' || target === 'fog-security-audit' || target === 'fog-video-analyzer' || target === 'fog-room-mapper' || target === 'fog-image-forensics' || target === 'fog-calendar-intelligence' || target === 'fog-holo-display' || target === 'fog-visual-desktop' || target === 'fog-3d-print-prep') {
+        if (target === 'fog-predict' || target === 'fog-3d-scanner-pro' || target === 'fog-mesh-repair' || target === 'fog-pcb-studio' || target === 'fog-3d-print-prep' || target === 'fog-git-intelligence' || target === 'fog-deploy-control' || target === 'fog-api-tester' || target === 'fog-database-studio' || target === 'fog-security-audit' || target === 'fog-video-analyzer' || target === 'fog-room-mapper' || target === 'fog-image-forensics' || target === 'fog-calendar-intelligence' || target === 'fog-holo-display' || target === 'fog-visual-desktop' || target === 'fog-3d-print-prep') {
           return { handled:true, reply:'Il modulo richiede ancora un motore o un collegamento esterno.' };
         }
         if (target === 'prime-emergency') { const result=window.aetherPrimeEmergencyStop?.(); return {handled:true,reply:result?.message || 'Arresto di emergenza completato.'}; }
@@ -3584,7 +4025,9 @@ void loop() {
         'aether core': 'open_fog_core', 'fog core': 'open_fog_core', 'fog vision': 'open_fog_vision',
         'fog workflow studio': 'open_fog_workflows', 'workflow studio': 'open_fog_workflows',
         'fog hardware command': 'open_fog_hardware', 'hardware command': 'open_fog_hardware',
+        'fog module readiness': 'open_fog_readiness', 'controllo moduli': 'open_fog_readiness', 'controllo finale moduli': 'open_fog_readiness',
         'intelligence briefing': 'open_fog_briefing', 'jarvis briefing': 'open_fog_briefing',
+      'fog module readiness': 'open_fog_readiness', 'controllo moduli': 'open_fog_readiness', 'controllo finale moduli': 'open_fog_readiness',
         'fog robotics': 'open_fog_robotics', 'fog automation': 'open_fog_automation', 'fog research': 'open_fog_research',
         'micro lab': 'open_fog_micro', 'fog micro lab': 'open_fog_micro', 'fog xray': 'open_fog_xray',
         'web scan': 'open_fog_web_scan', 'fact check': 'open_fog_fact_check', 'trend': 'open_fog_trend', 'link map': 'open_fog_link_map', 'document ai': 'open_fog_doc_ai', 'compare': 'open_fog_compare', 'fog knowledge': 'open_fog_knowledge',
@@ -3620,6 +4063,7 @@ void loop() {
   }
   function closeSurface(surface) {
     if (surface && state.surface !== surface) return;
+    if(state.active==='fog-desktop-pilot'){try{void window.JarvisComputerPilot?.stop?.('Sezione Computer Pilot chiusa');}catch{}}
     if (state.hardware?.stop) { try { void state.hardware.stop(); } catch {} state.hardware = null; }
     state.workflowSuggest = null; state.briefingGenerate = null; state.schematik = null;
     if (state.cad?.dispose) { try { state.cad.dispose(); } catch {} state.cad = null; }
@@ -3633,6 +4077,9 @@ void loop() {
   function isPrimeVoiceIntent(text) {
     const raw=String(text||'').trim().replace(/^(?:aether|jarvis)[, :.!-]*\s*/i,'');
     const directPatterns=[
+      /^(?:attiva|avvia|apri|usa)\s+(?:il\s+)?(?:fog\s+)?game\s+tracker(?:\s+.{2,})?[.!?]*$|^(?:traccia|monitora|segui)\s+(?:gli\s+)?obiettivi?(?:\s+(?:del\s+)?(?:gioco|videogioco))(?:\s+.{2,})?[.!?]*$|^osserva\s+(?:il\s+)?(?:mio\s+)?gioco(?:\s+.{2,})?[.!?]*$/i,
+      /^(?:(?:apri|avvia)\s+minecraft(?:\s+e\s+gioca(?:\s+a)?\s+minecraft)?|gioca(?:\s+a)?\s+minecraft)(?:\s+.{2,})?[.!?]*$/i,
+      /^(?:controlla|usa|gestisci|pilota)\s+(?:il\s+)?(?:mio\s+)?(?:pc|computer)(?:\s+(?:per|e)\s+.{3,})?[.!?]*$/i,
       /^(?:usa|avvia|apri)\s+schematik(?:\s+per\s+.{3,})?[.!?]*$/i,
       /^(?:crea|programma|progetta|genera|scrivi|sviluppa)\s+.{4,}\s+(?:tramite|con|usando)\s+schematik[.!?]*$/i,
       /^(?:crea|programma|progetta|genera|scrivi|sviluppa)\s+(?:in\s+)?c\+\+\s+(?:tramite|con|usando)\s+schematik(?:\s+per)?(?:\s+.{3,})?[.!?]*$/i,
@@ -3681,5 +4128,5 @@ void loop() {
     }
     return false;
   }
-  window.JarvisPrimeWorkspace = { open, closeSurface, handleVoiceCommand, isPrimeVoiceIntent, runVoiceAutomation, list, save, ownerFetch, exportBackup, parseDelimited };
+  window.JarvisPrimeWorkspace = { open, closeSurface, handleVoiceCommand, isPrimeVoiceIntent, runVoiceAutomation, list, save, ownerFetch, exportBackup, parseDelimited, canOpenTarget: canOpenWorkspaceTarget };
 })();

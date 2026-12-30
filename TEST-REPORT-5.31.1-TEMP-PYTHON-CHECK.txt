@@ -1,0 +1,4 @@
+
+> aether-jarvis-foglabs@5.31.1 check:python
+> python -m py_compile server.py launcher.py stop.py morsechat_bridge.py desktop_agent.py
+

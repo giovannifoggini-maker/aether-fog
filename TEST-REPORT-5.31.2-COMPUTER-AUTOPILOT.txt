@@ -1,0 +1,32 @@
+JARVIS PRIME 5.31.2 — COMPUTER AUTOPILOT TEST REPORT
+
+Automated tests
+- Python unittest: 459 passed, 0 failed.
+- Node test runner: 168 passed, 0 failed.
+- Python compile check: PASS.
+- JavaScript syntax / inline script check: PASS.
+- Cloudflare Pages build and asset synchronization check: PASS (19 synchronized assets).
+
+Autopilot test coverage
+- OWNER session validation before launch and before protected actions.
+- Greg / standard account rejection for Computer Pilot.
+- One-time mission consent and duration clamp (60-minute maximum).
+- Minecraft launcher called only after OWNER verification and mission timer start.
+- Minecraft-only game mode, bounded key list, short key hold duration, foreground-window guard.
+- STOP endpoint, server-side deadline, stop event, release of held keys.
+- Global Windows hotkey availability is reported, not assumed.
+- Desktop action allowlist and exclusions for shell, purchases, messaging and destructive actions.
+- Voice intent parsing for Minecraft and duration expressions, including one hour.
+
+Not physically verified
+- Actual Windows desktop capture and input on the user's PC.
+- Registration of CTRL+ALT+F12 on the user's PC (availability appears in companion status).
+- Minecraft installation-specific launcher behavior and game UI on the user's PC.
+- Live AI Horde model availability / latency.
+- Cloudflare deployment.
+
+Safety / operational boundaries
+- Companion binds only to 127.0.0.1:18765; it is not exposed on LAN or Internet.
+- Screenshot sharing requires a one-time per-mission consent and uses the selected AI Horde vision provider.
+- Autopilot max duration is 60 minutes server-side; task loop has an additional 2400-action cap.
+- Sensitive actions pause for user intervention; no arbitrary shell or scripts.

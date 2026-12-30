@@ -10,8 +10,8 @@ test('optimization button and dialog are present in the main UI', () => {
   assert.match(html, /id="applyRecommendedDeviceMode"/);
   assert.match(html, /id="applyLiteDeviceMode"/);
   assert.match(html, /id="restoreFullDeviceMode"/);
-  assert.match(html, /device-optimization\.css\?v=5\.30\.3/);
-  assert.match(html, /device-optimization\.js\?v=5\.30\.3/);
+  assert.match(html, /device-optimization\.css\?v=5\.31\.4/);
+  assert.match(html, /device-optimization\.js\?v=5\.31\.4/);
 });
 
 test('optimization is local to the device and does not change account or role data', () => {

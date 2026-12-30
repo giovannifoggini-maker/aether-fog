@@ -56,7 +56,7 @@ class FogLab5275RepairTests(unittest.TestCase):
     def test_release_metadata(self):
         pkg=json.loads((ROOT/'package.json').read_text(encoding='utf-8'))
         manifest=json.loads((ROOT/'manifest.webmanifest').read_text(encoding='utf-8'))
-        self.assertTrue(pkg['version'].startswith('5.30.'))
+        self.assertTrue(pkg['version'].startswith('5.31.'))
         self.assertEqual(pkg['version'],manifest['version'])
 
 

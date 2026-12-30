@@ -1,9 +1,9 @@
 {
   "name": "aether-jarvis-foglabs",
-  "version": "5.30.3",
+  "version": "5.31.4",
   "private": true,
   "type": "module",
-  "description": "JARVIS PRIME 5.30.3 with a dual-era Schematik MCP connector, read-only catalog discovery, C/C++ hardware handoff and FOG MICRO LAB integration.",
+  "description": "JARVIS PRIME 5.31.4 with FOG Game Objective Tracker for all visible games (read-only HUD/quest/waypoint/progress awareness), separate Minecraft single-player autopilot, and preserved owner-verified Computer Pilot, Giovanni/Greg scopes and FOG LAB modules.",
   "scripts": {
     "check:python": "python -m py_compile server.py launcher.py stop.py morsechat_bridge.py desktop_agent.py",
     "test": "python -m unittest discover -s tests -v && node --test tests/*.test.mjs",

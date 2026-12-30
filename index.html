@@ -10,7 +10,7 @@
 <meta name="description" content="AETHER // JARVIS HUD — interfaccia vocale AI">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/favicon.ico">
-<title>AETHER // JARVIS + FOG LAB · FogLabs · 5.30.3</title>
+<title>AETHER // JARVIS + FOG LAB · FogLabs · 5.31.4</title>
 <style>
 :root{color-scheme:dark;--bg:#080603;--cyan:#ffad32;--cyan2:#d97718;--green:#00ff9d;--purple:#ff7a1a;--gold:#ffae39;--muted:#b08b5b;--line:rgba(255,164,35,.21);--glass:rgba(25,14,5,.78)}
 *{box-sizing:border-box}html,body{margin:0;width:100%;min-height:100%;background:var(--bg);color:#fff3df;font-family:Inter,ui-sans-serif,system-ui,Segoe UI,Arial,sans-serif;overflow-x:hidden}
@@ -884,7 +884,7 @@ body[data-aether-state="LISTENING"] .dot{background:#00f36c!important;box-shadow
 </style>
 
 <style id="jarvis-5-29-3-responsive-device-suite">
-/* JARVIS PRIME 5.30.3 — Schematik MCP connector, embedded firmware workspace and amber FogLab theme. */
+/* JARVIS PRIME 5.31.4 — FOG Module Readiness, Game Objective Tracker and explicit capability reporting. */
 :root{--jarvis-safe-top:env(safe-area-inset-top,0px);--jarvis-safe-right:env(safe-area-inset-right,0px);--jarvis-safe-bottom:env(safe-area-inset-bottom,0px);--jarvis-safe-left:env(safe-area-inset-left,0px)}
 html{min-height:100%;scroll-padding-top:12px;scroll-behavior:smooth;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{min-height:100svh;min-height:100dvh;overscroll-behavior-y:contain}
@@ -1063,8 +1063,8 @@ pre,code,.metric strong,.smallnote,.hint,.focus-hint,.subtitle,.voice-transcript
   .grid{gap:clamp(22px,2vw,34px)}
 }
 </style>
-<link rel="stylesheet" href="/device-optimization.css?v=5.30.3">
-<script src="/device-optimization.js?v=5.30.3" defer></script>
+<link rel="stylesheet" href="/device-optimization.css?v=5.31.4">
+<script src="/device-optimization.js?v=5.31.4" defer></script>
 </head>
 <body class="booting">
 <div id="bootSplash" role="presentation" aria-label="Avvio AETHER">
@@ -3419,6 +3419,14 @@ pre,code,.metric strong,.smallnote,.hint,.focus-hint,.subtitle,.voice-transcript
     const quiet=options.quiet===true;
     const token=desktopAgentToken();
     if(!token){desktopAgentStatus('NESSUN DISPOSITIVO ASSOCIATO · collega questo PC una sola volta con il PIN.');return null;}
+    if(options.userGesture!==true){
+      let loopbackState='prompt';
+      try{if(navigator.permissions?.query){const permission=await navigator.permissions.query({name:'loopback-network'});loopbackState=permission.state;}}catch{loopbackState='prompt';}
+      if(loopbackState!=='granted'){
+        desktopAgentStatus(loopbackState==='denied'?'ACCESSO LOOPBACK NEGATO · apri le impostazioni del sito e consenti Rete locale / Loopback.':'DISPOSITIVO RICORDATO · premi VERIFICA STATO per consentire il collegamento locale, se richiesto.');
+        return null;
+      }
+    }
     if(quiet)desktopAgentStatus('DISPOSITIVO RICORDATO · VERIFICA DEL COLLEGAMENTO…','ok');
     try{
       const status=await desktopAgentFetch('/status',{token});
@@ -3445,7 +3453,7 @@ pre,code,.metric strong,.smallnote,.hint,.focus-hint,.subtitle,.voice-transcript
   // Facade condivisa con i workspace PRIME: usa il dispositivo già associato, senza ripetere il PIN.
   window.JarvisDesktopAgent={
     isPaired:()=>Boolean(desktopAgentToken()),
-    async status(){return desktopAgentRefresh({quiet:true});},
+    async status(){return desktopAgentRefresh({quiet:true,userGesture:true});},
     async morsechatOpen(){return desktopAgentAction('morsechat_open',{},'apertura finestra Chrome MorseChat');},
     async morsechatStatus(){
       const token=desktopAgentToken();
@@ -3458,10 +3466,88 @@ pre,code,.metric strong,.smallnote,.hint,.focus-hint,.subtitle,.voice-transcript
     async morsechatSend(payload={}){
       return desktopAgentAction('morsechat_send',{message:String(payload.message||''),wpm:Number(payload.wpm)||12,confirmed:payload.confirmed===true},'trasmissione MorseChat');
     },
-    async morsechatStop(){return desktopAgentAction('morsechat_stop',{},'interruzione MorseChat');}
+    async morsechatStop(){return desktopAgentAction('morsechat_stop',{},'interruzione MorseChat');},
+    async computerStatus(){const token=desktopAgentToken();if(!token)throw new Error('Associa prima FOG DESKTOP PILOT con il PIN locale.');return desktopAgentFetch('/computer/status',{token});},
+    async computerStart(){return desktopAgentComputerRequest('/computer/session',{action:'start',confirmed:true});},
+    async computerStop(){return desktopAgentComputerRequest('/computer/session',{action:'stop',confirmed:true},false);},
+    async computerCapture(){return desktopAgentComputerRequest('/computer/capture',{confirmed:true});},
+    async computerAction(action,details={}){return desktopAgentComputerRequest('/computer/action',{action,...details,confirmed:true});},
+    async computerAutopilotStart(options={}){return desktopAgentComputerRequest('/computer/autopilot',{action:'start',confirmed:true,taskConsent:true,...options});},
+    async computerAutopilotStop(){return desktopAgentComputerRequest('/computer/autopilot',{action:'stop',confirmed:true},false);},
+    async computerAutopilotAction(action,details={}){return desktopAgentComputerRequest('/computer/auto-action',{action,...details,confirmed:true});}
+  };
+  function desktopOwnerSessionToken(){
+    try{const profile=JSON.parse(localStorage.getItem('foglabs.jarvis.profile.v1')||'null');return profile?.role==='owner'&&typeof profile.sessionToken==='string'?profile.sessionToken:'';}catch{return '';}
+  }
+  async function desktopAgentComputerRequest(path,payload={},ownerRequired=true){
+    const token=desktopAgentToken();if(!token)throw new Error('Agente locale non associato. Collega FOG DESKTOP PILOT con il PIN.');
+    const body={...payload};
+    if(ownerRequired){const ownerSessionToken=desktopOwnerSessionToken();if(!ownerSessionToken)throw new Error('FOG COMPUTER PILOT è riservato al proprietario principale. La sessione OWNER non è disponibile.');body.ownerSessionToken=ownerSessionToken;}
+    return desktopAgentFetch(path,{method:'POST',headers:{'Content-Type':'application/json'},token,body:JSON.stringify(body)});
+  }
+  // AI vision is opt-in: the screen image is sent to AI Horde only after the
+  // user explicitly requests analysis and checks the screen-sharing consent.
+  window.JarvisComputerVision={
+    async listModels(){
+      const response=await fetch('/api/ai/vision-models',{method:'GET',credentials:'same-origin',cache:'no-store',headers:{Accept:'application/json'}});
+      const data=await response.json().catch(()=>({}));if(!response.ok||!data.ok)throw new Error(data.error||'Catalogo modelli vision non disponibile.');
+      return Array.isArray(data.models)?data.models:[];
+    },
+    async analyze(imageDataUrl,task,model,options={}){
+      const profiles=readCloudAIProfiles();const horde=profiles.aihorde||((remoteAIProfile?.provider==='aihorde')?remoteAIProfile:{});
+      const apiKey=String(horde.api_key||'').trim();if(!apiKey)throw new Error('Configura e salva lo slot AI Horde in CONNESSIONE AI prima di analizzare lo schermo.');
+      if(!/^data:image\/(?:jpeg|png|webp);base64,/.test(String(imageDataUrl||'')))throw new Error('Snapshot non valido: formato immagine non supportato.');
+      if(!String(model||'').trim())throw new Error('Seleziona un modello vision.');
+      const instruction=String(task||'').trim().slice(0,900);
+      const gameMode=options?.mode==='game';
+      const gameObserver=options?.mode==='game_observer';
+      const targetApp=String(options?.targetApp||'desktop').slice(0,40);
+      const common=[
+        'Sei il modulo visivo di FOG COMPUTER PILOT. L’utente ha avviato una missione autonoma a tempo e ha autorizzato una sola volta gli snapshot per questa missione.',
+        'Analizza esclusivamente gli elementi visibili. Non identificare persone, non dedurre dati personali e non inventare elementi nascosti.',
+        'Restituisci SOLO un oggetto JSON valido con questa struttura: {"risk":"low|high","requiresConfirmation":false,"observation":"...","nextStep":"...","objective":null,"action":{...}}.',
+        'Se l’azione non è chiaramente a basso rischio, se devi inviare/comunicare, acquistare, eliminare, sovrascrivere, installare, cambiare account/sicurezza, inserire credenziali o uscire da un ambiente protetto, imposta risk="high", requiresConfirmation=true e action.type="ask_user".',
+        'Non inventare click o coordinate. Se la finestra target non è in primo piano o non capisci cosa succede, scegli ask_user.',
+        'Obiettivo dichiarato dall’utente: '+(instruction||'Esegui il compito visibile in modo prudente.'),
+        'Applicazione target: '+targetApp+'.'
+      ];
+      if(gameMode||gameObserver){
+        common.push(
+          gameMode?'MODALITÀ GAME AUTOPILOT: controlla soltanto Minecraft in single-player, non il resto del desktop.':'MODALITÀ GAME OBJECTIVE TRACKER: osserva soltanto il gioco visibile nella finestra attiva; è una modalità rigorosamente di sola lettura.',
+          'TRACKING CONSENTITO: leggi obiettivi di missione/quest, waypoint, marcatori di mappa, contatori di risorse, timer e progressi visibili. Puoi inoltre evidenziare SOLTANTO oggetti ambientali non viventi e non combattenti: oggetti da raccogliere, risorse, porte, uscite, interruttori, terminali, landmark e oggetti interattivi legati alla missione.',
+          'Per il campo objective usa: {"title":"...","status":"active|completed|blocked|unknown","progressPercent":null,"waypointLabel":"...","waypointDirection":"...","evidence":"...","coachTip":"...","targets":[{"label":"...","type":"quest_item|collectible|resource|exit|door|switch|terminal|landmark|interactable","region":"alto-sinistra|alto-centro|alto-destra|centro-sinistra|centro|centro-destra|basso-sinistra|basso-centro|basso-destra","confidence":0.0,"evidence":"..."}]}. Riporta al massimo 8 oggetti chiaramente visibili. Non inventare coordinate, direzioni, oggetti o percentuali.',
+          'ESCLUSIONE OBBLIGATORIA: non identificare, seguire, localizzare o marcare esseri viventi o personaggi di gioco: mostri, creature, NPC, avatar, player, avversari o partecipanti PvP. Non leggere mirini/crosshair come bersagli, non produrre coordinate di mira e non guidare puntamento, movimento del mouse, fuoco o attacchi. Nessuna funzione aimbot o target-lock.',
+          'Non simulare chat testuale, acquisti, account o credenziali. Non accedere a marketplace, store, server multiplayer, inviti o pagamenti. Se una schermata li richiede, usa risk="high" e action.type="ask_user".'
+        );
+        if(gameObserver){
+          common.push(
+            'SOLO OSSERVAZIONE: restituisci action={"type":"observe"}; non suggerire tasti, click, movimenti mouse, mira o input automatici. Fornisci stato obiettivo, evidenza visibile, consiglio non-combattimento e marker soltanto per oggetti ambientali non viventi consentiti.'
+          );
+        }else{
+          common.push(
+            'L’unica azione eseguibile è game_input con JSON: {"type":"game_input","keys":["w"],"durationMs":400,"mouseDx":0,"mouseDy":0,"click":"none","reason":"..."}.',
+            'Tasti ammessi: w,a,s,d,space,shift,ctrl,e,q,escape,enter,tab,1,2,3,4,5,6,7,8,9. Massimo quattro tasti simultanei e massimo 1500 ms per comando. mouseDx/mouseDy da -450 a 450. click solo none,left,right.',
+            'Usa input brevi e controlla ogni nuovo screenshot. Limita la missione a esplorazione, navigazione e raccolta non-combattimento. Non mirare, inseguire o attaccare avversari, nemici o personaggi.',
+            'Se compare il menu iniziale, puoi aprire Singleplayer e selezionare soltanto un mondo già esistente, con nome chiaramente visibile, usando Gioca/Play. Non creare, rinominare o eliminare mondi; se non trovi un mondo esistente o la schermata è ambigua, usa ask_user.',
+            'Non dichiarare di aver giocato un’ora: il companion gestisce il limite e lo stop.'
+          );
+        }
+      }else{
+        common.push(
+          'MODALITÀ DESKTOP: scegli al massimo UNA azione tra click, type_text, scroll, press_key, done, ask_user.',
+          'click: coordinate normalizzate x,y tra 0 e 1. type_text: testo semplice massimo 120 caratteri, senza invii. scroll: delta 120, 240, -120 o -240. press_key: solo tab, escape, space, up, down, left, right, home, end, pageup o pagedown.',
+          'Non inviare mai Enter o Backspace automaticamente. Non inviare messaggi/email, non confermare acquisti, non cancellare o sovrascrivere file, non modificare account/sicurezza, non installare software e non eseguire comandi o script.',
+          'Per un’azione sicura usa risk="low" e requiresConfirmation=false. Per tutto il resto usa risk="high", requiresConfirmation=true e action.type="ask_user".'
+        );
+      }
+      const prompt=common.join('\n');
+      const response=await fetch('/api/ai/vision',{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({provider:'aihorde',model:String(model),api_key:apiKey,image_data_url:imageDataUrl,prompt,max_tokens:1200,response_format:{type:'json_object'}})});
+      const data=await response.json().catch(()=>({}));if(!response.ok||!data.ok)throw new Error(data.error||`Analisi schermo non riuscita (HTTP ${response.status}).`);
+      return {content:String(data.content||''),model:String(data.model||model),provider:'aihorde'};
+    }
   };
   $('desktopAgentConnect')?.addEventListener('click',()=>{void desktopAgentConnect();});
-  $('desktopAgentRefresh')?.addEventListener('click',()=>{void desktopAgentRefresh();});
+  $('desktopAgentRefresh')?.addEventListener('click',()=>{void desktopAgentRefresh({userGesture:true});});
   $('desktopAgentDisconnect')?.addEventListener('click',()=>{try{localStorage.removeItem(DESKTOP_AGENT_TOKEN_KEY);localStorage.removeItem(DESKTOP_AGENT_DEVICE_KEY);}catch{}desktopAgentStatus('AGENTE SCOLLEGATO DA QUESTO BROWSER. Il servizio Windows resta attivo.');toast('Associazione locale e dispositivo ricordato rimossi.');});
   $('desktopAgentChrome')?.addEventListener('click',async()=>{try{const result=await desktopAgentAction('open_app',{app:'chrome'},'apertura Chrome');toast(result.message);}catch(error){desktopAgentStatus(error.message,'err');}});
   $('desktopAgentExplorer')?.addEventListener('click',async()=>{try{const result=await desktopAgentAction('open_app',{app:'explorer'},'apertura Esplora file');toast(result.message);}catch(error){desktopAgentStatus(error.message,'err');}});
@@ -3663,6 +3749,11 @@ pre,code,.metric strong,.smallnote,.hint,.focus-hint,.subtitle,.voice-transcript
   }
   async function routeAssistantCommand(rawText,voiceInitiated=false){
     const text=String(rawText||'').trim();let match;
+    if(/^(?:jarvis[, :.!-]*\s*)?(?:fermati|ferma|basta|stop(?:\s+(?:autopilot|computer|computer pilot))?|arresta(?:\s+(?:autopilot|computer))?|interrompi(?:\s+(?:la\s+)?missione)?|annulla missione)(?:[,;:!?].*)?$/i.test(text)){
+      const stopped=await window.JarvisComputerPilot?.stop?.('Comando vocale JARVIS, fermati');
+      if(!stopped){try{await window.JarvisDesktopAgent?.computerStop?.();}catch{}}
+      return actionReply(text,'Signore, mi fermo. Nessun altro input verrà inviato al computer.');
+    }
     if(/^(?:jarvis[, :.!-]*\s*)?(?:apri|mostra|attiva|entra in|vai in)\s+(?:il\s+)?(?:fog\s*labs?|laboratorio\s+foglabs?)[.!?]*$/i.test(text)){
       const result=typeof window.aetherOpenFogLab==='function'?await window.aetherOpenFogLab():{ok:false,message:'FOG LAB non è disponibile in questa sessione.'};
       return actionReply(text,result.ok?'FOG LAB è pronto. Centro operativo del laboratorio aperto.':(result.message||'Accesso FOG LAB non disponibile.'));
@@ -6661,7 +6752,7 @@ pre,code,.metric strong,.smallnote,.hint,.focus-hint,.subtitle,.voice-transcript
   });
 
   // ---------------- ADVANCED LOCAL UTILITIES ----------------
-  $('toolsBtn').addEventListener('click',()=>{$('toolsModal').classList.add('open');void refreshHardwareStatus();void desktopAgentRefresh();});
+  $('toolsBtn').addEventListener('click',()=>{$('toolsModal').classList.add('open');void refreshHardwareStatus();void desktopAgentRefresh({userGesture:true});});
   $('toolsClose').addEventListener('click',()=>$('toolsModal').classList.remove('open'));
   $('toolsModal').addEventListener('click',e=>{if(e.target===$('toolsModal'))$('toolsModal').classList.remove('open');});
   function safeCalculate(expression){
@@ -6722,7 +6813,7 @@ pre,code,.metric strong,.smallnote,.hint,.focus-hint,.subtitle,.voice-transcript
   })();
   // Keep only the local provider status synchronized; never reload a local model.
   setInterval(()=>{ if(!document.hidden) refreshStatus(); },document.documentElement.dataset.deviceMode==='lite'?60000:45000);
-  window.addEventListener('pagehide',()=>{void savePersistentMemory();});
+  window.addEventListener('pagehide',()=>{try{if(window.JarvisComputerPilot?.active?.())void window.JarvisComputerPilot.stop('Pagina chiusa o ricaricata');}catch{}void savePersistentMemory();});
 })();
 </script>
 
@@ -6850,7 +6941,7 @@ pre,code,.metric strong,.smallnote,.hint,.focus-hint,.subtitle,.voice-transcript
 <script src="/decoder-core.js?v=5252"></script>
 <script src="/fog-circuit-solver.js?v=5297"></script>
 <script src="/schematik-bridge.js?v=5303"></script>
-<script src="/prime-workspace.js?v=5303"></script>
+<script src="/prime-workspace.js?v=5310"></script>
 <script src="/prime-professional-tools.js?v=5264"></script>
 <script src="/prime-project-studio.js?v=5264"></script>
 <script>
@@ -7082,7 +7173,7 @@ pre,code,.metric strong,.smallnote,.hint,.focus-hint,.subtitle,.voice-transcript
     showError('PRIME EMERGENCY STOP: audio e player arrestati.');
     return { ok:true, message:'Arresto di emergenza completato.' };
   }
-  const PRIME_MODULE_ICON_VERSION='5.30.3';
+  const PRIME_MODULE_ICON_VERSION='5.31.4';
   function primeModuleVisual(module){
     const id=String(module?.id||'module').replace(/[^a-z0-9-]/gi,'');
     return '/assets/prime/icons/modules/'+encodeURIComponent(id)+'.svg?v='+PRIME_MODULE_ICON_VERSION;
@@ -7128,14 +7219,15 @@ pre,code,.metric strong,.smallnote,.hint,.focus-hint,.subtitle,.voice-transcript
         const visual=document.createElement('img');visual.className='prime-card-visual';visual.src=primeModuleVisual(module);visual.alt='Icona: '+String(module.title||'modulo PRIME');visual.loading='lazy';visual.decoding='async';visual.addEventListener('error',()=>{if(!visual.dataset.fallback){visual.dataset.fallback='1';visual.src='/assets/prime/icons/module.svg';}else visual.remove();},{once:true});
         const copy=document.createElement('div');copy.className='prime-card-copy';
         const tag=document.createElement('span');tag.className='prime-tag '+(module.status==='ready'?'ready':module.status==='planned'?'planned':'');
-        tag.textContent=module.status==='ready'?'INTEGRATO':module.status==='limited'?'BASE / PARZIALE':module.status==='foundation'?'FONDAMENTA':(module.workspace?'LAB / REQUISITI':'IN SVILUPPO');
+        tag.textContent=module.status==='ready'?'INTEGRATO':module.status==='limited'?'BASE / PARZIALE':module.status==='foundation'?'FONDAMENTA':module.status==='planned'?'PIANIFICATO':'IN SVILUPPO';
         const title=document.createElement('h4');title.textContent=module.title;
         const subtitle=document.createElement('small');subtitle.textContent=module.subtitle||'';
         copy.append(tag,title,subtitle);head.append(visual,copy);
         const description=document.createElement('p');description.textContent=module.description||'';
         card.append(head,description);
         const action=actionButtons[module.action||module.id];
-        if(module.workspace){const button=document.createElement('button');button.type='button';button.className='subbtn';button.textContent='APRI MODULO';button.addEventListener('click',async()=>{logActivity(module.id,module.title);const result=await window.JarvisPrimeWorkspace?.open(module.workspace,{surface:'prime'});if(!result?.ok)showError(result?.message||'Modulo non disponibile.');});card.appendChild(button);}
+        if(module.status==='planned'){const button=document.createElement('button');button.type='button';button.className='subbtn';button.disabled=true;button.textContent='NON ANCORA ATTIVO';button.title='Questo modulo è pianificato e non viene presentato come operativo.';card.appendChild(button);}
+        else if(module.workspace){const button=document.createElement('button');button.type='button';button.className='subbtn';button.textContent='APRI MODULO';button.addEventListener('click',async()=>{logActivity(module.id,module.title);const surface=['fog-module-readiness','fog-desktop-pilot','fog-remote-desktop'].includes(module.id)?'foglab':'prime';const result=await window.JarvisPrimeWorkspace?.open(module.workspace,{surface});if(!result?.ok)showError(result?.message||'Modulo non disponibile.');});card.appendChild(button);}
         else if(action?.viewerTicket){const button=document.createElement('button');button.type='button';button.className='subbtn';button.textContent=action.label;button.addEventListener('click',async()=>{logActivity(module.id,module.title);const result=await openPrimeModule(module.id);if(!result?.ok)showError(result?.message||'Apertura 3D non riuscita.');});card.appendChild(button);}
         else if(action?.href){const link=document.createElement('a');link.className='subbtn';link.href=action.href;link.target='_blank';link.rel='noopener noreferrer';link.textContent=action.label;card.appendChild(link);}
         else if(action?.click){const button=document.createElement('button');button.type='button';button.className='subbtn';button.textContent=action.label;button.addEventListener('click',()=>{logActivity(module.id,module.title);if(['mission-control','professional-mode','prime-emergency'].includes(module.id)){action.click();return;}closeConsole();requestAnimationFrame(()=>action.click());});card.appendChild(button);}
@@ -7259,6 +7351,7 @@ pre,code,.metric strong,.smallnote,.hint,.focus-hint,.subtitle,.voice-transcript
   }
   window.aetherOpenPrimeConsole=openConsole;
   window.aetherOpenPrimeModule=openPrimeModule;
+  window.aetherCanOpenPrimeModule=(id)=>{const module=manifest.find(item=>item.id===String(id));if(!module||module.status==='planned')return false;if(module.workspace)return !!window.JarvisPrimeWorkspace?.canOpenTarget?.(module.workspace);return !!actionButtons[module.action||module.id];};
   window.aetherSetProfessionalMode=setProfessionalMode;
   window.aetherPrimeEmergencyStop=primeEmergencyStop;
   window.aetherPrimeIsOwner=()=>ownerVerified&&profile()?.role==='owner';

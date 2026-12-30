@@ -1,0 +1,5 @@
+
+> aether-jarvis-foglabs@5.31.1 check:pages
+> node scripts/check-pages-build.mjs
+
+CHECK PAGES OK: 19 asset sincronizzati, Pages Functions AI/Gmail OAuth/Google Chat/AI Vision/ElevenLabs TTS/Owner Prime, workspace D1, Fog Writer, MorseChat assets, PRIME Project Studio, Remote Phone Scanner, Device Optimization, Schematik MCP proxy, C++ Bridge e toolbench PRIME presenti.

@@ -1,0 +1,19 @@
+JARVIS PRIME 5.31.4 — FOG SCENE MARKERS
+TEST REPORT
+
+Risultati verificati nell'ambiente di build:
+- Python unittest: 461 passed, 0 failed.
+- Node.js test runner: 174 passed, 0 failed.
+- Python py_compile: PASS (server.py, launcher.py, stop.py, morsechat_bridge.py, desktop_agent.py).
+- JavaScript checks: PASS (script server/client, inline JS e modulo 3D).
+- Cloudflare Pages build checks: PASS (19 asset sincronizzati e rotte previste presenti).
+- Root/public asset synchronization: PASS.
+- JSON metadata validation: PASS.
+
+Copertura specifica aggiunta:
+- visualizzazione dei marker per oggetti ambientali non combattenti;
+- whitelist client-side dei tipi e delle regioni;
+- filtro ulteriore delle etichette/evidenze che nominano creature, personaggi, mostri o player;
+- nessuna azione mouse/tastiera, nessun movimento del puntatore e nessuna mira automatica nel Game Objective Tracker.
+
+Non eseguito: test dal vivo su PC Windows fisico, verifica contro ogni singolo gioco o prova con ciascun modello vision. I test automatizzati non garantiscono l'accuratezza del modello sulle schermate di gioco reali. Il deployment Cloudflare non è stato eseguito.

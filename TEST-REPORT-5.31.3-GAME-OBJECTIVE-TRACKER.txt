@@ -1,0 +1,22 @@
+JARVIS PRIME 5.31.3 — FOG GAME OBJECTIVE TRACKER
+TEST REPORT
+
+Python unittest: 461 passed, 0 failed.
+Node test runner: 174 passed, 0 failed.
+Python py_compile: PASS.
+JavaScript inline syntax: PASS (5 scripts + 3D viewer ES module).
+Phone inline JavaScript syntax: PASS.
+Cloudflare Pages build checks: PASS (19 synchronized assets).
+Source/public sync: PASS (index.html, prime-workspace.js, sw.js, manifest.webmanifest).
+ZIP CRC/extraction: verified during packaging.
+
+Coverage added:
+- any-game objective observer mode uses active_game and does not launch a program;
+- observer mode rejects every desktop/game input action;
+- HUD objective, mission status, visible progress, waypoint and non-combat coach data;
+- voice routing for FOG GAME OBJECTIVE TRACKER;
+- observer loop cannot send inputs to the companion;
+- consent text and launch controls explicitly identify read-only mode;
+- prompt explicitly rejects enemy/target tracking, crosshair guidance and aim automation.
+
+Not performed: live testing against a physical Windows PC or every individual game; Cloudflare deployment.

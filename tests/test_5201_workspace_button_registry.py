@@ -16,8 +16,12 @@ class WorkspaceButtonRegistry5201Tests(unittest.TestCase):
         registry = PUBLIC_WORKSPACE[start:end]
         registered_ids = set(re.findall(r"^\s*'?([a-z0-9-]+)'?\s*:\s*\[", registry, re.M))
         self.assertTrue(workspace_ids, 'Manifest has no workspace modules to validate.')
-        self.assertEqual(workspace_ids - registered_ids, set(),
-                         'Manifest workspace IDs missing from MODULES registry: ' + ', '.join(sorted(workspace_ids - registered_ids)))
+        professional_targets = {item for item in workspace_ids if item.startswith('pro-tool:')}
+        missing = workspace_ids - registered_ids - professional_targets
+        self.assertEqual(missing, set(),
+                         'Manifest workspace IDs missing from MODULES or professional renderer: ' + ', '.join(sorted(missing)))
+        self.assertIn('window.JarvisProfessionalTools?.render', PUBLIC_WORKSPACE)
+        self.assertIn('await window.JarvisProfessionalTools.render(body, proToolId', PUBLIC_WORKSPACE)
 
     def test_new_workspaces_are_registered(self):
         for module_id in ['cad-lab', 'data-lab', 'circuits']:
@@ -46,7 +50,7 @@ class WorkspaceButtonRegistry5201Tests(unittest.TestCase):
     def test_deployed_workspace_script_has_cache_busting_and_no_store(self):
         html = (ROOT / 'public/index.html').read_text(encoding='utf-8')
         headers = (ROOT / 'public/_headers').read_text(encoding='utf-8')
-        self.assertIn('/prime-workspace.js?v=5303', html)
+        self.assertIn('/prime-workspace.js?v=5310', html)
         self.assertIn('/prime-professional-tools.js?v=5264', html)
         self.assertRegex(headers, r'/prime-workspace\.js\s+Cache-Control: no-store')
 

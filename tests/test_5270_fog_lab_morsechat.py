@@ -42,7 +42,7 @@ class FogLab5270Tests(unittest.TestCase):
 
 class MorseChatDesktopAgent5270Tests(unittest.TestCase):
     def test_agent_has_explicit_morsechat_actions_in_status_allowlist(self):
-        self.assertEqual(desktop_agent.BUILD, '1.3.0')
+        self.assertEqual(desktop_agent.BUILD, '1.5.1')
         source = (ROOT / 'desktop_agent.py').read_text(encoding='utf-8')
         self.assertIn('"morsechat_open", "morsechat_status", "morsechat_send", "morsechat_stop"', source)
 
@@ -130,7 +130,7 @@ class MorseChatDesktopAgent5270Tests(unittest.TestCase):
         workspace = (ROOT / 'prime-workspace.js').read_text(encoding='utf-8')
         self.assertIn('window.JarvisDesktopAgent=', html)
         self.assertIn('morsechatSend', html)
-        self.assertIn('async status(){return desktopAgentRefresh({quiet:true});}', html)
+        self.assertIn('async status(){return desktopAgentRefresh({quiet:true,userGesture:true});}', html)
         self.assertIn('window.JarvisDesktopAgent.morsechatStatus()', workspace)
         self.assertIn('window.JarvisDesktopAgent.morsechatSend(', workspace)
         self.assertIn('window.JarvisDesktopAgent.morsechatStop()', workspace)

@@ -17,15 +17,15 @@ class ProfessionalSuite5230Tests(unittest.TestCase):
         self.assertIn('Accesso PRIME negato', MANIFEST)
         self.assertIn('return json({ ok: true, edition: \'JARVIS PRIME\'', MANIFEST)
 
-    def test_catalogue_contains_the_154_module_suite_without_standalone_fog_lab(self):
+    def test_catalogue_contains_the_157_module_suite_without_standalone_fog_lab(self):
         entries = re.findall(r"\{\s*id:\s*['\"]([^'\"]+)['\"]([\s\S]*?)\}", MANIFEST)
         unique = {}
         for module_id, body in entries:
             unique.setdefault(module_id, body)
-        self.assertEqual(len(unique), 156)
-        self.assertEqual(len(re.findall(r"voice:\s*['\"]", ''.join(unique.values()))), 156)
+        self.assertEqual(len(unique), 157)
+        self.assertEqual(len(re.findall(r"voice:\s*['\"]", ''.join(unique.values()))), 157)
         statuses = collections.Counter(re.findall(r"status:\s*['\"]([^'\"]+)['\"]", ''.join(unique.values())))
-        self.assertEqual(statuses, {'ready': 44, 'limited': 100, 'foundation': 4, 'planned': 8})
+        self.assertEqual(statuses, {'ready': 45, 'limited': 102, 'foundation': 3, 'planned': 7})
 
     def test_every_prime_catalogue_item_has_a_manual_entry_point(self):
         entries = re.findall(r"\{\s*id:\s*['\"]([^'\"]+)['\"]([\s\S]*?)\}", MANIFEST)

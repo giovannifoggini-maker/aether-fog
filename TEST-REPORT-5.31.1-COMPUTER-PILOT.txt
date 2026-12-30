@@ -1,0 +1,39 @@
+JARVIS PRIME 5.31.1 — FOG COMPUTER PILOT (SUPERVISED)
+====================================================
+
+Verifiche automatiche
+---------------------
+Python unittest: 451 test superati.
+Node test runner: 169 test superati, 0 fallimenti.
+Test complessivi: 620 superati.
+
+Controlli aggiuntivi
+--------------------
+- Sintassi JavaScript: OK.
+- Script inline principale e pagina telefono: OK.
+- Compilazione Python dei moduli principali, incluso desktop_agent.py: OK.
+- Build Cloudflare Pages: OK; 19 asset sincronizzati.
+- Sorgenti e copie public: identici per entry point e workspace principali.
+- ZIP: integrità CRC e prova di estrazione completate.
+
+Copertura specifica Computer Pilot
+----------------------------------
+- Sessione locale limitata a 8 minuti di inattività.
+- Companion vincolato a 127.0.0.1:18765.
+- Pairing locale con token e PIN monouso.
+- Verifica server-side della sessione OWNER per avvio, screenshot e ogni azione.
+- Greg/semi-owner escluso dal controllo PC.
+- Screenshot su richiesta, in memoria e non salvato dal companion su disco.
+- Consenso AI vision a singolo utilizzo, azzerato dopo l'analisi e a ogni nuova cattura.
+- Nuova cattura invalida le proposte d'azione precedenti.
+- Un solo input approvato alla volta; nessuna shell o esecuzione di script arbitrari.
+- STOP immediato per browser locale già associato.
+- Prima richiesta Loopback demandata a un gesto esplicito; ripristino automatico solo se il permesso è già concesso.
+
+Limiti non coperti dai test automatici
+-------------------------------------
+- Non è stato eseguito un test fisico su un PC Windows in questa sessione.
+- Non è stato eseguito un test live su Chrome/Edge con richiesta Loopback.
+- Non è stato effettuato il deployment sull'account Cloudflare dell'utente.
+- La cattura e l'input desktop sono Windows-only e funzionano solo sullo stesso PC in cui gira il companion.
+- La visione AI richiede un modello vision AI Horde configurato e consenso per ogni singolo screenshot.
